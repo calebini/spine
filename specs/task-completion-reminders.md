@@ -1,6 +1,6 @@
 # Task reminders that repeat until completion
 
-Status: Draft v0.1.0 (SPINE-105); proposed behavior, not an advertised runtime capability.
+Status: Draft v0.1.1 (SPINE-105); proposed behavior, not an advertised runtime capability.
 
 Authority: This leaf proposes a successor to the schedule and target unions in
 [notification scheduling](notifications.md). It does not change the executable v1
@@ -59,8 +59,8 @@ The proposed normalized target is
 `{"anchor_role":"task_lifecycle","application_scope":"item"}`, binding the exact
 task, with no recurrence or temporal-anchor reference. Only this target can use
 `repeat_while_open`, and it cannot use the existing schedule kinds. A task does
-not need a due date: an existing due date is independent, and editing or removing
-it MUST NOT shift the reminder phase or enable a new first slot. The successor
+not need a due date: the due anchor is never an input to its phase or first slot.
+Section 5 distinguishes supported due-date replacement from deferred addition/removal. The successor
 opportunity and readback shapes use the exact task identity instead of inventing
 a target UTC instant or populating task-due/occurrence fields. Adding recurrence
 to the task while this policy is active MUST be rejected unless the same supported
@@ -86,6 +86,28 @@ already-covered slice does not end the policy; retry normal planning on later
 cycles without rephasing it. A cutoff can end expansion permanently without
 mutating the policy or task. Preserve [automatic no-op suppression](notifications.md#91-automated-scheduler-planning-and-durable-no-op-suppression).
 
+For this kind only, a fresh materializing write (automatic, direct, or inside a
+composite) admits new rows only at or after the **latest** of range start, the
+supplied evaluation instant, and trusted current UTC. Both the original range end
+and any cutoff remain exclusive. The supplied instant is the direct command's `materialized_at_utc` or
+the composite/planner's `evaluated_at_utc`. Sample trusted time after obtaining
+write serialization; never round down to admit a past slot. Fail closed if the
+sample is unavailable. This floor governs **creation**, not cancellation or the
+dispatch of already-queued work. Record the supplied instant, trusted sample,
+effective floor and selected IDs in the owning receipt. A dry run uses and
+reports its own sample but writes nothing and reserves no slots: a later fresh
+commit can select fewer slots. Compatible replay returns the stored result
+without sampling again; the server sample is not a caller replay input.
+Historical opportunity reads remain side-effect free. Frozen v1 clock rules do
+not change, including for ordinary reminders in a mixed request.
+
+Fair traversal past covered work is a first-slice requirement, not an assumed
+property of today's worker. Under the existing per-cycle page and mutation
+budgets, resume beyond a covered prefix (or seek past it equivalently); a moving
+window must not reset every scan to that prefix. Revalidate uncovered slots
+before writing. A partial scan is not proof of exhaustion. Progress must not
+require a ledger write for a covered page or an idle cycle.
+
 **Skip applies to work queued before an interruption, too.** Each nominal slot
 `T` has a dispatch interval `[T, E)` where `E` is the earlier of `T + 60 seconds`
 (proposed ordinary worker tolerance) and the cutoff, if any. This does not grant
@@ -99,12 +121,16 @@ In addition, a newly active delivery worker tracks its trusted UTC activation
 time as a lower bound for admission of these slots. This is runtime evidence,
 not item or policy state; merely activating does not write canonical ledger rows.
 Startup, restart, and an observed transition from unavailable/inactive to active
-establish a new bound.
+establish a new interval identity and bound, even when the UTC bounds compare equal.
 Any slot nominally before the current activation time is missed, even if it
 still falls in the ordinary 60-second window. A worker unable to prove its
 current active interval or current dispatch time MUST NOT admit work of this
-kind. Selection and the final attempt transaction use the same activation bound
-and evaluate timing using a trusted worker clock, not a caller-authored timestamp.
+kind. Selection carries that interval's identity and bound. At the serialized
+decision to persist the attempt, verify that the selected interval is still the
+current active one and sample trusted worker UTC **after** acquiring admission
+serialization. Require `activation <= T <= sample < E`. Interval invalidation
+and admission must be ordered: an old selection cannot pass after reactivation.
+Missing or stale evidence means no new attempt or adapter invocation.
 The worker must not rebase `S` on recovery. Unobserved processing delays within a
 continuously active interval are ordinary scheduling latency, bounded by `E`.
 For example, at recovery at `18:40:10Z`, a queued `18:40:00Z` slot is skipped;
@@ -122,17 +148,43 @@ start. A cutoff applies to both slot creation and attempt admission, even if the
 task remains open. An attempt already durably admitted before the stop may still
 resolve under the existing attempt boundary; do not promise to retract a send.
 
-Reconcile incompatible unstarted work via the existing freshness/reconciliation
-ownership without weakening any synchronous mutation guarantees. Expired or
+Cleanup ownership follows the invoked command:
+
+- `schedule.cancel` cancels **all** unstarted item-linked notification work in
+  its terminal transaction. `schedule.update` reconciles against successor truth
+  in its transaction, preserving its existing range and classification rules;
+  it cannot defer cancellation owed by that update to the worker.
+- `task.complete`, `task.cancel`, `item.archive`, and `reminder.disable` commit
+  the lifecycle or policy change under their own contracts. The bounded scheduler
+  owns cleanup of any remaining stale unstarted rows. Discover these by work as
+  well as active policies, including after archive, disable or final cutoff.
+  No direct lifecycle receipt is evidence that asynchronous cleanup has run.
+
+In both cases “unstarted” means eligible, zero attempts and no attempt row
+([notification scheduling §10](notifications.md#10-reconciliation-and-lifecycle)).
+After the stop commits, denial of new attempts does not wait for cleanup. Expired or
 recovery-missed unstarted rows must not sit in the runnable queue indefinitely.
 A successor contract must register a missed-slot cancellation
-reason, used after existing semantic/route/lifecycle reasons; do not reinterpret a
-frozen reason code. Protected retry, in-progress, and terminal rows retain their
+reason, `notification_slot_missed`, used after existing semantic/route/lifecycle
+reasons; do not reinterpret a frozen reason code. Protected retry, in-progress, and terminal rows retain their
 history under the existing ownership rules, and must not be selected for a new
 attempt after expiry or recovery invalidation. No replacement slot is minted for a
 missed reminder, failure, or retry. No audit/work/receipt row is created merely to
 account for an elapsed slot that never materialized. The sole delivery evidence
 remains `side_effect_attempts`.
+
+The successor materialization service owns stale-work cleanup. Its scheduler
+path may cancel proven stale unstarted work on a terminal or archived task;
+this grants no authority to change the item, create work on it or bypass the
+direct command's archived-item guard. For successor
+`notification_work.materialize` and its scheduler path, cancellation with no created
+or retained work has its own effect, `notification_work_cancelled_only`. Return
+empty created/retained arrays and the ordered, nonempty cancelled IDs; persist
+cancellations with their reasons, one audit and one command receipt atomically.
+Compatible replay returns the same IDs without another write. Composite
+reconciliation records these IDs in its own audit/receipt, not a child receipt.
+An automatic cycle finding nothing left to cancel or create dispatches no
+mutation. Explicit v1 materialization retains its four existing effects.
 
 Identical schedules copied through item revisions preserve intent and overlapping
 slot/work identity. Derive slot identity from the normalized cadence and nominal
@@ -141,9 +193,25 @@ identity ownership with the logical task target, exact intent/policy continuity,
 and existing route binding. Neither horizon, replay, activation time, task due
 time, nor retry attempt changes identity. Start/cadence/cutoff edits create a
 successor policy using normal version and replay rules; reconcile invalidated
-work without causing duplicate delivery or reopening historical slots. Exact
-successor preimages and edits that overlap already-attempted slots must be closed
-with computed vectors before implementation. Existing v1 identities remain frozen.
+work without causing duplicate delivery or reopening historical slots. For this
+family, a shared nominal instant on the same task and continuing intent is **one
+delivery slot** across edits, even if the new schedule hash or route changes its
+work ID. Prove exact policy ancestry; equal timestamps alone do not link intents.
+Apply the following at materialization and authoritative attempt admission:
+
+- If only obsolete unstarted work exists, cancel it before, or atomically with,
+  creation of at most one fresh successor row for the still-eligible instant.
+  Equivalent current work is retained; a cancelled, never-attempted predecessor
+  is history, not proof of delivery. Never replace a missed slot.
+- In-progress work, any durable attempt, or a positive attempt count in that
+  slot's lineage bars fresh successor work and a new delivery identity. Do not
+  reset retry state. Only an otherwise-authorized retry on the original work
+  can start, subject to the same freshness and time gates. A distinct new nominal
+  instant is evaluated normally. Serialize this check against competing writes
+  and attempt starts; it is not merely a planner filter.
+
+Exact successor preimages and computed overlap vectors remain machine-contract
+work. Existing v1 identities remain frozen.
 
 ## 5. Authoring, readback, and activation boundary
 
@@ -152,17 +220,42 @@ Proposed trusted-local entry points reuse the existing owners:
 - Successors to `reminder.create`/`reminder.edit`/`reminder.disable` author or
   stop one direct intent on an existing task. As today, authoring alone does not
   imply materialization or delivery.
-- A successor to `schedule.create` can atomically create one task with this
-  direct reminder and optionally materialize a bounded range. For a standalone
-  task with only lifecycle-targeted policies, it can omit `scheduled_time`; it
-  MUST NOT create a dummy due anchor. When a task also has due-targeted policies,
-  the normal due-anchor requirement still applies. A successor to `schedule.update`
-  preserves the existing replacement, intent mapping, and reconciliation rules.
-- Successor opportunity, materialization, and schedule readback surfaces report
-  the policy start, cadence, whether a cutoff is present, and lifecycle/timing
-  separately from materialized work and actual attempts. Report the selected
-  range and do not imply unbounded work or guaranteed future delivery. Operators
-  must be able to distinguish “while open, no time cutoff” from “ends at X”.
+- **Creation without a due date:** successor `schedule.create` accepts omitted
+  `scheduled_time` on a standalone task with only lifecycle-targeted reminders
+  and `materialization.mode=none`. Atomically persist the task and policy with
+  normal route validation, audit and receipt; create no due anchor, perform no
+  expansion and queue no work. The receipt reports committed authoring, no normalized
+  range, opportunities and work `not_requested`, no work IDs, and delivery
+  `not_attempted`. The rolling scheduler queues eligible work later. A bounded
+  create request without a due date fails before any writes; do not substitute a
+  timezone, a fake due date or a range derived from the reminder start.
+- **Creation or editing with a due date:** the normal due anchor remains required
+  for due-targeted siblings. A timed create can use the existing bounded range
+  forms. For an eligible timed task, successor `schedule.update` may replace an
+  existing local-instant due date; due-targeted siblings reconcile normally,
+  while a lifecycle policy's phase stays fixed. Adding a due date to an
+  anchorless task, clearing a due date, and composite edits on anchorless tasks
+  are not introduced here. Use the direct reminder commands above to change an
+  anchorless task's reminder. Do not broaden `task.update` or bypass the
+  primary-anchor precondition on `schedule.update`.
+- **Verification:** a trusted-local `schedule.show` successor is required. Return
+  task ID, version, shell/detail state, actual due anchor or its absence, and for
+  each included policy its intent, version-scoped policy ID, status, route,
+  lifecycle target, start, cadence, skip rule and optional exclusive cutoff.
+  Distinguish “while open, no time cutoff” from “ends at X”, and active policy
+  from an open task or deliverable work. Keep expansion evidence, nominal slot
+  times on work, work IDs/status/cancellation reasons, and actual linked attempt
+  IDs/times/outcomes separate. A bounded opportunity/materialization result
+  reports its evaluated range; item readback does not predict unbounded work.
+  Counts cover the entire authorized collection; detail limits/truncation do
+  not change those counts or turn missing evidence into a successful delivery.
+- On a successor-capable runtime, a frozen `item.show` or `schedule.show`
+  contract that cannot represent a policy in the inspected version MUST return
+  `unsupported_contract_version` (field `contract_version`) identifying the required
+  successor read, even if the policy would be hidden by a detail limit or
+  include filter. Return no partial success, totals or truncation flags. Do not
+  inject the new union member, drop a policy, or report a fake zero. Unaffected
+  versions remain readable under their existing contracts.
 
 The above are draft command bindings, not permission to extend closed request or
 response unions in place. Before implementation, close the wire and storage
@@ -187,11 +280,39 @@ profiles, bundles, web/UI or agents.
    tick. The next original-phase slot is still eligible, with no catch-up burst.
    Compare a healthy cycle ten seconds after a previously queued slot, which may
    dispatch it under the bounded tolerance.
-4. Completion, cancel, archive, or disable after planning but before attempt
-   admission prevents dispatch. The owning mutation or subsequent scheduler
-   reconciliation cancels stale unstarted work without altering already-attempted
-   evidence; route and permission checks still apply. A no-op cycle writes nothing.
+4. Exercise every mutation named in §4 against previously queued and previously
+   attempted work. Check the affected rows at commit for synchronous paths and
+   after bounded cleanup for the direct paths. A stop or invalidating edit
+   committed first blocks stale attempt admission immediately. An attempt
+   admitted first retains its history; route and permission checks still apply.
 5. Reject events, recurrence-bound targets, cutoff at/before start, invalid
    cadence, a second active policy in this family, and catch-up late handling.
    Existing finite reminders, including their valid `deliver_within` branch,
    retain their behavior and replay identities.
+6. Select a queued slot, deactivate/reactivate before admission, then try the
+   old selection inside its dispatch window: no attempt. Repeat without a
+   restart but with the admission lock held until exactly `E`: no attempt.
+7. A fresh direct write and a timed composite evaluated at `18:39Z` but
+   serialized at `18:40:30Z` do not create the `18:40Z` slot. An earlier
+   dry run may have shown it but wrote nothing. Replaying a committed request
+   returns its original selection and clock evidence, even hours later.
+8. With zero opportunities after cutoff and one expired unstarted row, cleanup
+   produces only the cancellation ID and its audit/receipt. Replay adds nothing;
+   the next unchanged automatic cycle makes zero ledger writes.
+9. Extend only the cutoff, then separately change a cadence from ten to fifteen
+   minutes from the same start. Test a future shared slot with unstarted work,
+   a shared slot with an in-progress/attempted predecessor, and a new slot on
+   the fifteen-minute cadence. Assert the §4 work IDs/classifications and no
+   second delivery identity at a shared instant, including during an edit race.
+10. Create without a due date: exactly one task and policy, no due anchor or
+    work; replay is unchanged. An eligible later scheduler cycle queues the first
+    slot once. Bounded creation instead fails atomically. A direct reminder edit
+    succeeds without a due date; a composite edit cannot add or clear the anchor.
+11. Inspect cutoff-free and cutoff-bearing policies alongside a finite sibling,
+    including at detail limit zero and after completion. The successor distinguishes
+    all policy, work and attempt evidence; frozen reads fail as in §5 even if
+    the unrepresentable policy falls beyond the first page.
+12. With a one-page scan budget, two already-covered head slots and an uncovered
+    future tail slot in overlapping windows, allow enough cycles before the tail
+    is due. The head must not starve the tail: materialize it once, within budget,
+    while still eligible. A fully covered window causes zero automatic ledger writes.

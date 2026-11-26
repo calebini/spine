@@ -356,15 +356,18 @@ deployment occurred.
 
 ### SPINE-105 — Specify reminders that repeat until task completion
 
-**Status:** Done — first [design draft](../specs/task-completion-reminders.md)
-written (2026-11-26); not ratified. **Operator direction:** Reuse the rolling
-horizon, make the timed cutoff optional, and skip missed reminders. Spec only.
+**Status:** [Design draft](../specs/task-completion-reminders.md) v0.1.1; not
+ratified. The first bounded buildability audit returned nine majors; the draft
+was manually amended against all nine and has not been externally rechecked.
+**Operator direction:** Reuse the rolling horizon, make the timed cutoff optional,
+and skip missed reminders. Without a due date, create the task and policy only;
+the scheduler queues work later. Spec only.
 **Scope:** One standalone task and one lifecycle-targeted repeat policy, with
 fixed elapsed cadence, terminal-state and disable stops, and no catch-up of
 already-queued slots after recovery. Existing finite-window behavior is unchanged.
 **Before implementation:** Review the proposed cadence and dispatch guardrails;
-close successor wire and storage, slot identity/edit continuity, and authoritative
-attempt admission and recovery evidence. No executable contract, runtime change,
+codify successor wire/storage, computed identities and the draft's admission,
+edit-overlap, cleanup and paging cases. No executable contract, runtime change,
 migration, release or deployment is selected.
 
 ### SPINE-075 — Specify recurring-source per-occurrence related tasks
