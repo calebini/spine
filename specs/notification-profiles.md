@@ -782,7 +782,8 @@ The following are intentionally outside v1:
   queries;
 - profiles that choose recipients or delivery routes;
 - `save_from_item`, cloning, import/export, and marketplace behavior;
-- task reminders that continue conditionally until completion, which require their own
-  lifecycle-conditioned notification contract; and
+- task reminders that continue conditionally until completion; the separate
+  [lifecycle-conditioned notification draft](task-completion-reminders.md) covers
+  direct policy authoring, not reusable profile templates; and
 - contextual advisory or LLM execution, which remains governed by
   `specs/contextual-advisories.md`.

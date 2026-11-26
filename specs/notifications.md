@@ -169,6 +169,11 @@ A boundary expression is exactly one of:
 
 `repeat_window` contains required `start`, `stop`, `stop_inclusive`, and `cadence`. Both boundaries are resolved for each selected target. The resolved start MUST be earlier than the resolved stop, or equal only when `stop_inclusive=true`. A repeat window is always bounded; unbounded notification repetition is forbidden.
 
+The separate [task-completion reminder draft](task-completion-reminders.md)
+proposes a lifecycle-conditioned successor policy for one task, with an optional
+time cutoff and bounded rolling materialization. It does not relax this v1
+`repeat_window` rule or add a v1 schedule kind.
+
 `cadence.kind=fixed_elapsed` requires canonical decimal-string `interval_seconds` in `1..31557600`. Its first candidate is the resolved start, and later candidates add exact SI seconds. `stop_inclusive=false` retains candidates strictly before the stop; `true` also retains an equal candidate.
 
 `cadence.kind=local_calendar` requires `frequency`, optional `interval`, `seed_local_date`, `local_time`, `timezone`, and `timezone_database_version`; it permits the recurrence selector fields `by_month`, `by_month_day`, `by_weekday`, `by_set_position`, and `week_start`. `frequency`, selector legality, ordering, defaults, interval-period alignment, invalid-date omission, and DST resolution are exactly those of `specs/recurrence.md` Sections 3 and 6. Omitted `interval` derives `"1"`. Candidate production uses the cadence seed for phase, filters to the resolved repeat window, and never creates a recurrence set.

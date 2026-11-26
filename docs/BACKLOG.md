@@ -1,6 +1,6 @@
 # Spine Backlog
 
-Last updated: 2026-11-21
+Last updated: 2026-11-26
 
 This is the single work queue for Spine development. The
 [implementation plan](IMPLEMENTATION_PLAN.md) explains roadmap direction and delivery
@@ -353,6 +353,19 @@ now separately selected under SPINE-094. No push, migration, public activation o
 deployment occurred.
 
 ## Selected feature design
+
+### SPINE-105 — Specify reminders that repeat until task completion
+
+**Status:** Done — first [design draft](../specs/task-completion-reminders.md)
+written (2026-11-26); not ratified. **Operator direction:** Reuse the rolling
+horizon, make the timed cutoff optional, and skip missed reminders. Spec only.
+**Scope:** One standalone task and one lifecycle-targeted repeat policy, with
+fixed elapsed cadence, terminal-state and disable stops, and no catch-up of
+already-queued slots after recovery. Existing finite-window behavior is unchanged.
+**Before implementation:** Review the proposed cadence and dispatch guardrails;
+close successor wire and storage, slot identity/edit continuity, and authoritative
+attempt admission and recovery evidence. No executable contract, runtime change,
+migration, release or deployment is selected.
 
 ### SPINE-075 — Specify recurring-source per-occurrence related tasks
 
