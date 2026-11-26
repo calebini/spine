@@ -356,9 +356,13 @@ deployment occurred.
 
 ### SPINE-105 — Specify reminders that repeat until task completion
 
-**Status:** [Design draft](../specs/task-completion-reminders.md) v0.1.1; not
-ratified. The first bounded buildability audit returned nine majors; the draft
-was manually amended against all nine and has not been externally rechecked.
+**Status:** [Design draft](../specs/task-completion-reminders.md) v0.1.2; not
+ratified. The [focused buildability recheck](../whetstone_runs/task-completion-reminders-buildability-audit-002/change_audit/change_audit_report.md)
+of v0.1.1 closed eight of nine prior majors. Verdict: `needs_revision`. The
+v0.1.2 draft addresses the two remaining findings: F04 preserves cancelled rows
+when a future slot is restored; F10 excludes missed lifecycle slots before the
+composite opportunity limit. Acceptance cases 13–14 cover both; this amendment
+has not been externally rechecked.
 **Operator direction:** Reuse the rolling horizon, make the timed cutoff optional,
 and skip missed reminders. Without a due date, create the task and policy only;
 the scheduler queues work later. Spec only.

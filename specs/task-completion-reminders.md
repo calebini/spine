@@ -1,6 +1,6 @@
 # Task reminders that repeat until completion
 
-Status: Draft v0.1.1 (SPINE-105); proposed behavior, not an advertised runtime capability.
+Status: Draft v0.1.2 (SPINE-105); proposed behavior, not an advertised runtime capability.
 
 Authority: This leaf proposes a successor to the schedule and target unions in
 [notification scheduling](notifications.md). It does not change the executable v1
@@ -100,6 +100,16 @@ commit can select fewer slots. Compatible replay returns the stored result
 without sampling again; the server sample is not a caller replay input.
 Historical opportunity reads remain side-effect free. Frozen v1 clock rules do
 not change, including for ordinary reminders in a mixed request.
+
+For bounded successor `schedule.create` and `schedule.update`, decide completeness
+inside the write transaction using that serialized sample. First exclude
+`repeat_while_open` slots below the creation floor; they consume none of
+`materialization.limit`. Select finite-policy opportunities using their existing
+evaluation rules, then compare the combined actionable set with the limit. This
+is a limit on opportunities, not on newly inserted rows. If the set exceeds
+the limit, fail the whole command without writing a prefix; an earlier estimate
+or dry run is not the commit decision. This ordering does not relax scan budgets
+or narrow mandatory cancellation of stale work.
 
 Fair traversal past covered work is a first-slice requirement, not an assumed
 property of today's worker. Under the existing per-cycle page and mutation
@@ -203,6 +213,14 @@ Apply the following at materialization and authoritative attempt admission:
   creation of at most one fresh successor row for the still-eligible instant.
   Equivalent current work is retained; a cancelled, never-attempted predecessor
   is history, not proof of delivery. Never replace a missed slot.
+- Restoring an earlier cadence or route on the same intent does not restore a
+  cancelled row. If the shared slot is still eligible, selected for materialization,
+  and has no in-progress work or attempt evidence anywhere in its lineage, the
+  result MUST be exactly one runnable row for the current revision. When replacement
+  is necessary, give it a work ID distinct from every cancelled predecessor, even
+  if the restored schedule and route match a predecessor exactly. Repeated
+  materialization retains that replacement. All replacements represent the same
+  logical delivery slot; a new work ID is not a second entitlement to send.
 - In-progress work, any durable attempt, or a positive attempt count in that
   slot's lineage bars fresh successor work and a new delivery identity. Do not
   reset retry state. Only an otherwise-authorized retry on the original work
@@ -316,3 +334,19 @@ profiles, bundles, web/UI or agents.
     future tail slot in overlapping windows, allow enough cycles before the tail
     is due. The head must not starve the tail: materialize it once, within budget,
     while still eligible. A fully covered window causes zero automatic ledger writes.
+13. **Restore a future slot (F04).** From an `18:00Z` start, materialize the
+    `18:30Z` slot at a ten-minute cadence (A). Before that slot, switch to
+    fifteen minutes (B), then back to ten (A), materializing the shared slot at
+    each edit with no intervening attempts. For that slot the original A and B
+    rows remain cancelled; exactly one distinct restored-A row is runnable.
+    Compatible replay and an overlapping materialization return no additional
+    row. Only the restored row may start delivery at `18:30Z`; neither cancelled
+    ID may start. Repeat with a route change and reversal instead of a cadence edit.
+14. **Mixed-policy limit (F10).** A valid timed-task create evaluated at
+    `18:39Z` has `limit="1"` and a range containing only an `18:40Z` lifecycle
+    slot and an `18:41Z` finite reminder. With a serialized sample of `18:40:30Z`,
+    the command commits the task and both policies, queues only the finite
+    reminder, and records only that selection in its receipt; it starts no attempt.
+    As a control, run the same scenario as a fresh create with a sample of
+    `18:39:30Z`: both opportunities count, so the command fails on
+    `materialization.limit` with no task, policies, work, audit or receipt.
