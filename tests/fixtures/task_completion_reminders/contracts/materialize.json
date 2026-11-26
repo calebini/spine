@@ -1,0 +1,14 @@
+{
+  "command": "notification_work.materialize",
+  "request": {
+    "contract_version": "spine.notification-work-materialize.v2",
+    "item_id": "task_books",
+    "target_version": "1",
+    "command_id": "fixture-direct",
+    "actor_subject_id": "operator",
+    "materialized_at_utc": "2030-06-15T18:39:00Z",
+    "range_start_utc": "2030-06-15T18:40:00Z",
+    "range_end_utc": "2030-06-15T18:42:00Z",
+    "limit": "1"
+  }
+}

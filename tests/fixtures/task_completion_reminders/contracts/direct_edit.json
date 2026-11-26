@@ -1,0 +1,31 @@
+{
+  "command": "reminder.edit",
+  "request": {
+    "contract_version": "spine.notification-schedule-authoring.v3",
+    "item_id": "task_books",
+    "target_version": "1",
+    "command_id": "fixture-direct",
+    "actor_subject_id": "operator",
+    "updated_at_utc": "2030-06-15T18:01:00Z",
+    "notification_intent_id": "intent",
+    "notification_policy_id": "policy_A",
+    "patch": {
+      "notification": {
+        "authoring_contract": "spine.notification-schedule-authoring.v3",
+        "target": {
+          "anchor_role": "task_lifecycle",
+          "application_scope": "item"
+        },
+        "schedule": {
+          "kind": "repeat_while_open",
+          "start_at_utc": "2030-06-15T18:20:00Z",
+          "interval_seconds": "900",
+          "cutoff_at_utc": "2030-06-15T20:00:00Z"
+        },
+        "late_handling": {
+          "kind": "skip"
+        }
+      }
+    }
+  }
+}

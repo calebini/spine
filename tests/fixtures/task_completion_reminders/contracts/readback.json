@@ -1,0 +1,116 @@
+{
+  "ok": true,
+  "command": "schedule.show",
+  "response_contract": "spine.schedule-show.v3",
+  "item": {
+    "item_id": "task_books",
+    "item_type": "task",
+    "current_version": "1",
+    "status": "active",
+    "created_at_utc": "2030-06-15T18:00:00Z",
+    "updated_at_utc": "2030-06-15T18:00:00Z",
+    "current_common": {
+      "title": "Unpack the books"
+    },
+    "task_detail": {
+      "task_status": "open"
+    }
+  },
+  "scheduled_times": [],
+  "delivery_targets": [
+    {
+      "delivery_target_id": "route_fixture",
+      "current_snapshot": {
+        "channel": "test",
+        "target_ref": "fixture-sink"
+      }
+    }
+  ],
+  "included": [
+    "policies",
+    "work",
+    "attempts"
+  ],
+  "lifecycle": {
+    "authored": {
+      "state": "committed",
+      "item_version": "1",
+      "policy_count": "1"
+    },
+    "opportunities": {
+      "state": "not_requested",
+      "count": "0"
+    },
+    "work": {
+      "state": "none",
+      "count": "0",
+      "status_counts": {
+        "eligible": "0",
+        "in_progress": "0",
+        "succeeded": "0",
+        "failed": "0",
+        "cancelled": "0"
+      }
+    },
+    "delivery": {
+      "attempt_state": "not_attempted",
+      "outcome_state": "none",
+      "attempt_count": "0",
+      "status_counts": {
+        "started": "0",
+        "succeeded": "0",
+        "failed": "0",
+        "rejected": "0"
+      }
+    }
+  },
+  "notification_policies": [
+    {
+      "contract_version": "spine.notification-schedule.contract.v2",
+      "normalization_version": "spine.notification-schedule.normalization.v2",
+      "canonical_json_version": "spine.canonical-json.v1",
+      "notification_intent_id": "intent_books",
+      "notification_policy_id": "policy_1",
+      "notification_schedule_id": "schedule_1",
+      "item_id": "task_books",
+      "item_version": "1",
+      "intent_created_item_version": "1",
+      "intent_created_by_command_id": "fixture-create:while_open",
+      "recipient_kind": "subject",
+      "recipient_subject_id": "subject_lynn",
+      "channel": "test",
+      "delivery_target_id": "route_fixture",
+      "target": {
+        "anchor_role": "task_lifecycle",
+        "application_scope": "item"
+      },
+      "schedule": {
+        "kind": "repeat_while_open",
+        "start_at_utc": "2030-06-15T18:20:00Z",
+        "interval_seconds": "600"
+      },
+      "normalized_notification_schedule_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "late_handling": {
+        "kind": "skip"
+      },
+      "status": "active",
+      "created_at_utc": "2030-06-15T18:00:00Z",
+      "created_by_command_id": "fixture-create:while_open",
+      "presentation": {
+        "kind": "ordinary"
+      },
+      "presentation_hash": "6d5522cfdf85172ff7f5409081477e09a4ed3ac6c1e5cbb5a4a070d143a1e3f9"
+    }
+  ],
+  "work_instances": [],
+  "side_effect_attempts": [],
+  "notification_policies_count": "1",
+  "notification_policies_limit": "10",
+  "notification_policies_truncated": false,
+  "work_instances_count": "0",
+  "work_instances_limit": "10",
+  "work_instances_truncated": false,
+  "side_effect_attempts_count": "0",
+  "side_effect_attempts_limit": "10",
+  "side_effect_attempts_truncated": false
+}

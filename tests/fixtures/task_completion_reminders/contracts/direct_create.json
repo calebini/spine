@@ -1,0 +1,30 @@
+{
+  "command": "reminder.create",
+  "request": {
+    "contract_version": "spine.notification-schedule-authoring.v3",
+    "item_id": "task_books",
+    "target_version": "1",
+    "command_id": "fixture-direct",
+    "actor_subject_id": "operator",
+    "created_at_utc": "2030-06-15T18:00:00Z",
+    "recipient_kind": "subject",
+    "recipient_subject_id": "subject_lynn",
+    "channel": "test",
+    "delivery_target_id": "route_fixture",
+    "notification": {
+      "authoring_contract": "spine.notification-schedule-authoring.v3",
+      "target": {
+        "anchor_role": "task_lifecycle",
+        "application_scope": "item"
+      },
+      "schedule": {
+        "kind": "repeat_while_open",
+        "start_at_utc": "2030-06-15T18:20:00Z",
+        "interval_seconds": "600"
+      },
+      "late_handling": {
+        "kind": "skip"
+      }
+    }
+  }
+}

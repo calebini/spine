@@ -1,8 +1,8 @@
 # Task reminders that repeat until completion
 
-Status: Draft v0.1.2 (SPINE-105); proposed behavior, not an advertised runtime capability.
+Status: Ratified design v1.0.0 (SPINE-105), 2026-11-27. Not implemented.
 
-Authority: This leaf proposes a successor to the schedule and target unions in
+Authority: This leaf defines successor behavior for the schedule and target unions in
 [notification scheduling](notifications.md). It does not change the executable v1
 contracts or authorize implementation, migration, or deployment.
 
@@ -23,10 +23,10 @@ even if the task is still open; omitting the cutoff creates no implicit deadline
 A task that remains open may otherwise keep producing reminders. Authoring and
 readback MUST make that fact visible. Pause/resume, snooze, quiet hours, wall-clock
 cadence, escalation and automatic restart after a future task reopening are not
-part of this draft. The existing explicit disable action is available to stop an
+part of this design. The explicit disable action stops an
 unneeded stream without completing the task.
 
-## 2. Proposed policy and target
+## 2. Policy and target
 
 The closed schedule shape is:
 
@@ -43,9 +43,9 @@ The closed schedule shape is:
   first slot is nominally due. Relative prose is resolved once by the calling
   surface, not reinterpreted at replay or after a restart.
 - `interval_seconds` is the required positive canonical decimal-string elapsed
-  cadence. The proposed first-slice range is `60..31557600` seconds, including the
+  cadence. The first-slice range is `60..31557600` seconds, including the
   existing cadence ceiling; there is no implicit cadence. At most one active
-  `repeat_while_open` intent per task is proposed as an initial guardrail. Other
+  `repeat_while_open` intent per task is permitted. Other
   finite reminders remain legal under their existing limits. An expired cutoff
   does not implicitly disable an intent; explicitly disable or replace it when
   authoring a new stream under this guardrail.
@@ -55,7 +55,7 @@ The closed schedule shape is:
 - `late_handling` on the containing policy MUST be `{"kind":"skip"}`. Reject
   `deliver_within`; there is no caller-selectable catch-up mode for this schedule.
 
-The proposed normalized target is
+The normalized target is
 `{"anchor_role":"task_lifecycle","application_scope":"item"}`, binding the exact
 task, with no recurrence or temporal-anchor reference. Only this target can use
 `repeat_while_open`, and it cannot use the existing schedule kinds. A task does
@@ -120,7 +120,7 @@ require a ledger write for a covered page or an idle cycle.
 
 **Skip applies to work queued before an interruption, too.** Each nominal slot
 `T` has a dispatch interval `[T, E)` where `E` is the earlier of `T + 60 seconds`
-(proposed ordinary worker tolerance) and the cutoff, if any. This does not grant
+(ordinary worker tolerance) and the cutoff, if any. This does not grant
 permission to materialize an overdue slot. The minimum cadence means two slots
 of the same policy never have overlapping dispatch intervals. At or after `E`, no
 new delivery attempt may start for that slot, whether it was materialized early,
@@ -228,12 +228,12 @@ Apply the following at materialization and authoritative attempt admission:
   instant is evaluated normally. Serialize this check against competing writes
   and attempt starts; it is not merely a planner filter.
 
-Exact successor preimages and computed overlap vectors remain machine-contract
-work. Existing v1 identities remain frozen.
+The [machine-contract companion](task-completion-reminder-contracts.md) defines
+candidate successor preimages and computed overlap vectors. Existing v1 identities remain frozen.
 
 ## 5. Authoring, readback, and activation boundary
 
-Proposed trusted-local entry points reuse the existing owners:
+The trusted-local entry points reuse the existing owners:
 
 - Successors to `reminder.create`/`reminder.edit`/`reminder.disable` author or
   stop one direct intent on an existing task. As today, authoring alone does not
@@ -275,16 +275,16 @@ Proposed trusted-local entry points reuse the existing owners:
   inject the new union member, drop a policy, or report a fake zero. Unaffected
   versions remain readable under their existing contracts.
 
-The above are draft command bindings, not permission to extend closed request or
-response unions in place. Before implementation, close the wire and storage
-representation, identity and cancellation vectors, lifecycle writer/worker
-coverage, readiness/fail-closed behavior for legacy readers or writers, scheduler
-activation evidence, and exact command versions. Existing clients and stored v1
+The [source-only machine package](../contracts/task-completion-reminder-fixture-manifest.json)
+defines candidate wire contracts and fixture oracles for review. Ratification
+applies to this design, not to the candidate package or runtime. Before activation,
+qualify storage, lifecycle writer/worker coverage, scheduler activation evidence,
+and fail-closed compatibility. Existing clients and stored v1
 policies keep their meanings. No new adapter, scheduler service, task status, or
 attempt ledger is proposed. No automatic adoption of the new kind by old clients,
 profiles, bundles, web/UI or agents.
 
-## 6. Acceptance cases for the draft
+## 6. Acceptance cases
 
 1. A 10-minute schedule with no cutoff rolls through two adjacent/overlapping
    horizons on the same task. No duplicate work, drift, second task, or false

@@ -1,0 +1,72 @@
+{
+  "ok": true,
+  "command": "schedule.create",
+  "response_contract": "spine.schedule-create-response.v5",
+  "effect": "schedule_created",
+  "command_id": "fixture-create",
+  "command_receipt_id": "receipt_books",
+  "audit_id": "audit_books",
+  "created_at_utc": "2030-06-15T18:00:00Z",
+  "item_id": "task_books",
+  "item_type": "task",
+  "current_version": "1",
+  "title": "Unpack the books",
+  "delivery": {
+    "delivery_target_id": "route_fixture",
+    "resolution_source": "explicit",
+    "recipient_kind": "subject",
+    "recipient_subject_id": "subject_lynn",
+    "channel": "test",
+    "adapter_name": "test",
+    "target_ref": "fixture-sink",
+    "delivery_state": "not_attempted_by_command"
+  },
+  "policies": [
+    {
+      "policy_key": "while_open",
+      "notification": {"authoring_contract":"spine.notification-schedule-authoring.v3","target":{"anchor_role":"task_lifecycle","application_scope":"item"},"schedule":{"kind":"repeat_while_open","start_at_utc":"2030-06-15T18:20:00Z","interval_seconds":"600"},"late_handling":{"kind":"skip"}},
+      "notification_intent_id": "intent_books",
+      "notification_policy_id": "policy_1",
+      "notification_schedule_id": "schedule_1",
+      "normalized_notification_schedule_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "active",
+      "presentation": {
+        "kind": "ordinary"
+      },
+      "presentation_hash": "6d5522cfdf85172ff7f5409081477e09a4ed3ac6c1e5cbb5a4a070d143a1e3f9"
+    }
+  ],
+  "materialization": {
+    "mode": "none",
+    "state": "not_requested",
+    "opportunity_count": "0",
+    "work_instance_count": "0",
+    "opportunity_work": [],
+    "work_instance_ids": []
+  },
+  "phases": {
+    "item": "created",
+    "policies": "authored",
+    "provenance": "not_applicable",
+    "opportunities": "not_requested",
+    "work": "not_requested",
+    "delivery": "not_attempted"
+  },
+  "archetype": null,
+  "notification_profile": null,
+  "receipt": {
+    "receipt_contract": "spine.schedule-create-receipt.v5",
+    "command_receipt_id": "receipt_books",
+    "effect": "schedule_created",
+    "semantic_facts_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "created_at_utc": "2030-06-15T18:00:00Z"
+  },
+  "people": [
+    {
+      "subject_id": "subject_lynn",
+      "role": "assignee",
+      "status": "active",
+      "item_subject_role_id": "role_lynn"
+    }
+  ]
+}

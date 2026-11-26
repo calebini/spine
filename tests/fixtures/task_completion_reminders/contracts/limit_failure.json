@@ -1,0 +1,9 @@
+{
+  "ok": false,
+  "command": "schedule.create",
+  "error": {
+    "code": "invalid_request",
+    "field": "materialization.limit",
+    "message": "Complete selected set exceeds limit"
+  }
+}

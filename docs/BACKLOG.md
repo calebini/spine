@@ -356,23 +356,28 @@ deployment occurred.
 
 ### SPINE-105 — Specify reminders that repeat until task completion
 
-**Status:** [Design draft](../specs/task-completion-reminders.md) v0.1.2; not
-ratified. The [focused buildability recheck](../whetstone_runs/task-completion-reminders-buildability-audit-002/change_audit/change_audit_report.md)
+**Status:** [Design v1.0.0](../specs/task-completion-reminders.md) ratified
+2026-11-27; successor wire package drafted, not activated.
+The [focused buildability recheck](../whetstone_runs/task-completion-reminders-buildability-audit-002/change_audit/change_audit_report.md)
 of v0.1.1 closed eight of nine prior majors. Verdict: `needs_revision`. The
 v0.1.2 draft addresses the two remaining findings: F04 preserves cancelled rows
 when a future slot is restored; F10 excludes missed lifecycle slots before the
-composite opportunity limit. Acceptance cases 13–14 cover both; this amendment
-has not been externally rechecked.
+composite opportunity limit. The [F04/F10 recheck](../whetstone_runs/task-completion-reminders-buildability-audit-003/change_audit/change_audit_report.md)
+closed both against acceptance cases 13–14: `pass_with_minor_clarification`,
+boundary preserved; both entries record closure with no suggested change.
 **Operator direction:** Reuse the rolling horizon, make the timed cutoff optional,
 and skip missed reminders. Without a due date, create the task and policy only;
 the scheduler queues work later. Spec only.
 **Scope:** One standalone task and one lifecycle-targeted repeat policy, with
 fixed elapsed cadence, terminal-state and disable stops, and no catch-up of
 already-queued slots after recovery. Existing finite-window behavior is unchanged.
-**Before implementation:** Review the proposed cadence and dispatch guardrails;
-codify successor wire/storage, computed identities and the draft's admission,
-edit-overlap, cleanup and paging cases. No executable contract, runtime change,
-migration, release or deployment is selected.
+**Machine package:** [Contract companion](../specs/task-completion-reminder-contracts.md),
+[schema and fixture manifest](../contracts/task-completion-reminder-fixture-manifest.json),
+[offline checks](../tests/test_task_completion_reminder_contracts.py).
+**Next:** Bounded review of this source-only machine package; the previous audits
+covered the design, not these artifacts. Before implementation, settle the storage
+and worker integration plan, including durable lineage and serialized admission.
+No runtime change, migration, release or deployment is selected.
 
 ### SPINE-075 — Specify recurring-source per-occurrence related tasks
 

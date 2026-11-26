@@ -1,0 +1,175 @@
+{
+  "package": "spine.task-completion-reminders.v1",
+  "design_version": "1.0.0",
+  "status": "source_only_candidate",
+  "surface": "trusted_local",
+  "runtime_activation": false,
+  "schema_root": "contracts/schemas/task-completion-reminders",
+  "fixture_root": "tests/fixtures/task_completion_reminders/contracts",
+  "commands": {
+    "reminder.create": {
+      "request": "requests.schema.json#/$defs/directCreate",
+      "response": "responses.schema.json#/$defs/directCreate"
+    },
+    "reminder.edit": {
+      "request": "requests.schema.json#/$defs/directEdit",
+      "response": "responses.schema.json#/$defs/directEdit"
+    },
+    "reminder.disable": {
+      "request": "requests.schema.json#/$defs/directDisable",
+      "response": "responses.schema.json#/$defs/directDisable"
+    },
+    "notification.opportunities": {
+      "request": "requests.schema.json#/$defs/opportunities",
+      "response": "responses.schema.json#/$defs/opportunities"
+    },
+    "notification_work.materialize": {
+      "request": "requests.schema.json#/$defs/materialize",
+      "response": "responses.schema.json#/$defs/materialize"
+    },
+    "schedule.create": {
+      "request": "requests.schema.json#/$defs/create",
+      "response": "responses.schema.json#/$defs/create"
+    },
+    "schedule.update": {
+      "request": "requests.schema.json#/$defs/update",
+      "response": "responses.schema.json#/$defs/update"
+    },
+    "schedule.show": {
+      "request": "requests.schema.json#/$defs/show",
+      "response": "responses.schema.json#/$defs/show"
+    }
+  },
+  "failure": "responses.schema.json#/$defs/failure",
+  "policy": "policy.schema.json",
+  "wire_fixtures": [
+    {
+      "file": "readback_completed_limited.json",
+      "schema": "responses.schema.json",
+      "valid": true
+    },
+    {
+      "file": "create_undated.json",
+      "schema": "requests.schema.json",
+      "valid": true
+    },
+    {
+      "file": "create_mixed.json",
+      "schema": "requests.schema.json",
+      "valid": true
+    },
+    {
+      "file": "invalid_bounded_undated.json",
+      "schema": "requests.schema.json",
+      "valid": false
+    },
+    {
+      "file": "invalid_finite_undated.json",
+      "schema": "requests.schema.json",
+      "valid": false
+    },
+    {
+      "file": "invalid_event.json",
+      "schema": "requests.schema.json",
+      "valid": false
+    },
+    {
+      "file": "invalid_second_stream.json",
+      "schema": "requests.schema.json",
+      "valid": false
+    },
+    {
+      "file": "direct_create.json",
+      "schema": "requests.schema.json",
+      "valid": true
+    },
+    {
+      "file": "direct_edit.json",
+      "schema": "requests.schema.json",
+      "valid": true
+    },
+    {
+      "file": "direct_disable.json",
+      "schema": "requests.schema.json",
+      "valid": true
+    },
+    {
+      "file": "update.json",
+      "schema": "requests.schema.json",
+      "valid": true
+    },
+    {
+      "file": "opportunities.json",
+      "schema": "requests.schema.json",
+      "valid": true
+    },
+    {
+      "file": "materialize.json",
+      "schema": "requests.schema.json",
+      "valid": true
+    },
+    {
+      "file": "show.json",
+      "schema": "requests.schema.json",
+      "valid": true
+    },
+    {
+      "file": "created_undated.json",
+      "schema": "responses.schema.json",
+      "valid": true
+    },
+    {
+      "file": "expanded.json",
+      "schema": "responses.schema.json",
+      "valid": true
+    },
+    {
+      "file": "readback.json",
+      "schema": "responses.schema.json",
+      "valid": true
+    },
+    {
+      "file": "cancelled_only.json",
+      "schema": "responses.schema.json",
+      "valid": true
+    },
+    {
+      "file": "limit_failure.json",
+      "schema": "responses.schema.json",
+      "valid": true
+    },
+    {
+      "file": "frozen_read_failure.json",
+      "schema": "responses.schema.json",
+      "valid": true
+    },
+    {
+      "file": "updated.json",
+      "schema": "responses.schema.json",
+      "valid": true
+    },
+    {
+      "file": "direct_create_success.json",
+      "schema": "responses.schema.json",
+      "valid": true
+    },
+    {
+      "file": "direct_edit_success.json",
+      "schema": "responses.schema.json",
+      "valid": true
+    },
+    {
+      "file": "direct_disable_success.json",
+      "schema": "responses.schema.json",
+      "valid": true
+    },
+    {
+      "file": "created_mixed.json",
+      "schema": "responses.schema.json",
+      "valid": true
+    }
+  ],
+  "domain_vectors": "domain_vectors.json",
+  "identity_vectors": "identity_vectors.json",
+  "behavior_vectors": "behavior_vectors.json"
+}

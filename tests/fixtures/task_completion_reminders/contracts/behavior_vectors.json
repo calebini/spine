@@ -1,0 +1,220 @@
+{
+  "day": "2030-06-15",
+  "start": "18:20:00",
+  "interval_seconds": "600",
+  "windows": [
+    {
+      "range": [
+        "18:20:00",
+        "18:40:00"
+      ],
+      "sample": "18:19:59",
+      "slots": [
+        "18:20:00",
+        "18:30:00"
+      ]
+    },
+    {
+      "range": [
+        "18:30:00",
+        "19:10:00"
+      ],
+      "sample": "18:29:59",
+      "cutoff": "19:00:00",
+      "slots": [
+        "18:30:00",
+        "18:40:00",
+        "18:50:00"
+      ]
+    },
+    {
+      "range": [
+        "18:40:00",
+        "18:42:00"
+      ],
+      "sample": "18:40:30",
+      "slots": []
+    }
+  ],
+  "admission": [
+    {
+      "slot": "18:40:00",
+      "sample": "18:40:10",
+      "activation": "18:39:00",
+      "selected_interval": "a",
+      "current_interval": "a",
+      "cutoff": null,
+      "allow": true
+    },
+    {
+      "slot": "18:40:00",
+      "sample": "18:40:10",
+      "activation": "18:40:10",
+      "selected_interval": "b",
+      "current_interval": "b",
+      "cutoff": null,
+      "allow": false
+    },
+    {
+      "slot": "18:40:00",
+      "sample": "18:40:11",
+      "activation": "18:39:00",
+      "selected_interval": "a",
+      "current_interval": "b",
+      "cutoff": null,
+      "allow": false
+    },
+    {
+      "slot": "18:40:00",
+      "sample": "18:41:00",
+      "activation": "18:39:00",
+      "selected_interval": "a",
+      "current_interval": "a",
+      "cutoff": null,
+      "allow": false
+    },
+    {
+      "slot": "18:40:00",
+      "sample": "18:40:19",
+      "activation": "18:39:00",
+      "selected_interval": "a",
+      "current_interval": "a",
+      "cutoff": "18:40:20",
+      "allow": true
+    },
+    {
+      "slot": "18:40:00",
+      "sample": "18:40:20",
+      "activation": "18:39:00",
+      "selected_interval": "a",
+      "current_interval": "a",
+      "cutoff": "18:40:20",
+      "allow": false
+    },
+    {
+      "slot": "18:40:00",
+      "sample": "18:40:00",
+      "activation": null,
+      "selected_interval": null,
+      "current_interval": "a",
+      "cutoff": null,
+      "allow": false
+    }
+  ],
+  "mixed_limit": [
+    {
+      "evaluated": "18:39:00",
+      "sample": "18:40:30",
+      "lifecycle": "18:40:00",
+      "finite": "18:41:00",
+      "limit": "1",
+      "selected": [
+        "18:41:00"
+      ],
+      "commit": true
+    },
+    {
+      "evaluated": "18:39:00",
+      "sample": "18:39:30",
+      "lifecycle": "18:40:00",
+      "finite": "18:41:00",
+      "limit": "1",
+      "selected": [
+        "18:40:00",
+        "18:41:00"
+      ],
+      "commit": false
+    }
+  ],
+  "covered_prefix": {
+    "page_size": 2,
+    "range": [
+      "18:20:00",
+      "18:50:00"
+    ],
+    "covered": [
+      "18:20:00",
+      "18:30:00"
+    ],
+    "expected_new": [
+      "18:40:00"
+    ],
+    "covered_rescan_writes": 0
+  },
+  "lineage": [
+    {
+      "materializations": [
+        "work_instance_c98768c6c2d48d5146962fec3de58eec7d8a1e6a20a111de653c0c7b9632d412",
+        "work_instance_3c598db918b01a2339f7985341d81a46f5fce45feb3fa22432a752b64caac420",
+        "work_instance_1b5f34a7da51bb54896f4dae15e3112585ee2a35ad3c3bbf7fc8c54b9e361cca"
+      ],
+      "expected_cancelled": [
+        "work_instance_c98768c6c2d48d5146962fec3de58eec7d8a1e6a20a111de653c0c7b9632d412",
+        "work_instance_3c598db918b01a2339f7985341d81a46f5fce45feb3fa22432a752b64caac420"
+      ],
+      "expected_runnable": [
+        "work_instance_1b5f34a7da51bb54896f4dae15e3112585ee2a35ad3c3bbf7fc8c54b9e361cca"
+      ],
+      "replay_new_rows": 0,
+      "if_prior_attempt_new_rows": 0
+    },
+    {
+      "materializations": [
+        "work_instance_c98768c6c2d48d5146962fec3de58eec7d8a1e6a20a111de653c0c7b9632d412",
+        "work_instance_c9d48e1c91615ebccbac9bf0af024941594bf5919602f8912ab2ad0d82a9a13e",
+        "work_instance_f1b8d49de8db05811639249e8ba95550c535fb4b9df1b25c099159cb78c90d18"
+      ],
+      "expected_cancelled": [
+        "work_instance_c98768c6c2d48d5146962fec3de58eec7d8a1e6a20a111de653c0c7b9632d412",
+        "work_instance_c9d48e1c91615ebccbac9bf0af024941594bf5919602f8912ab2ad0d82a9a13e"
+      ],
+      "expected_runnable": [
+        "work_instance_f1b8d49de8db05811639249e8ba95550c535fb4b9df1b25c099159cb78c90d18"
+      ],
+      "replay_new_rows": 0,
+      "if_prior_attempt_new_rows": 0
+    }
+  ],
+  "cleanup": {
+    "expired_unstarted_rows": 1,
+    "selected": 0,
+    "effect": "notification_work_cancelled_only",
+    "cancelled": 1,
+    "audits": 1,
+    "receipts": 1,
+    "attempts": 0,
+    "next_cycle_ledger_writes": 0
+  },
+  "stops": {
+    "schedule.cancel": {
+      "unstarted_cleanup": "owning_transaction",
+      "new_stale_attempt_after_commit": false,
+      "prior_attempt_preserved": true
+    },
+    "schedule.update": {
+      "unstarted_cleanup": "owning_transaction",
+      "new_stale_attempt_after_commit": false,
+      "prior_attempt_preserved": true
+    },
+    "task.complete": {
+      "unstarted_cleanup": "scheduler",
+      "new_stale_attempt_after_commit": false,
+      "prior_attempt_preserved": true
+    },
+    "task.cancel": {
+      "unstarted_cleanup": "scheduler",
+      "new_stale_attempt_after_commit": false,
+      "prior_attempt_preserved": true
+    },
+    "item.archive": {
+      "unstarted_cleanup": "scheduler",
+      "new_stale_attempt_after_commit": false,
+      "prior_attempt_preserved": true
+    },
+    "reminder.disable": {
+      "unstarted_cleanup": "scheduler",
+      "new_stale_attempt_after_commit": false,
+      "prior_attempt_preserved": true
+    }
+  }
+}

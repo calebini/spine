@@ -1,0 +1,12 @@
+{
+  "command": "schedule.show",
+  "request": {
+    "contract_version": "spine.schedule-show.v3",
+    "item_id": "task_books",
+    "include": [
+      "policies",
+      "work",
+      "attempts"
+    ]
+  }
+}

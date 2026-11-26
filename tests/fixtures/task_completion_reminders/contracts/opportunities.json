@@ -1,0 +1,11 @@
+{
+  "command": "notification.opportunities",
+  "request": {
+    "contract_version": "spine.notification-opportunities.v2",
+    "item_id": "task_books",
+    "evaluated_at_utc": "2030-06-15T18:39:00Z",
+    "range_start_utc": "2030-06-15T18:40:00Z",
+    "range_end_utc": "2030-06-15T18:42:00Z",
+    "limit": "1"
+  }
+}

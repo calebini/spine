@@ -1,0 +1,77 @@
+{
+  "command": "schedule.create",
+  "request": {
+    "contract_version": "spine.schedule-create.v5",
+    "command_id": "fixture-create",
+    "actor_subject_id": "operator",
+    "created_at_utc": "2030-06-15T18:00:00Z",
+    "item": {
+      "item_type": "task",
+      "title": "Unpack the books",
+      "task_detail": {}
+    },
+    "people": {
+      "assignees": [
+        "subject_lynn"
+      ]
+    },
+    "delivery": {
+      "recipient_kind": "subject",
+      "recipient_subject_id": "subject_lynn",
+      "channel": "test",
+      "target": {
+        "resolution": "explicit",
+        "delivery_target_id": "route_fixture"
+      }
+    },
+    "notification_plan": {
+      "mode": "none",
+      "custom_additions": [
+        {
+          "policy_key": "while_open",
+          "schedule": {
+            "kind": "repeat_while_open",
+            "start_at_utc": "2030-06-15T18:20:00Z",
+            "interval_seconds": "600"
+          },
+          "late_handling": {
+            "kind": "skip"
+          }
+        },
+        {
+          "policy_key": "due",
+          "schedule": {
+            "kind": "once",
+            "at": {
+              "kind": "target_offset",
+              "offset_basis": "elapsed",
+              "offset_seconds": "0"
+            }
+          },
+          "late_handling": {
+            "kind": "skip"
+          }
+        }
+      ]
+    },
+    "materialization": {
+      "mode": "bounded",
+      "evaluated_at_utc": "2030-06-15T18:39:00Z",
+      "range": {
+        "kind": "local_range",
+        "range_start_local": "2030-06-15T18:40:00",
+        "range_end_local": "2030-06-15T18:42:00"
+      },
+      "limit": "1"
+    },
+    "scheduled_time": {
+      "time_basis": "local_instant",
+      "local_date": "2030-06-15",
+      "local_time": "18:41:00",
+      "timezone": "Etc/UTC",
+      "timezone_database_version": {
+        "kind": "system_current"
+      }
+    }
+  }
+}

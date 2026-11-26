@@ -1,0 +1,74 @@
+[
+  {
+    "name": "schedule_600",
+    "preimage": "{\"canonical_json_version\":\"spine.canonical-json.v1\",\"contract_version\":\"spine.notification-schedule.contract.v2\",\"derivation_version\":\"spine.normalized-notification-schedule-hash.v2\",\"late_handling\":{\"kind\":\"skip\"},\"normalization_version\":\"spine.notification-schedule.normalization.v2\",\"schedule\":{\"interval_seconds\":\"600\",\"kind\":\"repeat_while_open\",\"start_at_utc\":\"2030-06-15T18:00:00Z\"},\"target\":{\"anchor_role\":\"task_lifecycle\",\"application_scope\":\"item\"}}",
+    "sha256": "3da8a1ea38e1408e7ec186c130d5438c8aa214cf84dba47ccc59b575420b9fa8",
+    "result": "3da8a1ea38e1408e7ec186c130d5438c8aa214cf84dba47ccc59b575420b9fa8"
+  },
+  {
+    "name": "slot_600",
+    "preimage": "{\"canonical_json_version\":\"spine.canonical-json.v1\",\"contract_version\":\"spine.notification-schedule.contract.v2\",\"derivation_version\":\"spine.notification-schedule-slot-key.v2\",\"eligible_at_utc\":\"2030-06-15T18:30:00Z\",\"interval_seconds\":\"600\",\"normalization_version\":\"spine.notification-schedule.normalization.v2\",\"schedule_kind\":\"repeat_while_open\",\"start_at_utc\":\"2030-06-15T18:00:00Z\"}",
+    "sha256": "2ec5aff87925e97fb7c6b1a0d80839d9fbcf30ed51670cf4d377342743f77f5d",
+    "result": "notification_schedule_slot_2ec5aff87925e97fb7c6b1a0d80839d9fbcf30ed51670cf4d377342743f77f5d"
+  },
+  {
+    "name": "opportunity_600",
+    "preimage": "{\"canonical_json_version\":\"spine.canonical-json.v1\",\"contract_version\":\"spine.notification-schedule.contract.v2\",\"derivation_version\":\"spine.notification-opportunity-id.v2\",\"eligible_at_utc\":\"2030-06-15T18:30:00Z\",\"item_id\":\"task_books\",\"normalization_version\":\"spine.notification-schedule.normalization.v2\",\"normalized_notification_schedule_hash\":\"3da8a1ea38e1408e7ec186c130d5438c8aa214cf84dba47ccc59b575420b9fa8\",\"notification_intent_id\":\"intent_books\",\"notification_schedule_slot_key\":\"notification_schedule_slot_2ec5aff87925e97fb7c6b1a0d80839d9fbcf30ed51670cf4d377342743f77f5d\",\"target\":{\"anchor_role\":\"task_lifecycle\",\"application_scope\":\"item\"}}",
+    "sha256": "a8bd41b8fa115e8b8615a16403b238c19fd8e27bd6f13f7329239f4029ff47ec",
+    "result": "notification_opportunity_a8bd41b8fa115e8b8615a16403b238c19fd8e27bd6f13f7329239f4029ff47ec"
+  },
+  {
+    "name": "schedule_900",
+    "preimage": "{\"canonical_json_version\":\"spine.canonical-json.v1\",\"contract_version\":\"spine.notification-schedule.contract.v2\",\"derivation_version\":\"spine.normalized-notification-schedule-hash.v2\",\"late_handling\":{\"kind\":\"skip\"},\"normalization_version\":\"spine.notification-schedule.normalization.v2\",\"schedule\":{\"interval_seconds\":\"900\",\"kind\":\"repeat_while_open\",\"start_at_utc\":\"2030-06-15T18:00:00Z\"},\"target\":{\"anchor_role\":\"task_lifecycle\",\"application_scope\":\"item\"}}",
+    "sha256": "2376439014a9b47df0fd61a840e984290552c233f70e500cba1a947b60a2ad3d",
+    "result": "2376439014a9b47df0fd61a840e984290552c233f70e500cba1a947b60a2ad3d"
+  },
+  {
+    "name": "slot_900",
+    "preimage": "{\"canonical_json_version\":\"spine.canonical-json.v1\",\"contract_version\":\"spine.notification-schedule.contract.v2\",\"derivation_version\":\"spine.notification-schedule-slot-key.v2\",\"eligible_at_utc\":\"2030-06-15T18:30:00Z\",\"interval_seconds\":\"900\",\"normalization_version\":\"spine.notification-schedule.normalization.v2\",\"schedule_kind\":\"repeat_while_open\",\"start_at_utc\":\"2030-06-15T18:00:00Z\"}",
+    "sha256": "49c3c372187e49828630502940ece7baf56fae348f68da2cfd7af2e21375414f",
+    "result": "notification_schedule_slot_49c3c372187e49828630502940ece7baf56fae348f68da2cfd7af2e21375414f"
+  },
+  {
+    "name": "opportunity_900",
+    "preimage": "{\"canonical_json_version\":\"spine.canonical-json.v1\",\"contract_version\":\"spine.notification-schedule.contract.v2\",\"derivation_version\":\"spine.notification-opportunity-id.v2\",\"eligible_at_utc\":\"2030-06-15T18:30:00Z\",\"item_id\":\"task_books\",\"normalization_version\":\"spine.notification-schedule.normalization.v2\",\"normalized_notification_schedule_hash\":\"2376439014a9b47df0fd61a840e984290552c233f70e500cba1a947b60a2ad3d\",\"notification_intent_id\":\"intent_books\",\"notification_schedule_slot_key\":\"notification_schedule_slot_49c3c372187e49828630502940ece7baf56fae348f68da2cfd7af2e21375414f\",\"target\":{\"anchor_role\":\"task_lifecycle\",\"application_scope\":\"item\"}}",
+    "sha256": "fe83a554d1adc47560670fdb716a0053f15dacdb1a23c48b1abf2915b91e583e",
+    "result": "notification_opportunity_fe83a554d1adc47560670fdb716a0053f15dacdb1a23c48b1abf2915b91e583e"
+  },
+  {
+    "name": "original",
+    "preimage": "{\"canonical_json_version\":\"spine.canonical-json.v1\",\"contract_version\":\"spine.notification-schedule.contract.v2\",\"delivery_target_id\":\"route_1\",\"derivation_version\":\"spine.notification-work-instance-id.v2\",\"normalization_version\":\"spine.notification-schedule.normalization.v2\",\"notification_opportunity_id\":\"notification_opportunity_a8bd41b8fa115e8b8615a16403b238c19fd8e27bd6f13f7329239f4029ff47ec\",\"work_origin_policy_id\":\"policy_1\"}",
+    "sha256": "c98768c6c2d48d5146962fec3de58eec7d8a1e6a20a111de653c0c7b9632d412",
+    "result": "work_instance_c98768c6c2d48d5146962fec3de58eec7d8a1e6a20a111de653c0c7b9632d412"
+  },
+  {
+    "name": "edited",
+    "preimage": "{\"canonical_json_version\":\"spine.canonical-json.v1\",\"contract_version\":\"spine.notification-schedule.contract.v2\",\"delivery_target_id\":\"route_1\",\"derivation_version\":\"spine.notification-work-instance-id.v2\",\"normalization_version\":\"spine.notification-schedule.normalization.v2\",\"notification_opportunity_id\":\"notification_opportunity_fe83a554d1adc47560670fdb716a0053f15dacdb1a23c48b1abf2915b91e583e\",\"work_origin_policy_id\":\"policy_2\"}",
+    "sha256": "3c598db918b01a2339f7985341d81a46f5fce45feb3fa22432a752b64caac420",
+    "result": "work_instance_3c598db918b01a2339f7985341d81a46f5fce45feb3fa22432a752b64caac420"
+  },
+  {
+    "name": "restored",
+    "preimage": "{\"canonical_json_version\":\"spine.canonical-json.v1\",\"contract_version\":\"spine.notification-schedule.contract.v2\",\"delivery_target_id\":\"route_1\",\"derivation_version\":\"spine.notification-work-instance-id.v2\",\"normalization_version\":\"spine.notification-schedule.normalization.v2\",\"notification_opportunity_id\":\"notification_opportunity_a8bd41b8fa115e8b8615a16403b238c19fd8e27bd6f13f7329239f4029ff47ec\",\"work_origin_policy_id\":\"policy_3\"}",
+    "sha256": "1b5f34a7da51bb54896f4dae15e3112585ee2a35ad3c3bbf7fc8c54b9e361cca",
+    "result": "work_instance_1b5f34a7da51bb54896f4dae15e3112585ee2a35ad3c3bbf7fc8c54b9e361cca"
+  },
+  {
+    "name": "copy_forward",
+    "preimage": "{\"canonical_json_version\":\"spine.canonical-json.v1\",\"contract_version\":\"spine.notification-schedule.contract.v2\",\"delivery_target_id\":\"route_1\",\"derivation_version\":\"spine.notification-work-instance-id.v2\",\"normalization_version\":\"spine.notification-schedule.normalization.v2\",\"notification_opportunity_id\":\"notification_opportunity_a8bd41b8fa115e8b8615a16403b238c19fd8e27bd6f13f7329239f4029ff47ec\",\"work_origin_policy_id\":\"policy_3\"}",
+    "sha256": "1b5f34a7da51bb54896f4dae15e3112585ee2a35ad3c3bbf7fc8c54b9e361cca",
+    "result": "work_instance_1b5f34a7da51bb54896f4dae15e3112585ee2a35ad3c3bbf7fc8c54b9e361cca"
+  },
+  {
+    "name": "rerouted",
+    "preimage": "{\"canonical_json_version\":\"spine.canonical-json.v1\",\"contract_version\":\"spine.notification-schedule.contract.v2\",\"delivery_target_id\":\"route_2\",\"derivation_version\":\"spine.notification-work-instance-id.v2\",\"normalization_version\":\"spine.notification-schedule.normalization.v2\",\"notification_opportunity_id\":\"notification_opportunity_a8bd41b8fa115e8b8615a16403b238c19fd8e27bd6f13f7329239f4029ff47ec\",\"work_origin_policy_id\":\"policy_4\"}",
+    "sha256": "c9d48e1c91615ebccbac9bf0af024941594bf5919602f8912ab2ad0d82a9a13e",
+    "result": "work_instance_c9d48e1c91615ebccbac9bf0af024941594bf5919602f8912ab2ad0d82a9a13e"
+  },
+  {
+    "name": "route_restored",
+    "preimage": "{\"canonical_json_version\":\"spine.canonical-json.v1\",\"contract_version\":\"spine.notification-schedule.contract.v2\",\"delivery_target_id\":\"route_1\",\"derivation_version\":\"spine.notification-work-instance-id.v2\",\"normalization_version\":\"spine.notification-schedule.normalization.v2\",\"notification_opportunity_id\":\"notification_opportunity_a8bd41b8fa115e8b8615a16403b238c19fd8e27bd6f13f7329239f4029ff47ec\",\"work_origin_policy_id\":\"policy_5\"}",
+    "sha256": "f1b8d49de8db05811639249e8ba95550c535fb4b9df1b25c099159cb78c90d18",
+    "result": "work_instance_f1b8d49de8db05811639249e8ba95550c535fb4b9df1b25c099159cb78c90d18"
+  }
+]

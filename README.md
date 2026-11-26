@@ -215,7 +215,7 @@ at the event.” Recurring-item reminders bind to canonical occurrence provenanc
 than duplicating recurrence logic inside the notification layer.
 
 Repeating until a task is completed, with no required time cutoff, is a separate
-[draft policy](specs/task-completion-reminders.md); current repeat windows still
+[ratified, not-yet-implemented policy](specs/task-completion-reminders.md); current repeat windows still
 require a timed stop.
 
 Spine keeps five lifecycle statements separate:

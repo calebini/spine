@@ -1,0 +1,17 @@
+{
+  "base_request": "direct_create.json",
+  "base_task": {"type": "task", "shell": "active", "status": "open", "recurring": false, "generated": false, "other_active_streams": 0},
+  "cases": [
+    {"name": "open undated task", "task": {}, "schedule": {}, "admit": true},
+    {"name": "exclusive future cutoff", "task": {}, "schedule": {"cutoff_at_utc": "2030-06-15T18:20:01Z"}, "admit": true},
+    {"name": "cutoff equals start", "task": {}, "schedule": {"cutoff_at_utc": "2030-06-15T18:20:00Z"}, "admit": false},
+    {"name": "cutoff before start", "task": {}, "schedule": {"cutoff_at_utc": "2030-06-15T18:19:59Z"}, "admit": false},
+    {"name": "existing other intent even if cutoff expired", "task": {"other_active_streams": 1}, "schedule": {}, "admit": false},
+    {"name": "event", "task": {"type": "event"}, "schedule": {}, "admit": false},
+    {"name": "recurring task", "task": {"recurring": true}, "schedule": {}, "admit": false},
+    {"name": "governed generated task", "task": {"generated": true}, "schedule": {}, "admit": false},
+    {"name": "completed task", "task": {"status": "done"}, "schedule": {}, "admit": false},
+    {"name": "cancelled task", "task": {"status": "cancelled"}, "schedule": {}, "admit": false},
+    {"name": "archived task", "task": {"shell": "archived"}, "schedule": {}, "admit": false}
+  ]
+}

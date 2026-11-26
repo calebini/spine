@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "command": "reminder.disable",
+  "response_contract": "spine.notification-schedule-authoring-response.v3",
+  "item_id": "task_books",
+  "target_version": "1",
+  "current_version": "2",
+  "notification_policy_id": "policy_2",
+  "notification_intent_id": "intent_books",
+  "notification_schedule_id": "schedule_2",
+  "normalized_notification_schedule_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "command_receipt_id": "receipt_disable",
+  "audit_id": "audit_disable",
+  "notification": {"authoring_contract":"spine.notification-schedule-authoring.v3","target":{"anchor_role":"task_lifecycle","application_scope":"item"},"schedule":{"kind":"repeat_while_open","start_at_utc":"2030-06-15T18:20:00Z","interval_seconds":"900","cutoff_at_utc":"2030-06-15T20:00:00Z"},"late_handling":{"kind":"skip"}},
+  "disabled": true,
+  "effect": "reminder_disabled"
+}
