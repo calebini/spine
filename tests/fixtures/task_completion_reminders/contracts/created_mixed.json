@@ -24,7 +24,21 @@
   "policies": [
     {
       "policy_key": "while_open",
-      "notification": {"authoring_contract":"spine.notification-schedule-authoring.v3","target":{"anchor_role":"task_lifecycle","application_scope":"item"},"schedule":{"kind":"repeat_while_open","start_at_utc":"2030-06-15T18:20:00Z","interval_seconds":"600"},"late_handling":{"kind":"skip"}},
+      "notification": {
+        "authoring_contract": "spine.notification-schedule-authoring.v3",
+        "target": {
+          "anchor_role": "task_lifecycle",
+          "application_scope": "item"
+        },
+        "schedule": {
+          "kind": "repeat_while_open",
+          "start_at_utc": "2030-06-15T18:20:00Z",
+          "interval_seconds": "600"
+        },
+        "late_handling": {
+          "kind": "skip"
+        }
+      },
       "notification_intent_id": "intent_books",
       "notification_policy_id": "policy_1",
       "notification_schedule_id": "schedule_1",
@@ -93,7 +107,8 @@
       "effective_floor_utc": "2030-06-15T18:40:30Z",
       "selected_notification_opportunity_ids": [
         "opp_finite"
-      ]
+      ],
+      "protected_slots": []
     }
   },
   "people": [

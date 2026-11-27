@@ -1,0 +1,41 @@
+{
+  "command": "schedule.update",
+  "request": {
+    "item_id": "task_books",
+    "target_version": "1",
+    "command_id": "fixture-cadence-update",
+    "actor_subject_id": "operator",
+    "contract_version": "spine.schedule-update.v5",
+    "updated_at_utc": "2030-06-15T18:40:00Z",
+    "materialization": {
+      "mode": "bounded",
+      "evaluated_at_utc": "2030-06-15T18:39:00Z",
+      "range": {
+        "kind": "local_range",
+        "range_start_local": "2030-06-15T18:40:00",
+        "range_end_local": "2030-06-15T18:42:00"
+      },
+      "limit": "1"
+    },
+    "patch": {
+      "notification_plan": {
+        "action": "clear",
+        "custom_additions": [
+          {
+            "policy_key": "while_open",
+            "schedule": {
+              "kind": "repeat_while_open",
+              "start_at_utc": "2030-06-15T18:20:00Z",
+              "interval_seconds": "1200"
+            },
+            "late_handling": {
+              "kind": "skip"
+            },
+            "notification_intent_id": "intent_books",
+            "notification_policy_id": "policy_1"
+          }
+        ]
+      }
+    }
+  }
+}

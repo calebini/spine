@@ -3,6 +3,7 @@
 import hashlib
 import json
 import unittest
+from copy import deepcopy
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -42,6 +43,9 @@ class TaskCompletionContracts(unittest.TestCase):
             registry=self.registry,
             format_checker=FORMATS,
         )
+
+    def fixture(self, name):
+        return load(self.fixtures / (name + ".json"))
 
     def test_manifest_and_wire(self):
         for path in self.schemas.glob("*.schema.json"):
@@ -98,7 +102,14 @@ class TaskCompletionContracts(unittest.TestCase):
             self.assertEqual(raw, json.dumps(json.loads(raw), sort_keys=True, separators=(",", ":")))
             digest = hashlib.sha256(raw.encode()).hexdigest()
             self.assertEqual(digest, row["sha256"])
-            self.assertTrue(row["result"] == digest or row["result"].endswith("_" + digest))
+            family = row["name"].split("_")[0]
+            prefix, tag = {
+                "schedule": ("", "normalized-notification-schedule-hash"),
+                "slot": ("notification_schedule_slot_", "notification-schedule-slot-key"),
+                "opportunity": ("notification_opportunity_", "notification-opportunity-id"),
+            }.get(family, ("work_instance_", "notification-work-instance-id"))
+            self.assertEqual(row["result"], prefix + digest)
+            self.assertEqual(json.loads(raw)["derivation_version"], f"spine.{tag}.v2")
             ids[row["name"]] = row["result"]
         for row in records:
             fields = json.loads(row["preimage"])
@@ -109,11 +120,31 @@ class TaskCompletionContracts(unittest.TestCase):
                 self.assertEqual(fields["notification_schedule_slot_key"], ids["slot_" + step])
             elif "work_origin_policy_id" in fields:
                 self.assertEqual(fields["notification_opportunity_id"], ids["opportunity_900" if name == "edited" else "opportunity_600"])
+        facts = {r["name"]: json.loads(r["preimage"]) for r in records}
+        for step in ("600", "900"):
+            schedule, slot, opp = (facts[f"{kind}_{step}"] for kind in ("schedule", "slot", "opportunity"))
+            self.assertEqual(schedule["schedule"]["interval_seconds"], step)
+            self.assertEqual(slot["interval_seconds"], step)
+            self.assertEqual(slot["start_at_utc"], schedule["schedule"]["start_at_utc"])
+            self.assertEqual(slot["start_at_utc"], "2030-06-15T18:00:00Z")
+            self.assertEqual(slot["eligible_at_utc"], opp["eligible_at_utc"])
+            self.assertEqual(
+                (opp["item_id"], opp["notification_intent_id"], opp["eligible_at_utc"]),
+                ("task_books", "intent_books", "2030-06-15T18:30:00Z"),
+            )
+        expected_paths = {"cadence": ("original", "edited", "restored"), "route": ("original", "rerouted", "route_restored")}
+        self.assertCountEqual(expected_paths, [p["transition"] for p in self.vectors["lineage"]])
         self.assertEqual(ids["restored"], ids["copy_forward"])
         for path in self.vectors["lineage"]:
             a, b, restored = path["materializations"]
             self.assertEqual(len({a, b, restored}), 3)
-            self.assertTrue({a, b, restored} <= set(ids.values()))
+            names = expected_paths[path["transition"]]
+            self.assertEqual([a, b, restored], [ids[n] for n in names])
+            first, middle, last = [facts[n] for n in names]
+            self.assertEqual(len({f["work_origin_policy_id"] for f in (first, middle, last)}), 3)
+            self.assertEqual(first | {"work_origin_policy_id": last["work_origin_policy_id"]}, last)
+            self.assertEqual(first["delivery_target_id"] == middle["delivery_target_id"], path["transition"] == "cadence")
+            self.assertEqual(first["notification_opportunity_id"] == middle["notification_opportunity_id"], path["transition"] == "route")
             self.assertEqual(path["expected_cancelled"], [a, b])
             self.assertEqual(path["expected_runnable"], [restored])
             self.assertEqual((path["replay_new_rows"], path["if_prior_attempt_new_rows"]), (0, 0))
@@ -151,17 +182,47 @@ class TaskCompletionContracts(unittest.TestCase):
 
     def test_limit_one_and_cancel_only(self):
         for row in self.vectors["mixed_limit"]:
-            selected = [row["finite"]]
-            if row["lifecycle"] >= max(row["sample"], row["evaluated"]):
-                selected.append(row["lifecycle"])
+            start, end = row["range"]
+            # Both examples use finite skip. Finite admission uses the supplied
+            # evaluation; only lifecycle admission also applies the trusted sample.
+            selected = [
+                slot
+                for slot, floor in ((row["finite"], row["evaluated"]), (row["lifecycle"], max(row["evaluated"], row["sample"])))
+                if max(start, floor) <= slot < end
+            ]
             self.assertEqual(sorted(selected), row["selected"])
             self.assertEqual(len(selected) <= int(row["limit"]), row["commit"])
-        receipt = load(self.fixtures / "created_mixed.json")
-        self.assertEqual([r["policy_key"] for r in receipt["materialization"]["opportunity_work"]], ["due"])
-        self.assertEqual(
-            receipt["receipt"]["creation_clock"]["selected_notification_opportunity_ids"],
-            [r["notification_opportunity_id"] for r in receipt["materialization"]["opportunity_work"]],
-        )
+        for i, case in ((0, "mixed"), (2, "finite_before_sample")):
+            row = self.vectors["mixed_limit"][i]
+            request = self.fixture("create_" + case)["request"]
+            result = self.fixture("created_" + case)
+            day = self.vectors["day"] + "T"
+            self.assertEqual(request["command_id"], result["command_id"])
+            self.assertEqual(request["scheduled_time"]["local_time"], row["finite"])
+            self.assertEqual(request["materialization"]["evaluated_at_utc"], day + row["evaluated"] + "Z")
+            self.assertEqual(
+                [request["materialization"]["range"][k] for k in ("range_start_local", "range_end_local")], [day + x for x in row["range"]]
+            )
+            self.assertEqual(
+                result["receipt"]["creation_clock"],
+                {
+                    "supplied_at_utc": day + row["evaluated"] + "Z",
+                    "trusted_at_utc": day + row["sample"] + "Z",
+                    "effective_floor_utc": day + max(row["evaluated"], row["sample"], row["range"][0]) + "Z",
+                    "selected_notification_opportunity_ids": ["opp_finite"],
+                    "protected_slots": [],
+                },
+            )
+            self.assertEqual(
+                [
+                    (r["policy_key"], r["notification_opportunity_id"], r["eligible_at_utc"])
+                    for r in result["materialization"]["opportunity_work"]
+                ],
+                [("due", "opp_finite", day + row["finite"] + "Z")],
+            )
+        control = self.vectors["mixed_limit"][2]
+        self.assertLess(control["evaluated"], control["finite"])
+        self.assertLess(control["finite"], control["sample"])
         cleanup = load(self.fixtures / "cancelled_only.json")
         self.assertEqual(cleanup["effect"], self.vectors["cleanup"]["effect"])
         self.assertFalse(self.validator("responses.schema.json").is_valid({**cleanup, "cancelled_work_instance_ids": []}))
@@ -188,22 +249,172 @@ class TaskCompletionContracts(unittest.TestCase):
 
     def test_covered_prefix_and_stop_evidence(self):
         row = self.vectors["covered_prefix"]
-        begin, end = [datetime.fromisoformat(self.vectors["day"] + "T" + t) for t in row["range"]]
-        slots = []
-        while begin < end:
-            slots.append(begin.time().isoformat())
-            begin += timedelta(seconds=int(self.vectors["interval_seconds"]))
-        pages = [slots[i : i + row["page_size"]] for i in range(0, len(slots), row["page_size"])]
-        self.assertFalse(set(pages[0]).difference(row["covered"]))
-        uncovered = [s for page in pages for s in page if s not in row["covered"]]
-        self.assertEqual(uncovered, row["expected_new"])
-        self.assertEqual(len(set(slots).difference(row["covered"] + uncovered)), row["covered_rescan_writes"])
+        self.assertEqual(row["pages_per_cycle"], 1)
+        covered = set(row["initially_covered"])
+        resume = None
+
+        def dt(time):
+            return datetime.fromisoformat(self.vectors["day"] + "T" + time)
+
+        for cycle in row["cycles"]:
+            self.assertEqual(resume, cycle["resume_after"])
+            begin, end = cycle["range"]
+            instant = dt(self.vectors["start"])
+            candidates = []
+            while instant < dt(end):
+                t = instant.time().isoformat()
+                if begin <= t and (resume is None or t > resume):
+                    candidates.append(t)
+                instant += timedelta(seconds=int(self.vectors["interval_seconds"]))
+            page = candidates[: row["page_size"]]
+            created = [t for t in page if t not in covered]
+            self.assertEqual(page, cycle["page"])
+            self.assertEqual(created, cycle["created"])
+            self.assertEqual(bool(created), cycle["writes"])
+            covered.update(created)
+            resume = page[-1] if len(candidates) > len(page) else None
         for command, stop in self.vectors["stops"].items():
             self.assertEqual(
                 stop["unstarted_cleanup"], "owning_transaction" if command in {"schedule.update", "schedule.cancel"} else "scheduler"
             )
             self.assertFalse(stop["new_stale_attempt_after_commit"])
             self.assertTrue(stop["prior_attempt_preserved"])
+
+    def test_readback_constraints_and_predecessor_compatibility(self):
+        show = self.fixture("readback_completed_limited")
+        v = self.validator("responses.schema.json")
+        for prefix in ("notification_policies", "work_instances", "side_effect_attempts"):
+            for key in (prefix, prefix + "_count", prefix + "_limit", prefix + "_truncated"):
+                with self.subTest(key=key):
+                    self.assertFalse(v.is_valid({k: x for k, x in show.items() if k != key}))
+        row = show["work_instances"][0]
+        self.assertEqual(row["reason_code"], "parent_lifecycle_terminal")
+        for reason in (None, "notification_occurrence_stale", "notification_temporal_binding_stale", "unknown"):
+            changed = deepcopy(show)
+            if reason is None:
+                del changed["work_instances"][0]["reason_code"]
+            else:
+                changed["work_instances"][0]["reason_code"] = reason
+            self.assertFalse(v.is_valid(changed))
+        self.assertEqual(self.fixture("readback_missed_slot")["work_instances"][0]["reason_code"], "notification_slot_missed")
+        op = self.fixture("expanded")
+        for state in ("completed", "cancelled", "archived"):
+            sample = deepcopy(op)
+            result = sample["opportunities"][0]
+            result["lifecycle"] = state
+            self.assertFalse(v.is_valid(sample))
+            result.update(actionable=False, reason_code="notification_policy_disabled")
+            v.validate(sample)  # prior failed predicate is not overwritten by terminal state
+        err = self.fixture("frozen_read_failure")
+        for command in ("schedule.show", "item.show"):
+            for field in (None, "item_id", "contract_version"):
+                candidate = deepcopy(err)
+                candidate["command"] = command
+                if field is None:
+                    del candidate["error"]["field"]
+                else:
+                    candidate["error"]["field"] = field
+                self.assertEqual(v.is_valid(candidate), field == "contract_version")
+        bad = self.fixture("invalid_lifecycle_definition")
+        finite = self.fixture("updated_due_bounded")
+        for key in ("presentation", "presentation_hash"):
+            finite["policies"][1][key] = bad["policies"][0][key]
+        v.validate(finite)
+        self.assertFalse(v.is_valid(bad))
+
+    def test_protected_selection_and_replay(self):
+        case = self.vectors["protected_selection"]
+        direct, update, replay = [load(self.fixtures / case[k]) for k in ("direct_result", "composite_result", "replay_result")]
+        request = self.fixture("update_protected")["request"]
+        old = case["predecessor"]
+        self.assertGreater(int(old["attempt_count"]), 0)
+        self.assertEqual(old["attempt_started_at_utc"], old["nominal_at_utc"])
+        self.assertEqual(old["nominal_at_utc"], case["slot"])
+        self.assertEqual(case["slot"], direct["creation_clock"]["effective_floor_utc"])
+        self.assertEqual(case["serialization_order"], ["predecessor_attempt_admitted", "cadence_edit_and_materialization"])
+        self.assertEqual(case["item_id"], update["item_id"])
+        self.assertEqual(case["continuing_intent_id"], update["policies"][0]["notification_intent_id"])
+        self.assertNotEqual(old["policy_id"], update["policies"][0]["notification_policy_id"])
+        self.assertEqual(request["command_id"], update["command_id"])
+        self.assertEqual(
+            request["patch"]["notification_plan"]["custom_additions"][0]["schedule"], update["policies"][0]["notification"]["schedule"]
+        )
+        selection = direct["selected_notification_opportunity_ids"]
+        witness = direct["creation_clock"]["protected_slots"]
+        self.assertEqual(selection, [case["selected_opportunity_id"]])
+        self.assertEqual(direct["creation_clock"]["selected_notification_opportunity_ids"], selection)
+        self.assertEqual(witness, [{"notification_opportunity_id": selection[0], "predecessor_work_instance_id": old["work_instance_id"]}])
+        self.assertFalse(direct["changed"])
+        self.assertNotIn("audit_id", direct)
+        self.assertEqual(update["receipt"]["creation_clock"], direct["creation_clock"])
+        self.assertEqual(update["work_reconciliation"]["protected_stale_work_instance_ids"], [witness[0]["predecessor_work_instance_id"]])
+        self.assertEqual(update["materialization"]["opportunity_count"], "1")
+        self.assertEqual(update["materialization"]["work_instance_count"], "0")
+        self.assertEqual(update["materialization"]["opportunity_work"], [])
+        self.assertEqual(update["phases"]["delivery"], "not_attempted")
+        self.assertEqual(replay, update | {"effect": "schedule_update_replay"})
+        self.assertEqual(replay["receipt"]["effect"], "schedule_updated")
+        v = self.validator("responses.schema.json")
+        for effect in ("notification_work_zero_selected", "notification_work_all_retained"):
+            self.assertFalse(v.is_valid(direct | {"effect": effect}))
+        self.assertFalse(v.is_valid(direct | {"audit_id": "invented"}))
+        for result in (direct, update):
+            changed = deepcopy(result)
+            clock = changed.get("receipt", changed)["creation_clock"]
+            clock["protected_slots"] = []
+            self.assertFalse(v.is_valid(changed))
+        changed = deepcopy(update)
+        changed["materialization"]["state"] = "materialized"
+        self.assertFalse(v.is_valid(changed))
+        changed["materialization"]["state"] = "completed_zero_selected"
+        self.assertFalse(v.is_valid(changed))
+
+        # Protection need not be the only outcome in the command.
+        cancelled = direct | {
+            "changed": True,
+            "audit_id": "audit_cleanup",
+            "effect": "notification_work_cancelled_only",
+            "cancelled_work_instance_ids": ["expired_other"],
+        }
+        v.validate(cancelled)
+        mixed = deepcopy(direct)
+        mixed["selected_notification_opportunity_ids"].append("op_other")
+        mixed["creation_clock"]["selected_notification_opportunity_ids"].append("op_other")
+        mixed["retained_work_instance_ids"] = ["work_other"]
+        mixed["limit"] = "2"
+        v.validate(mixed)
+        self.assertFalse(v.is_valid(mixed | {"effect": "notification_work_all_retained"}))
+
+    def test_standalone_exclusion_is_not_an_invalid_recurrence_example(self):
+        bad = self.fixture("invalid_recurring_lifecycle")
+        timed = bad["request"]["scheduled_time"]
+        self.validator("../schedule-create-request.schema.json#/$defs/scheduledTime").validate(timed)
+        self.assertFalse(self.validator("requests.schema.json").is_valid(bad))
+        del timed["recurrence"]
+        self.assertEqual(bad, self.fixture("create_mixed"))
+
+    def test_due_move_preserves_phase_in_bounded_update(self):
+        before = self.fixture("created_mixed")
+        request = self.fixture("update_due_bounded")["request"]
+        result = self.fixture("updated_due_bounded")
+        self.assertEqual(request["command_id"], result["command_id"])
+        self.assertEqual(request["target_version"], before["current_version"])
+        self.assertEqual(before["scheduled_time"]["local_time"], "18:41:00")
+        self.assertEqual(request["patch"]["scheduled_time"]["local_time"], result["scheduled_time"]["local_time"])
+        self.assertEqual(result["scheduled_time"]["utc_instant"], "2030-06-15T19:10:00Z")
+        self.assertEqual(result["changed_dimensions"], ["scheduled_time"])
+        old, new = before["policies"][0], result["policies"][0]
+        self.assertEqual((old["notification"], old["notification_intent_id"]), (new["notification"], new["notification_intent_id"]))
+        clock = result["receipt"]["creation_clock"]
+        facts = result["materialization"]
+        self.assertEqual(clock["supplied_at_utc"], request["materialization"]["evaluated_at_utc"])
+        self.assertEqual(clock["trusted_at_utc"], "2030-06-15T18:48:01Z")
+        self.assertEqual(clock["effective_floor_utc"], max(clock["supplied_at_utc"], clock["trusted_at_utc"], facts["range_start_utc"]))
+        slot = facts["opportunity_work"][0]
+        self.assertEqual(clock["selected_notification_opportunity_ids"], [slot["notification_opportunity_id"]])
+        self.assertEqual(slot["eligible_at_utc"], "2030-06-15T18:50:00Z")
+        self.assertEqual(slot["notification_policy_id"], new["notification_policy_id"])
+        self.assertEqual(result["work_reconciliation"]["cancelled_work_instance_ids"], before["materialization"]["work_instance_ids"])
 
     def test_every_reference_resolves_offline(self):
         def refs(node):

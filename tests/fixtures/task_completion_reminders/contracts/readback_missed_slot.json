@@ -1,0 +1,98 @@
+{
+  "ok": true,
+  "command": "schedule.show",
+  "response_contract": "spine.schedule-show.v3",
+  "item": {
+    "item_id": "task_books",
+    "item_type": "task",
+    "current_version": "1",
+    "status": "active",
+    "created_at_utc": "2030-06-15T18:00:00Z",
+    "updated_at_utc": "2030-06-15T18:00:00Z",
+    "current_common": {
+      "title": "Unpack the books"
+    },
+    "task_detail": {
+      "task_status": "open"
+    }
+  },
+  "scheduled_times": [],
+  "delivery_targets": [
+    {
+      "delivery_target_id": "route_fixture",
+      "current_snapshot": {
+        "channel": "test",
+        "target_ref": "fixture-sink"
+      }
+    }
+  ],
+  "included": [
+    "policies",
+    "work",
+    "attempts"
+  ],
+  "lifecycle": {
+    "authored": {
+      "state": "committed",
+      "item_version": "1",
+      "policy_count": "1"
+    },
+    "opportunities": {
+      "state": "not_requested",
+      "count": "0"
+    },
+    "work": {
+      "state": "materialized",
+      "count": "1",
+      "status_counts": {
+        "eligible": "0",
+        "in_progress": "0",
+        "succeeded": "0",
+        "failed": "0",
+        "cancelled": "1"
+      }
+    },
+    "delivery": {
+      "attempt_state": "not_attempted",
+      "outcome_state": "none",
+      "attempt_count": "0",
+      "status_counts": {
+        "started": "0",
+        "succeeded": "0",
+        "failed": "0",
+        "rejected": "0"
+      }
+    }
+  },
+  "notification_policies": [],
+  "work_instances": [
+    {
+      "work_instance_id": "work_books_1830",
+      "item_id": "task_books",
+      "item_version": "1",
+      "work_kind": "notification_reminder",
+      "eligible_at_utc": "2030-06-15T18:30:00Z",
+      "status": "cancelled",
+      "attempt_count": "0",
+      "created_at_utc": "2030-06-15T18:19:00Z",
+      "updated_at_utc": "2030-06-15T18:31:00Z",
+      "target_anchor_role": "task_lifecycle",
+      "application_scope": "item",
+      "notification_intent_id": "intent_books",
+      "notification_policy_id": "policy_1",
+      "notification_opportunity_id": "op_1830",
+      "delivery_target_id": "route_fixture",
+      "reason_code": "notification_slot_missed"
+    }
+  ],
+  "side_effect_attempts": [],
+  "notification_policies_count": "1",
+  "notification_policies_limit": "0",
+  "notification_policies_truncated": true,
+  "work_instances_count": "1",
+  "work_instances_limit": "10",
+  "work_instances_truncated": false,
+  "side_effect_attempts_count": "0",
+  "side_effect_attempts_limit": "10",
+  "side_effect_attempts_truncated": false
+}

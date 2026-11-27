@@ -1,0 +1,8 @@
+{
+  "ok": false,
+  "command": "schedule.show",
+  "error": {
+    "code": "unsupported_contract_version",
+    "message": "Use spine.schedule-show.v3 for this version"
+  }
+}

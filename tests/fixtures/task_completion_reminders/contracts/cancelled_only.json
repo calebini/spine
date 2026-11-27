@@ -22,7 +22,8 @@
     "supplied_at_utc": "2030-06-15T18:39:00Z",
     "trusted_at_utc": "2030-06-15T18:40:30Z",
     "effective_floor_utc": "2030-06-15T18:40:30Z",
-    "selected_notification_opportunity_ids": []
+    "selected_notification_opportunity_ids": [],
+    "protected_slots": []
   },
   "changed": true,
   "effect": "notification_work_cancelled_only"

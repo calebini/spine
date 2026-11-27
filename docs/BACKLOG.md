@@ -374,10 +374,19 @@ already-queued slots after recovery. Existing finite-window behavior is unchange
 **Machine package:** [Contract companion](../specs/task-completion-reminder-contracts.md),
 [schema and fixture manifest](../contracts/task-completion-reminder-fixture-manifest.json),
 [offline checks](../tests/test_task_completion_reminder_contracts.py).
-**Next:** Bounded review of this source-only machine package; the previous audits
-covered the design, not these artifacts. Before implementation, settle the storage
-and worker integration plan, including durable lineage and serialized admission.
-No runtime change, migration, release or deployment is selected.
+**Machine review (2026-11-27):** [Bounded consistency report](../whetstone_runs/task-completion-reminders-machine-contract-audit-001/change_audit/change_audit_report.md)
+at `52c6f5a`: `needs_revision`, boundary not preserved; 0 blockers, 8 majors,
+4 minors. The candidate cannot represent a selected slot protected by a prior
+attempt with no new work. Other findings concern create eligibility, readback,
+presentation, replay and fixture coverage. The logical design remains ratified.
+**Follow-up:** Patched consistency-01–12 locally in the candidate package.
+Protected selections now count without claiming replacement work; eligibility,
+readback, presentation and replay are aligned. Added discriminating clock,
+restoration, due-move and bounded paging examples. Offline candidate and adjacent
+contract suites: 40 tests and 65 subtests passed; Ruff and diff checks passed.
+**Next:** Focused consistency recheck of these corrections, not yet run.
+Storage/worker integration planning remains downstream. No runtime change,
+migration, release or deployment is selected.
 
 ### SPINE-075 — Specify recurring-source per-occurrence related tasks
 

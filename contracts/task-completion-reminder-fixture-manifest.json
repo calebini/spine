@@ -167,6 +167,76 @@
       "file": "created_mixed.json",
       "schema": "responses.schema.json",
       "valid": true
+    },
+    {
+      "file": "invalid_recurring_lifecycle.json",
+      "schema": "requests.schema.json",
+      "valid": false
+    },
+    {
+      "file": "invalid_included_without_policy_evidence.json",
+      "schema": "responses.schema.json",
+      "valid": false
+    },
+    {
+      "file": "readback_missed_slot.json",
+      "schema": "responses.schema.json",
+      "valid": true
+    },
+    {
+      "file": "invalid_terminal_actionable.json",
+      "schema": "responses.schema.json",
+      "valid": false
+    },
+    {
+      "file": "invalid_frozen_error_field.json",
+      "schema": "responses.schema.json",
+      "valid": false
+    },
+    {
+      "file": "create_finite_before_sample.json",
+      "schema": "requests.schema.json",
+      "valid": true
+    },
+    {
+      "file": "created_finite_before_sample.json",
+      "schema": "responses.schema.json",
+      "valid": true
+    },
+    {
+      "file": "materialized_protected.json",
+      "schema": "responses.schema.json",
+      "valid": true
+    },
+    {
+      "file": "update_due_bounded.json",
+      "schema": "requests.schema.json",
+      "valid": true
+    },
+    {
+      "file": "updated_due_bounded.json",
+      "schema": "responses.schema.json",
+      "valid": true
+    },
+    {
+      "file": "update_protected.json",
+      "schema": "requests.schema.json",
+      "valid": true
+    },
+    {
+      "file": "updated_protected.json",
+      "schema": "responses.schema.json",
+      "valid": true
+    },
+    {
+      "file": "replayed_protected.json",
+      "schema": "responses.schema.json",
+      "valid": true
+    },
+    {
+      "file": "invalid_lifecycle_definition.json",
+      "schema": "responses.schema.json",
+      "valid": false
     }
   ],
   "domain_vectors": "domain_vectors.json",

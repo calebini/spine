@@ -251,7 +251,8 @@
         "supplied_at_utc",
         "trusted_at_utc",
         "effective_floor_utc",
-        "selected_notification_opportunity_ids"
+        "selected_notification_opportunity_ids",
+        "protected_slots"
       ],
       "properties": {
         "supplied_at_utc": {
@@ -269,9 +270,44 @@
             "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
           },
           "uniqueItems": true
+        },
+        "protected_slots": {
+          "type": "array",
+          "maxItems": 1000,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "required": [
+              "notification_opportunity_id",
+              "predecessor_work_instance_id"
+            ],
+            "properties": {
+              "notification_opportunity_id": {
+                "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+              },
+              "predecessor_work_instance_id": {
+                "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+              }
+            },
+            "additionalProperties": false
+          }
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "protected_slots": {
+            "minItems": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selected_notification_opportunity_ids": {
+            "minItems": 1
+          }
+        }
+      }
     }
   }
 }

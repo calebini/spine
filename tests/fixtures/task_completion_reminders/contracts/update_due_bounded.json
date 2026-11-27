@@ -1,0 +1,32 @@
+{
+  "command": "schedule.update",
+  "request": {
+    "item_id": "task_books",
+    "target_version": "1",
+    "command_id": "fixture-due-replace",
+    "actor_subject_id": "operator",
+    "contract_version": "spine.schedule-update.v5",
+    "updated_at_utc": "2030-06-15T18:48:00Z",
+    "materialization": {
+      "mode": "bounded",
+      "evaluated_at_utc": "2030-06-15T18:48:00Z",
+      "range": {
+        "kind": "local_range",
+        "range_start_local": "2030-06-15T18:49:00",
+        "range_end_local": "2030-06-15T18:51:00"
+      },
+      "limit": "1"
+    },
+    "patch": {
+      "scheduled_time": {
+        "time_basis": "local_instant",
+        "local_date": "2030-06-15",
+        "local_time": "19:10:00",
+        "timezone": "Etc/UTC",
+        "timezone_database_version": {
+          "kind": "system_current"
+        }
+      }
+    }
+  }
+}

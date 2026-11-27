@@ -1,0 +1,133 @@
+{
+  "ok": true,
+  "command": "schedule.create",
+  "response_contract": "spine.schedule-create-response.v5",
+  "effect": "schedule_created",
+  "command_id": "fixture-finite-before-trusted",
+  "command_receipt_id": "receipt_books",
+  "audit_id": "audit_books",
+  "created_at_utc": "2030-06-15T18:00:00Z",
+  "item_id": "task_books",
+  "item_type": "task",
+  "current_version": "1",
+  "title": "Unpack the books",
+  "delivery": {
+    "delivery_target_id": "route_fixture",
+    "resolution_source": "explicit",
+    "recipient_kind": "subject",
+    "recipient_subject_id": "subject_lynn",
+    "channel": "test",
+    "adapter_name": "test",
+    "target_ref": "fixture-sink",
+    "delivery_state": "not_attempted_by_command"
+  },
+  "policies": [
+    {
+      "policy_key": "while_open",
+      "notification": {
+        "authoring_contract": "spine.notification-schedule-authoring.v3",
+        "target": {
+          "anchor_role": "task_lifecycle",
+          "application_scope": "item"
+        },
+        "schedule": {
+          "kind": "repeat_while_open",
+          "start_at_utc": "2030-06-15T18:20:00Z",
+          "interval_seconds": "600"
+        },
+        "late_handling": {
+          "kind": "skip"
+        }
+      },
+      "notification_intent_id": "intent_books",
+      "notification_policy_id": "policy_1",
+      "notification_schedule_id": "schedule_1",
+      "normalized_notification_schedule_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "status": "active",
+      "presentation": {
+        "kind": "ordinary"
+      },
+      "presentation_hash": "6d5522cfdf85172ff7f5409081477e09a4ed3ac6c1e5cbb5a4a070d143a1e3f9"
+    },
+    {
+      "policy_key": "due",
+      "notification_intent_id": "intent_finite",
+      "notification_policy_id": "policy_finite",
+      "notification_schedule_id": "schedule_finite",
+      "normalized_notification_schedule_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "status": "active",
+      "presentation": {
+        "kind": "ordinary"
+      },
+      "presentation_hash": "6d5522cfdf85172ff7f5409081477e09a4ed3ac6c1e5cbb5a4a070d143a1e3f9"
+    }
+  ],
+  "materialization": {
+    "mode": "bounded",
+    "state": "materialized",
+    "evaluated_at_utc": "2030-06-15T18:39:00Z",
+    "range_start_utc": "2030-06-15T18:40:00Z",
+    "range_end_utc": "2030-06-15T18:42:00Z",
+    "limit": "1",
+    "opportunity_count": "1",
+    "work_instance_count": "1",
+    "opportunity_work": [
+      {
+        "policy_key": "due",
+        "notification_intent_id": "intent_finite",
+        "notification_policy_id": "policy_finite",
+        "notification_opportunity_id": "opp_finite",
+        "eligible_at_utc": "2030-06-15T18:40:10Z",
+        "work_instance_id": "work_finite"
+      }
+    ],
+    "work_instance_ids": [
+      "work_finite"
+    ]
+  },
+  "phases": {
+    "item": "created",
+    "policies": "authored",
+    "provenance": "not_applicable",
+    "opportunities": "expanded",
+    "work": "materialized",
+    "delivery": "not_attempted"
+  },
+  "archetype": null,
+  "notification_profile": null,
+  "receipt": {
+    "receipt_contract": "spine.schedule-create-receipt.v5",
+    "command_receipt_id": "receipt_books",
+    "effect": "schedule_created",
+    "semantic_facts_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "created_at_utc": "2030-06-15T18:00:00Z",
+    "creation_clock": {
+      "supplied_at_utc": "2030-06-15T18:39:00Z",
+      "trusted_at_utc": "2030-06-15T18:40:30Z",
+      "effective_floor_utc": "2030-06-15T18:40:30Z",
+      "selected_notification_opportunity_ids": [
+        "opp_finite"
+      ],
+      "protected_slots": []
+    }
+  },
+  "people": [
+    {
+      "subject_id": "subject_lynn",
+      "role": "assignee",
+      "status": "active",
+      "item_subject_role_id": "role_lynn"
+    }
+  ],
+  "scheduled_time": {
+    "anchor_id": "anchor_schedule_create_event_countdown_001",
+    "time_basis": "local_instant",
+    "local_date": "2030-06-15",
+    "local_time": "18:40:10",
+    "timezone": "Etc/UTC",
+    "timezone_database_version": "2035a",
+    "resolution_kind": "unambiguous",
+    "utc_instant": "2030-06-15T18:40:10Z",
+    "offset_seconds": "0"
+  }
+}

@@ -447,7 +447,12 @@
           ]
         },
         "scheduled_time": {
-          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-request-v4.schema.json#/properties/scheduled_time"
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-request-v4.schema.json#/properties/scheduled_time",
+          "not": {
+            "required": [
+              "recurrence"
+            ]
+          }
         },
         "delivery": {
           "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-request-v4.schema.json#/properties/delivery"

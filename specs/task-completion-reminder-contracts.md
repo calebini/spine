@@ -1,7 +1,8 @@
 # Task-completion reminders: machine-contract candidate
 
 Status: source-only candidate, 2026-11-27. The [logical design](task-completion-reminders.md)
-is ratified; this package has not been independently reviewed or activated.
+is ratified; this candidate has been amended after its first consistency review,
+but not rechecked or activated.
 The [manifest](../contracts/task-completion-reminder-fixture-manifest.json) maps
 each command to its exact draft 2020-12 request and success-response schema.
 The request fixture envelope selects the command; only its `request` object
@@ -34,12 +35,18 @@ In addition to structural checks, compare UTC instants as instants, require
 cutoff strictly after start, and validate active standalone/open task, route,
 current version and intent ancestry against authoritative state. Count active
 lifecycle intents on the **resulting** task, not just the request array.
+Timed create rejects recurrence even when specified inside `scheduled_time`.
+Lifecycle reminders use ordinary presentation only. Resolve each update
+presentation selection against its exact policy ID; reject a definition for
+a lifecycle policy atomically. Finite siblings retain their presentation rules.
 An expired but active intent still counts. Authoring two policies and choosing
 one later is not a successful partial outcome. A time-free task may be created
 with its policy but no bounded materialization. No artificial due instant appears
 in the result. Honor existing command-specific replay, conflict and validation
-precedence. A compatible replay returns the saved response; a failed fresh
-mutation persists no task, work, audit or receipt.
+precedence. Composite replay returns the original selection, clock, classifications,
+and receipt, without evaluating again. Only the outer effect becomes
+`schedule_create_replay` or `schedule_update_replay`; never store that
+discriminator as the receipt effect. A failed fresh mutation persists nothing.
 
 The materializing clock fact reports the supplied instant, trusted sample
 taken under write serialization, effective floor, and selected opportunity IDs
@@ -52,6 +59,38 @@ and an idle automatic cycle are not interchangeable; the latter writes nothing.
 Dry runs describe the hypothetical result without storing a receipt or reserving
 work. A later commit samples independently.
 
+**Protected selections.** After applying the creation floor and checking the
+opportunity limit, classify each selected opportunity exactly once: mapped to
+created/retained work, or blocked by a protected obsolete predecessor at the
+same logical slot. The latter still counts toward the opportunity limit, not
+the work count. Never report its predecessor as retained or as newly delivered.
+The required clock array `protected_slots` records such selections in selection
+order, once per opportunity, as `{notification_opportunity_id, predecessor_work_instance_id}`.
+The predecessor identifies existing in-progress work or work with attempt
+evidence; if several qualify, report the lexicographically first qualifying
+work ID as the witness. It does not authorize retry or assert a successful send.
+The clock's selected IDs include both classes. Persist both lists with the owning
+receipt for replay. Dry-run evidence is hypothetical.
+
+- **Direct materialization:** the outer selected IDs equal the clock's list.
+  With no created or cancelled rows and any protection, the effect is
+  `notification_work_selection_protected`, changed=false (no audit); unaffected
+  retained rows may coexist. Creation and reconciliation keep their existing
+  effects when work changes. With only cancellations and no created/retained
+  rows, use `notification_work_cancelled_only` even when every selected slot
+  is protected. Zero-selected and all-retained cannot hide protected slots.
+  A fully covered or protected automatic scan is not a reason to write an idle receipt.
+- **Composite:** `materialization.opportunity_work` contains only real current
+  work mappings; those IDs and the protected opportunity IDs partition the
+  receipt's selection. Counts describe the full selection and actual mapped
+  work respectively. Bounded update with every selected slot protected reports
+  `completed_all_protected`, positive opportunity count, zero work count, empty
+  work arrays and opportunities expanded; its work phase reports reconciliation
+  or none, never materialization. If some slots do map to work, use the usual
+  materialized state and report the protected remainder in the clock. Update
+  reconciliation reports obsolete protected work under its existing classification.
+  A fresh task create has no predecessor and its protected list is empty.
+
 Opportunity paging retains the [notification cursor bindings](notifications.md#6-late-handling-density-and-bounded-evaluation),
 including item/version, selected policy IDs and hashes, explicit evaluation,
 range, filter and last ordering tuple. Bind the successor selector and each
@@ -60,6 +99,12 @@ A stale cursor fails, rather than silently restarting or returning a partial pag
 Frozen item/schedule reads must check representability **before** include filters
 and detail limits; when incompatible return only the version error, directing
 the caller to the successor read. An ordinary finite-only version remains readable.
+Requested policy, work and attempt sections each require their array, total,
+limit and truncation flag even when the limit is zero. Cancelled lifecycle work
+shows its persisted applicable notification cancellation reason, not an inferred
+reason from the task's current state. Occurrence/due-binding reasons do not apply.
+Terminal lifecycle opportunities cannot be actionable; preserve the owning
+notification contract's first-failed-predicate reason ordering.
 
 ## Identity and replay
 

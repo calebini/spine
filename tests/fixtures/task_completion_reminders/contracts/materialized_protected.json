@@ -1,0 +1,36 @@
+{
+  "ok": true,
+  "command": "notification_work.materialize",
+  "response_contract": "spine.notification-work-materialize.v2",
+  "item_type": "task",
+  "item_id": "task_books",
+  "target_version": "1",
+  "current_version": "1",
+  "command_receipt_id": "receipt_protected",
+  "materialized_at_utc": "2030-06-15T18:39:00Z",
+  "range_start_utc": "2030-06-15T18:40:00Z",
+  "range_end_utc": "2030-06-15T18:42:00Z",
+  "limit": "1",
+  "selected_notification_opportunity_ids": [
+    "opp_current"
+  ],
+  "created_work_instance_ids": [],
+  "retained_work_instance_ids": [],
+  "cancelled_work_instance_ids": [],
+  "creation_clock": {
+    "supplied_at_utc": "2030-06-15T18:39:00Z",
+    "trusted_at_utc": "2030-06-15T18:40:00Z",
+    "effective_floor_utc": "2030-06-15T18:40:00Z",
+    "selected_notification_opportunity_ids": [
+      "opp_current"
+    ],
+    "protected_slots": [
+      {
+        "notification_opportunity_id": "opp_current",
+        "predecessor_work_instance_id": "work_original_attempted"
+      }
+    ]
+  },
+  "changed": false,
+  "effect": "notification_work_selection_protected"
+}

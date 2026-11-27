@@ -81,7 +81,8 @@
       "notification_intent_id": "intent_books",
       "notification_policy_id": "policy_1",
       "notification_opportunity_id": "op_1830",
-      "delivery_target_id": "route_fixture"
+      "delivery_target_id": "route_fixture",
+      "reason_code": "parent_lifecycle_terminal"
     }
   ],
   "side_effect_attempts": [],

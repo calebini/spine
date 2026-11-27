@@ -1,0 +1,35 @@
+{
+  "ok": true,
+  "command": "notification.opportunities",
+  "response_contract": "spine.notification-opportunities.v2",
+  "item_id": "task_books",
+  "item_type": "task",
+  "current_version": "1",
+  "evaluated_at_utc": "2030-06-15T18:39:00Z",
+  "range_start_utc": "2030-06-15T18:40:00Z",
+  "range_end_utc": "2030-06-15T18:42:00Z",
+  "limit": "1",
+  "opportunities": [
+    {
+      "notification_opportunity_id": "op_fixture",
+      "notification_schedule_slot_key": "slot_fixture",
+      "notification_intent_id": "intent_books",
+      "notification_policy_id": "policy_1",
+      "item_id": "task_books",
+      "source_item_version": "1",
+      "normalized_notification_schedule_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "anchor_role": "task_lifecycle",
+      "application_scope": "item",
+      "eligible_at_utc": "2030-06-15T18:40:00Z",
+      "recipient_kind": "subject",
+      "recipient_subject_id": "subject_lynn",
+      "channel": "test",
+      "delivery_target_id": "route_fixture",
+      "lifecycle": "completed",
+      "actionable": true
+    }
+  ],
+  "has_more": false,
+  "next_cursor": null,
+  "diagnostics": []
+}
