@@ -295,6 +295,14 @@
     "item_id": "task_books",
     "continuing_intent_id": "intent_books",
     "predecessor": {
+      "item_id": "task_books",
+      "source_item_version": "1",
+      "notification_intent_id": "intent_books",
+      "schedule": {
+        "kind": "repeat_while_open",
+        "start_at_utc": "2030-06-15T18:20:00Z",
+        "interval_seconds": "600"
+      },
       "work_instance_id": "work_original_attempted",
       "policy_id": "policy_1",
       "nominal_at_utc": "2030-06-15T18:40:00Z",

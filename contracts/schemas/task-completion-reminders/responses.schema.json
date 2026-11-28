@@ -350,6 +350,22 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "effect": {
+                "const": "schedule_create_replay"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "dry_run"
+              ]
+            }
+          }
         }
       ]
     },
@@ -637,6 +653,13 @@
                 "required": [
                   "creation_clock"
                 ]
+              },
+              "phases": {
+                "properties": {
+                  "opportunities": {
+                    "const": "expanded"
+                  }
+                }
               }
             }
           },
@@ -679,9 +702,6 @@
               },
               "phases": {
                 "properties": {
-                  "opportunities": {
-                    "const": "expanded"
-                  },
                   "work": {
                     "enum": [
                       "reconciled",
@@ -718,6 +738,22 @@
                   }
                 }
               }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "effect": {
+                "const": "schedule_update_replay"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "dry_run"
+              ]
             }
           }
         }
@@ -992,7 +1028,42 @@
               "notification_policies_count",
               "notification_policies_limit",
               "notification_policies_truncated"
-            ]
+            ],
+            "if": {
+              "properties": {
+                "notification_policies_limit": {
+                  "const": "0"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "notification_policies": {
+                  "maxItems": 0
+                }
+              },
+              "if": {
+                "properties": {
+                  "notification_policies_count": {
+                    "const": "0"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "notification_policies_truncated": {
+                    "const": false
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "notification_policies_truncated": {
+                    "const": true
+                  }
+                }
+              }
+            }
           }
         },
         {
@@ -1011,7 +1082,42 @@
               "work_instances_count",
               "work_instances_limit",
               "work_instances_truncated"
-            ]
+            ],
+            "if": {
+              "properties": {
+                "work_instances_limit": {
+                  "const": "0"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "work_instances": {
+                  "maxItems": 0
+                }
+              },
+              "if": {
+                "properties": {
+                  "work_instances_count": {
+                    "const": "0"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "work_instances_truncated": {
+                    "const": false
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "work_instances_truncated": {
+                    "const": true
+                  }
+                }
+              }
+            }
           }
         },
         {
@@ -1030,7 +1136,42 @@
               "side_effect_attempts_count",
               "side_effect_attempts_limit",
               "side_effect_attempts_truncated"
-            ]
+            ],
+            "if": {
+              "properties": {
+                "side_effect_attempts_limit": {
+                  "const": "0"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "side_effect_attempts": {
+                  "maxItems": 0
+                }
+              },
+              "if": {
+                "properties": {
+                  "side_effect_attempts_count": {
+                    "const": "0"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "side_effect_attempts_truncated": {
+                    "const": false
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "side_effect_attempts_truncated": {
+                    "const": true
+                  }
+                }
+              }
+            }
           }
         }
       ]
@@ -1199,7 +1340,34 @@
                       },
                       "required": [
                         "reason_code"
-                      ]
+                      ],
+                      "if": {
+                        "properties": {
+                          "lifecycle": {
+                            "const": "archived"
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "reason_code": {
+                            "enum": [
+                              "notification_policy_disabled",
+                              "item_inactive"
+                            ]
+                          }
+                        }
+                      },
+                      "else": {
+                        "properties": {
+                          "reason_code": {
+                            "enum": [
+                              "notification_policy_disabled",
+                              "task_not_open"
+                            ]
+                          }
+                        }
+                      }
                     }
                   }
                 ]

@@ -6,6 +6,7 @@ import unittest
 from copy import deepcopy
 from datetime import datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
@@ -47,6 +48,167 @@ class TaskCompletionContracts(unittest.TestCase):
     def fixture(self, name):
         return load(self.fixtures / (name + ".json"))
 
+    def assert_selection(self, result):
+        """Response-only invariants: opaque IDs cannot be joined by JSON Schema."""
+        clock = result.get("receipt", result)["creation_clock"]
+        selected = clock["selected_notification_opportunity_ids"]
+        protected = [p["notification_opportunity_id"] for p in clock["protected_slots"]]
+        witnesses = [p["predecessor_work_instance_id"] for p in clock["protected_slots"]]
+        self.assertEqual(len(selected), len(set(selected)))
+        protected_ids = set(protected)
+        self.assertEqual(protected, [x for x in selected if x in protected_ids])
+        self.assertEqual(len(witnesses), len(set(witnesses)))
+        facts = result.get("materialization", result)
+        self.assertLessEqual(len(selected), int(facts["limit"]))
+        classes = result.get("work_reconciliation", result)
+        current = classes.get("created_work_instance_ids", []) + classes.get("retained_work_instance_ids", [])
+        classified = current + classes.get("cancelled_work_instance_ids", []) + classes.get("protected_stale_work_instance_ids", [])
+        self.assertEqual(len(classified), len(set(classified)))
+        self.assertTrue(set(witnesses).isdisjoint(current + classes.get("cancelled_work_instance_ids", [])))
+        if "materialization" not in result:
+            self.assertEqual(result["selected_notification_opportunity_ids"], selected)
+            self.assertEqual(len(selected), len(protected) + len(current))
+            return
+        rows = facts["opportunity_work"]
+        mapped = [r["notification_opportunity_id"] for r in rows]
+        work = [r["work_instance_id"] for r in rows]
+        self.assertCountEqual(mapped, [x for x in selected if x not in protected_ids])
+        self.assertEqual(len(work), len(set(work)))
+        self.assertCountEqual(work, facts["work_instance_ids"])
+        self.assertTrue(set(witnesses).isdisjoint(work))
+        self.assertEqual(int(facts["opportunity_count"]), len(selected))
+        self.assertEqual(int(facts["work_instance_count"]), len(work))
+        if "work_reconciliation" in result:
+            self.assertLessEqual(set(witnesses), set(classes["protected_stale_work_instance_ids"]))
+            self.assertLessEqual(set(work), set(current))
+
+    def assert_range(self, request, result):
+        """Normalize these local-range fixtures independently of the response."""
+        facts, spec = result["materialization"], request["materialization"]
+        # Reminder-only edit retains the predecessor's scheduled timezone.
+        timing = (
+            request.get("scheduled_time")
+            or request.get("patch", {}).get("scheduled_time")
+            or self.fixture("created_mixed")["scheduled_time"]
+        )
+        zone = ZoneInfo(timing["timezone"])
+        self.assertEqual(spec["range"]["kind"], "local_range")
+        for edge in ("start", "end"):
+            local = datetime.fromisoformat(spec["range"][f"range_{edge}_local"]).replace(tzinfo=zone)
+            self.assertEqual(local, datetime.fromisoformat(facts[f"range_{edge}_utc"]))
+        self.assertEqual(spec["limit"], facts["limit"])
+        clock = result["receipt"]["creation_clock"]
+        self.assertEqual(spec["evaluated_at_utc"], facts["evaluated_at_utc"])
+        self.assertEqual(spec["evaluated_at_utc"], clock["supplied_at_utc"])
+        self.assertEqual(clock["effective_floor_utc"], max(clock["supplied_at_utc"], clock["trusted_at_utc"], facts["range_start_utc"]))
+        return datetime.fromisoformat(clock["effective_floor_utc"]), datetime.fromisoformat(facts["range_end_utc"])
+
+    def assert_nominal(self, schedule, slot):
+        start = datetime.fromisoformat(schedule["start_at_utc"])
+        self.assertEqual(schedule["kind"], "repeat_while_open")
+        self.assertGreaterEqual(slot, start)
+        self.assertEqual((slot - start) % timedelta(seconds=int(schedule["interval_seconds"])), timedelta(0))
+        if "cutoff_at_utc" in schedule:
+            self.assertLess(slot, datetime.fromisoformat(schedule["cutoff_at_utc"]))
+
+    def assert_shared_slot(self, case, request, result):
+        floor, end = self.assert_range(request, result)
+        old = case["predecessor"]
+        self.assertEqual(request["command_id"], result["command_id"])
+        edit = request["patch"]["notification_plan"]["custom_additions"][0]
+        new = result["policies"][0]
+        self.assertEqual(request["item_id"], old["item_id"])
+        self.assertEqual(request["item_id"], result["item_id"])
+        self.assertEqual(request["target_version"], old["source_item_version"])
+        self.assertEqual(request["target_version"], result["target_version"])
+        self.assertEqual(edit["notification_policy_id"], old["policy_id"])
+        self.assertNotEqual(old["policy_id"], new["notification_policy_id"])
+        self.assertEqual(edit["notification_intent_id"], old["notification_intent_id"])
+        self.assertEqual(edit["notification_intent_id"], new["notification_intent_id"])
+        self.assertEqual(edit["schedule"], new["notification"]["schedule"])
+        self.assertEqual(old["nominal_at_utc"], case["slot"])
+        slot = datetime.fromisoformat(case["slot"])
+        self.assertEqual(floor, slot)  # deliberate boundary case
+        self.assertLess(slot, end)
+        for schedule in (old["schedule"], edit["schedule"]):
+            self.assert_nominal(schedule, slot)
+        self.assertIn(
+            {"notification_opportunity_id": case["selected_opportunity_id"], "predecessor_work_instance_id": old["work_instance_id"]},
+            result["receipt"]["creation_clock"]["protected_slots"],
+        )
+        for mapping in result["materialization"]["opportunity_work"]:
+            self.assertEqual(mapping["notification_policy_id"], new["notification_policy_id"])
+            instant = datetime.fromisoformat(mapping["eligible_at_utc"])
+            self.assertLessEqual(floor, instant)
+            self.assertLess(instant, end)
+            self.assertNotEqual(instant, slot)
+            self.assert_nominal(edit["schedule"], instant)
+
+    def test_mixed_protection_partitions_and_edit_phase(self):
+        self.assertEqual(
+            self.fixture("materialized_mixed_protected")["creation_clock"],
+            self.fixture("updated_mixed_protected")["receipt"]["creation_clock"],
+        )
+        for name in (
+            "materialized_protected",
+            "materialized_mixed_protected",
+            "updated_protected",
+            "updated_mixed_protected",
+            "replayed_protected",
+        ):
+            with self.subTest(name=name):
+                result = self.fixture(name)
+                self.assert_selection(result)
+                if "receipt" in result:
+                    request = self.fixture("update_mixed_protected" if "mixed" in name else "update_protected")["request"]
+                    case = deepcopy(self.vectors["protected_selection"])
+                    self.assert_shared_slot(case, request, result)
+                    for field in ("notification_intent_id", "notification_policy_id"):
+                        bad = deepcopy(request)
+                        bad["patch"]["notification_plan"]["custom_additions"][0][field] = "unrelated"
+                        with self.assertRaises(AssertionError):
+                            self.assert_shared_slot(case, bad, result)
+                    shifted = "2030-06-15T18:20:01Z"
+                    request["patch"]["notification_plan"]["custom_additions"][0]["schedule"]["start_at_utc"] = shifted
+                    result["policies"][0]["notification"]["schedule"]["start_at_utc"] = shifted
+                    with self.assertRaises(AssertionError):
+                        self.assert_shared_slot(case, request, result)
+        case = deepcopy(self.vectors["protected_selection"])
+        case["predecessor"]["schedule"]["start_at_utc"] = "2030-06-15T18:20:01Z"
+        with self.assertRaises(AssertionError):
+            self.assert_shared_slot(case, self.fixture("update_protected")["request"], self.fixture("updated_protected"))
+
+    def test_contradictory_protected_receipts(self):
+        direct = self.fixture("materialized_mixed_protected")
+        update = self.fixture("updated_mixed_protected")
+        old = direct["creation_clock"]["protected_slots"][0]["predecessor_work_instance_id"]
+        for name, base, edit in (
+            ("protected reported current", direct, lambda r: r.update(created_work_instance_ids=[old])),
+            ("protected reported retained", self.fixture("materialized_protected"), lambda r: r.update(retained_work_instance_ids=[old])),
+            (
+                "two witnesses",
+                direct,
+                lambda r: r["creation_clock"]["protected_slots"].append(
+                    {"notification_opportunity_id": "opp_current", "predecessor_work_instance_id": "work_other"}
+                ),
+            ),
+            ("outer selection", direct, lambda r: r["selected_notification_opportunity_ids"].reverse()),
+            ("wrong count", update, lambda r: r["materialization"].update(opportunity_count="3")),
+            ("wrong work count", update, lambda r: r["materialization"].update(work_instance_count="2")),
+            (
+                "mapped protected",
+                update,
+                lambda r: r["materialization"]["opportunity_work"][0].update(notification_opportunity_id="opp_current"),
+            ),
+            ("phantom work", update, lambda r: r["materialization"].update(work_instance_ids=["other"])),
+            ("unclassified protected", update, lambda r: r["work_reconciliation"].update(protected_stale_work_instance_ids=[])),
+        ):
+            with self.subTest(name=name):
+                bad = deepcopy(base)
+                edit(bad)
+                with self.assertRaises(AssertionError):
+                    self.assert_selection(bad)
+
     def test_manifest_and_wire(self):
         for path in self.schemas.glob("*.schema.json"):
             Draft202012Validator.check_schema(load(path))
@@ -62,6 +224,8 @@ class TaskCompletionContracts(unittest.TestCase):
                     self.assertFalse(validator.is_valid(body))
                     continue
                 validator.validate(body)
+                if "creation_clock" in body.get("receipt", body):
+                    self.assert_selection(body)
                 if body.get("ok") is False:
                     self.validator(self.manifest["failure"]).validate(body)
                     continue
@@ -196,9 +360,9 @@ class TaskCompletionContracts(unittest.TestCase):
             row = self.vectors["mixed_limit"][i]
             request = self.fixture("create_" + case)["request"]
             result = self.fixture("created_" + case)
+            self.assert_mixed_timing(row, request, result)
             day = self.vectors["day"] + "T"
             self.assertEqual(request["command_id"], result["command_id"])
-            self.assertEqual(request["scheduled_time"]["local_time"], row["finite"])
             self.assertEqual(request["materialization"]["evaluated_at_utc"], day + row["evaluated"] + "Z")
             self.assertEqual(
                 [request["materialization"]["range"][k] for k in ("range_start_local", "range_end_local")], [day + x for x in row["range"]]
@@ -226,6 +390,64 @@ class TaskCompletionContracts(unittest.TestCase):
         cleanup = load(self.fixtures / "cancelled_only.json")
         self.assertEqual(cleanup["effect"], self.vectors["cleanup"]["effect"])
         self.assertFalse(self.validator("responses.schema.json").is_valid({**cleanup, "cancelled_work_instance_ids": []}))
+
+    def assert_mixed_timing(self, row, request, result):
+        floor, end = self.assert_range(request, result)
+        facts = result["materialization"]
+        day = self.vectors["day"] + "T"
+
+        def at(value):
+            return datetime.fromisoformat(day + value + "Z")
+
+        start = datetime.fromisoformat(facts["range_start_utc"])
+        self.assertEqual((start, end), tuple(at(v) for v in row["range"]))
+        self.assertEqual(facts["limit"], row["limit"])
+        self.assertEqual(datetime.fromisoformat(facts["evaluated_at_utc"]), at(row["evaluated"]))
+        self.assertEqual(datetime.fromisoformat(result["receipt"]["creation_clock"]["trusted_at_utc"]), at(row["sample"]))
+        policies = {p["policy_key"]: p for p in request["notification_plan"]["custom_additions"]}
+        due = request["scheduled_time"]
+        due_instant = datetime.fromisoformat(due["local_date"] + "T" + due["local_time"]).replace(tzinfo=ZoneInfo(due["timezone"]))
+        self.assertEqual(policies["due"]["schedule"]["kind"], "once")
+        offset = policies["due"]["schedule"]["at"]
+        self.assertEqual((offset["kind"], offset["offset_basis"]), ("target_offset", "elapsed"))
+        finite = due_instant.astimezone(ZoneInfo("UTC")) + timedelta(seconds=int(offset["offset_seconds"]))
+        self.assertEqual(finite, at(row["finite"]))
+        repeat = policies["while_open"]["schedule"]
+        phase = datetime.fromisoformat(repeat["start_at_utc"])
+        step = timedelta(seconds=int(repeat["interval_seconds"]))
+        nominal = phase + max(0, -((phase - start) // step)) * step
+        self.assertEqual(nominal, at(row["lifecycle"]))
+        self.assert_nominal(repeat, nominal)
+        self.assertGreaterEqual(nominal + step, end)  # exactly one lifecycle candidate in these ranges
+        self.assertEqual([policies[k]["late_handling"] for k in ("due", "while_open")], [{"kind": "skip"}] * 2)
+        selected = sorted(
+            (slot, key)
+            for slot, key, threshold in ((finite, "due", max(start, at(row["evaluated"]))), (nominal, "while_open", floor))
+            if threshold <= slot < end
+        )
+        self.assertEqual([slot for slot, _ in selected], [at(v) for v in row["selected"]])
+        self.assertEqual(selected, [(datetime.fromisoformat(w["eligible_at_utc"]), w["policy_key"]) for w in facts["opportunity_work"]])
+
+    def test_mixed_timing_rejects_drift(self):
+        row = self.vectors["mixed_limit"][2]
+        for label in ("offset", "phase", "request-limit", "response-limit", "both-limits", "request-start", "response-end"):
+            request = self.fixture("create_finite_before_sample")["request"]
+            result = self.fixture("created_finite_before_sample")
+            policies = request["notification_plan"]["custom_additions"]
+            if label == "offset":
+                policies[1]["schedule"]["at"]["offset_seconds"] = "10"
+            if label == "phase":
+                policies[0]["schedule"]["start_at_utc"] = "2030-06-15T18:20:01Z"
+            if label in ("request-limit", "both-limits"):
+                request["materialization"]["limit"] = "2"
+            if label in ("response-limit", "both-limits"):
+                result["materialization"]["limit"] = "2"
+            if label == "request-start":
+                request["materialization"]["range"]["range_start_local"] = "2030-06-15T18:39:59"
+            if label == "response-end":
+                result["materialization"]["range_end_utc"] = "2030-06-15T18:41:59Z"
+            with self.subTest(label=label), self.assertRaises(AssertionError):
+                self.assert_mixed_timing(row, request, result)
 
     def test_state_dependent_authoring_cases(self):
         vectors = load(self.fixtures / self.manifest["domain_vectors"])
@@ -385,6 +607,66 @@ class TaskCompletionContracts(unittest.TestCase):
         v.validate(mixed)
         self.assertFalse(v.is_valid(mixed | {"effect": "notification_work_all_retained"}))
 
+    def test_bounded_expansion_and_dry_run_not_replay(self):
+        v = self.validator("responses.schema.json")
+        for name in ("updated_due_bounded", "updated_mixed_protected", "updated_protected"):
+            result = self.fixture(name)
+            result["phases"]["opportunities"] = "not_requested"
+            self.assertFalse(v.is_valid(result), name)
+        dry = self.fixture("dry_run_create_mixed")
+        self.assertEqual(dry, self.fixture("created_mixed") | {"dry_run": True})
+        v.validate(dry)
+        for result in (self.fixture("replayed_protected"), self.fixture("created_mixed") | {"effect": "schedule_create_replay"}):
+            v.validate(result)
+            self.assertFalse(v.is_valid(result | {"dry_run": True}))
+
+    def test_zero_limit_readback(self):
+        v = self.validator("responses.schema.json")
+        show = self.fixture("readback_completed_limited")
+        details = {
+            "notification_policies": self.fixture("readback")["notification_policies"][0],
+            "work_instances": show["work_instances"][0],
+            "side_effect_attempts": {
+                "attempt_id": "attempt_1",
+                "work_instance_id": "work_1",
+                "item_id": "task_books",
+                "adapter_name": "test",
+                "idempotency_key": "key",
+                "attempt_status": "started",
+                "request_payload_hash": "a" * 64,
+                "request_hash": "b" * 64,
+                "attempted_at_utc": "2030-06-15T18:40:00Z",
+            },
+        }
+        for prefix, detail in details.items():
+            for count in ("0", "1"):
+                truncated = count != "0"
+                sample = show | {prefix: [], prefix + "_limit": "0", prefix + "_count": count, prefix + "_truncated": truncated}
+                with self.subTest(prefix=prefix, count=count):
+                    v.validate(sample)
+                    self.assertFalse(v.is_valid(sample | {prefix + "_truncated": not truncated}))
+                    self.assertFalse(v.is_valid(sample | {prefix: [detail]}))
+                    v.validate(sample | {prefix: [detail], prefix + "_limit": "1", prefix + "_count": "1", prefix + "_truncated": False})
+
+    def test_terminal_first_predicate(self):
+        v = self.validator("responses.schema.json")
+        op = self.fixture("expanded")
+        reasons = (
+            "notification_policy_disabled",
+            "item_inactive",
+            "task_not_open",
+            "event_not_scheduled",
+            "occurrence_non_actionable",
+            "delivery_target_unavailable",
+            "notification_schedule_conflict",
+        )
+        for state in ("archived", "completed", "cancelled"):
+            for reason in reasons:
+                row = op["opportunities"][0] | {"lifecycle": state, "reason_code": reason, "actionable": False}
+                allowed = ("notification_policy_disabled", "item_inactive" if state == "archived" else "task_not_open")
+                with self.subTest(state=state, reason=reason):
+                    self.assertEqual(v.is_valid(op | {"opportunities": [row]}), reason in allowed)
+
     def test_standalone_exclusion_is_not_an_invalid_recurrence_example(self):
         bad = self.fixture("invalid_recurring_lifecycle")
         timed = bad["request"]["scheduled_time"]
@@ -415,6 +697,20 @@ class TaskCompletionContracts(unittest.TestCase):
         self.assertEqual(slot["eligible_at_utc"], "2030-06-15T18:50:00Z")
         self.assertEqual(slot["notification_policy_id"], new["notification_policy_id"])
         self.assertEqual(result["work_reconciliation"]["cancelled_work_instance_ids"], before["materialization"]["work_instance_ids"])
+        self.assert_due_move_range(request, result)
+        result["materialization"]["range_end_utc"] = slot["eligible_at_utc"]
+        with self.assertRaises(AssertionError):  # inconsistent endpoints
+            self.assert_due_move_range(request, result)
+        request["materialization"]["range"]["range_end_local"] = slot["eligible_at_utc"][:-1]
+        with self.assertRaises(AssertionError):  # matching endpoints, but selected instant is now excluded
+            self.assert_due_move_range(request, result)
+
+    def assert_due_move_range(self, request, result):
+        floor, end = self.assert_range(request, result)
+        slot = datetime.fromisoformat(result["materialization"]["opportunity_work"][0]["eligible_at_utc"])
+        self.assertLessEqual(floor, slot)
+        self.assertLess(slot, end)
+        self.assert_nominal(result["policies"][0]["notification"]["schedule"], slot)
 
     def test_every_reference_resolves_offline(self):
         def refs(node):

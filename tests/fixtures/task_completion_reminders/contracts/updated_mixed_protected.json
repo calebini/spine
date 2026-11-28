@@ -1,0 +1,135 @@
+{
+  "ok": true,
+  "command": "schedule.update",
+  "response_contract": "spine.schedule-update-response.v5",
+  "effect": "schedule_updated_and_reconciled",
+  "command_id": "fixture-cadence-mixed",
+  "command_receipt_id": "receipt_cadence_mixed",
+  "audit_id": "audit_cadence_mixed",
+  "item_id": "task_books",
+  "item_type": "task",
+  "target_version": "1",
+  "current_version": "2",
+  "truth_changed": true,
+  "work_changed": true,
+  "changed_dimensions": [
+    "reminders"
+  ],
+  "scheduled_time": {
+    "anchor_id": "anchor_schedule_create_event_countdown_001",
+    "time_basis": "local_instant",
+    "local_date": "2030-06-15",
+    "local_time": "18:41:00",
+    "timezone": "Etc/UTC",
+    "timezone_database_version": "2035a",
+    "resolution_kind": "unambiguous",
+    "utc_instant": "2030-06-15T18:41:00Z",
+    "offset_seconds": "0"
+  },
+  "policies": [
+    {
+      "policy_key": "while_open",
+      "notification": {
+        "authoring_contract": "spine.notification-schedule-authoring.v3",
+        "target": {
+          "anchor_role": "task_lifecycle",
+          "application_scope": "item"
+        },
+        "schedule": {
+          "kind": "repeat_while_open",
+          "start_at_utc": "2030-06-15T18:20:00Z",
+          "interval_seconds": "1200"
+        },
+        "late_handling": {
+          "kind": "skip"
+        }
+      },
+      "notification_intent_id": "intent_books",
+      "notification_policy_id": "policy_updated_0",
+      "notification_schedule_id": "schedule_updated_0",
+      "normalized_notification_schedule_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "status": "active",
+      "presentation": {
+        "kind": "ordinary"
+      },
+      "presentation_hash": "6d5522cfdf85172ff7f5409081477e09a4ed3ac6c1e5cbb5a4a070d143a1e3f9",
+      "effect": "updated"
+    }
+  ],
+  "disabled_notification_intent_ids": [],
+  "work_reconciliation": {
+    "state": "reconciled_and_materialized",
+    "cancelled_work_instance_ids": [],
+    "retained_work_instance_ids": [],
+    "protected_stale_work_instance_ids": [
+      "work_original_attempted"
+    ],
+    "created_work_instance_ids": [
+      "work_books_1900"
+    ]
+  },
+  "materialization": {
+    "mode": "bounded",
+    "state": "materialized",
+    "evaluated_at_utc": "2030-06-15T18:39:00Z",
+    "range_start_utc": "2030-06-15T18:40:00Z",
+    "range_end_utc": "2030-06-15T19:01:00Z",
+    "limit": "2",
+    "opportunity_count": "2",
+    "work_instance_count": "1",
+    "opportunity_work": [
+      {
+        "policy_key": "while_open",
+        "notification_intent_id": "intent_books",
+        "notification_policy_id": "policy_updated_0",
+        "notification_opportunity_id": "opp_books_1900",
+        "eligible_at_utc": "2030-06-15T19:00:00Z",
+        "work_instance_id": "work_books_1900"
+      }
+    ],
+    "work_instance_ids": [
+      "work_books_1900"
+    ]
+  },
+  "phases": {
+    "truth": "updated",
+    "provenance": "not_applicable",
+    "opportunities": "expanded",
+    "work": "reconciled_and_materialized",
+    "delivery": "not_attempted"
+  },
+  "archetype_action": "retain",
+  "notification_profile_action": "retain",
+  "receipt": {
+    "receipt_contract": "spine.schedule-update-receipt.v5",
+    "command_receipt_id": "receipt_cadence_mixed",
+    "effect": "schedule_updated_and_reconciled",
+    "semantic_facts_hash": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "created_at_utc": "2030-06-15T18:40:00Z",
+    "creation_clock": {
+      "supplied_at_utc": "2030-06-15T18:39:00Z",
+      "trusted_at_utc": "2030-06-15T18:40:00Z",
+      "effective_floor_utc": "2030-06-15T18:40:00Z",
+      "selected_notification_opportunity_ids": [
+        "opp_current",
+        "opp_books_1900"
+      ],
+      "protected_slots": [
+        {
+          "notification_opportunity_id": "opp_current",
+          "predecessor_work_instance_id": "work_original_attempted"
+        }
+      ]
+    }
+  },
+  "presentation_changes": [],
+  "notification_profile": null,
+  "people": [
+    {
+      "subject_id": "subject_lynn",
+      "role": "assignee",
+      "status": "active",
+      "item_subject_role_id": "role_lynn"
+    }
+  ]
+}

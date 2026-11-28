@@ -384,7 +384,22 @@ Protected selections now count without claiming replacement work; eligibility,
 readback, presentation and replay are aligned. Added discriminating clock,
 restoration, due-move and bounded paging examples. Offline candidate and adjacent
 contract suites: 40 tests and 65 subtests passed; Ruff and diff checks passed.
-**Next:** Focused consistency recheck of these corrections, not yet run.
+**Focused recheck:** [Audit-002 report](../whetstone_runs/task-completion-reminders-machine-contract-audit-002/change_audit/change_audit_report.md)
+at `efd1fb8`: `needs_revision`, boundary not preserved; 0 blockers, 2 majors
+and 6 minors. Both majors concern protected-slot evidence: disjoint/current work
+and counts, and proof that the old and new cadences share the nominated instant.
+The report explicitly closes the original 04, 05 and 12 examples but records
+adjacent residuals; 02, 08 and 11 remain partial. No residual reported for
+01, 03, 06, 07, 09 or 10 (no explicit per-ID closure for these).
+**Audit-002 follow-up:** Patched both majors and all six minors locally.
+Mixed direct and composite receipts distinguish protected predecessors from
+current work. The cadence-edit witness checks both phases and intent continuity;
+paired examples check authored timing, limits and the exclusive range end.
+The candidate schema constrains bounded expansion, zero-limit readback, terminal
+reasons and dry-run versus replay. Offline candidate and adjacent contract
+suites: 46 tests and 117 subtests passed; Ruff and diff checks passed.
+**Next:** Focused consistency recheck of the patch before machine ratification.
+No external verdict on these corrections yet.
 Storage/worker integration planning remains downstream. No runtime change,
 migration, release or deployment is selected.
 

@@ -47,6 +47,8 @@ precedence. Composite replay returns the original selection, clock, classificati
 and receipt, without evaluating again. Only the outer effect becomes
 `schedule_create_replay` or `schedule_update_replay`; never store that
 discriminator as the receipt effect. A failed fresh mutation persists nothing.
+The optional `dry_run` marker belongs only to a hypothetical fresh result:
+a replay of a persisted receipt cannot carry it.
 
 The materializing clock fact reports the supplied instant, trusted sample
 taken under write serialization, effective floor, and selected opportunity IDs
@@ -90,6 +92,9 @@ receipt for replay. Dry-run evidence is hypothetical.
   materialized state and report the protected remainder in the clock. Update
   reconciliation reports obsolete protected work under its existing classification.
   A fresh task create has no predecessor and its protected list is empty.
+  All bounded update states report opportunities expanded, even when none
+  were selected. Reconciliation may cover work outside the requested range;
+  do not use the size of its work lists as the bounded work count.
 
 Opportunity paging retains the [notification cursor bindings](notifications.md#6-late-handling-density-and-bounded-evaluation),
 including item/version, selected policy IDs and hashes, explicit evaluation,
@@ -100,11 +105,16 @@ Frozen item/schedule reads must check representability **before** include filter
 and detail limits; when incompatible return only the version error, directing
 the caller to the successor read. An ordinary finite-only version remains readable.
 Requested policy, work and attempt sections each require their array, total,
-limit and truncation flag even when the limit is zero. Cancelled lifecycle work
+limit and truncation flag even when the limit is zero. At zero limit, return
+no detail rows; the truncation flag is true exactly when the total is positive.
+Cancelled lifecycle work
 shows its persisted applicable notification cancellation reason, not an inferred
 reason from the task's current state. Occurrence/due-binding reasons do not apply.
 Terminal lifecycle opportunities cannot be actionable; preserve the owning
-notification contract's first-failed-predicate reason ordering.
+notification contract's first-failed-predicate reason ordering. A disabled
+policy takes precedence. Otherwise an archived shell reports `item_inactive`,
+and an active shell with a completed or cancelled task reports `task_not_open`.
+These constraints do not change finite reminders.
 
 ## Identity and replay
 
@@ -146,3 +156,10 @@ cleanup ownership, edit and route reversals, and mixed-policy limits. The
 execute a Spine command or simulate durable transactions. Storage constraints,
 worker interval evidence, exactly-once admission under contention, and actual
 no-op suppression still require implementation and integration tests before activation.
+
+The schema checks locally decidable shapes. For relationships across arrays or
+across a request and its result, the offline checks join the IDs, verify counts,
+and normalize both range endpoints. The protected-slot examples prove that the
+predecessor and successor cadences both produce 18:40Z for the same task and
+continuing intent. Extending the range admits one new 19:00Z slot without
+creating or retaining work for the protected one.

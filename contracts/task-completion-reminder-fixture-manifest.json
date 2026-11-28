@@ -44,6 +44,26 @@
   "policy": "policy.schema.json",
   "wire_fixtures": [
     {
+      "file": "update_mixed_protected.json",
+      "schema": "requests.schema.json",
+      "valid": true
+    },
+    {
+      "file": "updated_mixed_protected.json",
+      "schema": "responses.schema.json",
+      "valid": true
+    },
+    {
+      "file": "materialized_mixed_protected.json",
+      "schema": "responses.schema.json",
+      "valid": true
+    },
+    {
+      "file": "dry_run_create_mixed.json",
+      "schema": "responses.schema.json",
+      "valid": true
+    },
+    {
       "file": "readback_completed_limited.json",
       "schema": "responses.schema.json",
       "valid": true
