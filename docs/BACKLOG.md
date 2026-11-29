@@ -398,8 +398,35 @@ paired examples check authored timing, limits and the exclusive range end.
 The candidate schema constrains bounded expansion, zero-limit readback, terminal
 reasons and dry-run versus replay. Offline candidate and adjacent contract
 suites: 46 tests and 117 subtests passed; Ruff and diff checks passed.
-**Next:** Focused consistency recheck of the patch before machine ratification.
-No external verdict on these corrections yet.
+**Audit-003 (2026-11-28):** [Focused consistency recheck](../whetstone_runs/task-completion-reminders-machine-contract-audit-003/change_audit/change_audit_report.md)
+at `d8fd344`: `needs_revision`, boundary not preserved; 0 blockers, 1 major,
+4 minors. The protected-slot classification and one-second cadence regressions
+are recognized, but 02a/02b remain partial (direct range; fractional UTC floor).
+08/11 remain partial (returned policy timing; complete eligible slot set), and
+a new minor identifies the pure direct fixture's predecessor/successor version
+mismatch. No residual was reported for 02c, 04a, 05a or 12a; the feedback did
+not explicitly mark them closed.
+**Audit-003 follow-up (2026-11-28):** Patched the five residuals locally in the
+offline checks and pure direct fixture. The floor comparison preserves fractional
+UTC precision; direct protection examples share the composite's successor item,
+version and bounded range. The mixed-create oracle checks the returned lifecycle
+timing by policy key, and the due-edit oracle checks the complete in-range cadence
+against the limit and returned mappings. Candidate and adjacent contract suites:
+48 tests and 127 subtests passed; Ruff and diff checks passed.
+**Audit-004 (2026-11-28):** [Focused consistency report](../whetstone_runs/task-completion-reminders-machine-contract-audit-004/change_audit/change_audit_report.md)
+on the hash-verified working-tree patch: `pass_with_minor_clarification`,
+boundary preserved; 0 blockers, 0 majors, 1 minor. The reviewer explicitly
+closed 02a, 02b-direct-version, 08 and 11. The 02b regressions reject late
+samples down to a nanosecond, but the paired-clock assertion still rejects
+equivalent timestamp spellings for the same instant.
+**Audit-004 follow-up (2026-11-29):** Fixed the paired-clock comparison in the
+offline tests only. Both equivalent timestamp spellings now pass for the trusted
+sample and effective floor; a one-nanosecond difference still fails. Ordered
+selection and protection evidence and exact replay checks remain unchanged.
+The new regression reproduced the failure before the fix. Candidate and adjacent
+contract suites: 49 tests and 129 subtests passed; Ruff and diff checks passed.
+**Next:** Run the final focused consistency recheck of 02b before ratifying the
+machine contracts.
 Storage/worker integration planning remains downstream. No runtime change,
 migration, release or deployment is selected.
 

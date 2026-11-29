@@ -5,6 +5,7 @@ import json
 import unittest
 from copy import deepcopy
 from datetime import datetime, timedelta
+from decimal import Decimal
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -24,6 +25,24 @@ def valid_datetime(value):
 
 def load(path):
     return json.loads(path.read_text())
+
+
+def utc_instant(value):
+    """Order wire UTC instants without truncating clockTime's optional fraction."""
+    whole, _, fraction = value.removesuffix("Z").partition(".")
+    return datetime.fromisoformat(whole + "Z"), Decimal("0." + fraction)
+
+
+def comparable_clock(clock):
+    """Compare timestamp instants without changing any ordered receipt evidence."""
+    return clock | {key: utc_instant(clock[key]) for key in ("supplied_at_utc", "trusted_at_utc", "effective_floor_utc")}
+
+
+def whole_second_ceiling(instant):
+    # Lifecycle slots have whole-second precision. For them [floor, end) is
+    # equivalent to [ceil(floor), ceil(end)), even for sub-microsecond clocks.
+    whole, fraction = instant
+    return whole + timedelta(seconds=int(bool(fraction)))
 
 
 class TaskCompletionContracts(unittest.TestCase):
@@ -100,8 +119,9 @@ class TaskCompletionContracts(unittest.TestCase):
         clock = result["receipt"]["creation_clock"]
         self.assertEqual(spec["evaluated_at_utc"], facts["evaluated_at_utc"])
         self.assertEqual(spec["evaluated_at_utc"], clock["supplied_at_utc"])
-        self.assertEqual(clock["effective_floor_utc"], max(clock["supplied_at_utc"], clock["trusted_at_utc"], facts["range_start_utc"]))
-        return datetime.fromisoformat(clock["effective_floor_utc"]), datetime.fromisoformat(facts["range_end_utc"])
+        floor = utc_instant(clock["effective_floor_utc"])
+        self.assertEqual(floor, max(map(utc_instant, (clock["supplied_at_utc"], clock["trusted_at_utc"], facts["range_start_utc"]))))
+        return whole_second_ceiling(floor), whole_second_ceiling(utc_instant(facts["range_end_utc"]))
 
     def assert_nominal(self, schedule, slot):
         start = datetime.fromisoformat(schedule["start_at_utc"])
@@ -144,11 +164,67 @@ class TaskCompletionContracts(unittest.TestCase):
             self.assertNotEqual(instant, slot)
             self.assert_nominal(edit["schedule"], instant)
 
+    def assert_direct_pair(self, request, direct, update):
+        case = self.vectors["protected_selection"]
+        self.assert_shared_slot(case, request, update)
+        self.assertEqual(direct["item_id"], update["item_id"])
+        for key in ("current_version", "target_version"):
+            self.assertEqual(direct[key], update["current_version"])
+        facts = update["materialization"]
+        self.assertEqual(comparable_clock(direct["creation_clock"]), comparable_clock(update["receipt"]["creation_clock"]))
+        self.assertEqual(direct["materialized_at_utc"], facts["evaluated_at_utc"])
+        self.assertEqual(direct["limit"], facts["limit"])
+        for key in ("range_start_utc", "range_end_utc"):
+            self.assertEqual(utc_instant(direct[key]), utc_instant(facts[key]))
+        self.assert_selection(direct)
+        self.assert_selection(update)
+        self.assertCountEqual(direct["created_work_instance_ids"] + direct["retained_work_instance_ids"], facts["work_instance_ids"])
+        for value in [case["slot"], *(row["eligible_at_utc"] for row in facts["opportunity_work"])]:
+            self.assertLessEqual(utc_instant(direct["creation_clock"]["effective_floor_utc"]), utc_instant(value))
+            self.assertLess(utc_instant(value), utc_instant(direct["range_end_utc"]))
+
+    def test_protected_direct_pairs(self):
+        for suffix in ("protected", "mixed_protected"):
+            request = self.fixture("update_" + suffix)["request"]
+            direct = self.fixture("materialized_" + suffix)
+            update = self.fixture("updated_" + suffix)
+            self.assert_direct_pair(request, direct, update)
+            for key, value in (("target_version", "1"), ("current_version", "1"), ("item_id", "unrelated")):
+                with self.subTest(suffix=suffix, key=key), self.assertRaises(AssertionError):
+                    self.assert_direct_pair(request, direct | {key: value}, update)
+            if suffix == "mixed_protected":
+                with self.assertRaises(AssertionError):
+                    self.assert_direct_pair(request, direct | {"range_end_utc": "2030-06-15T19:00:00Z"}, update)
+
+    def test_paired_clocks_accept_equivalent_fractional_spellings(self):
+        request = self.fixture("update_mixed_protected")["request"]
+        update = self.fixture("updated_mixed_protected")
+        for key in ("trusted_at_utc", "effective_floor_utc"):
+            with self.subTest(key=key):
+                direct = self.fixture("materialized_mixed_protected")
+                direct["creation_clock"][key] = "2030-06-15T18:40:00.000000000Z"
+                self.validator("responses.schema.json").validate(direct)
+                self.assert_direct_pair(request, direct, update)
+                direct["creation_clock"][key] = "2030-06-15T18:40:00.000000001Z"
+                with self.assertRaises(AssertionError):
+                    self.assert_direct_pair(request, direct, update)
+
+    def test_protected_fractional_trusted_sample(self):
+        for fraction in ("500", "000000001"):
+            request = self.fixture("update_mixed_protected")["request"]
+            direct = self.fixture("materialized_mixed_protected")
+            update = self.fixture("updated_mixed_protected")
+            sample = f"2030-06-15T18:40:00.{fraction}Z"
+            for clock in (direct["creation_clock"], update["receipt"]["creation_clock"]):
+                clock["trusted_at_utc"] = sample
+            with self.subTest(fraction=fraction, floor="stale"), self.assertRaises(AssertionError):
+                self.assert_direct_pair(request, direct, update)
+            for clock in (direct["creation_clock"], update["receipt"]["creation_clock"]):
+                clock["effective_floor_utc"] = sample
+            with self.subTest(fraction=fraction, floor="correct but slot missed"), self.assertRaises(AssertionError):
+                self.assert_direct_pair(request, direct, update)
+
     def test_mixed_protection_partitions_and_edit_phase(self):
-        self.assertEqual(
-            self.fixture("materialized_mixed_protected")["creation_clock"],
-            self.fixture("updated_mixed_protected")["receipt"]["creation_clock"],
-        )
         for name in (
             "materialized_protected",
             "materialized_mixed_protected",
@@ -405,6 +481,10 @@ class TaskCompletionContracts(unittest.TestCase):
         self.assertEqual(datetime.fromisoformat(facts["evaluated_at_utc"]), at(row["evaluated"]))
         self.assertEqual(datetime.fromisoformat(result["receipt"]["creation_clock"]["trusted_at_utc"]), at(row["sample"]))
         policies = {p["policy_key"]: p for p in request["notification_plan"]["custom_additions"]}
+        returned = [p["notification"] for p in result["policies"] if p["policy_key"] == "while_open"]
+        self.assertEqual(len(returned), 1)
+        for field in ("schedule", "late_handling"):
+            self.assertEqual(returned[0][field], policies["while_open"][field])
         due = request["scheduled_time"]
         due_instant = datetime.fromisoformat(due["local_date"] + "T" + due["local_time"]).replace(tzinfo=ZoneInfo(due["timezone"]))
         self.assertEqual(policies["due"]["schedule"]["kind"], "once")
@@ -448,6 +528,13 @@ class TaskCompletionContracts(unittest.TestCase):
                 result["materialization"]["range_end_utc"] = "2030-06-15T18:41:59Z"
             with self.subTest(label=label), self.assertRaises(AssertionError):
                 self.assert_mixed_timing(row, request, result)
+
+        request = self.fixture("create_finite_before_sample")["request"]
+        result = self.fixture("created_finite_before_sample")
+        returned = next(p["notification"] for p in result["policies"] if p["policy_key"] == "while_open")
+        returned["schedule"]["start_at_utc"] = "2030-06-15T18:40:45Z"
+        with self.assertRaises(AssertionError):
+            self.assert_mixed_timing(row, request, result)
 
     def test_state_dependent_authoring_cases(self):
         vectors = load(self.fixtures / self.manifest["domain_vectors"])
@@ -552,7 +639,7 @@ class TaskCompletionContracts(unittest.TestCase):
         self.assertGreater(int(old["attempt_count"]), 0)
         self.assertEqual(old["attempt_started_at_utc"], old["nominal_at_utc"])
         self.assertEqual(old["nominal_at_utc"], case["slot"])
-        self.assertEqual(case["slot"], direct["creation_clock"]["effective_floor_utc"])
+        self.assertEqual(utc_instant(case["slot"]), utc_instant(direct["creation_clock"]["effective_floor_utc"]))
         self.assertEqual(case["serialization_order"], ["predecessor_attempt_admitted", "cadence_edit_and_materialization"])
         self.assertEqual(case["item_id"], update["item_id"])
         self.assertEqual(case["continuing_intent_id"], update["policies"][0]["notification_intent_id"])
@@ -568,7 +655,7 @@ class TaskCompletionContracts(unittest.TestCase):
         self.assertEqual(witness, [{"notification_opportunity_id": selection[0], "predecessor_work_instance_id": old["work_instance_id"]}])
         self.assertFalse(direct["changed"])
         self.assertNotIn("audit_id", direct)
-        self.assertEqual(update["receipt"]["creation_clock"], direct["creation_clock"])
+        self.assertEqual(comparable_clock(update["receipt"]["creation_clock"]), comparable_clock(direct["creation_clock"]))
         self.assertEqual(update["work_reconciliation"]["protected_stale_work_instance_ids"], [witness[0]["predecessor_work_instance_id"]])
         self.assertEqual(update["materialization"]["opportunity_count"], "1")
         self.assertEqual(update["materialization"]["work_instance_count"], "0")
@@ -691,7 +778,6 @@ class TaskCompletionContracts(unittest.TestCase):
         facts = result["materialization"]
         self.assertEqual(clock["supplied_at_utc"], request["materialization"]["evaluated_at_utc"])
         self.assertEqual(clock["trusted_at_utc"], "2030-06-15T18:48:01Z")
-        self.assertEqual(clock["effective_floor_utc"], max(clock["supplied_at_utc"], clock["trusted_at_utc"], facts["range_start_utc"]))
         slot = facts["opportunity_work"][0]
         self.assertEqual(clock["selected_notification_opportunity_ids"], [slot["notification_opportunity_id"]])
         self.assertEqual(slot["eligible_at_utc"], "2030-06-15T18:50:00Z")
@@ -704,13 +790,32 @@ class TaskCompletionContracts(unittest.TestCase):
         request["materialization"]["range"]["range_end_local"] = slot["eligible_at_utc"][:-1]
         with self.assertRaises(AssertionError):  # matching endpoints, but selected instant is now excluded
             self.assert_due_move_range(request, result)
+        request["materialization"]["range"]["range_end_local"] = "2030-06-15T19:01:00"
+        result["materialization"]["range_end_utc"] = "2030-06-15T19:01:00Z"
+        with self.assertRaises(AssertionError):  # 18:50 and 19:00 exceed limit one
+            self.assert_due_move_range(request, result)
+        request["materialization"]["limit"] = result["materialization"]["limit"] = "2"
+        with self.assertRaises(AssertionError):  # both fit, but 19:00 is missing
+            self.assert_due_move_range(request, result)
 
     def assert_due_move_range(self, request, result):
         floor, end = self.assert_range(request, result)
-        slot = datetime.fromisoformat(result["materialization"]["opportunity_work"][0]["eligible_at_utc"])
-        self.assertLessEqual(floor, slot)
-        self.assertLess(slot, end)
-        self.assert_nominal(result["policies"][0]["notification"]["schedule"], slot)
+        self.assert_selection(result)
+        policy = next(p for p in result["policies"] if p["policy_key"] == "while_open")
+        schedule = policy["notification"]["schedule"]
+        phase = datetime.fromisoformat(schedule["start_at_utc"])
+        step = timedelta(seconds=int(schedule["interval_seconds"]))
+        if "cutoff_at_utc" in schedule:
+            end = min(end, datetime.fromisoformat(schedule["cutoff_at_utc"]))
+        first = phase + max(0, -((phase - floor) // step)) * step
+        count = max(0, -((first - end) // step))
+        self.assertLessEqual(count, int(request["materialization"]["limit"]))
+        mapped = [
+            datetime.fromisoformat(row["eligible_at_utc"])
+            for row in result["materialization"]["opportunity_work"]
+            if row["notification_policy_id"] == policy["notification_policy_id"]
+        ]
+        self.assertCountEqual(mapped, [first + n * step for n in range(count)])
 
     def test_every_reference_resolves_offline(self):
         def refs(node):
