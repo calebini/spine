@@ -9,9 +9,95 @@ see [validation](TZDB_COMPATIBILITY_VALIDATION.md) and [operations](TZDB_COMPATI
 
 
 Role: Roadmap rationale and delivery history; current task status lives in [BACKLOG.md](BACKLOG.md)
-Last updated: 2026-11-13 (RF3 committed as `7e3983d`; R3 invalidation started)
+Last updated: 2026-12-01 (SPINE-105 task-completion reminder implementation sequence)
 
 This is a non-normative delivery plan. The specifications and machine-readable contracts remain authoritative.
+
+## Task-completion reminders — implementation sequence (SPINE-105)
+
+**Status:** Planned, not implemented or activated. Build against the
+[ratified design and its numbered acceptance cases](../specs/task-completion-reminders.md),
+[machine contracts](../specs/task-completion-reminder-contracts.md) and
+[fixture manifest](../contracts/task-completion-reminder-fixture-manifest.json).
+Deliver in three increments. Keep successor selectors unadvertised until the
+worker can safely consume what authoring creates.
+
+**Migration decision: yes, plan 21 → 22.** Inspection of a freshly initialized
+in-memory schema-21 ledger confirmed that the [notification DDL](../src/spine/ledger/migrations/0007_canonical_scheduling_notifications.sql)
+still restricts policy targets to `event_start` or `task_due`, admits only
+`once`, `offsets` and `repeat_window` schedules, and requires a scheduled
+fact on opportunity-backed work. An undated task has no such fact. Independently,
+`work_instances_notification_opportunity_unique` forbids a second row for the
+same opportunity and delivery target even when the previous row was cancelled.
+Restoring cadence A after A → B → A can legitimately restore the opportunity
+and route, but requires a **new work ID**. An open-ended finite window, invented
+due date, or reuse of the cancelled row would each violate the contract.
+The existing receipt holds result identity facts; use the owning receipt for
+replay evidence. Keep the existing attempt ledger. Worker activation is
+transient evidence, not a new ledger checkpoint.
+
+1. **TC1 — Storage, identity and internal authoring.** Migrate the policy,
+   schedule and work representations with family-specific checks, preserving
+   finite constraints and uniqueness. Store the lifecycle target, start,
+   elapsed interval and optional cutoff without manufacturing a scheduled fact.
+   Preserve exact ancestry and resolve the uninterrupted `work_origin_policy_id`;
+   index cross-revision work lookup by task, continuing intent and nominal slot.
+   Serialize replacement/protection decisions for that slot. Extend the
+   [policy store](../src/spine/ledger/notifications.py), normalization, version
+   copy, edit and disable paths. Validate at most one active lifecycle intent
+   on the resulting task version, even if its cutoff passed.
+   **Exit:** fresh initialization and migration of a populated 21 ledger produce
+   the same expected 22 objects; deep and FK verification pass. Inject migration
+   failure and prove rollback leaves 21 usable. Preserve finite policy/work IDs,
+   receipts, attempts and replay; test legacy writes still reject invalid shapes.
+   Match computed identity vectors; exercise unchanged copy, timing/route
+   reversal with cancelled history, and attempted predecessor protection.
+   Reject unsupported tasks, duplicate active policies and non-skip handling.
+   No public registration or worker dispatch yet.
+
+2. **TC2 — Rolling planning, materialization, reconciliation and readback.**
+   Reuse the [scheduler](../src/spine/services/scheduling.py). Seek directly to
+   the first eligible nominal slot; keep the phase fixed across horizons and due
+   edits. Separate historical opportunity reads (explicit evaluation and stable
+   cursor) from new work (trusted UTC sampled under write serialization).
+   Preserve finite siblings' evaluation. Wire internal direct and composite
+   operations, including undated policy-only create, cancellation-only cleanup,
+   and successor reads. Persist the original clock, ordered selection and
+   protected witnesses with the owning receipt. Respect the combined composite
+   limit atomically; automatic paging must reach uncovered tails without idle
+   receipts. Reconcile stale work even after the last active policy disappears.
+   **Exit:** against disposable ledgers test adjacent/overlapping ranges, cutoff
+   equality, long elapsed history, a one-page budget with a covered head and
+   uncovered tail, and zero durable writes on the next covered cycle. Prove an
+   undated create and its replay queue nothing, then a later cycle queues once.
+   Test stale supplied clocks, independent dry run/commit, replay without a new
+   clock sample, mixed finite/lifecycle overflow with no partial writes,
+   protected-only and cancellation-only evidence, and concurrent edit versus
+   materialization (at most one runnable replacement). Verify zero-detail and
+   historical reads, cursor rejection and frozen-reader refusal before filtering.
+
+3. **TC3 — Worker admission, trusted-local activation and release tests.**
+   Inspect every lease, first-attempt and retry path through the
+   [work ledger](../src/spine/ledger/work.py) and
+   [attempt admission](../src/spine/services/attempts.py). Carry the current
+   worker active-interval identity from selection. At serialized attempt start,
+   revalidate interval, task, intent, route, lineage and slot, sampling trusted
+   UTC after acquiring the lock. Deny when evidence is absent or stale; invoke
+   no adapter without the persisted attempt. Preserve ordinary rendering and
+   existing finite retries. Activate only the eight ratified trusted-local
+   command selectors, their runtime declarations, preflight and operator docs;
+   no web registry, profile, recurring-task template or Tickerd API expansion.
+   **Exit:** use a controlled clock, independent connections and a fake adapter.
+   Compare healthy ten-second dispatch latency with restart ten seconds after
+   the same tick (skip, no catch-up; next phase unchanged). Exercise equal-clock
+   reactivation and lock wait through the exclusive dispatch deadline. Race
+   completion, cancellation, archive, disable and edits against admission in
+   both orders: a committed stop bars a new attempt immediately, even before
+   asynchronous cleanup; an admitted attempt retains its history. Run public
+   CLI create → scheduler → dispatch → complete → readback on disposable timed
+   and undated tasks. Gate activation on design §6 cases 1–14, all successor
+   fixtures, finite-only regressions, full suite and installed-wheel migration,
+   preflight and command smoke tests. No live send or deployment is an exit test.
 
 ## Operator-directed architecture pause
 

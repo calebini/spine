@@ -433,8 +433,9 @@ was requested on paired-clock timestamp equivalence.
 as the source-only baseline for implementation. The reviewed wire shapes, fixture
 expectations and identity derivations are unchanged. Audit-005 was a focused
 02b recheck, not runtime qualification.
-**Next:** Plan storage and worker integration separately. No runtime change,
-migration, release or deployment is selected.
+**Implementation handoff (2026-12-01):** [TC1–TC3 and exit tests](IMPLEMENTATION_PLAN.md#task-completion-reminders--implementation-sequence-spine-105)
+record why a 21 → 22 migration is needed. TC1 storage/identity is next;
+no migration, runtime implementation, release or deployment has started for this feature.
 
 ### SPINE-075 — Specify recurring-source per-occurrence related tasks
 
