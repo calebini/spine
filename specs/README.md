@@ -55,7 +55,7 @@ Current spec surface:
 - [notification-rendering-integration.md](notification-rendering-integration.md): ratified storage, authoring/evidence successors, policy-specific continuity, permissions and bounded catalog-read integration; source-only machine contracts and computed fixtures, not implemented
 - `notification-profiles.md`: implemented dynamic item-archetype catalog, reusable versioned notification profiles, deterministic scoped defaults, and snapshot application
 - [task-completion-reminders.md](task-completion-reminders.md): ratified task-lifecycle reminder design, optional cutoff, rolling expansion and missed-slot suppression; not implemented
-- [task-completion-reminder-contracts.md](task-completion-reminder-contracts.md): candidate trusted-local wire contracts, identity derivations and offline fixture oracles
+- [task-completion-reminder-contracts.md](task-completion-reminder-contracts.md): ratified source-only trusted-local wire contracts, identity derivations and offline fixture oracles; not implemented
 - `owner-scope-discovery.md`: implemented bounded read contract for discovering canonical system, subject, and subject-group owner scopes without raw SQL
 - `identity-and-access.md`: protected authentication/delegation architecture preserved as deferred; immediate trusted multi-operator scope is identified separately; not implemented
 - `single-operator-admission.md`: deferred protected admission, command/effect permissions, replay, service grants, and deployment enforcement; not implemented

@@ -229,7 +229,7 @@ Apply the following at materialization and authoritative attempt admission:
   and attempt starts; it is not merely a planner filter.
 
 The [machine-contract companion](task-completion-reminder-contracts.md) defines
-candidate successor preimages and computed overlap vectors. Existing v1 identities remain frozen.
+the ratified successor preimages and computed overlap vectors. Existing v1 identities remain frozen.
 
 ## 5. Authoring, readback, and activation boundary
 
@@ -276,8 +276,8 @@ The trusted-local entry points reuse the existing owners:
   versions remain readable under their existing contracts.
 
 The [source-only machine package](../contracts/task-completion-reminder-fixture-manifest.json)
-defines candidate wire contracts and fixture oracles for review. Ratification
-applies to this design, not to the candidate package or runtime. Before activation,
+defines the wire contracts and fixture oracles ratified on 2026-12-01.
+This ratification does not activate the feature. Before activation,
 qualify storage, lifecycle writer/worker coverage, scheduler activation evidence,
 and fail-closed compatibility. Existing clients and stored v1
 policies keep their meanings. No new adapter, scheduler service, task status, or

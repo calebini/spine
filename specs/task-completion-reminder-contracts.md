@@ -1,10 +1,12 @@
-# Task-completion reminders: machine-contract candidate
+# Task-completion reminders: machine contracts
 
-Status: source-only candidate, 2026-11-27. The [logical design](task-completion-reminders.md)
-is ratified; this candidate has been amended after its first consistency review,
-but not rechecked or activated.
+Status: Ratified source-only package `spine.task-completion-reminders.v1`
+(SPINE-105), 2026-12-01, for the [v1.0.0 logical design](task-completion-reminders.md).
+The schemas, fixtures and offline checks reviewed through Spine commit `853a2f3`
+are the implementation baseline. These successor selectors are not implemented,
+advertised by the runtime, or enabled for callers.
 The [manifest](../contracts/task-completion-reminder-fixture-manifest.json) maps
-each command to its exact draft 2020-12 request and success-response schema.
+each command to its exact JSON Schema Draft 2020-12 request and success-response schema.
 The request fixture envelope selects the command; only its `request` object
 is the CLI input. Response fixtures are whole command outputs.
 

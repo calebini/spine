@@ -6,7 +6,7 @@ Created: 2026-06-19
 
 ## 1. Purpose
 
-The [task-completion reminder machine-contract candidate](task-completion-reminder-contracts.md)
+The [ratified task-completion reminder machine contract](task-completion-reminder-contracts.md)
 specifies trusted-local successor selectors only. It is not an entry in the
 implemented command registry or a change to an existing caller's negotiated version.
 

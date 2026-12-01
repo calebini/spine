@@ -356,8 +356,9 @@ deployment occurred.
 
 ### SPINE-105 — Specify reminders that repeat until task completion
 
-**Status:** [Design v1.0.0](../specs/task-completion-reminders.md) ratified
-2026-11-27; successor wire package drafted, not activated.
+**Status:** Specification complete. [Design v1.0.0](../specs/task-completion-reminders.md)
+ratified 2026-11-27; trusted-local machine contracts ratified 2026-12-01.
+Not implemented or activated.
 The [focused buildability recheck](../whetstone_runs/task-completion-reminders-buildability-audit-002/change_audit/change_audit_report.md)
 of v0.1.1 closed eight of nine prior majors. Verdict: `needs_revision`. The
 v0.1.2 draft addresses the two remaining findings: F04 preserves cancelled rows
@@ -425,9 +426,14 @@ sample and effective floor; a one-nanosecond difference still fails. Ordered
 selection and protection evidence and exact replay checks remain unchanged.
 The new regression reproduced the failure before the fix. Candidate and adjacent
 contract suites: 49 tests and 129 subtests passed; Ruff and diff checks passed.
-**Next:** Run the final focused consistency recheck of 02b before ratifying the
-machine contracts.
-Storage/worker integration planning remains downstream. No runtime change,
+**Audit-005 (2026-11-29):** [Final focused 02b recheck](../whetstone_runs/task-completion-reminders-machine-contract-audit-005/change_audit/change_audit_report.md)
+at `853a2f3`: `pass`, boundary preserved, zero findings. No further correction
+was requested on paired-clock timestamp equivalence.
+**Ratification (2026-12-01):** Operator accepted `spine.task-completion-reminders.v1`
+as the source-only baseline for implementation. The reviewed wire shapes, fixture
+expectations and identity derivations are unchanged. Audit-005 was a focused
+02b recheck, not runtime qualification.
+**Next:** Plan storage and worker integration separately. No runtime change,
 migration, release or deployment is selected.
 
 ### SPINE-075 — Specify recurring-source per-occurrence related tasks

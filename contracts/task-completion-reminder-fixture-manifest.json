@@ -1,7 +1,8 @@
 {
   "package": "spine.task-completion-reminders.v1",
   "design_version": "1.0.0",
-  "status": "source_only_candidate",
+  "status": "ratified_source_only",
+  "ratified": "2026-12-01",
   "surface": "trusted_local",
   "runtime_activation": false,
   "schema_root": "contracts/schemas/task-completion-reminders",
