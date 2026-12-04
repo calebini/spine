@@ -291,6 +291,10 @@ def assert_work_instance_not_stale(connection: sqlite3.Connection, work_instance
 
     is_scheduled_notification = row["notification_opportunity_id"] is not None
     if is_scheduled_notification:
+        # Storage exists before worker activation. A due date (or lack of
+        # one) is never freshness evidence for a lifecycle reminder.
+        if row["target_anchor_role"] == "task_lifecycle":
+            _raise_stale_work(work_instance_id, "task-lifecycle dispatch is not active")
         if row["item_status"] != ItemStatus.ACTIVE.value:
             _raise_stale_work(work_instance_id, "item is not active")
         if row["item_type"] == ItemType.EVENT.value and row["event_status"] != EventStatus.SCHEDULED.value:

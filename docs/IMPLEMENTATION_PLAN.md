@@ -15,7 +15,8 @@ This is a non-normative delivery plan. The specifications and machine-readable c
 
 ## Task-completion reminders — implementation sequence (SPINE-105)
 
-**Status:** Planned, not implemented or activated. Build against the
+**Status:** TC1 implemented locally (see [backlog](BACKLOG.md#spine-106--tc1-task-completion-reminder-storage-and-identity));
+TC2 and TC3 not started, public behavior inactive. Build against the
 [ratified design and its numbered acceptance cases](../specs/task-completion-reminders.md),
 [machine contracts](../specs/task-completion-reminder-contracts.md) and
 [fixture manifest](../contracts/task-completion-reminder-fixture-manifest.json).

@@ -1,6 +1,6 @@
 # Spine Backlog
 
-Last updated: 2026-11-26
+Last updated: 2026-12-01
 
 This is the single work queue for Spine development. The
 [implementation plan](IMPLEMENTATION_PLAN.md) explains roadmap direction and delivery
@@ -358,7 +358,7 @@ deployment occurred.
 
 **Status:** Specification complete. [Design v1.0.0](../specs/task-completion-reminders.md)
 ratified 2026-11-27; trusted-local machine contracts ratified 2026-12-01.
-Not implemented or activated.
+Public behavior is not activated. Internal storage implementation is tracked below.
 The [focused buildability recheck](../whetstone_runs/task-completion-reminders-buildability-audit-002/change_audit/change_audit_report.md)
 of v0.1.1 closed eight of nine prior majors. Verdict: `needs_revision`. The
 v0.1.2 draft addresses the two remaining findings: F04 preserves cancelled rows
@@ -434,8 +434,35 @@ as the source-only baseline for implementation. The reviewed wire shapes, fixtur
 expectations and identity derivations are unchanged. Audit-005 was a focused
 02b recheck, not runtime qualification.
 **Implementation handoff (2026-12-01):** [TC1–TC3 and exit tests](IMPLEMENTATION_PLAN.md#task-completion-reminders--implementation-sequence-spine-105)
-record why a 21 → 22 migration is needed. TC1 storage/identity is next;
-no migration, runtime implementation, release or deployment has started for this feature.
+record why a 21 → 22 migration is needed. TC1 is tracked separately from design ratification.
+
+### SPINE-106 — TC1: task-completion reminder storage and identity
+
+**Status:** Implemented locally; public behavior inactive. Schema 22 adds a
+lifecycle-specific policy, elapsed schedule and slot lineage without creating
+any policy, work or attempt during migration. The existing public authoring
+contracts remain finite-only. Internal authoring, copy, edit and disable use
+versioned intent ancestry; the rolling scheduler and attempt gate do not
+process lifecycle slots in this increment.
+
+**Evidence:** The [populated upgrade rehearsal](../tests/test_task_completion_reminder_migration.py)
+compares every predecessor column and the fresh/migrated catalogs, checks finite
+replay and pending work admission, and forces a late SQLite failure to prove a
+usable schema-21 rollback and successful retry. [Policy tests](../tests/test_task_completion_policy_storage.py)
+exercise eligibility, identity vectors, and read/copy/edit history.
+[Slot storage tests](../tests/test_task_completion_slot_storage.py) cover cadence
+and route reversal, protected history, and zero worker admissions. Disposable
+ledgers only; no release or deployment.
+
+**Verification:** The offline installed-wheel smoke passed with the schema-21
+manifest and 22 migration packaged. All eight successor request fixtures were
+rejected without writes or advertised contract versions. Historical byte
+witnesses were checked separately with isolated checkpoint timezone inputs;
+the host's newer tzdb changes their hashes. No frozen witness was regenerated.
+
+**Next:** TC2 rolling planning, materialization, reconciliation and readback
+under the [existing plan](IMPLEMENTATION_PLAN.md#task-completion-reminders--implementation-sequence-spine-105).
+TC3 owns worker admission and public activation.
 
 ### SPINE-075 — Specify recurring-source per-occurrence related tasks
 

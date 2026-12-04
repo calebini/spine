@@ -188,11 +188,13 @@ def _resolve_attempt_binding(
         return item_id, source_item_version
     if work_instance_id is not None:
         work = connection.execute(
-            "SELECT item_id, item_version FROM work_instances WHERE work_instance_id = ?",
+            "SELECT item_id, item_version, target_anchor_role FROM work_instances WHERE work_instance_id = ?",
             (work_instance_id,),
         ).fetchone()
         if work is None:
             return item_id, source_item_version
+        if work["target_anchor_role"] == "task_lifecycle":
+            raise SpineValidationError("stale_work_instance", "task-lifecycle dispatch is not active")
         item_id = item_id or work["item_id"]
         if projection_id is not None:
             source_item_version = source_item_version or work["item_version"]

@@ -23,7 +23,7 @@ from spine.ledger.rendering_migration import install_rendering_storage
 from tests import test_rendering_delivery as delivery
 from tests import test_schedule_operations_command as operations
 from tests import test_trusted_web_runtime as web_helpers
-from tests.facet_storage_support import NOW, all_rows
+from tests.facet_storage_support import NOW, all_rows, expected_finite_rows_at_schema22
 
 
 class RenderingReleaseTests(unittest.TestCase):
@@ -224,7 +224,7 @@ class RenderingReleaseTests(unittest.TestCase):
         traced = []
         self.h.db.set_trace_callback(traced.append)
         try:
-            self.assertEqual(verify_runtime_schema(self.h.db).schema_version, 21)
+            self.assertEqual(verify_runtime_schema(self.h.db).schema_version, 22)
         finally:
             self.h.db.set_trace_callback(None)
         sql = " ".join(traced).lower()
@@ -269,11 +269,11 @@ class RenderingReleaseTests(unittest.TestCase):
             verify_runtime_schema(h.db, expected_version=20)
             self.assertEqual(h.db.execute("PRAGMA foreign_keys").fetchone()[0], 1)
         result = migrate_schema(h.db)
-        self.assertEqual(result.applied_versions, (21,))
-        self.assertEqual(verify_schema(h.db).schema_version, 21)
+        self.assertEqual(result.applied_versions, (21, 22))
+        self.assertEqual(verify_schema(h.db).schema_version, 22)
         after = all_rows(h.db)
         self.assertEqual({k: rows for k, rows in after.items() if k != "ledger_schema"},
-                         {k: rows for k, rows in before.items() if k != "ledger_schema"})
+                         {k: rows for k, rows in expected_finite_rows_at_schema22(before).items() if k != "ledger_schema"})
         tracked = h.db.execute("SELECT name FROM sqlite_temp_schema WHERE tbl_name='notification_rendering_disclosures'").fetchall()
         self.assertEqual(len(tracked), 2)
         self.assertEqual(h.revoke(grant)["record"]["status"], "revoked")
@@ -310,9 +310,9 @@ class RenderingReleaseTests(unittest.TestCase):
                             )
                             self.assertEqual(h.connection.execute("PRAGMA foreign_keys").fetchone()[0], 1)
                         else:
-                            self.assertEqual(migrate_schema(h.connection).applied_versions, (19, 20, 21))
-                            self.assertEqual(verify_schema(h.connection).schema_version, 21)
-                            for table, rows in before.items():
+                            self.assertEqual(migrate_schema(h.connection).applied_versions, (19, 20, 21, 22))
+                            self.assertEqual(verify_schema(h.connection).schema_version, 22)
+                            for table, rows in expected_finite_rows_at_schema22(before).items():
                                 if table != "ledger_schema":
                                     self.assertEqual(rows, all_rows(h.connection)[table], table)
                             verify_deep(h.connection)

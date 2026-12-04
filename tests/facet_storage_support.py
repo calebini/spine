@@ -124,4 +124,11 @@ def all_rows(db):
     }
 
 
+def expected_finite_rows_at_schema22(predecessor):
+    """Expected full rows: legacy finite rows gain *only* NULL lifecycle fields."""
+    extra = {"notification_policies": 1, "notification_schedules": 2, "work_instances": 1}
+    return {table: [row + (None,) * extra.get(table, 0) for row in rows]
+            for table, rows in predecessor.items()}
+
+
 NORMALIZED = codec.normalize_definition(DEFINITION)

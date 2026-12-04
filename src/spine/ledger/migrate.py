@@ -100,10 +100,10 @@ def migrate_schema(
     )
 
 
-def verify_schema(connection: sqlite3.Connection) -> SchemaVerificationResult:
-    """Run structural, SQLite, and ledger-domain verification checks."""
+def verify_schema(connection: sqlite3.Connection, *, expected_version: int | None = None) -> SchemaVerificationResult:
+    """Run deep verification; an ordered migration may pin its own schema step."""
 
-    runtime_result = verify_runtime_schema(connection)
+    runtime_result = verify_runtime_schema(connection, expected_version=expected_version)
 
     foreign_key_errors = connection.execute("PRAGMA foreign_key_check").fetchall()
     if foreign_key_errors:
@@ -181,6 +181,11 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 def _apply_migration(connection: sqlite3.Connection, *, version: int, migration_name: str) -> None:
+    if version == 22:
+        from spine.ledger.task_completion_migration import install_task_completion_storage
+
+        install_task_completion_storage(connection, applied_at_utc=_utc_now())
+        return
     if version == 21:
         from spine.ledger.rendering_disclosure_migration import install_attached_field_disclosures
 

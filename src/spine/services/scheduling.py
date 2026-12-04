@@ -33,11 +33,12 @@ _CANDIDATE_ITEMS_CTE = """
       FROM notification_policies AS p
       JOIN coordination_items AS i
         ON i.item_id = p.item_id AND i.current_version = p.version
-      WHERE p.status = 'active'
+      WHERE p.status = 'active' AND p.target_anchor_role != 'task_lifecycle'
       UNION
       SELECT w.item_id
       FROM work_instances AS w
       WHERE w.work_kind = 'notification_reminder'
+        AND w.target_anchor_role IS NOT 'task_lifecycle'
         AND w.status = 'eligible'
         AND w.attempt_count = 0
         AND NOT EXISTS (

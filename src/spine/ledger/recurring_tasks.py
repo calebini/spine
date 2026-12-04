@@ -553,6 +553,18 @@ def finalize(db: sqlite3.Connection, touched: frozenset[tuple[str, str, str | No
             validate_record(db, table, value, budget)
 
 
+def observed_independent_generation(
+    generation_id: str, assignment: Mapping[str, Any], state: Mapping[str, Any], binding: Mapping[str, Any]
+) -> bool:
+    """A retained generation is independent only after an explicit detach is observed."""
+    return (
+        assignment["current_generation_id"] == generation_id
+        and state["disposition"] == "detached"
+        and state["restoration_veto"] is True
+        and binding["binding_status"] == "retired"
+    )
+
+
 def read_record(db: sqlite3.Connection, table: str, first: str, second: str | None = None) -> dict[str, Any]:
     value = required(db, table, first, second)
     # Historical decoding is independent of mutable live catalog pointers. Check

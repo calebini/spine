@@ -21,7 +21,7 @@ from spine.ledger.work import assert_work_instance_not_stale, create_work_instan
 from spine.services.scheduling import materialize_notification_horizon
 from spine.services.work import list_eligible_work, start_work
 from tests import test_tickerd_adapter as tickerd_tests
-from tests.facet_storage_support import all_rows, assign, catalog
+from tests.facet_storage_support import all_rows, assign, catalog, expected_finite_rows_at_schema22
 from tests.test_ledger_sqlite import insert_valid_event_bundle
 
 EVALUATED = "2026-06-06T08:00:00Z"
@@ -89,9 +89,9 @@ class NotificationPolicyLineageTests(unittest.TestCase):
                 target_scheduled_fact=opportunity["target_scheduled_fact"], target_at_utc=opportunity["target_at_utc"],
                 delivery_target_id="test-route", eligible_at_utc=opportunity["eligible_at_utc"], created_at_utc=EVALUATED)
         before = all_rows(self.db)
-        self.assertEqual(migrate_schema(self.db).applied_versions, (16, 17, 18, 19, 20, 21))
-        self.assertEqual(verify_schema(self.db).schema_version, 21)
-        for table, rows in before.items():
+        self.assertEqual(migrate_schema(self.db).applied_versions, (16, 17, 18, 19, 20, 21, 22))
+        self.assertEqual(verify_schema(self.db).schema_version, 22)
+        for table, rows in expected_finite_rows_at_schema22(before).items():
             if table != "ledger_schema":
                 self.assertEqual(all_rows(self.db)[table], rows, table)
 

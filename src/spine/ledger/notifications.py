@@ -6,6 +6,7 @@ import sqlite3
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from spine.core import task_completion_reminders as lifecycle
 from spine.core.errors import SpineValidationError
 from spine.core.hashing import hash_canonical_json
 from spine.core.notifications import (
@@ -191,12 +192,24 @@ def notification_work_stale_reason(
 
 
 def insert_notification_schedule_policy(connection: sqlite3.Connection, *, normalized: NormalizedNotificationPolicy) -> None:
+    _insert_policy(connection, normalized=normalized, copy_forward=False)
+
+
+def _insert_policy(connection: sqlite3.Connection, *, normalized: NormalizedNotificationPolicy, copy_forward: bool) -> None:
     value = normalized.value
     target = _object(value["target"], "target")
     late = _object(value["late_handling"], "late_handling")
     recipient_kind = str(value["recipient_kind"])
+    origin_column = ""
+    origin_param = ""
+    origin: tuple[str, ...] = ()
+    if target["anchor_role"] == "task_lifecycle":
+        from spine.ledger.task_completion_policies import checked_work_origin
+
+        origin_column, origin_param = ", work_origin_policy_id", ", ?"
+        origin = (checked_work_origin(connection, value, copy_forward=copy_forward),)
     connection.execute(
-        """
+        f"""
         INSERT INTO notification_policies (
           policy_id, notification_intent_id, intent_created_item_version,
           intent_created_by_command_id, item_id, version, recipient_kind,
@@ -205,8 +218,8 @@ def insert_notification_schedule_policy(connection: sqlite3.Connection, *, norma
           target_occurrence_key, target_occurrence_selector_ref,
           normalized_notification_schedule_hash, late_handling_kind,
           late_grace_seconds, status, created_at_utc, created_by_command_id,
-          source_notification_policy_id, disabled_at_utc
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          source_notification_policy_id, disabled_at_utc{origin_column}
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?{origin_param})
         """,
         (
             value["notification_policy_id"],
@@ -233,6 +246,7 @@ def insert_notification_schedule_policy(connection: sqlite3.Connection, *, norma
             value["created_by_command_id"],
             value.get("source_notification_policy_id"),
             value.get("disabled_at_utc"),
+            *origin,
         ),
     )
     _insert_schedule(connection, value)
@@ -329,7 +343,9 @@ def copy_forward_notification_policies(
         recipient_field = "recipient_subject_id" if prior["recipient_kind"] == "subject" else "recipient_group_id"
         authoring_target = {key: target[key] for key in ("anchor_role", "application_scope", "target_occurrence_key") if key in target}
         selector = target.get("target_occurrence_selector")
-        normalized = revise_notification_policy(
+        is_lifecycle = target["anchor_role"] == "task_lifecycle"
+        revise = lifecycle.revise_task_completion_policy if is_lifecycle else revise_notification_policy
+        normalized = revise(
             prior,
             item_version=str(next_version),
             command_id=created_by_command_id,
@@ -343,7 +359,7 @@ def copy_forward_notification_policies(
             late_handling=prior["late_handling"],
             status=str(prior["status"]),
             disabled_at_utc=(str(prior["disabled_at_utc"]) if prior.get("disabled_at_utc") is not None else None),
-            resolved_target_occurrence_selector=(selector if isinstance(selector, dict) else None),
+            **({"resolved_target_occurrence_selector": selector} if isinstance(selector, dict) else {}),
         )
         if isinstance(selector, dict):
             recurrence_ref = persist_target_occurrence_selector(
@@ -358,7 +374,10 @@ def copy_forward_notification_policies(
                 selector=selector,
             )
             normalized.value["target"]["target_occurrence_selector_ref"] = target_ref  # type: ignore[index]
-        insert_notification_schedule_policy(connection, normalized=normalized)
+        if is_lifecycle:
+            _insert_policy(connection, normalized=normalized, copy_forward=True)
+        else:
+            insert_notification_schedule_policy(connection, normalized=normalized)
 
 
 def persist_notification_target_selector(
@@ -421,6 +440,16 @@ def persist_notification_target_selector(
 
 def _insert_schedule(connection: sqlite3.Connection, policy: dict[str, object]) -> None:
     schedule = _object(policy["schedule"], "schedule")
+    if schedule["kind"] == "repeat_while_open":
+        connection.execute(
+            """INSERT INTO notification_schedules
+               (schedule_id,policy_id,schedule_kind,cadence_kind,interval_seconds,
+                start_at_utc,cutoff_at_utc,normalized_notification_schedule_hash)
+               VALUES (?,?,'repeat_while_open','fixed_elapsed',?,?,?,?)""",
+            (policy["notification_schedule_id"], policy["notification_policy_id"], int(schedule["interval_seconds"]),
+             schedule["start_at_utc"], schedule.get("cutoff_at_utc"), policy["normalized_notification_schedule_hash"]),
+        )
+        return
     cadence = _object(schedule["cadence"], "cadence") if schedule["kind"] == "repeat_window" else None
     once = _object(schedule["at"], "schedule.at") if schedule["kind"] == "once" else None
     connection.execute(
@@ -534,9 +563,10 @@ def _load_policy(connection: sqlite3.Connection, row: sqlite3.Row) -> dict[str, 
     late: dict[str, object] = {"kind": row["late_handling_kind"]}
     if row["late_grace_seconds"] is not None:
         late["grace_seconds"] = str(row["late_grace_seconds"])
+    is_lifecycle = row["target_anchor_role"] == "task_lifecycle"
     result: dict[str, object] = {
-        "contract_version": "spine.notification-schedule.contract.v1",
-        "normalization_version": "spine.notification-schedule.normalization.v1",
+        "contract_version": lifecycle.CONTRACT if is_lifecycle else "spine.notification-schedule.contract.v1",
+        "normalization_version": lifecycle.NORMALIZATION if is_lifecycle else "spine.notification-schedule.normalization.v1",
         "canonical_json_version": "spine.canonical-json.v1",
         "notification_intent_id": row["notification_intent_id"],
         "notification_policy_id": row["policy_id"],
@@ -568,6 +598,11 @@ def _load_policy(connection: sqlite3.Connection, row: sqlite3.Row) -> dict[str, 
 
 def _load_schedule(connection: sqlite3.Connection, row: sqlite3.Row) -> dict[str, object]:
     kind = row["schedule_kind"]
+    if kind == "repeat_while_open":
+        schedule = {"kind": kind, "interval_seconds": str(row["interval_seconds"]), "start_at_utc": row["start_at_utc"]}
+        if row["cutoff_at_utc"] is not None:
+            schedule["cutoff_at_utc"] = row["cutoff_at_utc"]
+        return schedule
     boundaries = [
         dict(value)
         for value in connection.execute(

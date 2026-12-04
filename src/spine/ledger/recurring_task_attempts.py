@@ -8,7 +8,7 @@ from spine.ledger.mutation_effects import require_transaction
 from spine.ledger.recurring_task_catalog import intent_view, source_snapshot
 from spine.ledger.recurring_task_intent_reads import selected
 from spine.ledger.recurring_task_sources import ProofBudget, verify_proof
-from spine.ledger.recurring_tasks import read_record
+from spine.ledger.recurring_tasks import observed_independent_generation, read_record
 from spine.ledger.temporal_bindings import load_temporal_binding
 from spine.ledger.transactions import LedgerConnection
 
@@ -41,7 +41,7 @@ def assert_attempt_current(db: sqlite3.Connection, work_instance_id: str) -> Non
     revision = cast(dict[str, Any], binding["latest_revision"])
     # Only an observed, explicitly independent child leaves family governance.
     # Ordinary work/policy freshness is still checked below, not bypassed.
-    independent = state["disposition"] == "detached" and state["restoration_veto"] and binding["binding_status"] == "retired"
+    independent = observed_independent_generation(generation["generation_id"], assignment, state, binding)
     if not independent:
         root = read_record(db, "related_task_rules", assignment["related_task_rule_id"])
         retirement = intent_view(db, root["retirement_intent_id"])
