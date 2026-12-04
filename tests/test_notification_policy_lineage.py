@@ -281,7 +281,7 @@ class NotificationPolicyLineageTests(unittest.TestCase):
         def targets(_db, *, policy, **kw):
             return [{"target_scheduled_fact": policy["notification_policy_id"], "target_utc_instant": EVALUATED}]
 
-        with patch("spine.commands.core._notification_targets", targets):
+        with patch("spine.ledger.notification_targets.notification_targets", targets):
             snapshots = command_core._current_notification_target_snapshots(
                 self.db, item={}, policies=self.policies, recurrence=None, range_start_utc=EVALUATED, range_end_utc=END,
             )

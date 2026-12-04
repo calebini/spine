@@ -24,7 +24,7 @@ from tests.test_task_completion_policy_storage import STAMP, LifecycleLedgerCase
 SLOT = "2030-06-15T18:50:00Z"
 
 
-class SlotStorageTests(LifecycleLedgerCase):
+class SlotLedgerCase(LifecycleLedgerCase):
     def policy(self, prior=None, interval="600", route="route_1"):
         version = int(prior["item_version"]) if prior else 1
 
@@ -91,6 +91,7 @@ class SlotStorageTests(LifecycleLedgerCase):
         )
         return work
 
+class SlotStorageTests(SlotLedgerCase):
     def exercise_reversal(self, *, interval="600", route="route_1"):
         a = self.policy()
         original = self.seed_slot(a)

@@ -60,6 +60,7 @@ def create_work_instance(
     target_at_utc: str | None = None,
     occurrence_key: str | None = None,
     delivery_target_id: str | None = None,
+    work_origin_policy_id: str | None = None,
     source_work_instance_id: str | None = None,
     generation_source_kind: GenerationSourceKind | str | None = None,
     generation_source_ref: str | None = None,
@@ -84,10 +85,13 @@ def create_work_instance(
     require_optional_utc_z("next_attempt_at_utc", next_attempt_at_utc)
     if updated_at_utc is not None:
         require_utc_z("updated_at_utc", updated_at_utc)
+    # Omit the schema-22 column entirely for frozen families (old-schema witnesses).
+    origin_column = ", work_origin_policy_id" if work_origin_policy_id is not None else ""
+    origin_value = ", ?" if work_origin_policy_id is not None else ""
     try:
         with connection if manage_transaction else nullcontext():
             connection.execute(
-                """
+                f"""
                 INSERT INTO work_instances (
                   work_instance_id, item_id, item_version, notification_policy_id,
                   notification_policy_item_version, notification_intent_id,
@@ -98,9 +102,9 @@ def create_work_instance(
                   generation_source_kind, generation_source_ref, work_subject_ref,
                   work_kind, purpose_detail_ref, policy_basis_ref, eligible_at_utc,
                   status, attempt_count, next_attempt_at_utc, reason_code, created_at_utc,
-                  updated_at_utc
+                  updated_at_utc{origin_column}
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?{origin_value})
                 """,
                 (
                     work_instance_id,
@@ -132,6 +136,7 @@ def create_work_instance(
                     reason_code,
                     created_at_utc,
                     updated_at_utc or created_at_utc,
+                    *((work_origin_policy_id,) if work_origin_policy_id is not None else ()),
                 ),
             )
     except sqlite3.IntegrityError as exc:

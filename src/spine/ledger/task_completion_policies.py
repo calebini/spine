@@ -24,6 +24,20 @@ def _standalone_or_detached(db: sqlite3.Connection, item_id: str) -> bool:
     )
 
 
+def require_standalone_open(connection: sqlite3.Connection, item: str, version: int) -> None:
+    if (
+        not connection.execute(
+            """SELECT 1 FROM task_details t JOIN coordination_items i USING (item_id)
+                WHERE t.item_id=? AND t.version=? AND t.task_status='open'
+                AND i.item_type='task' AND i.status='active'""",
+            (item, version),
+        ).fetchone()
+        or connection.execute(current_recurrence_header_sql("task"), (item, version)).fetchone()
+        or not _standalone_or_detached(connection, item)
+    ):
+        raise SpineValidationError("invalid_request:notification.target", "lifecycle reminders require a standalone open task")
+
+
 def checked_work_origin(connection: sqlite3.Connection, policy: dict[str, Any], *, copy_forward: bool) -> str:
     """Validate the exact source edge; a cached origin is never caller supplied."""
     item, version = policy["item_id"], int(policy["item_version"])
@@ -71,17 +85,8 @@ def checked_work_origin(connection: sqlite3.Connection, policy: dict[str, Any], 
         ).fetchone():
             raise SpineValidationError("invalid_request:notification", "task already has an active lifecycle policy")
         # Inspect the proposed item version, not its old due date or old current pointer.
-        if not copy_forward and (
-            not connection.execute(
-                """SELECT 1 FROM task_details t JOIN coordination_items i USING (item_id)
-                    WHERE t.item_id=? AND t.version=? AND t.task_status='open'
-                    AND i.item_type='task' AND i.status='active'""",
-                (item, version),
-            ).fetchone()
-            or connection.execute(current_recurrence_header_sql("task"), (item, version)).fetchone()
-            or not _standalone_or_detached(connection, item)
-        ):
-            raise SpineValidationError("invalid_request:notification.target", "lifecycle reminders require a standalone open task")
+        if not copy_forward:
+            require_standalone_open(connection, item, version)
     if prior is not None and equivalent and policy["status"] == "active":
         origin = prior["work_origin_policy_id"]
         if not isinstance(origin, str) or not origin:

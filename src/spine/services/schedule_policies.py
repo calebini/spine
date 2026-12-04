@@ -12,6 +12,7 @@ from typing import Any
 from spine.core.errors import SpineValidationError
 from spine.core.notifications import NormalizedNotificationPolicy, normalize_notification_policy, revise_notification_policy
 from spine.core.request_values import exact_fields, object_value, required_string
+from spine.core.task_completion_reminders import AUTHORING, normalize_task_completion_policy, revise_task_completion_policy
 from spine.ledger.item_drafts import _UNSET
 
 
@@ -24,6 +25,7 @@ def normalize_policies(
     command_id: str,
     created_at_utc: str,
     delivery: Mapping[str, Any],
+    completion: bool = False,
 ) -> tuple[tuple[str, NormalizedNotificationPolicy], ...]:
     if not isinstance(value, Sequence) or isinstance(value, (str, bytes, bytearray)):
         raise SpineValidationError(
@@ -57,11 +59,14 @@ def normalize_policies(
     result: list[tuple[str, NormalizedNotificationPolicy]] = []
     seen_schedules: set[str] = set()
     for policy_key, index, reminder in sorted(keyed, key=lambda entry: entry[0]):
-        normalized = normalize_notification_policy(
+        timing = reminder.get("schedule")
+        lifecycle = completion and isinstance(timing, Mapping) and timing.get("kind") == "repeat_while_open"
+        normalize = normalize_task_completion_policy if lifecycle else normalize_notification_policy
+        normalized = normalize(
             {
-                "authoring_contract": "spine.notification-schedule-authoring.v1",
+                "authoring_contract": AUTHORING if lifecycle else "spine.notification-schedule-authoring.v1",
                 "target": {
-                    "anchor_role": "event_start" if item_type == "event" else "task_due",
+                    "anchor_role": "task_lifecycle" if lifecycle else "event_start" if item_type == "event" else "task_due",
                     "application_scope": "each_occurrence" if recurring else "item",
                 },
                 "schedule": reminder.get("schedule"),
@@ -99,6 +104,7 @@ def update_policies(
     policy_keys: Mapping[str, str],
     established_policy_intents: set[str],
     recurring: bool,
+    completion: bool = False,
 ) -> tuple[tuple[tuple[str, NormalizedNotificationPolicy], ...], dict[str, str], list[str]]:
     by_intent = {str(value["notification_intent_id"]): value for value in current}
     keyed: list[tuple[str, Mapping[str, Any] | None, Mapping[str, object] | None]] = []
@@ -158,7 +164,8 @@ def update_policies(
     for key, entry, prior in sorted(keyed, key=lambda value: value[0]):
         if prior is not None:
             route = policy_route(prior, delivery)
-            normalized = revise_notification_policy(
+            revise = _revision_normalizer(prior, completion=completion)
+            normalized = revise(
                 prior,
                 item_version=str(next_version),
                 command_id=command_id,
@@ -180,11 +187,13 @@ def update_policies(
             effects[str(prior["notification_intent_id"])] = "updated" if changed else "retained"
         else:
             assert entry is not None and delivery is not None
-            normalized = normalize_notification_policy(
+            lifecycle = completion and isinstance(entry.get("schedule"), Mapping) and entry["schedule"].get("kind") == "repeat_while_open"
+            normalize = normalize_task_completion_policy if lifecycle else normalize_notification_policy
+            normalized = normalize(
                 {
-                    "authoring_contract": "spine.notification-schedule-authoring.v1",
+                    "authoring_contract": AUTHORING if lifecycle else "spine.notification-schedule-authoring.v1",
                     "target": {
-                        "anchor_role": "event_start" if item["item_type"] == "event" else "task_due",
+                        "anchor_role": "task_lifecycle" if lifecycle else "event_start" if item["item_type"] == "event" else "task_due",
                         "application_scope": "each_occurrence" if recurring else "item",
                     },
                     "schedule": entry["schedule"],
@@ -216,9 +225,11 @@ def disabled_policy(
     item_version: int,
     command_id: str,
     updated_at: str,
+    completion: bool = False,
 ) -> NormalizedNotificationPolicy:
     route = policy_route(prior, None)
-    return revise_notification_policy(
+    revise = _revision_normalizer(prior, completion=completion)
+    return revise(
         prior,
         item_version=str(item_version),
         command_id=command_id,
@@ -233,6 +244,11 @@ def disabled_policy(
         status="disabled",
         disabled_at_utc=updated_at,
     )
+
+
+def _revision_normalizer(policy, *, completion):
+    lifecycle = completion and policy["target"]["anchor_role"] == "task_lifecycle"
+    return revise_task_completion_policy if lifecycle else revise_notification_policy
 
 
 def policy_route(policy: Mapping[str, object], delivery: Mapping[str, Any] | None) -> dict[str, str]:

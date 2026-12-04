@@ -83,7 +83,7 @@ def _people(value: object, field: str) -> dict[str, list[str]]:
     return {key: list(ids)}
 
 
-def normalize_request(command: str, request: Any) -> dict[str, Any]:
+def normalize_request(command: str, request: Any, *, completion: bool = False) -> dict[str, Any]:
     if not isinstance(request, dict):
         fail('invalid_request', 'request')
     value = copy.deepcopy(request)
@@ -139,7 +139,8 @@ def normalize_request(command: str, request: Any) -> dict[str, Any]:
         return value
     if command not in {'schedule.create', 'schedule.update'}:
         fail('invalid_request', 'command')
-    expected = 'spine.schedule-create.v4' if command.endswith('create') else 'spine.schedule-update.v4'
+    suffix = 'v5' if completion else 'v4'
+    expected = f'spine.{command.replace(".", "-")}.{suffix}'
     if value.get('contract_version') != expected:
         fail('unsupported_contract_version', 'contract_version')
     creating = command.endswith('create')
@@ -325,14 +326,17 @@ class _Preview(Exception):
 
 
 def execute(command: str, request: Any, context: CommandContext, *, contracts: Any = None,
-            now: Callable[[], str] | None = None, before_release: Callable[[], None] | None = None) -> dict[str, Any]:
+            now: Callable[[], str] | None = None, before_release: Callable[[], None] | None = None,
+            completion_clock: Callable[[], str] | None = None) -> dict[str, Any]:
     """Execute a local handler, preserving actual transaction ownership."""
     db, budget, old_timeout = context.ledger, FacetBudget(), None
     try:
         if (not isinstance(db, LedgerConnection) or not getattr(db, '_renderings_enabled', False)
                 or db.in_transaction or context.transport_metadata not in ({}, {'adapter': 'cli'}) or context.people_authoring):
             fail('environment_failure', 'admission')
-        value = normalize_request(command, request)
+        if completion_clock is not None and command not in {'schedule.create', 'schedule.update'}:
+            fail('unsupported_contract_version', 'contract_version')
+        value = normalize_request(command, request, completion=completion_clock is not None)
         if contracts is not None:
             if command in _FIELDS:
                 contracts.validate('requests', value, definition=command)
@@ -360,7 +364,9 @@ def execute(command: str, request: Any, context: CommandContext, *, contracts: A
                 prior = _stored_receipt(db, value['command_id'])
                 if prior:
                     _verify_receipt(db, command, value, prior)
-                result = handler(value, replace(context, people_authoring=authoring, rendering_authoring=rendering))
+                bound = replace(context, people_authoring=authoring, rendering_authoring=rendering)
+                result = (handler(value, bound, completion_clock=completion_clock)
+                          if completion_clock is not None else handler(value, bound))
                 if not result['ok']:
                     raise _Preview(result)
                 if not prior:
@@ -375,7 +381,9 @@ def execute(command: str, request: Any, context: CommandContext, *, contracts: A
                 else:
                     contracts.validate('schedule-create-response-v4' if command.endswith('create') else 'schedule-update-response-v4',
                                        result, output=True)
-            if context.dry_run and command != 'item.people.show':
+            if context.dry_run and command != 'item.people.show' and not (
+                completion_clock is not None and result.get('effect') in {'schedule_create_replay', 'schedule_update_replay'}
+            ):
                 db._finalize_pending()
                 raise _Preview(result)
         return result

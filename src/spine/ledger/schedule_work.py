@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import sqlite3
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import cast
 
 from spine.ledger.notifications import NotificationPolicyResolver
@@ -17,6 +17,7 @@ def reconcile_work_plan(
     recurrence_changed: bool,
     temporal_binding_stale: bool = False,
     parent_terminal: bool = False,
+    lifecycle_reason: Callable[[sqlite3.Row, Mapping[str, object] | None], str | None] | None = None,
 ) -> tuple[list[str], list[str], list[str], dict[str, str]]:
     policy_resolver = NotificationPolicyResolver(connection, active_policies)
     rows = connection.execute(
@@ -39,7 +40,9 @@ def reconcile_work_plan(
     for row in rows:
         policy = policy_resolver.resolve(str(row["notification_policy_id"]))
         reason = None
-        if policy is not None and row["normalized_notification_schedule_hash"] != policy["normalized_notification_schedule_hash"]:
+        if row["target_anchor_role"] == "task_lifecycle" and lifecycle_reason is not None:
+            reason = lifecycle_reason(row, policy)
+        elif policy is not None and row["normalized_notification_schedule_hash"] != policy["normalized_notification_schedule_hash"]:
             reason = "notification_schedule_superseded"
         elif target_changed:
             reason = "notification_target_changed"

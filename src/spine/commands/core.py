@@ -13,12 +13,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from spine import IMPLEMENTED_CONTRACT_VERSIONS, IMPLEMENTED_LEDGER_SCHEMA_VERSION, __version__
 from spine.commands.context import CommandContext
-from spine.commands.receipts import (
-    command_derived_id,
-    command_receipt,
-    get_command_receipt,
-    insert_command_receipt,
-)
+from spine.commands.receipts import command_receipt, insert_command_receipt
 from spine.commands.registry import MVP_COMMANDS, WRITE_COMMANDS
 from spine.commands.responses import (
     event_reschedule_response,
@@ -27,7 +22,15 @@ from spine.commands.responses import (
     item_show_response,
     task_update_response,
 )
-from spine.core import SpineValidationError, notification_targets, occurrence_details, request_values
+from spine.core import (
+    SpineValidationError,
+    command_errors,
+    command_facts,
+    notification_cursor,
+    notification_targets,
+    occurrence_details,
+    request_values,
+)
 from spine.core.canonical_json import canonical_json_bytes
 from spine.core.hashing import audit_log_payload_hash, hash_canonical_json
 from spine.core.notifications import (
@@ -55,7 +58,8 @@ from spine.core.schedule import (
     resolve_local_instant,
     system_timezone_database_version,
 )
-from spine.ledger import catalog_reads, item_reads, schedule_work
+from spine.ledger import catalog_reads, command_evidence, item_reads, schedule_work
+from spine.ledger import notification_targets as ledger_notification_targets
 from spine.ledger.common import TemporalAnchorInput, copy_id, insert_temporal_anchor, require_utc_z
 from spine.ledger.item_drafts import _UNSET
 from spine.ledger.migrate import current_schema_version
@@ -79,7 +83,6 @@ from spine.ledger.recurrence import (
     insert_initial_recurrence_set,
     insert_recurrence_lineage,
     load_current_recurrence_set,
-    load_target_occurrence_selector,
     persist_target_occurrence_selector,
 )
 from spine.ledger.relations import create_item_relation
@@ -112,6 +115,16 @@ _hydrated_item_at_version = item_reads.hydrated_item_at_version
 _detail_at_version = item_reads.detail_at_version
 _anchor_row = item_reads.anchor_row
 _schedule_object = request_values.object_value
+_required_str = request_values.required_str
+_timestamp = request_values.timestamp
+_notification_limit = notification_cursor.notification_limit
+_notification_cursor_facts = notification_cursor.notification_cursor_facts
+_encode_notification_cursor = notification_cursor.encode_notification_cursor
+_decode_notification_cursor = notification_cursor.decode_notification_cursor
+_check_fields = request_values.check_fields
+_error = command_errors.error
+_validation_error = command_errors.validation_error
+_wrong_type = command_errors.wrong_type
 _schedule_exact_fields = request_values.exact_fields
 _nested_required_str = request_values.required_string
 _nested_optional_str = request_values.optional_string
@@ -261,10 +274,13 @@ def _dispatch(command: str, request: Mapping[str, Any], context: CommandContext)
         return _handle_delivery_target_upsert(request, context)
     if command == "system.info":
         return _handle_system_info(request, context)
-    if command == "item.show":
-        return _handle_item_show(request, context)
-    if command == "schedule.show":
-        return _handle_schedule_show(request, context)
+    if command in {"item.show", "schedule.show"}:
+        from spine.commands.task_completion_reads import schedule_read_snapshot
+
+        with schedule_read_snapshot(context.ledger):
+            if command == "item.show":
+                return _handle_item_show(request, context)
+            return _handle_schedule_show(request, context)
     if command == "agenda.show":
         return _handle_agenda_show(request, context)
     if command == "schedule.build":
@@ -656,6 +672,7 @@ def _handle_item_show(request: Mapping[str, Any], context: CommandContext) -> di
     )
     item_id = _required_str(request, "item_id")
     item = _hydrated_item(context.ledger, item_id)
+    _require_frozen_policy_representation(item)
     include_relations = bool(request.get("include_relations", False))
     locations_limit = _limit(request.get("locations_limit", 50))
     subject_roles_limit = _limit(request.get("subject_roles_limit", 50))
@@ -688,7 +705,12 @@ def _handle_item_show(request: Mapping[str, Any], context: CommandContext) -> di
     )
 
 
-def _handle_schedule_show(request: Mapping[str, Any], context: CommandContext) -> dict[str, Any]:
+def _require_frozen_policy_representation(item: Mapping[str, Any]) -> None:
+    if any(p.get("target", {}).get("anchor_role") == "task_lifecycle" for p in item.get("notification_policies", ())):
+        raise SpineValidationError("unsupported_contract_version:contract_version", "Use spine.schedule-show.v3 for this version")
+
+
+def _handle_schedule_show(request: Mapping[str, Any], context: CommandContext, *, lifecycle_reader: bool = False) -> dict[str, Any]:
     from spine.services.schedule_readback import build_schedule_readback
 
     _check_fields(
@@ -697,12 +719,23 @@ def _handle_schedule_show(request: Mapping[str, Any], context: CommandContext) -
         {"item_id", "include", "notification_policies_limit", "work_instances_limit", "side_effect_attempts_limit", "contract_version"},
     )
     selector = request.get("contract_version")
-    if selector not in {None, "spine.schedule-show.v1", "spine.schedule-show.v2"}:
+    if selector not in ({"spine.schedule-show.v3"} if lifecycle_reader else {None, "spine.schedule-show.v1", "spine.schedule-show.v2"}):
         raise SpineValidationError("unsupported_contract_version:contract_version", "unsupported schedule.show contract")
-    rendering_v2 = selector == "spine.schedule-show.v2"
+    rendering_v2 = lifecycle_reader or selector == "spine.schedule-show.v2"
     if rendering_v2 and not getattr(context.ledger, "_renderings_enabled", False):
         raise SpineValidationError("environment_failure:ledger", "rendering integration storage is required")
     item_id = _required_str(request, "item_id")
+    # Check before projection, even for empty includes and zero detail limits.
+    # Work history can outlive the policy on the current item version.
+    if not lifecycle_reader and current_schema_version(context.ledger) >= 22 and context.ledger.execute(
+        """SELECT 1 WHERE EXISTS (
+               SELECT 1 FROM coordination_items i JOIN notification_policies p
+                 ON p.item_id=i.item_id AND p.version=i.current_version
+               WHERE i.item_id=? AND p.target_anchor_role='task_lifecycle')
+           OR EXISTS (SELECT 1 FROM work_instances WHERE item_id=? AND work_origin_policy_id IS NOT NULL)""",
+        (item_id, item_id),
+    ).fetchone():
+        raise SpineValidationError("unsupported_contract_version:contract_version", "Use spine.schedule-show.v3 for this version")
     raw_include = request.get("include", ["policies", "work", "attempts"])
     if not isinstance(raw_include, Sequence) or isinstance(raw_include, (str, bytes, bytearray)):
         raise SpineValidationError("invalid_request:include", "include must be an array")
@@ -720,10 +753,17 @@ def _handle_schedule_show(request: Mapping[str, Any], context: CommandContext) -
         include_values.append(value)
     if len(include_values) != len(set(include_values)):
         raise SpineValidationError("invalid_request:include", "include values must be unique")
+    if lifecycle_reader:
+        for field in ("notification_policies_limit", "work_instances_limit", "side_effect_attempts_limit"):
+            value = request.get(field, 0)
+            if isinstance(value, bool) or (isinstance(value, str) and re.fullmatch(r"0|[1-9][0-9]{0,3}", value) is None):
+                raise SpineValidationError(f"invalid_request:{field}", "limit must be a canonical nonnegative integer")
     policies_limit = _limit(request.get("notification_policies_limit", 100))
     work_limit = _schedule_show_limit(request.get("work_instances_limit", 1000), "work_instances_limit")
     attempts_limit = _schedule_show_limit(request.get("side_effect_attempts_limit", 1000), "side_effect_attempts_limit")
     item = _hydrated_item(context.ledger, item_id)
+    if lifecycle_reader and item["item_type"] != "task":
+        raise SpineValidationError("invalid_request:item_id", "task-completion schedule readback requires a task")
     item_response = item_show_response(item, notification_policies_limit="0")
     item_view = {
         key: value
@@ -737,7 +777,7 @@ def _handle_schedule_show(request: Mapping[str, Any], context: CommandContext) -
             "notification_policies_truncated",
         }
     }
-    return build_schedule_readback(
+    result = build_schedule_readback(
         context.ledger,
         item=item,
         item_view=item_view,
@@ -747,6 +787,9 @@ def _handle_schedule_show(request: Mapping[str, Any], context: CommandContext) -
         attempts_limit=attempts_limit,
         rendering_v2=rendering_v2,
     )
+    if lifecycle_reader:
+        result["response_contract"] = "spine.schedule-show.v3"
+    return result
 
 
 def _handle_agenda_show(
@@ -1470,7 +1513,9 @@ def _handle_task_create(request: Mapping[str, Any], context: CommandContext) -> 
     return _create_response("task.create", _hydrated_item(context.ledger, result.item_id), True, receipt)
 
 
-def _handle_schedule_create(request: Mapping[str, Any], context: CommandContext) -> dict[str, Any]:
+def _handle_schedule_create(
+    request: Mapping[str, Any], context: CommandContext, *, completion_clock: Callable[[], str] | None = None,
+) -> dict[str, Any]:
     command = "schedule.create"
     rendering = context.rendering_authoring
     people = context.people_authoring
@@ -1490,6 +1535,11 @@ def _handle_schedule_create(request: Mapping[str, Any], context: CommandContext)
     _check_fields(command, request, allowed)
     contract_version = request.get("contract_version")
     expected_contract = "spine.schedule-create.v4" if people else "spine.schedule-create.v3" if rendering else "spine.schedule-create.v2"
+    if completion_clock is not None:
+        from spine.commands import task_completion_composites as completion
+
+        expected_contract = "spine.schedule-create.v5"
+        completion.validate_create(request)
     if contract_version != expected_contract:
         raise SpineValidationError(
             "invalid_request:contract_version",
@@ -1506,6 +1556,8 @@ def _handle_schedule_create(request: Mapping[str, Any], context: CommandContext)
         "notification_plan",
         "materialization",
     ):
+        if required_field == "scheduled_time" and completion_clock is not None:
+            continue
         if required_field not in request:
             raise SpineValidationError(f"missing_{required_field}", f"{required_field} is required")
     raw_item = _schedule_object(request.get("item"), "item")
@@ -1564,8 +1616,9 @@ def _handle_schedule_create(request: Mapping[str, Any], context: CommandContext)
     title = _nested_required_str(item_request, "title", "item.title")
     _schedule_validate_item_fields(item_request, item_type=item_type)
 
-    scheduled_request = _schedule_object(request.get("scheduled_time"), "scheduled_time")
-    scheduled = _schedule_resolve_initial_time(scheduled_request)
+    timed = "scheduled_time" in request
+    scheduled_request = _schedule_object(request["scheduled_time"], "scheduled_time") if timed else {}
+    scheduled = _schedule_resolve_initial_time(scheduled_request) if timed else {}
     anchor_id = _derived_id(command, command_id, "start_anchor" if item_type == "event" else "due_anchor", "/scheduled_time")
     anchor = TemporalAnchorInput(
         anchor_id=anchor_id,
@@ -1574,7 +1627,7 @@ def _handle_schedule_create(request: Mapping[str, Any], context: CommandContext)
         local_time=scheduled["local_time"],
         timezone=scheduled["timezone"],
         timezone_database_version=scheduled["timezone_database_version"],
-    )
+    ) if timed else None
 
     delivery = _schedule_resolve_delivery(request.get("delivery"), context)
     materialization = _schedule_normalize_materialization(
@@ -1650,13 +1703,9 @@ def _handle_schedule_create(request: Mapping[str, Any], context: CommandContext)
                 )
 
     recurrence_authoring = scheduled_request.get("recurrence")
-    raw_anchor: dict[str, object] = {
-        "anchor_kind": "local_instant",
-        "local_date": scheduled["local_date"],
-        "local_time": scheduled["local_time"],
-        "timezone": scheduled["timezone"],
-        "timezone_database_version": scheduled["timezone_database_version"],
-    }
+    raw_anchor: dict[str, object] = {"anchor_kind": "local_instant", **{
+        key: scheduled[key] for key in ("local_date", "local_time", "timezone", "timezone_database_version")
+    }} if timed else {}
     if recurrence_authoring is not None:
         recurrence_fields = _schedule_object(recurrence_authoring, "scheduled_time.recurrence")
         raw_anchor["recurrence_set"] = {
@@ -1671,7 +1720,7 @@ def _handle_schedule_create(request: Mapping[str, Any], context: CommandContext)
         anchor=anchor,
         item_id=item_id,
         command_id=command_id,
-    )
+    ) if timed else None
 
     subject_roles: tuple[ItemSubjectRoleInput, ...] = ()
     if item_type == "task":
@@ -1705,6 +1754,7 @@ def _handle_schedule_create(request: Mapping[str, Any], context: CommandContext)
         command_id=command_id,
         created_at_utc=created_at,
         delivery=delivery,
+        completion=completion_clock is not None,
     )
     if rendering:
         rendering.prepare(profile_prepared, normalized_policies, item_id, item_type)
@@ -1775,6 +1825,7 @@ def _handle_schedule_create(request: Mapping[str, Any], context: CommandContext)
         provenance_ids: list[str] = []
         opportunity_work: list[dict[str, object]] = []
         work_instance_ids: list[str] = []
+        creation_clock = None
         materialization_facts: dict[str, object]
         if materialization["mode"] == "none":
             materialization_facts = {
@@ -1785,6 +1836,12 @@ def _handle_schedule_create(request: Mapping[str, Any], context: CommandContext)
                 "opportunity_work": [],
                 "work_instance_ids": [],
             }
+        elif completion_clock is not None:
+            materialization_facts, selected = completion.bounded(
+                connection, item_id=item_id, materialization=materialization, policies=normalized_policies, now=completion_clock,
+            )
+            work_instance_ids = materialization_facts["work_instance_ids"]
+            creation_clock = selected["creation_clock"]
         else:
             item = _hydrated_item(connection, item_id)
             if recurrence is not None:
@@ -1920,6 +1977,7 @@ def _handle_schedule_create(request: Mapping[str, Any], context: CommandContext)
         policies_facts = [
             {
                 "policy_key": policy_key,
+                **(completion.policy_fact(policy.value) if completion_clock is not None else {}),
                 "notification_intent_id": policy.value["notification_intent_id"],
                 "notification_policy_id": policy.value["notification_policy_id"],
                 "notification_schedule_id": policy.value["notification_schedule_id"],
@@ -1953,7 +2011,7 @@ def _handle_schedule_create(request: Mapping[str, Any], context: CommandContext)
             "item_type": item_type,
             "current_version": "1",
             "title": title,
-            "scheduled_time": {
+            **({"scheduled_time": {
                 "anchor_id": anchor_id,
                 "time_basis": "local_instant",
                 "local_date": scheduled["local_date"],
@@ -1963,7 +2021,7 @@ def _handle_schedule_create(request: Mapping[str, Any], context: CommandContext)
                 "resolution_kind": "unambiguous",
                 "utc_instant": scheduled["utc_instant"],
                 "offset_seconds": scheduled["offset_seconds"],
-            },
+            }} if timed else {}),
             "delivery": delivery["snapshot"],
             "policies": policies_facts,
             "materialization": materialization_facts,
@@ -1994,6 +2052,8 @@ def _handle_schedule_create(request: Mapping[str, Any], context: CommandContext)
             rendering.augment(result_facts, item_id, 1)
         if people:
             people.augment(result_facts, item_id, 1)
+        if creation_clock is not None:
+            result_facts["creation_clock"] = creation_clock
         receipt = _make_receipt(
             command=command,
             command_id=command_id,
@@ -2004,8 +2064,8 @@ def _handle_schedule_create(request: Mapping[str, Any], context: CommandContext)
             target_version="0",
             semantic_facts={
                 **semantic,
-                "resolved_timezone_database_version": scheduled["timezone_database_version"],
-                "resolved_initial_utc_instant": scheduled["utc_instant"],
+                **({"resolved_timezone_database_version": scheduled["timezone_database_version"],
+                    "resolved_initial_utc_instant": scheduled["utc_instant"]} if timed else {}),
                 "resolved_delivery": delivery["snapshot"],
                 **(
                     {"normalized_primary_location": dict(normalized_primary_location)}
@@ -2214,7 +2274,8 @@ def _handle_schedule_cancel(request: Mapping[str, Any], context: CommandContext)
     return _schedule_cancel_response(receipt_holder[0], response_effect="schedule_cancelled")
 
 
-def _handle_schedule_update(request: Mapping[str, Any], context: CommandContext) -> dict[str, Any]:
+def _handle_schedule_update(request: Mapping[str, Any], context: CommandContext, *,
+                            completion_clock: Callable[[], str] | None = None) -> dict[str, Any]:
     command = "schedule.update"
     rendering = context.rendering_authoring
     people = context.people_authoring
@@ -2230,7 +2291,8 @@ def _handle_schedule_update(request: Mapping[str, Any], context: CommandContext)
     }
     _check_fields(command, request, allowed)
     contract_version = request.get("contract_version")
-    expected_contract = "spine.schedule-update.v4" if people else "spine.schedule-update.v3" if rendering else "spine.schedule-update.v2"
+    expected_contract = ("spine.schedule-update.v5" if completion_clock is not None else "spine.schedule-update.v4"
+                         if people else "spine.schedule-update.v3" if rendering else "spine.schedule-update.v2")
     if contract_version != expected_contract:
         raise SpineValidationError(
             "invalid_request:contract_version",
@@ -2331,6 +2393,8 @@ def _handle_schedule_update(request: Mapping[str, Any], context: CommandContext)
             "schedule.update cannot move an event that has an end anchor",
         )
     current_recurrence = load_current_recurrence_set(context.ledger, item_id=item_id)
+    if completion_clock is not None and (item["item_type"] != "task" or current_recurrence or "recurrence" in patch):
+        raise SpineValidationError("invalid_request:item_id", "v5 updates require a non-recurring timed task")
     if current_recurrence is not None and "scheduled_time" in patch and "recurrence" not in patch:
         raise SpineValidationError(
             "missing_patch.recurrence",
@@ -2485,6 +2549,10 @@ def _handle_schedule_update(request: Mapping[str, Any], context: CommandContext)
             }
     current_policies = load_current_notification_policies(context.ledger, item_id=item_id)
     active_current = [value for value in current_policies if value["status"] == "active"]
+    if completion_clock is not None:
+        from spine.commands import task_completion_composites as completion
+
+        completion.validate_update(patch, active_current)
     delivery = None
     if "delivery" in patch:
         try:
@@ -2545,7 +2613,12 @@ def _handle_schedule_update(request: Mapping[str, Any], context: CommandContext)
         policy_keys=policy_keys,
         established_policy_intents=established_policy_intents,
         recurring=current_recurrence is not None or "recurrence" in patch,
+        completion=completion_clock is not None,
     )
+    if completion_clock is not None and sum(
+        p.value["target"]["anchor_role"] == "task_lifecycle" for _, p in desired_policies
+    ) > 1:
+        raise SpineValidationError("semantic_conflict:patch.notification_plan", "result would have multiple active lifecycle intents")
     if rendering:
         rendering.prepare(profile_prepared, desired_policies, item_id, str(item["item_type"]), current=current_policies)
     elif profile_replaces_policies and getattr(context.ledger, "_renderings_enabled", False):
@@ -2665,7 +2738,7 @@ def _handle_schedule_update(request: Mapping[str, Any], context: CommandContext)
         ),
         target_changed="scheduled_time" in changed_dimensions,
         recurrence_changed="recurrence" in changed_dimensions,
-    ) if not (people and people.role_only) else ([], [], [], {})
+    ) if completion_clock is None and not (people and people.role_only) else ([], [], [], {})
     work_changed = bool(cancelled_ids)
     created_ids: list[str] = []
     opportunity_work: list[dict[str, object]] = []
@@ -2676,9 +2749,10 @@ def _handle_schedule_update(request: Mapping[str, Any], context: CommandContext)
         else None
     )
     receipt_holder: list[dict[str, Any]] = []
+    profile_persistence = None
 
     def persist_bundle(connection: sqlite3.Connection, next_version: int) -> None:
-        nonlocal selected_opportunity_count, work_changed
+        nonlocal profile_persistence
         if truth_changed:
             if primary_location_changed:
                 connection.execute(
@@ -2751,6 +2825,7 @@ def _handle_schedule_update(request: Mapping[str, Any], context: CommandContext)
                             item_version=next_version,
                             command_id=command_id,
                             updated_at=updated_at,
+                            completion=completion_clock is not None,
                         )
                         insert_notification_schedule_policy(connection, normalized=disabled)
             profile_persistence = None
@@ -2780,39 +2855,79 @@ def _handle_schedule_update(request: Mapping[str, Any], context: CommandContext)
         if rendering:
             rendering.persist(item_id, next_version)
         _schedule_operations_fail_if_requested(context, command, "truth")
+        # Frozen selectors compose before the pointer advances. V5 classifies
+        # the actual successor policies and materializes after the advance.
+        if completion_clock is None:
+            finish_bundle(connection, next_version)
+
+    def finish_bundle(connection: sqlite3.Connection, next_version: int) -> None:
+        nonlocal selected_opportunity_count, work_changed, audit_id
+        nonlocal cancelled_ids, retained_ids, protected_ids, cancellation_reasons, desired_policies
+        sampled = None
+        successor_materialization = None
+        creation_clock = None
+        if completion_clock is not None:
+            from spine.commands import task_completion_composites as completion
+
+            desired_policies = completion.actual_policies(connection, item_id, desired_policies)
+            if not (people and people.role_only):
+                sampled = completion.sample_once(completion_clock)
+                cancelled_ids, retained_ids, protected_ids, cancellation_reasons = completion.classify_work(
+                    connection, item_id=item_id, policies=desired_policies,
+                    target_changed="scheduled_time" in changed_dimensions, sampled=sampled,
+                )
         for work_id in cancelled_ids:
             cancel_work_instance(
                 connection,
                 work_instance_id=work_id,
                 cancelled_at_utc=updated_at,
                 reason_code=cancellation_reasons[work_id],
+                require_fresh=completion_clock is None,
             )
         _schedule_operations_fail_if_requested(context, command, "work")
-        materialized_ids, materialized_evidence, selected_opportunity_count = _schedule_materialize_successor(
-            connection,
-            item_id=item_id,
-            item_version=next_version,
-            recurrence=(
-                successor_recurrence.value
-                if isinstance(successor_recurrence, NormalizedRecurrenceSet)
-                else successor_recurrence
-            ),
-            policies=[normalized.value for _, normalized in desired_policies],
-            policy_key_by_intent={
-                str(normalized.value["notification_intent_id"]): key for key, normalized in desired_policies
-            },
-            materialization=materialization,
-            command_id=command_id,
-            created_at=updated_at,
-        )
+        if completion_clock is not None:
+            materialized_ids, materialized_evidence = [], []
+            if materialization["mode"] == "bounded":
+                assert sampled is not None
+                successor_materialization, selection = completion.bounded(
+                    connection, item_id=item_id, policies=desired_policies,
+                    materialization=materialization, now=sampled,
+                )
+                materialized_ids = selection["created_work_instance_ids"]
+                creation_clock = selection["creation_clock"]
+                cancelled_ids = sorted(set(cancelled_ids) | set(selection["cancelled_work_instance_ids"]))
+                retained_ids = sorted((set(retained_ids) | set(selection["retained_work_instance_ids"])) - set(cancelled_ids))
+        else:
+            materialized_ids, materialized_evidence, selected_opportunity_count = _schedule_materialize_successor(
+                connection,
+                item_id=item_id,
+                item_version=next_version,
+                recurrence=(
+                    successor_recurrence.value
+                    if isinstance(successor_recurrence, NormalizedRecurrenceSet)
+                    else successor_recurrence
+                ),
+                policies=[normalized.value for _, normalized in desired_policies],
+                policy_key_by_intent={
+                    str(normalized.value["notification_intent_id"]): key for key, normalized in desired_policies
+                },
+                materialization=materialization,
+                command_id=command_id,
+                created_at=updated_at,
+            )
         created_ids.extend(materialized_ids)
         opportunity_work.extend(materialized_evidence)
         _schedule_operations_fail_if_requested(context, command, "materialization")
         work_changed = bool(cancelled_ids or created_ids)
+        if completion_clock is not None:
+            audit_id = _derived_id(command, command_id, "audit", "/audit") if truth_changed or work_changed else None
         response_policies = _schedule_policy_results(
             desired_policies=desired_policies,
             policy_effects=policy_effects,
         )
+        if completion_clock is not None:
+            for entry, (_, normalized) in zip(response_policies, desired_policies, strict=True):
+                entry.update(completion.policy_fact(normalized.value))
         effect = _schedule_update_effect(truth_changed=truth_changed, work_changed=work_changed)
         work_state = (
             "reconciled_and_materialized" if cancelled_ids and created_ids else
@@ -2820,7 +2935,7 @@ def _handle_schedule_update(request: Mapping[str, Any], context: CommandContext)
             "reconciled" if cancelled_ids or protected_ids or retained_ids else
             "none"
         )
-        materialization_facts = _schedule_update_materialization_facts(
+        materialization_facts = successor_materialization or _schedule_update_materialization_facts(
             materialization,
             created_ids,
             opportunity_work,
@@ -2887,6 +3002,8 @@ def _handle_schedule_update(request: Mapping[str, Any], context: CommandContext)
             }
         if audit_id is not None:
             result_facts["audit_id"] = audit_id
+        if creation_clock is not None:
+            result_facts["creation_clock"] = creation_clock
         if rendering:
             rendering.augment(result_facts, item_id, next_version)
         if people:
@@ -2998,9 +3115,13 @@ def _handle_schedule_update(request: Mapping[str, Any], context: CommandContext)
             insert_canonical_extension=persist_bundle,
             supporting_command_id=command_id,
         )
+        if completion_clock is not None:
+            finish_bundle(context.ledger, result_version)
     else:
         with context.ledger:
             persist_bundle(context.ledger, target_version)
+            if completion_clock is not None:
+                finish_bundle(context.ledger, target_version)
             if work_changed and audit_id is not None:
                 _insert_schedule_operation_audit(
                     context.ledger,
@@ -3491,7 +3612,9 @@ def _relation_matches_filters(
     return True
 
 
-def _handle_reminder_create(request: Mapping[str, Any], context: CommandContext) -> dict[str, Any]:
+def _handle_reminder_create(request: Mapping[str, Any], context: CommandContext, *, lifecycle: bool = False) -> dict[str, Any]:
+    from spine.commands import task_completion_authoring as tc
+
     rendering = context.rendering_authoring
     allowed = {
         "command_id",
@@ -3507,6 +3630,8 @@ def _handle_reminder_create(request: Mapping[str, Any], context: CommandContext)
         "notification",
         "if_absent",
     }
+    if lifecycle:
+        allowed.add("contract_version")
     _check_fields("reminder.create", request, allowed)
     command_id, actor, created_at = _write_identity("reminder.create", request, "created_at_utc", context)
     item_id = _required_str(request, "item_id")
@@ -3514,8 +3639,13 @@ def _handle_reminder_create(request: Mapping[str, Any], context: CommandContext)
     channel = _required_str(request, "channel")
     if_absent = bool(request.get("if_absent", False))
     semantic = _semantic_request("reminder.create", command_id, actor, created_at, request, allowed)
+    if lifecycle:
+        semantic = tc.pin_direct_request(semantic)
     replay = _compatible_replay("reminder.create", command_id, semantic, context)
     if replay is not None:
+        tc.check_replay_family(replay, lifecycle)
+        if lifecycle:
+            return {"ok": True, "command": "reminder.create", **replay["result_identity_facts"]}
         return _reminder_response(replay["result_identity_facts"], created=False)
 
     route = _reminder_route(request, context, channel)
@@ -3531,13 +3661,13 @@ def _handle_reminder_create(request: Mapping[str, Any], context: CommandContext)
     if not isinstance(target, Mapping):
         return _error("reminder.create", "invalid_request", "notification.target must be an object", "notification.target")
     anchor_role = target.get("anchor_role")
-    expected_role = "event_start" if item["item_type"] == "event" else "task_due"
+    expected_role = "task_lifecycle" if lifecycle else ("event_start" if item["item_type"] == "event" else "task_due")
     if anchor_role != expected_role:
         return _error(
             "reminder.create", "semantic_conflict", f"target anchor role must be {expected_role}", "notification.target.anchor_role"
         )
     anchor_field = "start_anchor" if item["item_type"] == "event" else "due_anchor"
-    if not isinstance(item["detail"].get(anchor_field), Mapping):
+    if not lifecycle and not isinstance(item["detail"].get(anchor_field), Mapping):
         return _error(
             "reminder.create",
             "semantic_conflict",
@@ -3572,7 +3702,8 @@ def _handle_reminder_create(request: Mapping[str, Any], context: CommandContext)
     elif application_scope not in {"item", "each_occurrence"}:
         return _error("reminder.create", "invalid_request", "unsupported application_scope", "notification.target.application_scope")
     recipient_id = str(route["recipient_subject_id"] or route["recipient_group_id"])
-    normalized = normalize_notification_policy(
+    normalize = tc.normalize_task_completion_policy if lifecycle else normalize_notification_policy
+    normalized = normalize(
         dict(notification),
         item_id=item_id,
         item_version=str(target_version + 1),
@@ -3582,8 +3713,10 @@ def _handle_reminder_create(request: Mapping[str, Any], context: CommandContext)
         recipient_id=recipient_id,
         channel=channel,
         delivery_target_id=str(route["delivery_target_id"]),
-        resolved_target_occurrence_selector=selector,
+        **({} if lifecycle else {"resolved_target_occurrence_selector": selector}),
     )
+    if lifecycle:
+        tc.require_open_task(context.ledger, item)
     duplicate = _find_duplicate_structured_notification(context.ledger, item_id=item_id, normalized=normalized.value)
     if duplicate is not None and if_absent:
         receipt = _store_write_receipt(
@@ -3602,6 +3735,7 @@ def _handle_reminder_create(request: Mapping[str, Any], context: CommandContext)
                 "target_version": str(target_version),
                 "current_version": str(item["current_version"]),
                 "created": False,
+                **(tc.timing_facts(normalized.value, "reminder_duplicate_noop") if lifecycle else {}),
             },
         )
         return _reminder_response(receipt["result_identity_facts"], created=False)
@@ -3629,6 +3763,7 @@ def _handle_reminder_create(request: Mapping[str, Any], context: CommandContext)
         "notification_normalization_version": policy["normalization_version"],
         "canonical_json_version": policy["canonical_json_version"],
         "created": True,
+        **(tc.timing_facts(policy, "reminder_created") if lifecycle else {}),
     }
     if rendering:
         rendering.direct_facts(facts, str(policy["notification_policy_id"]))
@@ -3684,7 +3819,9 @@ def _handle_reminder_create(request: Mapping[str, Any], context: CommandContext)
     return _reminder_response(receipt["result_identity_facts"], created=True)
 
 
-def _handle_reminder_edit(request: Mapping[str, Any], context: CommandContext) -> dict[str, Any]:
+def _handle_reminder_edit(request: Mapping[str, Any], context: CommandContext, *, lifecycle: bool = False) -> dict[str, Any]:
+    from spine.commands import task_completion_authoring as tc
+
     rendering = context.rendering_authoring
     allowed = {
         "command_id",
@@ -3696,6 +3833,8 @@ def _handle_reminder_edit(request: Mapping[str, Any], context: CommandContext) -
         "updated_at_utc",
         "patch",
     }
+    if lifecycle:
+        allowed.add("contract_version")
     _check_fields("reminder.edit", request, allowed)
     command_id, actor, updated_at = _write_identity("reminder.edit", request, "updated_at_utc", context)
     item_id = _required_str(request, "item_id")
@@ -3714,14 +3853,21 @@ def _handle_reminder_edit(request: Mapping[str, Any], context: CommandContext) -
         "target",
         "schedule",
         "late_handling",
-    } | ({"notification"} if rendering else set())
+    } | ({"notification"} if rendering or lifecycle else set())
+    if lifecycle:
+        allowed_patch -= {"target", "schedule", "late_handling"}
     unknown = sorted(set(patch) - allowed_patch)
     if unknown:
         raise SpineValidationError(f"unsupported_patch.{unknown[0]}", "unsupported notification patch field")
     semantic = _semantic_request("reminder.edit", command_id, actor, updated_at, request, allowed)
+    if lifecycle:
+        semantic = tc.pin_direct_request(semantic)
     replay = _compatible_replay("reminder.edit", command_id, semantic, context)
     if replay is not None:
+        tc.check_replay_family(replay, lifecycle)
         return {"ok": True, "command": "reminder.edit", **replay["result_identity_facts"]}
+    if lifecycle and "notification" in patch:
+        patch = tc.timing_patch(patch)
     if rendering:
         if "notification" not in patch:
             raise SpineValidationError("missing_required_field:patch.notification", "v2 direct editing requires patch.notification")
@@ -3738,9 +3884,14 @@ def _handle_reminder_edit(request: Mapping[str, Any], context: CommandContext) -
         notification_intent_id=intent_id,
         notification_policy_id=policy_id,
     )
+    tc.check_policy_family(current, lifecycle)
+    if lifecycle:
+        tc.require_open_task(context.ledger, item)
     recipient_kind = str(patch.get("recipient_kind", current["recipient_kind"]))
     recipient_subject_id = patch.get("recipient_subject_id", current.get("recipient_subject_id"))
     recipient_group_id = patch.get("recipient_group_id", current.get("recipient_group_id"))
+    if lifecycle and "recipient_kind" in patch:
+        recipient_subject_id, recipient_group_id = patch.get("recipient_subject_id"), patch.get("recipient_group_id")
     route = _reminder_route(
         {
             "recipient_kind": recipient_kind,
@@ -3759,7 +3910,8 @@ def _handle_reminder_edit(request: Mapping[str, Any], context: CommandContext) -
         recurrence=load_current_recurrence_set(context.ledger, item_id=item_id),
         current_target=current["target"],
     )
-    revised = revise_notification_policy(
+    revise = tc.revise_task_completion_policy if lifecycle else revise_notification_policy
+    revised = revise(
         current,
         item_version=str(target_version + 1),
         command_id=command_id,
@@ -3771,7 +3923,7 @@ def _handle_reminder_edit(request: Mapping[str, Any], context: CommandContext) -
         target=authored_target,
         schedule=patch.get("schedule", current["schedule"]),
         late_handling=patch.get("late_handling", current["late_handling"]),
-        resolved_target_occurrence_selector=selector,
+        **({} if lifecycle else {"resolved_target_occurrence_selector": selector}),
     )
     unchanged = (
         current["status"] == "active"
@@ -3796,6 +3948,7 @@ def _handle_reminder_edit(request: Mapping[str, Any], context: CommandContext) -
             "normalized_notification_schedule_hash": current["normalized_notification_schedule_hash"],
             "updated": False,
             "effect": "reminder_edit_noop",
+            **(tc.timing_facts(current, "reminder_edit_noop") if lifecycle else {}),
         }
         if rendering:
             rendering.direct_facts(facts, policy_id)
@@ -3823,6 +3976,8 @@ def _handle_reminder_edit(request: Mapping[str, Any], context: CommandContext) -
         changed_field="updated",
         effect="reminder_updated",
     )
+    if lifecycle:
+        facts.update(tc.timing_facts(revised.value, "reminder_updated"))
     if rendering:
         rendering.direct_facts(facts, str(revised.value["notification_policy_id"]))
     receipt = _make_receipt(
@@ -3833,7 +3988,7 @@ def _handle_reminder_edit(request: Mapping[str, Any], context: CommandContext) -
         effect="reminder_updated",
         item_id=item_id,
         target_version=str(target_version),
-        semantic_facts={**semantic, **facts},
+        semantic_facts=semantic if lifecycle else {**semantic, **facts},
         result_identity_facts=facts,
     )
     _persist_notification_successor(
@@ -3853,7 +4008,9 @@ def _handle_reminder_edit(request: Mapping[str, Any], context: CommandContext) -
     return {"ok": True, "command": "reminder.edit", **receipt["result_identity_facts"]}
 
 
-def _handle_reminder_disable(request: Mapping[str, Any], context: CommandContext) -> dict[str, Any]:
+def _handle_reminder_disable(request: Mapping[str, Any], context: CommandContext, *, lifecycle: bool = False) -> dict[str, Any]:
+    from spine.commands import task_completion_authoring as tc
+
     allowed = {
         "command_id",
         "actor_subject_id",
@@ -3864,6 +4021,8 @@ def _handle_reminder_disable(request: Mapping[str, Any], context: CommandContext
         "disabled_at_utc",
         "reason_code",
     }
+    if lifecycle:
+        allowed.add("contract_version")
     _check_fields("reminder.disable", request, allowed)
     command_id, actor, disabled_at = _write_identity("reminder.disable", request, "disabled_at_utc", context)
     item_id = _required_str(request, "item_id")
@@ -3871,8 +4030,11 @@ def _handle_reminder_disable(request: Mapping[str, Any], context: CommandContext
     intent_id = _required_str(request, "notification_intent_id")
     policy_id = _required_str(request, "notification_policy_id")
     semantic = _semantic_request("reminder.disable", command_id, actor, disabled_at, request, allowed)
+    if lifecycle:
+        semantic = tc.pin_direct_request(semantic)
     replay = _compatible_replay("reminder.disable", command_id, semantic, context)
     if replay is not None:
+        tc.check_replay_family(replay, lifecycle)
         return {"ok": True, "command": "reminder.disable", **replay["result_identity_facts"]}
     item = _require_item_for_write(context.ledger, "reminder.disable", item_id, None, target_version)
     current = _current_notification_policy(
@@ -3881,6 +4043,7 @@ def _handle_reminder_disable(request: Mapping[str, Any], context: CommandContext
         notification_intent_id=intent_id,
         notification_policy_id=policy_id,
     )
+    tc.check_policy_family(current, lifecycle)
     if current["status"] == "disabled":
         facts = {
             "command_receipt_id": _receipt_id("reminder.disable", command_id),
@@ -3893,6 +4056,7 @@ def _handle_reminder_disable(request: Mapping[str, Any], context: CommandContext
             "normalized_notification_schedule_hash": current["normalized_notification_schedule_hash"],
             "disabled": False,
             "effect": "reminder_disable_noop",
+            **(tc.timing_facts(current, "reminder_disable_noop") if lifecycle else {}),
         }
         receipt = _store_write_receipt(
             context,
@@ -3914,7 +4078,8 @@ def _handle_reminder_disable(request: Mapping[str, Any], context: CommandContext
         current_target=current["target"],
     )
     recipient_field = "recipient_subject_id" if current["recipient_kind"] == "subject" else "recipient_group_id"
-    revised = revise_notification_policy(
+    revise = tc.revise_task_completion_policy if lifecycle else revise_notification_policy
+    revised = revise(
         current,
         item_version=str(target_version + 1),
         command_id=command_id,
@@ -3928,7 +4093,7 @@ def _handle_reminder_disable(request: Mapping[str, Any], context: CommandContext
         late_handling=current["late_handling"],
         status="disabled",
         disabled_at_utc=disabled_at,
-        resolved_target_occurrence_selector=selector,
+        **({} if lifecycle else {"resolved_target_occurrence_selector": selector}),
     )
     audit_id = _derived_id("reminder.disable", command_id, "audit", "/audit")
     facts = _notification_mutation_facts(
@@ -3941,6 +4106,8 @@ def _handle_reminder_disable(request: Mapping[str, Any], context: CommandContext
         changed_field="disabled",
         effect="reminder_disabled",
     )
+    if lifecycle:
+        facts.update(tc.timing_facts(revised.value, "reminder_disabled"))
     receipt = _make_receipt(
         command="reminder.disable",
         command_id=command_id,
@@ -3949,7 +4116,7 @@ def _handle_reminder_disable(request: Mapping[str, Any], context: CommandContext
         effect="reminder_disabled",
         item_id=item_id,
         target_version=str(target_version),
-        semantic_facts={**semantic, **facts},
+        semantic_facts=semantic if lifecycle else {**semantic, **facts},
         result_identity_facts=facts,
     )
     _persist_notification_successor(
@@ -5671,12 +5838,7 @@ def _lifecycle(
 
 
 def _write_identity(command: str, request: Mapping[str, Any], timestamp_field: str, context: CommandContext) -> tuple[str, str, str]:
-    command_id = _required_str(request, "command_id")
-    actor = _required_str(request, "actor_subject_id")
-    action_timestamp = _timestamp(request, timestamp_field)
-    if command != "subject.upsert" and not _subject_exists(context.ledger, actor):
-        raise SpineValidationError("actor_not_found", "actor subject not found")
-    return command_id, actor, action_timestamp
+    return command_evidence.write_identity(context.ledger, command, request, timestamp_field)
 
 
 def _schedule_semantic_request(
@@ -6358,11 +6520,12 @@ def _schedule_update_response(receipt: Mapping[str, Any], *, response_effect: st
         "command": "schedule.update",
         "response_contract": f"spine.schedule-update-response.{_schedule_receipt_version(receipt)}",
         "effect": response_effect,
-        **dict(facts),
+        **{key: value for key, value in facts.items() if key != "creation_clock"},
         "receipt": {
             "receipt_contract": f"spine.schedule-update-receipt.{_schedule_receipt_version(receipt)}",
             "command_receipt_id": receipt["command_receipt_id"],
             "effect": receipt["effect"],
+            **({"creation_clock": facts["creation_clock"]} if "creation_clock" in facts else {}),
             "semantic_facts_hash": receipt["semantic_facts_hash"],
             "created_at_utc": receipt["created_at_utc"],
         },
@@ -7067,7 +7230,7 @@ def _schedule_fail_if_requested(context: CommandContext, phase: str) -> None:
 def _schedule_receipt_version(receipt: Mapping[str, Any]) -> str:
     selector = receipt["semantic_facts"].get("contract_version")
     return {f"spine.{command}.{version}": version for command in ("schedule-create", "schedule-update")
-            for version in ("v3", "v4")}.get(selector, "v2")
+            for version in ("v3", "v4", "v5")}.get(selector, "v2")
 
 
 def _schedule_create_response(receipt: Mapping[str, Any], *, response_effect: str) -> dict[str, Any]:
@@ -7079,11 +7242,12 @@ def _schedule_create_response(receipt: Mapping[str, Any], *, response_effect: st
         "command": "schedule.create",
         "response_contract": f"spine.schedule-create-response.{_schedule_receipt_version(receipt)}",
         "effect": response_effect,
-        **dict(facts),
+        **{key: value for key, value in facts.items() if key != "creation_clock"},
         "receipt": {
             "receipt_contract": f"spine.schedule-create-receipt.{_schedule_receipt_version(receipt)}",
             "command_receipt_id": receipt["command_receipt_id"],
             "effect": "schedule_created",
+            **({"creation_clock": facts["creation_clock"]} if "creation_clock" in facts else {}),
             "semantic_facts_hash": receipt["semantic_facts_hash"],
             "created_at_utc": receipt["created_at_utc"],
         },
@@ -7205,21 +7369,13 @@ def _schedule_create_evidence_matches(connection: sqlite3.Connection, receipt: M
             "SELECT 1 FROM side_effect_attempts WHERE work_instance_id = ? LIMIT 1",
             (work_id,),
         ).fetchone()
-        if attempt is not None:
+        if attempt is not None and _schedule_receipt_version(receipt) != "v5":
             return False
     return True
 
 
 def _compatible_replay(command: str, command_id: str, semantic_facts: Mapping[str, Any], context: CommandContext) -> dict[str, Any] | None:
-    existing = get_command_receipt(context.ledger, command_id)
-    if existing is None:
-        return None
-    if existing["command"] != command:
-        raise SpineValidationError("command_id_reuse", "command_id was already used by a different command")
-    existing_facts = existing["semantic_facts"]
-    if any(existing_facts.get(key) != value for key, value in semantic_facts.items()):
-        raise SpineValidationError("incompatible_replay", "command_id replay facts do not match")
-    return existing
+    return command_evidence.compatible_replay(context.ledger, command, command_id, semantic_facts)
 
 
 def _store_write_receipt(context: CommandContext, **kwargs: Any) -> dict[str, Any]:
@@ -7233,67 +7389,10 @@ def _make_receipt(**kwargs: Any) -> dict[str, Any]:
     return command_receipt(command_receipt_id=_receipt_id(kwargs["command"], kwargs["command_id"]), **kwargs)
 
 
-def _receipt_id(command: str, command_id: str) -> str:
-    return _derived_id(command, command_id, "command_receipt", "/")
-
-
-def _derived_id(command: str, command_id: str, row_role: str, request_path: str) -> str:
-    prefixes = {
-        "item": "item",
-        "audit": "audit",
-        "command_receipt": "command_receipt",
-        "relation": "relation",
-        "start_anchor": "anchor",
-        "end_anchor": "anchor",
-        "due_anchor": "anchor",
-        "defer_until_anchor": "anchor",
-        "item_subject_role": "item_subject_role",
-        "location": "location",
-        "item_location": "item_location",
-        "notification_policy": "notification_policy",
-        "work_instance": "work_instance",
-        "temporal_binding": "temporal_binding",
-        "temporal_binding_revision": "temporal_binding_revision",
-    }
-    return command_derived_id(
-        prefix=prefixes[row_role], command=command, command_id=command_id, row_role=row_role, request_path=request_path
-    )
-
-
-def _semantic_request(
-    command: str, command_id: str, actor: str, action_timestamp: str, request: Mapping[str, Any], allowed: set[str]
-) -> dict[str, Any]:
-    facts = {
-        "command": command,
-        "command_id": command_id,
-        "actor_subject_id": actor,
-        "action_timestamp_utc": action_timestamp,
-    }
-    for key in sorted(allowed):
-        if key in {"command_id", "actor_subject_id"}:
-            continue
-        if key in request:
-            facts[key] = _canonical_value(request[key])
-    return facts
-
-
-def _canonical_value(value: Any) -> Any:
-    if isinstance(value, bool) or value is None or isinstance(value, str):
-        return value
-    if isinstance(value, int):
-        return str(value)
-    if isinstance(value, Mapping):
-        return {str(key): _canonical_value(value[key]) for key in sorted(value)}
-    if isinstance(value, Sequence) and not isinstance(value, (str, bytes, bytearray)):
-        return [_canonical_value(item) for item in value]
-    return str(value)
-
-
-def _required_str(request: Mapping[str, Any], field: str) -> str:
-    value = request.get(field)
-    if not isinstance(value, str) or value == "":
-        raise SpineValidationError(f"missing_{field}", f"{field} must be a non-empty string")
-    return value
+_receipt_id = command_facts.receipt_id
+_derived_id = command_facts.derived_id
+_semantic_request = command_facts.semantic_request
+_canonical_value = command_facts.canonical_value
 
 
 def _optional_str(request: Mapping[str, Any], field: str) -> str | None:
@@ -7310,14 +7409,6 @@ def _required_bool(request: Mapping[str, Any], field: str) -> bool:
     if not isinstance(value, bool):
         raise SpineValidationError(f"invalid_{field}", f"{field} must be a boolean")
     return value
-
-
-def _timestamp(request: Mapping[str, Any], field: str) -> str:
-    value = _required_str(request, field)
-    try:
-        return require_utc_z(field, value)
-    except SpineValidationError as exc:
-        raise SpineValidationError(f"invalid_timestamp_{field}", exc.message) from exc
 
 
 def _version(request: Mapping[str, Any], field: str) -> int:
@@ -7667,191 +7758,8 @@ def _recurrence_cursor_facts(
     return facts
 
 
-def _notification_limit(value: Any) -> int:
-    if isinstance(value, str) and value.isdigit() and not value.startswith("0"):
-        parsed = int(value)
-    elif isinstance(value, int) and not isinstance(value, bool):
-        parsed = value
-    else:
-        raise SpineValidationError("invalid_limit", "limit must be a positive decimal string")
-    if parsed < 1 or parsed > 1000:
-        raise SpineValidationError("invalid_limit", "limit must be between 1 and 1000")
-    return parsed
-
-
-def _notification_cursor_facts(
-    *,
-    item: Mapping[str, Any],
-    policies: Sequence[Mapping[str, object]],
-    recurrence: Mapping[str, object] | None,
-    evaluated_at_utc: str,
-    notification_intent_id: str | None,
-    range_start_utc: str,
-    range_end_utc: str,
-    limit: str,
-    include_diagnostics: bool,
-) -> dict[str, object]:
-    facts: dict[str, object] = {
-        "cursor_version": "spine.notification-opportunities-cursor.v1",
-        "command": "notification.opportunities",
-        "contract_version": "spine.notification-schedule.contract.v1",
-        "normalization_version": "spine.notification-schedule.normalization.v1",
-        "canonical_json_version": "spine.canonical-json.v1",
-        "item_id": item["item_id"],
-        "current_version": str(item["current_version"]),
-        "evaluated_at_utc": evaluated_at_utc,
-        "range_start_utc": range_start_utc,
-        "range_end_utc": range_end_utc,
-        "limit": limit,
-        "include_diagnostics": include_diagnostics,
-        "selected_policies": [
-            {
-                "notification_policy_id": policy["notification_policy_id"],
-                "normalized_notification_schedule_hash": policy["normalized_notification_schedule_hash"],
-            }
-            for policy in policies
-        ],
-    }
-    if notification_intent_id is not None:
-        facts["notification_intent_id"] = notification_intent_id
-    if recurrence is not None:
-        facts.update(
-            {
-                "recurrence_revision_id": recurrence["recurrence_revision_id"],
-                "normalized_recurrence_set_hash": recurrence["normalized_recurrence_set_hash"],
-            }
-        )
-    return facts
-
-
-def _encode_notification_cursor(value: Mapping[str, Any]) -> str:
-    payload = canonical_json_bytes(value)
-    return base64.urlsafe_b64encode(payload).rstrip(b"=").decode("ascii") + "." + hash_canonical_json(value)
-
-
-def _decode_notification_cursor(value: Any, *, expected: Mapping[str, Any]) -> list[str] | None:
-    if value is None:
-        return None
-    if not isinstance(value, str) or value.count(".") != 1:
-        raise SpineValidationError("stale_cursor:cursor", "cursor is malformed")
-    encoded, digest = value.split(".", 1)
-    try:
-        payload = base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4))
-        decoded = json.loads(payload)
-    except (ValueError, json.JSONDecodeError) as exc:
-        raise SpineValidationError("stale_cursor:cursor", "cursor is malformed") from exc
-    last = decoded.pop("last_ordering_tuple", None) if isinstance(decoded, dict) else None
-    if (
-        not isinstance(decoded, dict)
-        or canonical_json_bytes({**decoded, "last_ordering_tuple": last}) != payload
-        or hash_canonical_json({**decoded, "last_ordering_tuple": last}) != digest
-        or decoded != dict(expected)
-        or not isinstance(last, list)
-        or len(last) != 2
-        or not all(isinstance(entry, str) for entry in last)
-    ):
-        raise SpineValidationError("stale_cursor:cursor", "cursor facts are stale")
-    return last
-
-
-def _notification_targets(
-    connection: sqlite3.Connection,
-    *,
-    item: Mapping[str, Any],
-    policy: Mapping[str, object],
-    recurrence: Mapping[str, object] | None,
-    range_start_utc: str,
-    range_end_utc: str,
-) -> list[dict[str, object]]:
-    target = policy["target"]
-    if not isinstance(target, Mapping):
-        raise SpineValidationError("invalid_notification_storage", "policy target is invalid")
-    scope = target["application_scope"]
-    if scope == "item":
-        anchor = item["detail"].get("start_anchor" if item["item_type"] == "event" else "due_anchor")
-        if not isinstance(anchor, Mapping):
-            raise SpineValidationError("semantic_conflict", "notification target anchor is unavailable")
-        return [_notification_target_from_anchor(anchor)]
-    if recurrence is None:
-        raise SpineValidationError("semantic_conflict", "recurrence-bound notification has no recurrence set")
-    params: list[object] = [
-        item["item_id"],
-        recurrence["recurrence_revision_id"],
-    ]
-    selected_clause = ""
-    if scope == "selected_occurrence":
-        selected_clause = "AND op.occurrence_key = ?"
-        params.append(target["target_occurrence_key"])
-    rows = connection.execute(
-        f"""
-        SELECT op.*
-        FROM occurrence_provenance AS op
-        WHERE op.item_id = ?
-          AND op.recurrence_revision_id = ?
-          AND op.consumer = 'notification_schedule'
-          AND op.management_status = 'active'
-          {selected_clause}
-        ORDER BY op.original_scheduled_fact, op.occurrence_key
-        """,
-        tuple(params),
-    ).fetchall()
-    values: list[dict[str, object]] = []
-    for row in rows:
-        selector = load_target_occurrence_selector(connection, selector_ref=row["target_occurrence_selector_ref"])
-        value: dict[str, object] = {
-            "target_scheduled_fact": row["expressed_scheduled_fact"],
-            "target_occurrence_selector": selector,
-            "occurrence_id": row["occurrence_id"],
-            "occurrence_key": row["occurrence_key"],
-            "occurrence_provenance_id": row["occurrence_provenance_id"],
-            "recurrence_set_id": row["recurrence_set_id"],
-            "recurrence_revision_id": row["recurrence_revision_id"],
-            "lifecycle": "scheduled" if row["lifecycle"] == "active" else row["lifecycle"],
-            "actionable": bool(row["actionable"]),
-        }
-        if row["timezone_utc_instant"] is not None:
-            value["target_utc_instant"] = row["timezone_utc_instant"]
-        elif recurrence["time_basis"] == "instant_utc":
-            value["target_utc_instant"] = row["expressed_scheduled_fact"]
-        if recurrence.get("timezone") is not None:
-            value["timezone"] = recurrence["timezone"]
-            value["timezone_database_version"] = recurrence["timezone_database_version"]
-            value["target_local_date"] = str(row["expressed_scheduled_fact"]).split("T", 1)[0]
-        values.append(value)
-    return values
-
-
-def _current_notification_target_snapshots(
-    connection: sqlite3.Connection,
-    *,
-    item: Mapping[str, Any],
-    policies: Sequence[Mapping[str, object]],
-    recurrence: Mapping[str, object] | None,
-    range_start_utc: str,
-    range_end_utc: str,
-) -> dict[str, set[tuple[object, ...]]]:
-    result: dict[str, set[tuple[object, ...]]] = {}
-    for policy in policies:
-        snapshots: set[tuple[object, ...]] = set()
-        for target in _notification_targets(
-            connection,
-            item=item,
-            policy=policy,
-            recurrence=recurrence,
-            range_start_utc=range_start_utc,
-            range_end_utc=range_end_utc,
-        ):
-            snapshots.add(
-                (
-                    policy["target"]["anchor_role"],  # type: ignore[index]
-                    policy["target"]["application_scope"],  # type: ignore[index]
-                    target["target_scheduled_fact"],
-                    target.get("target_utc_instant"),
-                    target.get("occurrence_key"),
-                )
-            )
-        result[str(policy["notification_policy_id"])] = snapshots
-    return result
+_notification_targets = ledger_notification_targets.notification_targets
+_current_notification_target_snapshots = ledger_notification_targets.current_notification_target_snapshots
 
 
 def _encode_recurrence_cursor(value: Mapping[str, Any]) -> str:
@@ -7891,12 +7799,6 @@ def _occurrence_ordering_tuple(value: Mapping[str, Any], range_basis: str) -> tu
         str(value["occurrence_key"]),
         str(value["occurrence_id"]),
     )
-
-
-def _check_fields(command: str, request: Mapping[str, Any], allowed: set[str]) -> None:
-    for key in request:
-        if key not in allowed:
-            raise SpineValidationError(f"unsupported_field:{key}", f"unsupported field for {command}: {key}")
 
 
 def _task_subject_roles(
@@ -8773,100 +8675,4 @@ def _recurrence_mutation_noop(
     return {"ok": True, "command": command, **receipt["result_identity_facts"]}
 
 
-def _insert_audit(
-    connection: sqlite3.Connection, audit_id: str, item_id: str, action: str, actor: str, created_at: str, payload: Mapping[str, Any]
-) -> None:
-    with connection:
-        connection.execute(
-            """
-            INSERT INTO audit_log (
-              audit_id, item_id, stage, action, reason_code, actor_ref, payload_hash, created_at_utc
-            )
-            VALUES (?, ?, 'item', ?, ?, ?, ?, ?)
-            """,
-            (audit_id, item_id, action, action, actor, audit_log_payload_hash(payload), created_at),
-        )
-
-
-def _error(command: str, code: str, message: str, field: str | None = None) -> dict[str, Any]:
-    error = {"code": code, "message": message}
-    if field is not None:
-        error["field"] = field
-    return {"ok": False, "command": command, "error": error}
-
-
-def _validation_error(command: str, exc: SpineValidationError) -> dict[str, Any]:
-    code = exc.code
-    public, _, field = code.partition(":")
-    if command == "facet_schema.revision.show" and public == "missing_required_field":
-        return _error(command, public, exc.message, field)
-    if public in {"facet_schema_invalid", "facet_value_invalid", "facet_binding_conflict", "facet_archetype_conflict",
-                  "facet_schema_retired", "facet_reference_unavailable", "wrong_item_type", "unsupported_contract_version"}:
-        return _error(command, public, exc.message, field or "request")
-    if code.startswith("runtime_failure:"):
-        return _error(command, "runtime_failure", exc.message)
-    if code.startswith("environment_failure:"):
-        return _error(command, "environment_failure", exc.message, code.split(":", 1)[1])
-    if code.startswith("referenced_row_not_found:"):
-        return _error(command, "referenced_row_not_found", exc.message, code.split(":", 1)[1])
-    if code.startswith("semantic_conflict:"):
-        return _error(command, "semantic_conflict", exc.message, code.split(":", 1)[1])
-    if code.startswith("invalid_request:"):
-        return _error(command, "invalid_request", exc.message, code.split(":", 1)[1])
-    if code == "recurrence_not_configured":
-        return _error(command, "invalid_request", exc.message, "item_id")
-    if code == "unsupported_recurrence_item":
-        return _error(command, "invalid_request", exc.message, "item_id")
-    if code.startswith("unsupported_field:"):
-        return _error(command, "unsupported_field", exc.message, code.split(":", 1)[1])
-    if code.startswith("unsupported_patch."):
-        return _error(command, "unsupported_field", exc.message, "patch." + code.split(".", 1)[1])
-    if code.startswith("invalid_patch."):
-        return _error(command, "invalid_request", exc.message, "patch." + code.split(".", 1)[1])
-    if code.startswith("stale_version:"):
-        return _error(command, "stale_version", exc.message, code.split(":", 1)[1])
-    if code.startswith("stale_cursor:"):
-        return _error(command, "stale_cursor", exc.message, code.split(":", 1)[1])
-    if code.startswith("invalid_state_transition:"):
-        return _error(command, "invalid_state_transition", exc.message, code.split(":", 1)[1])
-    if code.startswith("wrong_type:"):
-        _, expected, actual = code.split(":")
-        return _wrong_type(command, "", expected, actual)
-    if code.startswith("anchor_not_found:"):
-        return _error(command, "referenced_row_not_found", exc.message, code.split(":", 1)[1])
-    if code.startswith("subject_role_subject_not_found:"):
-        return _error(command, "referenced_row_not_found", exc.message, code.split(":", 1)[1])
-    if code == "actor_not_found":
-        return _error(command, "referenced_row_not_found", exc.message, "actor_subject_id")
-    if code == "subject_not_found":
-        return _error(command, "referenced_row_not_found", exc.message, "subject_id")
-    if code in {"item_not_found", "anchor_not_found"}:
-        return _error(command, "referenced_row_not_found", exc.message, "item_id")
-    if code in {"command_id_reuse", "incompatible_replay"}:
-        return _error(command, "semantic_conflict", exc.message, "command_id")
-    if code in {"item_relation_rejected"}:
-        return _error(command, "semantic_conflict", exc.message, "relation")
-    if code == "archived_item":
-        return _error(command, "invalid_state_transition", exc.message, "status")
-    if code.startswith("invalid_timestamp"):
-        field = code.removeprefix("invalid_timestamp").removeprefix("_")
-        return _error(command, "invalid_timestamp", exc.message, field or None)
-    if code.startswith("missing_"):
-        field = code.removeprefix("missing_")
-        return _error(command, "missing_required_field", exc.message, field)
-    if code.startswith("invalid_"):
-        field = code.removeprefix("invalid_")
-        return _error(command, "invalid_request", exc.message, field)
-    if code.startswith("unsupported_"):
-        field = code.removeprefix("unsupported_")
-        public_code = "unsupported_field" if field in {"relation_type", "channel", "item_type", "status"} else "invalid_request"
-        return _error(command, public_code, exc.message, field)
-    if code in {"item_type_mismatch"}:
-        return _error(command, "wrong_item_type", exc.message, "item_id")
-    if code.startswith("invalid_") or "transition" in code:
-        return _error(command, "invalid_state_transition", exc.message, "status")
-    return _error(command, "invalid_request", exc.message, "request")
-
-
-def _wrong_type(command: str, item_id: str, expected: str, actual: str) -> dict[str, Any]:
-    return _error(command, "wrong_item_type", f"expected {expected} item but found {actual}", "item_id")
+_insert_audit = command_evidence.insert_audit

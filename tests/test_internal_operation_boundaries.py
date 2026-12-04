@@ -105,7 +105,7 @@ class InternalOperationBoundaryTests(unittest.TestCase):
     def test_extracted_service_import_does_not_load_commands_or_scheduler(self):
         # A fresh interpreter catches package-level cycles hidden by test import order.
         program = (
-            "import sys; from spine.services import schedule_delivery; "
+            "import sys; from spine.services import schedule_delivery, task_completion_horizon, task_completion_materialization; "
             "assert not any(m.startswith('spine.commands') for m in sys.modules); "
             "assert 'spine.services.scheduling' not in sys.modules"
         )

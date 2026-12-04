@@ -17,7 +17,7 @@ from spine.commands import recurring_task_runtime as admission
 from spine.commands import recurring_tasks as commands
 from spine.core import recurring_task_runtime as runtime
 from spine.core.errors import SpineValidationError
-from spine.ledger import receipts
+from spine.ledger import command_evidence, receipts
 from spine.ledger import recurring_task_catalog as catalog
 from tests import test_recurring_task_commands as helpers
 
@@ -82,7 +82,12 @@ class SharedRecurringRuntimeTests(unittest.TestCase):
         for variant in (witness["bodies"], witness["committed_bodies"], amended, calendar_amended, r3_amended, queued, fenced, guarded):
             failures = []
             for entry in variant:
-                nodes = ast.parse((ROOT / entry["path"]).read_text()).body
+                path = entry["path"]
+                if path == "src/spine/commands/receipts.py" and entry["name"] in {"command_receipt", "insert_command_receipt", "_mapping"}:
+                    # TC2 moved these exact bodies down to the shared receipt
+                    # owner. Keep validating their original captured hashes.
+                    path = "src/spine/ledger/command_evidence.py"
+                nodes = ast.parse((ROOT / path).read_text()).body
                 node = next((n for n in nodes if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and n.name == entry["name"]), None)
                 if node is not None and node.name == "execute":
                     # RF1's only approved adapter-body change: inject the required
@@ -119,6 +124,8 @@ class SharedRecurringRuntimeTests(unittest.TestCase):
             self.assertIs(getattr(commands, name), getattr(catalog, name))
         for name in ("get_command_receipt", "receipt_from_row"):
             self.assertIs(getattr(receipt_commands, name), getattr(receipts, name))
+        for name in ("command_receipt", "insert_command_receipt"):
+            self.assertIs(getattr(receipt_commands, name), getattr(command_evidence, name))
 
     def test_lower_owners_import_without_command_or_service_loading(self):
         program = (

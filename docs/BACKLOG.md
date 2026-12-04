@@ -1,6 +1,6 @@
 # Spine Backlog
 
-Last updated: 2026-12-01
+Last updated: 2026-12-04
 
 This is the single work queue for Spine development. The
 [implementation plan](IMPLEMENTATION_PLAN.md) explains roadmap direction and delivery
@@ -463,6 +463,39 @@ the host's newer tzdb changes their hashes. No frozen witness was regenerated.
 **Next:** TC2 rolling planning, materialization, reconciliation and readback
 under the [existing plan](IMPLEMENTATION_PLAN.md#task-completion-reminders--implementation-sequence-spine-105).
 TC3 owns worker admission and public activation.
+
+### SPINE-107 — TC2: rolling task-completion reminder planning and readback
+
+**Status:** Implemented locally behind private entry points. TC1 storage is
+checkpointed at `86bce45`. No new selector is registered and the running
+worker does not dispatch lifecycle work.
+
+**Evidence:** The [rolling planner tests](../tests/test_task_completion_horizon.py)
+exercise an undated policy-only create followed by bounded, phase-aligned
+sweeps, restart at an already-covered page, concurrent planners, terminal
+cleanup, finite-sibling grace, and zero writes on an idle sweep.
+[Opportunity reads](../tests/test_task_completion_opportunities.py) use the
+requested evaluation and bind cursors to their query and version; new work
+uses a separate trusted clock after acquiring the write lock.
+[Materialization](../tests/test_task_completion_materialization.py),
+[direct authoring](../tests/test_task_completion_direct_authoring.py), and
+[composite commands](../tests/test_task_completion_composites.py) exercise
+receipt replay, all-or-nothing limits, historical work protection and serialized
+edits. [Readback](../tests/test_task_completion_readback.py) checks successor
+wire responses and frozen-reader refusal before projection.
+
+**Verification (2026-12-04):** 1,850 repository tests accounted for across
+the sharded run and focused reruns. Historical timezone-sensitive byte tests
+used their pinned version label in an isolated test process. Two test paths
+were updated to follow unchanged receipt bodies and the moved target-snapshot
+helper; no captured hashes or architecture exceptions were changed. The
+focused TC2/storage/scheduler/worker and import-boundary run passed 100 tests
+and 216 subtests. Scoped Ruff and diff hygiene passed.
+
+**Next:** TC3 routes mixed-policy tasks through the successor planner once
+(not also through the frozen planner), connects worker activation evidence,
+enforces per-attempt and retry freshness, and qualifies the public CLI and
+packaged release. TC2 tests use disposable ledgers and send no notifications.
 
 ### SPINE-075 — Specify recurring-source per-occurrence related tasks
 

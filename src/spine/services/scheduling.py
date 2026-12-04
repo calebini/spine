@@ -5,7 +5,7 @@ from __future__ import annotations
 import sqlite3
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 from spine.commands import CommandContext, handle
@@ -21,6 +21,10 @@ from spine.ledger.notifications import (
     notification_work_stale_reason,
 )
 from spine.ledger.recurrence import load_current_recurrence_set
+from spine.services.scheduling_cycle import SchedulingCycleResult
+from spine.services.scheduling_cycle import scheduler_actor as _scheduler_actor
+from spine.services.scheduling_cycle import utc as _utc
+from spine.services.scheduling_cycle import utc_text as _utc_text
 from spine.timezones import timezone_for_version
 
 _SCHEDULER_SCAN_MINIMUM = 100
@@ -47,13 +51,6 @@ _CANDIDATE_ITEMS_CTE = """
         )
     )
 """
-
-
-@dataclass(frozen=True)
-class SchedulingCycleResult:
-    items_scanned: int
-    items_repaired: int
-    failures: tuple[dict[str, object], ...]
 
 
 @dataclass(frozen=True)
@@ -781,13 +778,6 @@ def _mapping(value: object, field: str) -> Mapping[str, object]:
     return value
 
 
-def _scheduler_actor(connection: sqlite3.Connection) -> str | None:
-    row = connection.execute(
-        "SELECT subject_id FROM subjects WHERE status = 'active' ORDER BY subject_kind = 'agent' DESC, subject_id LIMIT 1"
-    ).fetchone()
-    return None if row is None else str(row["subject_id"])
-
-
 def _cycle_command_id(
     operation: str,
     item_id: str,
@@ -809,11 +799,3 @@ def _cycle_command_id(
             }
         )
     )
-
-
-def _utc(value: str) -> datetime:
-    return datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
-
-
-def _utc_text(value: datetime) -> str:
-    return value.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
