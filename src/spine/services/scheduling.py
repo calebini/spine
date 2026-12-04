@@ -32,7 +32,7 @@ _SCHEDULER_SCAN_MULTIPLIER = 10
 _SCHEDULER_SCAN_MAXIMUM = 10_000
 _SCHEDULER_ROTATION_SECONDS = 60
 _CANDIDATE_ITEMS_CTE = """
-    WITH candidate_items AS (
+    WITH finite_candidates AS (
       SELECT p.item_id
       FROM notification_policies AS p
       JOIN coordination_items AS i
@@ -50,6 +50,19 @@ _CANDIDATE_ITEMS_CTE = """
           WHERE attempt.work_instance_id = w.work_instance_id
         )
     )
+"""
+
+# A mixed task is reconciled as one combined selection in the successor
+# planner. Include work-only cleanup after its last current policy goes away.
+_MIXED_EXCLUSION = """
+       WHERE NOT EXISTS (SELECT 1 FROM notification_policies
+                         WHERE target_anchor_role='task_lifecycle' AND status='active')
+          OR (NOT EXISTS (SELECT 1 FROM coordination_items i JOIN notification_policies p
+                           ON p.item_id=i.item_id AND p.version=i.current_version
+                         WHERE i.item_id=f.item_id AND p.target_anchor_role='task_lifecycle')
+         AND NOT EXISTS (SELECT 1 FROM work_instances w WHERE w.item_id=f.item_id
+                         AND w.target_anchor_role='task_lifecycle' AND w.status='eligible' AND w.attempt_count=0
+                         AND NOT EXISTS (SELECT 1 FROM side_effect_attempts a WHERE a.work_instance_id=w.work_instance_id)))
 """
 
 
@@ -232,9 +245,10 @@ def _scheduler_candidate_rows(
     evaluated: datetime,
     max_items: int,
 ) -> list[sqlite3.Row]:
+    candidates = _CANDIDATE_ITEMS_CTE + ", candidate_items AS (SELECT f.item_id FROM finite_candidates f " + _MIXED_EXCLUSION + ") "
     total = int(
         connection.execute(
-            _CANDIDATE_ITEMS_CTE + "SELECT COUNT(*) FROM candidate_items",
+            candidates + "SELECT COUNT(*) FROM candidate_items",
         ).fetchone()[0]
     )
     if total == 0:
@@ -249,7 +263,7 @@ def _scheduler_candidate_rows(
     cycle_slot = int(evaluated.timestamp()) // _SCHEDULER_ROTATION_SECONDS
     offset = (cycle_slot * scan_budget) % total
     query = (
-        _CANDIDATE_ITEMS_CTE
+        candidates
         + """
         SELECT i.item_id, i.current_version
         FROM candidate_items AS candidate

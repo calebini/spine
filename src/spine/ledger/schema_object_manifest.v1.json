@@ -1,7 +1,7 @@
 {
   "manifest_version": "spine.sqlite-schema-object-manifest.v1",
   "schemas": {
-    "22": {
+    "23": {
       "objects": [
         {
           "object_type": "index",
@@ -630,6 +630,11 @@
         },
         {
           "object_type": "index",
+          "name": "work_instances_finite_eligible_due_idx",
+          "definition_sha256": "610f701f90a1d0227293150283ee86a1baa4df1f5c811988e35b2496394a563e"
+        },
+        {
+          "object_type": "index",
           "name": "work_instances_item_version_status_idx",
           "definition_sha256": "9c0a1fcaa749801d2b7c7aa240bd678650e62b0b41d9cff642ba2a533f56a585"
         },
@@ -1190,6 +1195,11 @@
         },
         {
           "object_type": "table",
+          "name": "task_completion_renderings",
+          "definition_sha256": "f2805f5d228b510de57bde906814859040f782185a4dd41174e53e6d48335881"
+        },
+        {
+          "object_type": "table",
           "name": "task_details",
           "definition_sha256": "2eed1acaa2f908bdcccc745c4d470d55baacada3141537b5c5ed04847c204c9e"
         },
@@ -1530,6 +1540,11 @@
         },
         {
           "object_type": "trigger",
+          "name": "notification_renderings_no_lifecycle",
+          "definition_sha256": "642761471a44ee91435ebfc23920eea858adf1fe97b39fa820261acf1d776048"
+        },
+        {
+          "object_type": "trigger",
           "name": "related_task_assignment_revisions_immutable_delete",
           "definition_sha256": "d23ba417b01ebf1bbfbbc405056e96176db409a82858efbdf38bb68b8ad399c2"
         },
@@ -1742,6 +1757,21 @@
           "object_type": "trigger",
           "name": "subjects_owner_scope_update",
           "definition_sha256": "e7075052f6658efa8c5cb16a3cdfc4b146bd7321f786e3a7737df2ebaecd0652"
+        },
+        {
+          "object_type": "trigger",
+          "name": "task_completion_rendering_bind",
+          "definition_sha256": "5bada16bfac32faaa5711a3d820eafdf21643b08f8ba855f8606657d870ce58a"
+        },
+        {
+          "object_type": "trigger",
+          "name": "task_completion_rendering_immutable_delete",
+          "definition_sha256": "8382ab30c8a096799cf060dad2181ed47404a382159c2b38e2d720b705e3e763"
+        },
+        {
+          "object_type": "trigger",
+          "name": "task_completion_rendering_immutable_update",
+          "definition_sha256": "48b3b4d747bd072d6275ebbce00cea2793c7bd32b3630f2dc4978fa8e5b5acc9"
         },
         {
           "object_type": "trigger",

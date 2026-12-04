@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/task-completion-reminders/title-rendering.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["source_input", "phrase_facts", "phrase_kind", "body_text", "rendering_contract", "rendering_profile", "input_normalization_version", "canonical_json_version", "notification_rendering_id", "rendering_input_hash", "rendered_content_hash"],
+  "properties": {
+    "rendering_contract": {"const": "spine.notification-rendering.task-lifecycle.v1"},
+    "rendering_profile": {"const": "spine.notification-rendering.title-only.v1"},
+    "input_normalization_version": {"const": "spine.notification-rendering.task-lifecycle-input.v1"},
+    "canonical_json_version": {"const": "spine.canonical-json.v1"},
+    "notification_rendering_id": {"type": "string", "pattern": "^notification_rendering_[0-9a-f]{64}$"},
+    "rendering_input_hash": {"$ref": "../notification-types.schema.json#/$defs/sha256"},
+    "rendered_content_hash": {"$ref": "../notification-types.schema.json#/$defs/sha256"},
+    "body_text": {"type": "string", "minLength": 11, "maxLength": 1024, "pattern": "^Reminder: "},
+    "phrase_kind": {"const": "task_title"},
+    "phrase_facts": {"const": {}},
+    "source_input": {
+      "type": "object", "additionalProperties": false,
+      "required": ["attempt_id", "work_instance_id", "notification_opportunity_id", "notification_intent_id", "item_id", "rendered_item_version", "attempted_at_utc", "eligible_at_utc", "item_type", "anchor_role", "title"],
+      "properties": {
+        "attempt_id": {"$ref": "../notification-types.schema.json#/$defs/id"},
+        "work_instance_id": {"$ref": "../notification-types.schema.json#/$defs/id"},
+        "notification_opportunity_id": {"$ref": "../notification-types.schema.json#/$defs/id"},
+        "notification_intent_id": {"$ref": "../notification-types.schema.json#/$defs/id"},
+        "item_id": {"$ref": "../notification-types.schema.json#/$defs/id"},
+        "rendered_item_version": {"type": "string", "pattern": "^[1-9][0-9]*$"},
+        "attempted_at_utc": {"$ref": "../notification-types.schema.json#/$defs/utcTimestamp"},
+        "eligible_at_utc": {"$ref": "../notification-types.schema.json#/$defs/utcTimestamp"},
+        "item_type": {"const": "task"},
+        "anchor_role": {"const": "task_lifecycle"},
+        "title": {"type": "string", "minLength": 1, "maxLength": 1014}
+      }
+    }
+  },
+  "$defs": {
+    "attempt": {
+      "type": "object", "additionalProperties": false,
+      "required": ["attempt_id", "work_instance_id", "item_id", "adapter_name", "idempotency_key", "attempt_status", "request_payload_hash", "request_hash", "attempted_at_utc", "notification_rendering"],
+      "properties": {
+        "attempt_id": {"$ref": "../schedule-show-response-v2.schema.json#/$defs/attempt/properties/attempt_id"},
+        "work_instance_id": {"$ref": "../schedule-show-response-v2.schema.json#/$defs/attempt/properties/work_instance_id"},
+        "item_id": {"$ref": "../schedule-show-response-v2.schema.json#/$defs/attempt/properties/item_id"},
+        "adapter_name": {"$ref": "../schedule-show-response-v2.schema.json#/$defs/attempt/properties/adapter_name"},
+        "idempotency_key": {"$ref": "../schedule-show-response-v2.schema.json#/$defs/attempt/properties/idempotency_key"},
+        "attempt_status": {"$ref": "../schedule-show-response-v2.schema.json#/$defs/attempt/properties/attempt_status"},
+        "provider_ref": {"$ref": "../schedule-show-response-v2.schema.json#/$defs/attempt/properties/provider_ref"},
+        "reason_code": {"$ref": "../schedule-show-response-v2.schema.json#/$defs/attempt/properties/reason_code"},
+        "request_payload_hash": {"$ref": "../notification-types.schema.json#/$defs/sha256"},
+        "request_hash": {"$ref": "../notification-types.schema.json#/$defs/sha256"},
+        "response_hash": {"$ref": "../notification-types.schema.json#/$defs/sha256"},
+        "attempted_at_utc": {"$ref": "../notification-types.schema.json#/$defs/utcTimestamp"},
+        "completed_at_utc": {"$ref": "../notification-types.schema.json#/$defs/utcTimestamp"},
+        "notification_rendering": {"$ref": "#"}
+      }
+    }
+  }
+}

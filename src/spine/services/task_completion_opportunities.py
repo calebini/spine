@@ -1,4 +1,4 @@
-"""Private TC2 read/selection path. No registry entry, durable state, or worker dispatch."""
+"""Bounded lifecycle opportunity reads and selection. No writes or dispatch."""
 
 import heapq
 import re

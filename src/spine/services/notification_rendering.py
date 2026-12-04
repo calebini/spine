@@ -8,6 +8,8 @@ from typing import Any
 
 from spine.core.errors import SpineValidationError
 from spine.core.notification_rendering import NotificationRendering, render_notification
+from spine.core.task_completion_rendering import RENDERING_CONTRACT as LIFECYCLE_RENDERING
+from spine.core.task_completion_rendering import decode_lifecycle, render_lifecycle
 from spine.ledger.items import get_current_item
 from spine.ledger.temporal_bindings import active_binding_for_target, binding_state
 
@@ -28,11 +30,12 @@ def resolve_notification_rendering(
 
         stored = get_notification_rendering(connection, attempt_id=attempt_id)
         if stored is not None:
-            result = (
-                decode_detailed(stored)
-                if stored["rendering_contract"].endswith(".v2")
-                else decode_ordinary(notification_rendering_view(stored))
-            )
+            if stored["rendering_contract"] == LIFECYCLE_RENDERING:
+                result = decode_lifecycle(stored)
+            elif stored["rendering_contract"].endswith(".v2"):
+                result = decode_detailed(stored)
+            else:
+                result = decode_ordinary(notification_rendering_view(stored))
             if result.work_instance_id != work_row["work_instance_id"]:
                 _unresolved("stored attempt belongs to another work instance")
             return result
@@ -55,6 +58,15 @@ def resolve_notification_rendering(
     version = int(item["current_version"])
     version_facts = _mapping(item["version"], "item.version")
     anchor_role = str(work_row.get("target_anchor_role") or "")
+    if anchor_role == "task_lifecycle":
+        return render_lifecycle({
+            "attempt_id": attempt_id, "attempted_at_utc": attempted_at_utc, "work_instance_id": str(work_row["work_instance_id"]),
+            "notification_opportunity_id": _required_work_fact(work_row, "notification_opportunity_id"),
+            "notification_intent_id": _required_work_fact(work_row, "notification_intent_id"),
+            "item_id": item_id, "rendered_item_version": str(version), "item_type": item_type,
+            "title": version_facts.get("title"), "anchor_role": anchor_role,
+            "eligible_at_utc": _required_work_fact(work_row, "eligible_at_utc"),
+        })
     expected_anchor_role = "event_start" if item_type == "event" else "task_due"
     if anchor_role != expected_anchor_role:
         _unresolved("work target anchor role does not match the current item")

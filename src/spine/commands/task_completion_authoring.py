@@ -1,10 +1,8 @@
-"""Internal direct v3 timing authoring. Not admitted by public dispatch."""
+"""Direct v3 timing authoring behind trusted-local successor admission."""
 
 import re
 import sqlite3
 from collections.abc import Mapping
-from contextlib import closing
-from dataclasses import replace
 
 from spine.commands import core
 from spine.core.errors import SpineValidationError
@@ -125,6 +123,12 @@ def _run(command, request, context, *, preview):
         response = {k: v for k, v in result.items() if k in _FIELDS}
         if preview and not replay:
             response["dry_run"] = True
+        if preview:
+            # Validate the same outer finalizers as a fresh commit, then roll
+            # back the bounded write unit; never clone the entire ledger.
+            if not replay:
+                context.ledger._finalize_pending()
+            raise core._CommandRejected(response)
         return response
 
 
@@ -137,16 +141,7 @@ def execute(command, request, context):
             raise SpineValidationError(
                 "environment_failure:ledger", "requires an idle transaction-aware ledger without presentation authoring"
             )
-        if not context.dry_run:
-            return _run(command, request, context, preview=False)
-        with closing(sqlite3.connect(":memory:", factory=LedgerConnection)) as preview:
-            preview.row_factory = sqlite3.Row
-            db.backup(preview)
-            preview.execute("PRAGMA foreign_keys=ON")
-            for name in ("facets", "renderings", "recurring_tasks"):
-                if getattr(db, f"_{name}_enabled", False):
-                    getattr(preview, f"enable_{name}")()
-            return _run(command, request, replace(context, ledger=preview), preview=True)
+        return _run(command, request, context, preview=context.dry_run)
     except core._CommandRejected as exc:
         return exc.result
     except SpineValidationError as exc:

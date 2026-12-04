@@ -1,10 +1,10 @@
 # Task-completion reminders: machine contracts
 
-Status: Ratified source-only package `spine.task-completion-reminders.v1`
+Status: Ratified package `spine.task-completion-reminders.v1`
 (SPINE-105), 2026-12-01, for the [v1.0.0 logical design](task-completion-reminders.md).
 The schemas, fixtures and offline checks reviewed through Spine commit `853a2f3`
-are the implementation baseline. These successor selectors are not implemented,
-advertised by the runtime, or enabled for callers.
+are the implementation baseline. Schema 23 implements the explicitly selected
+trusted-local successors; the web and notification-profile surfaces are unchanged.
 The [manifest](../contracts/task-completion-reminder-fixture-manifest.json) maps
 each command to its exact JSON Schema Draft 2020-12 request and success-response schema.
 The request fixture envelope selects the command; only its `request` object
@@ -38,7 +38,11 @@ cutoff strictly after start, and validate active standalone/open task, route,
 current version and intent ancestry against authoritative state. Count active
 lifecycle intents on the **resulting** task, not just the request array.
 Timed create rejects recurrence even when specified inside `scheduled_time`.
-Lifecycle reminders use ordinary presentation only. Resolve each update
+Lifecycle reminders use ordinary presentation only. On attempt, the [title-only
+renderer](notification-rendering.md#task-lifecycle-branch-schema-23) applies to
+timed and undated tasks alike. The successor schedule read accepts its distinct
+rendering evidence as well as existing timed evidence; the older response
+schemas are unchanged. Resolve each update
 presentation selection against its exact policy ID; reject a definition for
 a lifecycle policy atomically. Finite siblings retain their presentation rules.
 An expired but active intent still counts. Authoring two policies and choosing
@@ -156,8 +160,8 @@ express rolling windows, missed slots, cutoff and restart races, fair paging,
 cleanup ownership, edit and route reversals, and mixed-policy limits. The
 [offline checks](../tests/test_task_completion_reminder_contracts.py) do not
 execute a Spine command or simulate durable transactions. Storage constraints,
-worker interval evidence, exactly-once admission under contention, and actual
-no-op suppression still require implementation and integration tests before activation.
+worker interval evidence, serialized slot admission and actual no-op suppression
+are exercised separately by the worker, migration and public CLI integration tests.
 
 The schema checks locally decidable shapes. For relationships across arrays or
 across a request and its result, the offline checks join the IDs, verify counts,

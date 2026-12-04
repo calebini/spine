@@ -10,13 +10,16 @@ from spine.core.task_completion_reminders import (
     normalize_task_completion_policy,
     revise_task_completion_policy,
 )
+from spine.core.worker_activation import WorkerActivation
 from spine.ledger.attempts import create_started_attempt
 from spine.ledger.notifications import (
     insert_notification_schedule_policy,
     load_current_notification_policies,
     remove_copied_notification_policy,
 )
+from spine.ledger.work import get_work_instance
 from spine.services.attempts import prepare_work_attempt
+from spine.services.notification_rendering import resolve_notification_rendering
 from spine.services.scheduling import materialize_notification_horizon
 from spine.services.work import list_eligible_work
 from tests.test_task_completion_policy_storage import STAMP, LifecycleLedgerCase, authoring, context
@@ -148,16 +151,22 @@ class SlotStorageTests(SlotLedgerCase):
 
     def test_durable_attempt_alone_protects_the_slot(self):
         a = self.policy()
-        predecessor = self.seed_slot(a, status="in_progress", count=0)
-        # Seed historical evidence, not an actual admission or adapter call.
-        self.db.execute(
-            """INSERT INTO side_effect_attempts
-               (attempt_id,work_instance_id,item_id,adapter_name,idempotency_key,
-                attempt_status,request_payload_hash,request_hash,attempted_at_utc)
-               VALUES ('witness',?,?,'test','only-once','started',?,?,?)""",
-            (predecessor, self.item, "a" * 64, "b" * 64, SLOT),
-        )
-        self.db.execute("UPDATE work_instances SET status='failed' WHERE work_instance_id=?", (predecessor,))
+        predecessor = self.seed_slot(a, status="in_progress", count=1)
+        self.db.commit()
+        activation = WorkerActivation(lambda: SLOT)
+        interval = activation.activate()
+        with activation.bind(interval.identity, interval.activated_at_utc, predecessor):
+            rendering = resolve_notification_rendering(
+                self.db, work_row=get_work_instance(self.db, predecessor), attempt_id="witness", attempted_at_utc=SLOT,
+            )
+            # Real immutable attempt/rendering evidence, without invoking any adapter.
+            prepare_work_attempt(self.db, work_instance_id=predecessor, attempt_id="witness", attempted_at_utc=SLOT,
+                                 adapter_name="test", idempotency_key="only-once", notification_rendering=rendering,
+                                 request_envelope={"body_text": rendering.body_text, "target_ref": "route_1", "channel_hint": "test",
+                                                   "notification_rendering_id": rendering.notification_rendering_id,
+                                                   "rendered_content_hash": rendering.rendered_content_hash})
+        # Isolate protection by the attempt alone, even if the historical count says zero.
+        self.db.execute("UPDATE work_instances SET status='failed',attempt_count=0 WHERE work_instance_id=?", (predecessor,))
         b = self.policy(a, "900")
         with self.assertRaisesRegex(sqlite3.IntegrityError, "protected history"):
             self.seed_slot(b)

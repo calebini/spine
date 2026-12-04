@@ -84,6 +84,36 @@ unchanged; no runtime capability follows from publishing the draft.
 
 ## 4. Supported Work and Required Source Facts
 
+### Task-lifecycle branch (schema 23)
+
+The separate `spine.notification-rendering.task-lifecycle.v1` contract applies
+only to `task_lifecycle` reminder slots (including on a task that also has a
+due date). It does not extend the v1 source object or the v2 facet-details
+envelope. Its ordinary body is exactly `Reminder: ` followed by the current
+task title, normalized and bounded as in §6. No temporal phrase, location,
+facet lookup, timezone, or synthetic due date is permitted. A finite task-due
+reminder on the same task continues to use its original renderer.
+
+The [closed title-only wire shape](../contracts/schemas/task-completion-reminders/title-rendering.schema.json)
+binds the attempt, work, opportunity, intent, item and rendered item version,
+normalized title, attempted time and nominal slot UTC. Its profile is
+`spine.notification-rendering.title-only.v1`, input normalization is
+`spine.notification-rendering.task-lifecycle-input.v1`, phrase kind is
+`task_title` and phrase facts are empty. Use the existing input/content/ID
+hash algorithms with those distinct version facts. The slot is evidence about
+the reminder, never evidence of a task deadline.
+
+At attempt start, the admitted work, current source facts, exact envelope and
+immutable title-only rendering must agree in the same writer transaction.
+A failed rendering leaves no started attempt and no send. The additive
+`task_completion_renderings` table is separate from the frozen timed
+renderings and binds one rendering per attempt. It stores no adapter results.
+Existing attempts are not rewritten or backfilled. Historical readback
+revalidates stored evidence, not the current title. Only `schedule.show.v3`
+projects this branch; `side_effect_attempts` remains the sole send ledger.
+
+### Timed v1 branch
+
 The v1 renderer accepts only an actionable `work_instances` row with
 `work_kind=notification_reminder`. It renders the item target, not the reminder's
 nominal eligibility instant. For a reminder eligible one hour before a 2 PM event, the

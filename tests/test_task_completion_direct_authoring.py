@@ -41,7 +41,7 @@ class PrivateDirectAuthoring(LifecycleLedgerCase):
         previous = None
         for name in ("create", "edit", "disable"):
             req = self.request(name, previous)
-            self.assertFalse(handle("reminder." + name, req, CommandContext(ledger=self.db))["ok"])
+            self.assertFalse(handle("reminder." + name, req, CommandContext(ledger=self.db, transport_metadata={"adapter": "web"}))["ok"])
             preview = self.cmd(name, req, dry=True)
             actual = self.cmd(name, req)
             self.assertTrue(actual["ok"], actual)

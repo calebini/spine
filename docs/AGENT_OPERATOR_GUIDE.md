@@ -1,5 +1,9 @@
 # Agent Operator Guide
 
+“Remind me every ten minutes until I finish” is a [task-completion reminder](#repeat-until-a-task-is-complete)
+on one task, not a recurring task or an event countdown. Use the trusted-local
+schema-23 selectors below when the installed runtime advertises them.
+
 Runtime 0.12.0/schema 20 adds
 [recurring related-task rules](RECURRING_RELATED_TASKS.md): one maintained task
 per source occurrence, without replacing ordinary tasks or one-off bindings.
@@ -607,6 +611,47 @@ sqlite3 "$SPINE_DB" "PRAGMA foreign_key_check;"
 ```
 
 Expected schema version is `7`, all five named tables are present, and `foreign_key_check` returns no rows. Then run `"$SPINE_SEED_CANARY"`, one observe-only worker cycle, and one active cycle with the fake sender. Do not enable the gateway sender during migration verification.
+
+## Repeat until a task is complete
+
+For “give Lynn a task; remind her starting in 20 minutes and every 10 minutes
+until complete,” create **one standalone, nonrecurring task**. Resolve the
+requested start to an exact UTC instant; use `repeat_while_open` with that
+`start_at_utc`, `interval_seconds: "600"` and `late_handling: {"kind":"skip"}`.
+Omit `cutoff_at_utc` unless the operator asks for a time limit; a supplied
+cutoff is exclusive. Do not ask for a cutoff or invent a task due date.
+An assignee is not a delivery route: resolve the intended recipient and
+approved target independently.
+
+- **New task:** use `schedule.create` with `spine.schedule-create.v5`. Start
+  from the [undated request](../tests/fixtures/task_completion_reminders/contracts/create_undated.json):
+  use only its inner `request` as CLI input, with real IDs, actor, route,
+  timestamp and a fresh command ID. With no due date omit `scheduled_time`
+  and set `materialization: {"mode":"none"}`. Success means the task and policy
+  committed; the rolling worker queues work later. A timed task can instead
+  request bounded materialization; its due date never sets the lifecycle cadence.
+- **Existing task:** use [`reminder.create`](../tests/fixtures/task_completion_reminders/contracts/direct_create.json)
+  with `spine.notification-schedule-authoring.v3`, an exact task/version and
+  the `task_lifecycle`/`item` target. Use that same selector for
+  `reminder.edit` or `reminder.disable` (including on undated tasks).
+  At most one active lifecycle reminder policy may exist. For supported
+  composite edits on a timed task use `schedule.update` with `spine.schedule-update.v5`.
+- **Verify:** use [`schedule.show` with `spine.schedule-show.v3`](../tests/fixtures/task_completion_reminders/contracts/show.json)
+  to distinguish policy, queued work and actual attempts. If a frozen reader
+  reports `unsupported_contract_version`, switch selectors; do not infer an
+  empty reminder list. For a bounded inspection use `notification.opportunities`
+  with `spine.notification-opportunities.v2`; only use explicit
+  `notification_work.materialize` with `spine.notification-work-materialize.v2`
+  when you need a queue mutation. Neither command sends.
+
+Missed slots are **skipped**. A healthy worker can send a previously queued
+slot during a short dispatch delay (under 60 seconds and before the cutoff);
+a restart does not catch up an earlier slot. A transport retry still belongs
+to that same slot and cannot extend its deadline. Completion, cancellation,
+archive or disable bars new starts; an already-started attempt can still
+finish. Report “delivered” only from a successful delivery attempt. The
+lifecycle message is `Reminder: <task title>`; any separate due-time reminders
+continue to use their existing rendering.
 
 ## Notification Schedule Handoff
 

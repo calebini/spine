@@ -11,6 +11,14 @@ from spine.core.canonical_json import canonical_json_text
 from spine.core.errors import SpineValidationError
 from spine.core.notification_details import DetailedNotificationRendering, decode_detailed, decode_ordinary, require
 from spine.core.notification_rendering import NotificationRendering
+from spine.core.task_completion_contracts import TITLE_RENDERING
+
+_TITLE_COLUMNS = (
+    "notification_rendering_id", "attempt_id", "work_instance_id", "notification_opportunity_id", "notification_intent_id",
+    "item_id", "rendered_item_version", "rendering_contract", "rendering_profile", "input_normalization_version",
+    "canonical_json_version", "rendering_input_hash", "rendered_content_hash", "body_text", "phrase_kind",
+    "attempted_at_utc", "eligible_at_utc", "source_input_json", "phrase_facts_json", "created_at_utc",
+)
 
 
 def insert_notification_rendering(
@@ -22,6 +30,21 @@ def insert_notification_rendering(
     """Persist one immutable rendering linked to its started attempt."""
 
     value = rendering.as_persistence()
+    if value["rendering_contract"] == TITLE_RENDERING:
+        from spine.core.task_completion_rendering import decode_lifecycle
+
+        require(set(value) == set(_TITLE_COLUMNS))
+        require(decode_lifecycle(value).as_persistence() == value)
+        try:
+            with connection if manage_transaction else nullcontext():
+                connection.execute(
+                    f"INSERT INTO task_completion_renderings ({','.join(_TITLE_COLUMNS)}) "
+                    f"VALUES ({','.join('?' for _ in _TITLE_COLUMNS)})",
+                    tuple(value[k] for k in _TITLE_COLUMNS),
+                )
+        except sqlite3.Error as exc:
+            raise SpineValidationError("notification_rendering_persistence_conflict", str(exc)) from exc
+        return
     if isinstance(rendering, DetailedNotificationRendering):
         checked = decode_detailed(rendering.as_view())
         from spine.ledger.rendering_evidence import validate_evidence_definition
@@ -105,7 +128,19 @@ def get_notification_rendering(connection: sqlite3.Connection, *, attempt_id: st
         (attempt_id,),
     ).fetchone()
     if row is None:
-        return None
+        if not connection.execute("SELECT 1 FROM sqlite_schema WHERE name='task_completion_renderings' AND type='table'").fetchone():
+            return None
+        row = connection.execute("SELECT * FROM task_completion_renderings WHERE attempt_id=?", (attempt_id,)).fetchone()
+        if row is None:
+            return None
+        from spine.core.task_completion_rendering import decode_lifecycle
+
+        value = dict(row)
+        value["rendered_item_version"] = str(value["rendered_item_version"])
+        value["source_input"] = _canonical_object(value.pop("source_input_json"), "source_input_json")
+        value["phrase_facts"] = _canonical_object(value.pop("phrase_facts_json"), "phrase_facts_json")
+        decode_lifecycle(value)
+        return value
     value: dict[str, Any] = dict(row)
     if value["rendering_contract"] == "spine.notification-rendering.v1":
         # Candidate storage adds nullable v2 columns, not fields to frozen v1
@@ -151,6 +186,8 @@ def notification_rendering_view(value: dict[str, Any]) -> dict[str, Any]:
     if value.get("rendering_contract") == "spine.notification-rendering.v2":
         # Only the successor full-evidence projector may release this branch.
         raise SpineValidationError("unsupported_contract_version", "v2 rendering requires schedule-show.v2")
+    if value.get("rendering_contract") == TITLE_RENDERING:
+        raise SpineValidationError("unsupported_contract_version:contract_version", "lifecycle rendering requires spine.schedule-show.v3")
     fields = (
         "notification_rendering_id",
         "attempt_id",

@@ -1,4 +1,4 @@
-"""Private schema-22 rolling planner. Not installed as a worker callback."""
+"""Bounded schema-22 planning for lifecycle reminders and their finite siblings."""
 
 from __future__ import annotations
 
@@ -24,6 +24,17 @@ class _Page:
     work_after: tuple[int, str, str] | None
 
 
+def has_task_completion_catalog(db: sqlite3.Connection) -> bool:
+    """Any authored stream has at least one immutable active policy revision.
+
+    The historical check intentionally survives retirement; the schema-22
+    active-stream partial index avoids scanning the frozen finite catalog.
+    """
+    return db.execute(
+        "SELECT 1 FROM notification_policies WHERE target_anchor_role='task_lifecycle' AND status='active' LIMIT 1"
+    ).fetchone() is not None
+
+
 def _next_item(db: sqlite3.Connection, after: str, start: str, end: str) -> sqlite3.Row | None:
     # Seek the next key in each existing index; do not inventory every item
     # or reconstruct policy ancestry just to choose one planning candidate.
@@ -44,7 +55,11 @@ def _next_item(db: sqlite3.Connection, after: str, start: str, end: str) -> sqli
                        ORDER BY p.item_id LIMIT 1)
                    UNION ALL
                    SELECT * FROM (SELECT w.item_id FROM work_instances w
-                       WHERE w.item_id>? AND w.work_origin_policy_id IS NOT NULL
+                       WHERE w.item_id>? AND w.work_kind='notification_reminder'
+                         AND (w.work_origin_policy_id IS NOT NULL OR EXISTS (
+                             SELECT 1 FROM coordination_items i JOIN notification_policies p
+                             ON p.item_id=i.item_id AND p.version=i.current_version
+                             WHERE i.item_id=w.item_id AND p.target_anchor_role='task_lifecycle'))
                          AND w.status='eligible' AND w.attempt_count=0 AND NOT EXISTS
                          (SELECT 1 FROM side_effect_attempts a WHERE a.work_instance_id=w.work_instance_id)
                        ORDER BY w.item_id LIMIT 1)
@@ -70,6 +85,7 @@ class TaskCompletionHorizon:
         now: Callable[[], str],
         page_size: int = 1000,
         actor_subject_id: str | None = None,
+        activation_at_utc: str | None = None,
     ) -> SchedulingCycleResult:
         from spine.services.task_completion_materialization import materialize
 
@@ -141,6 +157,7 @@ class TaskCompletionHorizon:
                 },
                 now=now,
                 automatic=True,
+                activation_at_utc=activation_at_utc,
                 automatic_after=page.slots_after if page else None,
                 cleanup_after=page.work_after if page else None,
                 skip_opportunities=page is not None and page.continuing and page.slots_after is None,

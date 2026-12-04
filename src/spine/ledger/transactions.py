@@ -19,6 +19,7 @@ class LedgerConnection(sqlite3.Connection):
 
     _command_transaction: bool = False
     _command_write: bool = False
+    _lifecycle_renderings_enabled: bool = False
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
@@ -79,6 +80,18 @@ class LedgerConnection(sqlite3.Connection):
                 self.execute(f"""CREATE TEMP TRIGGER spine_rendering_{table}_{operation} AFTER {operation} ON main.{table}
                     BEGIN SELECT spine_touch_rendering('{kind}',NEW.{column}); END""")
         self.arm_rendering_disclosure_tracking()
+        if self.execute("SELECT 1 FROM sqlite_schema WHERE name='task_completion_renderings' AND type='table'").fetchone():
+            self.arm_task_completion_rendering_tracking()
+            self._lifecycle_renderings_enabled = True
+
+    def arm_task_completion_rendering_tracking(self) -> None:
+        # Also touch the attempt itself: a commit without its rendering must
+        # fail, even if an internal caller neglected to insert the evidence.
+        self.execute("""CREATE TEMP TRIGGER IF NOT EXISTS spine_track_lifecycle_attempt AFTER INSERT ON main.side_effect_attempts
+            WHEN EXISTS (SELECT 1 FROM work_instances WHERE work_instance_id=NEW.work_instance_id AND work_origin_policy_id IS NOT NULL)
+            BEGIN SELECT spine_touch_rendering_attempt(NEW.attempt_id); END""")
+        self.execute("""CREATE TEMP TRIGGER IF NOT EXISTS spine_track_lifecycle_rendering AFTER INSERT ON main.task_completion_renderings
+            BEGIN SELECT spine_touch_rendering_attempt(NEW.attempt_id); END""")
 
     def arm_rendering_disclosure_tracking(self) -> None:
         """Restore connection-local guards after an offline table rebuild."""

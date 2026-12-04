@@ -1,0 +1,195 @@
+{
+  "commands": {
+    "notification.opportunities": {
+      "request": "https://cortext.local/spine/contracts/schemas/task-completion-reminders/requests.schema.json#/$defs/opportunities",
+      "response": "https://cortext.local/spine/contracts/schemas/task-completion-reminders/responses.schema.json#/$defs/opportunities"
+    },
+    "notification_work.materialize": {
+      "request": "https://cortext.local/spine/contracts/schemas/task-completion-reminders/requests.schema.json#/$defs/materialize",
+      "response": "https://cortext.local/spine/contracts/schemas/task-completion-reminders/responses.schema.json#/$defs/materialize"
+    },
+    "reminder.create": {
+      "request": "https://cortext.local/spine/contracts/schemas/task-completion-reminders/requests.schema.json#/$defs/directCreate",
+      "response": "https://cortext.local/spine/contracts/schemas/task-completion-reminders/responses.schema.json#/$defs/directCreate"
+    },
+    "reminder.disable": {
+      "request": "https://cortext.local/spine/contracts/schemas/task-completion-reminders/requests.schema.json#/$defs/directDisable",
+      "response": "https://cortext.local/spine/contracts/schemas/task-completion-reminders/responses.schema.json#/$defs/directDisable"
+    },
+    "reminder.edit": {
+      "request": "https://cortext.local/spine/contracts/schemas/task-completion-reminders/requests.schema.json#/$defs/directEdit",
+      "response": "https://cortext.local/spine/contracts/schemas/task-completion-reminders/responses.schema.json#/$defs/directEdit"
+    },
+    "schedule.create": {
+      "request": "https://cortext.local/spine/contracts/schemas/task-completion-reminders/requests.schema.json#/$defs/create",
+      "response": "https://cortext.local/spine/contracts/schemas/task-completion-reminders/responses.schema.json#/$defs/create"
+    },
+    "schedule.show": {
+      "request": "https://cortext.local/spine/contracts/schemas/task-completion-reminders/requests.schema.json#/$defs/show",
+      "response": "https://cortext.local/spine/contracts/schemas/task-completion-reminders/responses.schema.json#/$defs/show"
+    },
+    "schedule.update": {
+      "request": "https://cortext.local/spine/contracts/schemas/task-completion-reminders/requests.schema.json#/$defs/update",
+      "response": "https://cortext.local/spine/contracts/schemas/task-completion-reminders/responses.schema.json#/$defs/update"
+    }
+  },
+  "contract_version": "spine.task-completion-package-pins.v1",
+  "documents": {
+    "https://cortext.local/spine/contracts/schemas/notification-authoring-v2.schema.json": {
+      "resource": "rendering/schemas/notification-authoring-v2.schema.json",
+      "sha256": "0fb444d688a27a825720bde7a68d2dc6fed1ca9d32da1b77c19c1f5439864782"
+    },
+    "https://cortext.local/spine/contracts/schemas/notification-authoring.schema.json": {
+      "resource": "web/schemas/notification-authoring.schema.json",
+      "sha256": "e13945514e0c80e839c3f42243cfdc433e2ad00785c90df0b9707e4ada9d6cfb"
+    },
+    "https://cortext.local/spine/contracts/schemas/notification-command-v2.schema.json": {
+      "resource": "rendering/schemas/notification-command-v2.schema.json",
+      "sha256": "f958aea92b9998f17c60d2dbd0d8c9f6490524cc620ef9dfc6b17f3560a26739"
+    },
+    "https://cortext.local/spine/contracts/schemas/notification-command.schema.json": {
+      "resource": "web/schemas/notification-command.schema.json",
+      "sha256": "2d47e99e0671a7edc84daf9308a17ec6f9aa5baac521963c8e0339ba8bf0f305"
+    },
+    "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json": {
+      "resource": "web/schemas/notification-opportunity-response.schema.json",
+      "sha256": "b6bfc1d4160b15124b279f43f99b43ab54fcf2c7d8ddcc011293af5f09c5799e"
+    },
+    "https://cortext.local/spine/contracts/schemas/notification-profile-application-v2.schema.json": {
+      "resource": "rendering/schemas/notification-profile-application-v2.schema.json",
+      "sha256": "e2739ad037549a47ae0fb20a990e0653d78d8ce543274a3c65550b71d4b5ed03"
+    },
+    "https://cortext.local/spine/contracts/schemas/notification-profile-readback-v2.schema.json": {
+      "resource": "rendering/schemas/notification-profile-readback-v2.schema.json",
+      "sha256": "0e58247607773c7cb8b3f99bbde8307217f7a127e9f379d270c99a22962bfc96"
+    },
+    "https://cortext.local/spine/contracts/schemas/notification-profile-types-v2.schema.json": {
+      "resource": "rendering/schemas/notification-profile-types-v2.schema.json",
+      "sha256": "e1587494d473198b49f16be89e27de12e32df512821d5670f9c8bf48f654f875"
+    },
+    "https://cortext.local/spine/contracts/schemas/notification-profile-types.schema.json": {
+      "resource": "web/schemas/notification-profile-types.schema.json",
+      "sha256": "182353b53719d924cb062d898d7e3cae1f0de9e124bb2b793c26fa6a59ab6b8c"
+    },
+    "https://cortext.local/spine/contracts/schemas/notification-rendering-definition-evidence.schema.json": {
+      "resource": "rendering/schemas/notification-rendering-definition-evidence.schema.json",
+      "sha256": "f444e19a5ee8b4fcf04b1ba87b2bcaa5f9e2e5ff71574c342af453c186c22a0f"
+    },
+    "https://cortext.local/spine/contracts/schemas/notification-rendering-definition-types.schema.json": {
+      "resource": "rendering/schemas/notification-rendering-definition-types.schema.json",
+      "sha256": "3b6ea94ce86bbb06f45c63516700235edba43cd0800ed4be05261fc774848344"
+    },
+    "https://cortext.local/spine/contracts/schemas/notification-rendering-integration-failure.schema.json": {
+      "resource": "rendering/schemas/notification-rendering-integration-failure.schema.json",
+      "sha256": "25a887ebb1569d299ede8353fec2c0752cdccca92dc29e615290d6387e68cc8e"
+    },
+    "https://cortext.local/spine/contracts/schemas/notification-rendering-integration-types.schema.json": {
+      "resource": "rendering/schemas/notification-rendering-integration-types.schema.json",
+      "sha256": "5740b6f3e92cdac2f48daf4f85ea79b37803345dfb54a705f5fd8c37ff320aa6"
+    },
+    "https://cortext.local/spine/contracts/schemas/notification-rendering-v2.schema.json": {
+      "resource": "rendering/schemas/notification-rendering-v2.schema.json",
+      "sha256": "8e728a66d33714d93cddac1fa5cb9c07391ef786a6fcb47d2524866f50e853cc"
+    },
+    "https://cortext.local/spine/contracts/schemas/notification-rendering.schema.json": {
+      "resource": "web/schemas/notification-rendering.schema.json",
+      "sha256": "48b315544171fb817d9f13befc461defa9572edcc94bcba7e5ed3df89e27c8e7"
+    },
+    "https://cortext.local/spine/contracts/schemas/notification-types.schema.json": {
+      "resource": "web/schemas/notification-types.schema.json",
+      "sha256": "48507bcf78b6df80a6c9ca8ebf7b0a5fa7e26b8b691befdc1e7353ae63b7b2c1"
+    },
+    "https://cortext.local/spine/contracts/schemas/people/schedule-create-request-v4.schema.json": {
+      "resource": "people/schemas/schedule-create-request-v4.schema.json",
+      "sha256": "eb601f2064ac7cc1d197660a46c9b3c2af6393ffe37aa5df2d3d377f4ba62b8f"
+    },
+    "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json": {
+      "resource": "people/schemas/schedule-create-response-v4.schema.json",
+      "sha256": "37dc3fef5d1f21ed691b2fc5bcc6986f8c5da7dbbe86c62cca83a43e2a7f6d76"
+    },
+    "https://cortext.local/spine/contracts/schemas/people/schedule-update-request-v4.schema.json": {
+      "resource": "people/schemas/schedule-update-request-v4.schema.json",
+      "sha256": "fdfbf7b419dcdcf9eb33df63047597cbb2bb361ed1ac18ad4375615ecabf2978"
+    },
+    "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json": {
+      "resource": "people/schemas/schedule-update-response-v4.schema.json",
+      "sha256": "f5f4251dfc0d1f7200931d7a2f8f112c51aa7dc5a98f3a79bd11f97ee45abe85"
+    },
+    "https://cortext.local/spine/contracts/schemas/people/types.schema.json": {
+      "resource": "people/schemas/types.schema.json",
+      "sha256": "dbe2f894534bf9fea18779d5051e814b133bcad62d30f5e4e751c947fec43dd0"
+    },
+    "https://cortext.local/spine/contracts/schemas/recurrence-set.schema.json": {
+      "resource": "web/schemas/recurrence-set.schema.json",
+      "sha256": "e2b34874dcd4e1e9d227e240c512f35e9b7aad884b0ec60875b82cfb6149601f"
+    },
+    "https://cortext.local/spine/contracts/schemas/recurrence-types.schema.json": {
+      "resource": "web/schemas/recurrence-types.schema.json",
+      "sha256": "a52316c562ca1cda2144db79676cc5799fcd631f8116d70b0c76a2dd6fd9cf86"
+    },
+    "https://cortext.local/spine/contracts/schemas/relative-temporal-binding-types.schema.json": {
+      "resource": "web/schemas/relative-temporal-binding-types.schema.json",
+      "sha256": "7063f6610fff4e3957582dcf04349eb65b3bcd7293ed89ff2838b2a778e205a7"
+    },
+    "https://cortext.local/spine/contracts/schemas/schedule-create-request-v3.schema.json": {
+      "resource": "rendering/schemas/schedule-create-request-v3.schema.json",
+      "sha256": "4e743a7f4b90db90af212dbd1742c666ffc514c13a91a47b864f9fa0e6e94530"
+    },
+    "https://cortext.local/spine/contracts/schemas/schedule-create-request.schema.json": {
+      "resource": "web/schemas/schedule-create-request.schema.json",
+      "sha256": "36def6761f9d2d7359a72896244ffd38437190cf1f594641b02de1ddc059109b"
+    },
+    "https://cortext.local/spine/contracts/schemas/schedule-create-response-v3.schema.json": {
+      "resource": "rendering/schemas/schedule-create-response-v3.schema.json",
+      "sha256": "181ec9eff7d37d3f9bb89260658af5b3762e094b0277a89ac5009f6bd1f154ba"
+    },
+    "https://cortext.local/spine/contracts/schemas/schedule-create-response.schema.json": {
+      "resource": "web/schemas/schedule-create-response.schema.json",
+      "sha256": "f03998dab3b48dc176141da6357af35e231a21b57b91ba5384cf416d653f1bc1"
+    },
+    "https://cortext.local/spine/contracts/schemas/schedule-operations-types.schema.json": {
+      "resource": "web/schemas/schedule-operations-types.schema.json",
+      "sha256": "65086ba4602baeb9875a36cd15f8581500d82368fa3194049efaeac473726e0a"
+    },
+    "https://cortext.local/spine/contracts/schemas/schedule-primary-location-types.schema.json": {
+      "resource": "web/schemas/schedule-primary-location-types.schema.json",
+      "sha256": "661d062c440cb2b299132fe6d67390f1888c9639ca17945523744241a31217e3"
+    },
+    "https://cortext.local/spine/contracts/schemas/schedule-show-request-v2.schema.json": {
+      "resource": "rendering/schemas/schedule-show-request-v2.schema.json",
+      "sha256": "d592a32f23e235f6980dd5c1011a44939d6abe4f9dacaff891194b4a5a41e55e"
+    },
+    "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json": {
+      "resource": "rendering/schemas/schedule-show-response-v2.schema.json",
+      "sha256": "1f2bd3f6f02d183f8f3411d504248be770d918f79499c865191cfabf28c5eda5"
+    },
+    "https://cortext.local/spine/contracts/schemas/schedule-update-request-v3.schema.json": {
+      "resource": "rendering/schemas/schedule-update-request-v3.schema.json",
+      "sha256": "61a6307abfee81fe6b1bae72951cbe18bb9df8b740416c85c2f7149148761c56"
+    },
+    "https://cortext.local/spine/contracts/schemas/schedule-update-response-v3.schema.json": {
+      "resource": "rendering/schemas/schedule-update-response-v3.schema.json",
+      "sha256": "7b40de42492064ffb49cc9c84ee74acd412d3cc855ce1723771d85f80b35f7af"
+    },
+    "https://cortext.local/spine/contracts/schemas/task-completion-reminders/policy.schema.json": {
+      "resource": "task_completion/schemas/task-completion-reminders/policy.schema.json",
+      "sha256": "3f9875e3d63329ccad576362498a60e23de4f0f1871d92925cc80a0e4c6c861b"
+    },
+    "https://cortext.local/spine/contracts/schemas/task-completion-reminders/requests.schema.json": {
+      "resource": "task_completion/schemas/task-completion-reminders/requests.schema.json",
+      "sha256": "b6560ad387e59b04750bd6546d5d153910de485b3982d69328d0b8f8dd39fcad"
+    },
+    "https://cortext.local/spine/contracts/schemas/task-completion-reminders/responses.schema.json": {
+      "resource": "task_completion/schemas/task-completion-reminders/responses.schema.json",
+      "sha256": "07d7f393137246dfdaef1065236ebf034d82b06179756c6a81092a590d6016a7"
+    },
+    "https://cortext.local/spine/contracts/schemas/task-completion-reminders/title-rendering.schema.json": {
+      "resource": "task_completion/schemas/task-completion-reminders/title-rendering.schema.json",
+      "sha256": "73611475da58dc0715434c9189903a5e8d54cc981ea5933c683aa631994af68e"
+    },
+    "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json": {
+      "resource": "web/schemas/trusted-web-types.schema.json",
+      "sha256": "2500d14cc1ed9b01b25bbc71d9c68ac84d2def49ab62fd41ce894d97e2b505f8"
+    }
+  }
+}

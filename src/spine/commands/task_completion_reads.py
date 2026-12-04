@@ -1,4 +1,4 @@
-"""Private successor read path. No selector registration or transport entrypoint."""
+"""Snapshot-consistent implementation of the trusted-local successor read."""
 
 from __future__ import annotations
 

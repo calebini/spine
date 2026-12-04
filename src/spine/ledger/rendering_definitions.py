@@ -291,3 +291,11 @@ def verify_deep(db: sqlite3.Connection) -> None:
     from spine.ledger.notification_renderings import get_notification_rendering
     for row in db.execute("SELECT attempt_id FROM notification_renderings"):
         invariant(get_notification_rendering(db, attempt_id=row[0]) is not None)
+    if db.execute("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='task_completion_renderings'").fetchone():
+        # Deep verification only; normal commits verify just the touched attempts.
+        for row in db.execute("""SELECT a.attempt_id,r.attempt_id FROM side_effect_attempts a
+                JOIN work_instances w USING(work_instance_id)
+                LEFT JOIN task_completion_renderings r ON r.attempt_id=a.attempt_id
+                WHERE w.work_origin_policy_id IS NOT NULL"""):
+            invariant(row[1] is not None and get_notification_rendering(db, attempt_id=row[0]) is not None,
+                      "missing lifecycle rendering")

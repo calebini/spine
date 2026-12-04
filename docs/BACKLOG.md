@@ -466,9 +466,8 @@ TC3 owns worker admission and public activation.
 
 ### SPINE-107 — TC2: rolling task-completion reminder planning and readback
 
-**Status:** Implemented locally behind private entry points. TC1 storage is
-checkpointed at `86bce45`. No new selector is registered and the running
-worker does not dispatch lifecycle work.
+**Status:** Checkpointed at `2842256`, following TC1 (`86bce45`). This
+increment kept its entry points private, without worker dispatch.
 
 **Evidence:** The [rolling planner tests](../tests/test_task_completion_horizon.py)
 exercise an undated policy-only create followed by bounded, phase-aligned
@@ -492,10 +491,34 @@ helper; no captured hashes or architecture exceptions were changed. The
 focused TC2/storage/scheduler/worker and import-boundary run passed 100 tests
 and 216 subtests. Scoped Ruff and diff hygiene passed.
 
-**Next:** TC3 routes mixed-policy tasks through the successor planner once
-(not also through the frozen planner), connects worker activation evidence,
-enforces per-attempt and retry freshness, and qualifies the public CLI and
-packaged release. TC2 tests use disposable ledgers and send no notifications.
+### SPINE-109 — TC3: task-completion worker admission and trusted-local commands
+
+**Status:** Implemented locally. Neither a release nor a deployment.
+
+**Evidence:** The [admission tests](../tests/test_task_completion_admission.py)
+exercise serialized starts, clock/deadline and restart boundaries, route and
+lineage checks, and stop-versus-attempt ordering. The
+[worker adapter tests](../tests/test_task_completion_worker_adapter.py) cover
+mixed-policy planning and fake delivery. The
+[end-to-end tests](../tests/test_task_completion_release.py) use disposable
+timed and undated tasks and observe an attempt with its exact rendering before
+the fake sender runs. The worker path was exercised before exposing the eight
+successor selectors on the trusted-local command surface. No new web selectors.
+
+**Storage:** Schema 23 adds immutable, attempt-linked title-only rendering
+evidence. The nominal reminder slot is never projected as a due time; legacy
+renderings remain readable under their original contracts. The worker's ordered
+queue uses two index seeks so idle ticks do not scan future or expired
+lifecycle reminders.
+
+**Verification (2026-12-04):** Full repository: 1,866 tests and 3,318
+subtests passed across five nonoverlapping groups. As in TC2, the historical
+byte-witness group used its pinned timezone version label in an isolated
+test process. The focused activation, compatibility and wheel check passed
+117 tests and 265 subtests. The offline installed-wheel smoke migrated a
+populated 21 → 22 → 23 ledger, deep-verified it, and validated actual CLI
+responses for all eight selectors. Injected migration failure preserved
+schema 22, ledger contents, and connection state. No live sends or deployment.
 
 ### SPINE-075 — Specify recurring-source per-occurrence related tasks
 

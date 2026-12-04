@@ -93,7 +93,7 @@ class RenderingFoundationTests(unittest.TestCase):
         return self.call("notification_rendering_definition.create", owner=self.scope, definition_key=key, revision=self.revision)
 
     def test_rendering_is_publicly_activated_only_on_local_surface(self):
-        self.assertEqual(self.db.execute("SELECT MAX(schema_version) FROM ledger_schema").fetchone()[0], 22)
+        self.assertEqual(self.db.execute("SELECT MAX(schema_version) FROM ledger_schema").fetchone()[0], 23)
         result = handle(
             "notification_rendering_definition.create",
             self.request("notification_rendering_definition.create", owner=self.scope, definition_key="flight", revision=self.revision),

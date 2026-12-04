@@ -1,4 +1,4 @@
-"""Private schedule successor operations. No dispatcher or contract registration."""
+"""Internal schedule operations shared by the trusted-local successor surface."""
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping

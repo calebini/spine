@@ -163,6 +163,10 @@ def update_policies(
     schedule_hashes: set[str] = set()
     for key, entry, prior in sorted(keyed, key=lambda value: value[0]):
         if prior is not None:
+            if recurring and prior["target"]["anchor_role"] == "task_lifecycle":
+                raise SpineValidationError(
+                    "invalid_request:patch.recurrence", "disable the active lifecycle reminder before adding recurrence",
+                )
             route = policy_route(prior, delivery)
             revise = _revision_normalizer(prior, completion=completion)
             normalized = revise(
@@ -228,7 +232,10 @@ def disabled_policy(
     completion: bool = False,
 ) -> NormalizedNotificationPolicy:
     route = policy_route(prior, None)
-    revise = _revision_normalizer(prior, completion=completion)
+    # A frozen schedule update may remove the current stream as part of an
+    # atomic recurrence change. Persist a disabled revision in its own family;
+    # the outer frozen contract only reports the intent ID, never its timing.
+    revise = _revision_normalizer(prior, completion=completion or prior["target"]["anchor_role"] == "task_lifecycle")
     return revise(
         prior,
         item_version=str(item_version),

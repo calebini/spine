@@ -134,7 +134,7 @@ class StorageSafetyTests(unittest.TestCase):
                 self.assertRaisesRegex(sqlite3.OperationalError, "disk is full"),
             ):
                 adapter.process_work_item(
-                    SimpleNamespace(item_id="work-1"),
+                    SimpleNamespace(item_id="work-1", payload={}),
                     envelope,
                     side_effects_allowed=True,
                 )

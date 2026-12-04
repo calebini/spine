@@ -1,10 +1,10 @@
 # Task reminders that repeat until completion
 
-Status: Ratified design v1.0.0 (SPINE-105), 2026-11-27. Not implemented.
+Status: Ratified design v1.0.0 (SPINE-105), 2026-11-27; implemented for trusted-local use on schema 23.
 
 Authority: This leaf defines successor behavior for the schedule and target unions in
 [notification scheduling](notifications.md). It does not change the executable v1
-contracts or authorize implementation, migration, or deployment.
+contracts. Deployment and migration of any operator ledger are separate decisions.
 
 ## 1. Intent and scope
 
@@ -183,6 +183,11 @@ missed reminder, failure, or retry. No audit/work/receipt row is created merely 
 account for an elapsed slot that never materialized. The sole delivery evidence
 remains `side_effect_attempts`.
 
+An admitted lifecycle slot uses [ordinary title-only rendering](notification-rendering.md#task-lifecycle-branch-schema-23).
+It never displays the nominal time as the task's due date, even on a task
+which independently has one. This changes neither finite reminders nor
+the attempt, retry and delivery boundaries above.
+
 The successor materialization service owns stale-work cleanup. Its scheduler
 path may cancel proven stale unstarted work on a terminal or archived task;
 this grants no authority to change the item, create work on it or bypass the
@@ -275,11 +280,10 @@ The trusted-local entry points reuse the existing owners:
   inject the new union member, drop a policy, or report a fake zero. Unaffected
   versions remain readable under their existing contracts.
 
-The [source-only machine package](../contracts/task-completion-reminder-fixture-manifest.json)
+The [machine package](../contracts/task-completion-reminder-fixture-manifest.json)
 defines the wire contracts and fixture oracles ratified on 2026-12-01.
-This ratification does not activate the feature. Before activation,
-qualify storage, lifecycle writer/worker coverage, scheduler activation evidence,
-and fail-closed compatibility. Existing clients and stored v1
+Its eight trusted-local command selectors share the same scheduler, attempt
+ledger and worker as finite notifications. Existing clients and stored v1
 policies keep their meanings. No new adapter, scheduler service, task status, or
 attempt ledger is proposed. No automatic adoption of the new kind by old clients,
 profiles, bundles, web/UI or agents.

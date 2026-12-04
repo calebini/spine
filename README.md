@@ -214,9 +214,10 @@ repeat window—for example, “start two hours before, repeat every twenty minu
 at the event.” Recurring-item reminders bind to canonical occurrence provenance rather
 than duplicating recurrence logic inside the notification layer.
 
-Repeating until a task is completed, with no required time cutoff, is a separate
-[ratified, not-yet-implemented policy](specs/task-completion-reminders.md); current repeat windows still
-require a timed stop.
+A standalone task can also [repeat a reminder until completion](specs/task-completion-reminders.md)
+without a due date or a required time cutoff. The trusted-local command authors
+one policy; the rolling scheduler queues upcoming slots and skips missed ones.
+This does not change ordinary repeat windows, which still require a timed stop.
 
 Spine keeps five lifecycle statements separate:
 

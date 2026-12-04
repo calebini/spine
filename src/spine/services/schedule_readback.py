@@ -9,6 +9,7 @@ from typing import Any
 from spine.commands.receipts import receipt_from_row
 from spine.core.errors import SpineValidationError
 from spine.core.schedule import resolve_local_instant
+from spine.core.task_completion_contracts import TITLE_RENDERING
 from spine.ledger.notification_renderings import get_notification_rendering, notification_rendering_view
 from spine.ledger.recurrence import load_current_recurrence_set
 from spine.ledger.temporal_bindings import binding_view
@@ -27,6 +28,7 @@ def build_schedule_readback(
     work_limit: int,
     attempts_limit: int,
     rendering_v2: bool = False,
+    lifecycle_reader: bool = False,
 ) -> dict[str, Any]:
     """Build one bounded, deterministic view of schedule and delivery evidence."""
 
@@ -125,7 +127,8 @@ def build_schedule_readback(
     if "attempts" in include:
         result.update(
             {
-                "side_effect_attempts": [_attempt_view(connection, row, rendering_v2=rendering_v2) for row in attempt_page],
+                "side_effect_attempts": [_attempt_view(connection, row, rendering_v2=rendering_v2, lifecycle_reader=lifecycle_reader)
+                                         for row in attempt_page],
                 "side_effect_attempts_count": str(sum(attempt_counts.values())),
                 "side_effect_attempts_limit": str(attempts_limit),
                 "side_effect_attempts_truncated": attempts_truncated,
@@ -521,7 +524,8 @@ def _work_view(row: Mapping[str, Any]) -> dict[str, Any]:
     return result
 
 
-def _attempt_view(connection: sqlite3.Connection, row: Mapping[str, Any], *, rendering_v2: bool = False) -> dict[str, Any]:
+def _attempt_view(connection: sqlite3.Connection, row: Mapping[str, Any], *, rendering_v2: bool = False,
+                  lifecycle_reader: bool = False) -> dict[str, Any]:
     result = _omit_none(
         {
             key: row.get(key)
@@ -543,6 +547,11 @@ def _attempt_view(connection: sqlite3.Connection, row: Mapping[str, Any], *, ren
         }
     )
     rendering = get_notification_rendering(connection, attempt_id=str(row["attempt_id"]))
+    if lifecycle_reader and rendering and rendering["rendering_contract"] == TITLE_RENDERING:
+        from spine.core.task_completion_rendering import decode_lifecycle
+
+        result["notification_rendering"] = decode_lifecycle(rendering).as_view()
+        return result
     if rendering is not None:
         result["notification_rendering"] = (
             rendering

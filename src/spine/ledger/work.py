@@ -9,6 +9,7 @@ from typing import NoReturn
 
 from spine.core import SpineValidationError
 from spine.core.schedule import resolve_local_instant
+from spine.core.worker_activation import ActiveInterval, selected_interval
 from spine.ledger.common import enum_value, new_id, require_non_empty, require_optional_utc_z, require_utc_z
 from spine.models.enums import (
     EventStatus,
@@ -154,6 +155,21 @@ def start_work_instance(
     """Mark eligible work in progress and count one processing attempt."""
 
     require_utc_z("started_at_utc", started_at_utc)
+    from spine.ledger.task_completion_admission import is_lifecycle_work, worker_write
+
+    if is_lifecycle_work(connection, work_instance_id):
+        with worker_write(connection, work_instance_id):
+            row = get_work_instance(connection, work_instance_id)
+            floor = row["next_attempt_at_utc"]
+            if row["status"] != WorkStatus.ELIGIBLE.value or (floor and selected_interval(work_instance_id).sample()[:19] < floor[:19]):
+                _raise_stale_work(work_instance_id, "lifecycle slot is not eligible for this lease")
+            assert_work_instance_not_stale(connection, work_instance_id)
+            connection.execute(
+                """UPDATE work_instances SET status='in_progress',attempt_count=attempt_count+1,next_attempt_at_utc=NULL,
+                   reason_code=?,updated_at_utc=? WHERE work_instance_id=?""", (reason_code, started_at_utc, work_instance_id),
+            )
+            result = _updated_work_result(get_work_instance(connection, work_instance_id))
+        return result
     row = _get_work_for_outcome(connection, work_instance_id)
     if row["status"] != WorkStatus.ELIGIBLE.value:
         raise SpineValidationError("work_outcome_rejected", f"work is not eligible: {work_instance_id}")
@@ -272,7 +288,9 @@ def cancel_work_instance(
     )
 
 
-def assert_work_instance_not_stale(connection: sqlite3.Connection, work_instance_id: str) -> None:
+def assert_work_instance_not_stale(
+    connection: sqlite3.Connection, work_instance_id: str, *, activation: ActiveInterval | None = None,
+) -> None:
     row = connection.execute(
         """
         SELECT w.*, i.current_version, i.status AS item_status, i.item_type,
@@ -296,10 +314,9 @@ def assert_work_instance_not_stale(connection: sqlite3.Connection, work_instance
 
     is_scheduled_notification = row["notification_opportunity_id"] is not None
     if is_scheduled_notification:
-        # Storage exists before worker activation. A due date (or lack of
-        # one) is never freshness evidence for a lifecycle reminder.
-        if row["target_anchor_role"] == "task_lifecycle":
-            _raise_stale_work(work_instance_id, "task-lifecycle dispatch is not active")
+        lifecycle = row["target_anchor_role"] == "task_lifecycle"
+        if lifecycle:
+            activation = activation or selected_interval(work_instance_id)
         if row["item_status"] != ItemStatus.ACTIVE.value:
             _raise_stale_work(work_instance_id, "item is not active")
         if row["item_type"] == ItemType.EVENT.value and row["event_status"] != EventStatus.SCHEDULED.value:
@@ -366,7 +383,11 @@ def assert_work_instance_not_stale(connection: sqlite3.Connection, work_instance
         if not owner_matches:
             _raise_stale_work(work_instance_id, "notification recipient route ownership changed")
 
-        if row["application_scope"] == "item":
+        if lifecycle:
+            from spine.ledger.task_completion_admission import validate_slot
+            assert activation is not None
+            validate_slot(connection, row, resolved, policy["work_origin_policy_id"], activation)
+        elif row["application_scope"] == "item":
             scheduled_fact, target_at_utc = _current_item_target_snapshot(connection, row)
             if (
                 row["target_scheduled_fact"] != scheduled_fact
@@ -466,8 +487,18 @@ def get_work_instance(connection: sqlite3.Connection, work_instance_id: str) -> 
 
 
 def _get_work_for_outcome(connection: sqlite3.Connection, work_instance_id: str) -> dict[str, object]:
+    # Admission and settlement are distinct: a durable attempt which started
+    # before completion, stop, or deadline may still settle its original lease.
+    # Settling a retry does not admit another attempt; lease and insert recheck.
+    work = get_work_instance(connection, work_instance_id)
+    if work.get("target_anchor_role") == "task_lifecycle" and work["status"] == "in_progress":
+        selected_interval(work_instance_id)
+        if connection.execute(
+            "SELECT 1 FROM side_effect_attempts WHERE work_instance_id=? LIMIT 1", (work_instance_id,)
+        ).fetchone():
+            return work
     assert_work_instance_not_stale(connection, work_instance_id)
-    return get_work_instance(connection, work_instance_id)
+    return work
 
 
 def _set_work_outcome(

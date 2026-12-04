@@ -9,6 +9,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING, cast
 
 from spine.core import SpineValidationError
+from spine.core.worker_activation import WorkerActivation
 from spine.ledger.common import utc_z_from_datetime
 from spine.ledger.transactions import LedgerConnection
 from spine.protocols import (
@@ -34,6 +35,7 @@ from spine.services import (
     start_work,
     succeed_work,
 )
+from spine.services.task_completion_horizon import TaskCompletionHorizon, has_task_completion_catalog
 
 if TYPE_CHECKING:
     from spine.commands.recurring_task_scheduler import RecurringTaskSweep
@@ -82,11 +84,23 @@ class SpineTickerdWorkAdapter:
     materialization_horizon_seconds: int = 86_400
     storage_safety_latch: StorageSafetyLatch | None = None
     recurring_tasks: RecurringTaskSweep | None = None
+    activation: WorkerActivation | None = None
+    task_completion: TaskCompletionHorizon | None = None
 
     def read_mode(self) -> TickerdRuntimeMode:
         """Return Tickerd's runtime mode without making Tickerd a hard import."""
 
         tickerd_types = _tickerd_public_types()
+        if self.activation is not None:
+            if self.runtime_mode == "active" and self.processor is not None:
+                # This callback runs after the supervised safety/ownership
+                # boundary, not during configuration or before acquiring a lease.
+                try:
+                    self.activation.ensure_active()
+                except SpineValidationError:
+                    self.activation.deactivate()  # Finite work doesn't require this clock.
+            else:
+                self.activation.deactivate()
         return tickerd_types.runtime_mode(self.runtime_mode)
 
     def list_work_items(self, envelope: TickerdCycleEnvelope, limit: int) -> Sequence[TickerdWorkItem]:
@@ -95,11 +109,15 @@ class SpineTickerdWorkAdapter:
         self._require_storage_safe()
         try:
             tickerd_types = _tickerd_public_types()
-            rows = list_eligible_work(self.connection, now_utc=_utc_z(envelope.actual_start_ts), limit=limit)
+            interval = self._interval(envelope)
+            rows = list_eligible_work(self.connection, now_utc=_utc_z(envelope.actual_start_ts), limit=limit, activation=interval)
             return tuple(
                 tickerd_types.work_item(
                     item_id=str(row["work_instance_id"]),
-                    payload=build_work_item_payload(row),
+                    payload=build_work_item_payload(row) | (
+                        {"worker_interval_id": interval.identity, "worker_activation_utc": interval.activated_at_utc}
+                        if interval is not None and row.get("target_anchor_role") == "task_lifecycle" else {}
+                    ),
                 )
                 for row in rows
             )
@@ -118,7 +136,22 @@ class SpineTickerdWorkAdapter:
 
         self._require_storage_safe()
         try:
+            if item.payload.get("target_anchor_role") == "task_lifecycle":
+                from spine.adapters.openclaw import OpenClawNotificationProcessor
+
+                if not side_effects_allowed or self._interval(envelope) is None or self.activation is None:
+                    return _tickerd_public_types().process_result.blocked(SIDE_EFFECTS_BLOCKED)
+                # A generic plugin is not proof of an attempt-backed delivery
+                # path. Only the qualified binding can consume this new family.
+                if type(self.processor) is not OpenClawNotificationProcessor:
+                    return _tickerd_public_types().process_result.blocked(NO_PROCESSOR_CONFIGURED)
+                with self.activation.bind(item.payload.get("worker_interval_id"), item.payload.get("worker_activation_utc"), item.item_id):
+                    return self._process_work_item(item, envelope, side_effects_allowed=True)
             return self._process_work_item(item, envelope, side_effects_allowed=side_effects_allowed)
+        except SpineValidationError as exc:
+            if exc.code == "stale_work_instance":
+                return _tickerd_public_types().process_result.blocked(STALE_WORK_BLOCKED)
+            raise
         except sqlite3.Error as exc:
             self._observe_sqlite_error(exc)
             raise
@@ -160,7 +193,10 @@ class SpineTickerdWorkAdapter:
             )
         except sqlite3.Error:
             raise
-        except Exception:
+        except Exception as exc:
+            if (started_work_row.get("target_anchor_role") == "task_lifecycle" and isinstance(exc, SpineValidationError)
+                    and exc.code == "stale_work_instance"):
+                return tickerd_types.process_result.blocked(STALE_WORK_BLOCKED)
             fail_work(
                 self.connection,
                 work_instance_id=item.item_id,
@@ -192,29 +228,52 @@ class SpineTickerdWorkAdapter:
                 self._require_storage_safe()
                 if "environment_failure:scheduler_actor" in visit.reasons:
                     return tickerd_types.reconcile_result(ok=False, items_scanned=1, items_repaired=0)
+            budget = max(1, max_batches) * 100
+            mixed = has_task_completion_catalog(self.connection)
+            interval = self._interval(envelope)
+            successor = None
+            if mixed and interval is not None and self.task_completion is not None:
+                share = budget // 2
+                successor = self.task_completion.reconcile(
+                    self.connection, evaluated_at_utc=evaluated, horizon_seconds=self.materialization_horizon_seconds,
+                    max_items=share, actor_subject_id=actor, now=interval.sample, activation_at_utc=interval.activated_at_utc,
+                )
+                self._require_storage_safe()
+                budget -= successor.items_scanned
             result = materialize_notification_horizon(
                 self.connection,
                 evaluated_at_utc=evaluated,
                 horizon_seconds=self.materialization_horizon_seconds,
-                max_items=max(1, max_batches) * 100,
+                max_items=budget,
                 actor_subject_id=actor,
             )
             return tickerd_types.reconcile_result(
-                ok=not result.failures and not (visit and visit.failed),
-                items_scanned=result.items_scanned + int(visit is not None and visit.rule_id is not None),
-                items_repaired=result.items_repaired + int(visit is not None and visit.status == "applied"),
+                ok=not result.failures and not (visit and visit.failed) and not (successor and successor.failures),
+                items_scanned=(result.items_scanned + int(visit is not None and visit.rule_id is not None)
+                               + (successor.items_scanned if successor else 0)),
+                items_repaired=(result.items_repaired + int(visit is not None and visit.status == "applied")
+                                + (successor.items_repaired if successor else 0)),
             )
         except sqlite3.Error as exc:
             self._observe_sqlite_error(exc)
             raise
 
+    def _interval(self, envelope: TickerdCycleEnvelope):
+        if self.activation is None:
+            return None
+        if self.runtime_mode != "active" or envelope.runtime_mode != "active" or self.processor is None:
+            self.activation.deactivate()
+        return self.activation.current
+
     def _require_storage_safe(self) -> None:
         if self.storage_safety_latch is not None:
+            if self.storage_safety_latch.is_latched and self.activation is not None:
+                self.activation.deactivate()
             self.storage_safety_latch.require_safe()
 
     def _observe_sqlite_error(self, exc: sqlite3.Error) -> None:
-        if self.storage_safety_latch is not None:
-            self.storage_safety_latch.observe_sqlite_error(exc)
+        if self.storage_safety_latch is not None and self.storage_safety_latch.observe_sqlite_error(exc) and self.activation is not None:
+            self.activation.deactivate()
 
 
 def build_work_item_payload(row: Mapping[str, object]) -> dict[str, object]:

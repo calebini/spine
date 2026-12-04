@@ -89,8 +89,8 @@ class NotificationPolicyLineageTests(unittest.TestCase):
                 target_scheduled_fact=opportunity["target_scheduled_fact"], target_at_utc=opportunity["target_at_utc"],
                 delivery_target_id="test-route", eligible_at_utc=opportunity["eligible_at_utc"], created_at_utc=EVALUATED)
         before = all_rows(self.db)
-        self.assertEqual(migrate_schema(self.db).applied_versions, (16, 17, 18, 19, 20, 21, 22))
-        self.assertEqual(verify_schema(self.db).schema_version, 22)
+        self.assertEqual(migrate_schema(self.db).applied_versions, (16, 17, 18, 19, 20, 21, 22, 23))
+        self.assertEqual(verify_schema(self.db).schema_version, 23)
         for table, rows in expected_finite_rows_at_schema22(before).items():
             if table != "ledger_schema":
                 self.assertEqual(all_rows(self.db)[table], rows, table)

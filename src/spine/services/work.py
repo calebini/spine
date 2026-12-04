@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import sqlite3
+from datetime import datetime, timedelta
 
 from spine.core import SpineValidationError
+from spine.core.task_completion_opportunities import utc_order
+from spine.core.worker_activation import ActiveInterval
 from spine.ledger import (
     UpdatedWorkInstance,
     assert_work_instance_not_stale,
@@ -17,28 +20,46 @@ from spine.ledger import (
 )
 from spine.ledger.common import require_utc_z
 
+# A single OR across the two clocks can turn each idle tick into an index
+# scan of every future reminder. Two disjoint ordered seeks stream one queue.
+_DUE_WORK_SQL = """
+    SELECT w.* FROM work_instances AS w
+    WHERE w.status='eligible' AND w.target_anchor_role IS NOT 'task_lifecycle'
+      AND w.eligible_at_utc<=? AND (w.next_attempt_at_utc IS NULL OR w.next_attempt_at_utc<=?)
+    UNION ALL
+    SELECT w.* FROM work_instances AS w
+    WHERE w.status='eligible' AND w.target_anchor_role='task_lifecycle'
+      AND w.eligible_at_utc BETWEEN ? AND ? AND (w.next_attempt_at_utc IS NULL OR w.next_attempt_at_utc<=?)
+    ORDER BY eligible_at_utc,work_instance_id
+"""
 
-def list_eligible_work(connection: sqlite3.Connection, *, now_utc: str, limit: int | None = None) -> list[dict[str, object]]:
+
+def list_eligible_work(
+    connection: sqlite3.Connection, *, now_utc: str, limit: int | None = None, activation: ActiveInterval | None = None,
+) -> list[dict[str, object]]:
     """Return eligible, processable work rows ordered by eligibility time."""
 
     require_utc_z("now_utc", now_utc)
     if limit == 0:
         return []
-    rows = connection.execute(
-        """
-        SELECT w.*
-        FROM work_instances AS w
-        WHERE w.status = 'eligible'
-          AND w.eligible_at_utc <= ?
-          AND (w.next_attempt_at_utc IS NULL OR w.next_attempt_at_utc <= ?)
-        ORDER BY w.eligible_at_utc, w.work_instance_id
-        """,
-        (now_utc, now_utc),
-    ).fetchall()
+    lower = upper = None
+    if activation is not None:
+        try:
+            sample, _ = utc_order(activation.sample())
+            oldest = datetime.fromisoformat(sample) - timedelta(seconds=59)
+            started, fraction = utc_order(activation.activated_at_utc)
+            activation_floor = datetime.fromisoformat(started) + timedelta(seconds=bool(fraction))
+            lower = max(oldest, activation_floor).isoformat(timespec="seconds").replace("+00:00", "Z")
+            # The processor uses the envelope's start as the attempt timestamp.
+            # A slot that becomes due mid-cycle belongs to the next tick.
+            upper = min(now_utc, sample)
+        except (SpineValidationError, OverflowError):
+            pass  # An unknown clock/interval cannot authorize lifecycle work; finite work is independent.
+    rows = connection.execute(_DUE_WORK_SQL, (now_utc, now_utc, lower, upper, upper))
     processable: list[dict[str, object]] = []
     for row in rows:
         try:
-            assert_work_instance_not_stale(connection, str(row["work_instance_id"]))
+            assert_work_instance_not_stale(connection, str(row["work_instance_id"]), activation=activation)
         except SpineValidationError as exc:
             if exc.code == "stale_work_instance":
                 continue

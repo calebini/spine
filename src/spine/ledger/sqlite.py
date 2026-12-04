@@ -123,6 +123,10 @@ def initialize_schema(connection: sqlite3.Connection) -> None:
         from spine.ledger.task_completion_migration import install_task_completion_storage
 
         install_task_completion_storage(connection, applied_at_utc="1970-01-01T00:00:00Z")
+    if IMPLEMENTED_LEDGER_SCHEMA_VERSION >= 23:
+        from spine.ledger.task_completion_rendering_migration import install_task_completion_renderings
+
+        install_task_completion_renderings(connection, applied_at_utc="1970-01-01T00:00:00Z")
 
 
 def _is_file_backed_database(database: str) -> bool:

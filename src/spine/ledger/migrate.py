@@ -181,6 +181,11 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 def _apply_migration(connection: sqlite3.Connection, *, version: int, migration_name: str) -> None:
+    if version == 23:
+        from spine.ledger.task_completion_rendering_migration import install_task_completion_renderings
+
+        install_task_completion_renderings(connection, applied_at_utc=_utc_now())
+        return
     if version == 22:
         from spine.ledger.task_completion_migration import install_task_completion_storage
 

@@ -21,6 +21,7 @@ from spine.commands.cli import main
 from spine.commands.people_runtime import CONTRACT, PeopleContracts
 from spine.commands.registry import COMMAND_RUNTIME_CONTRACT_REGISTRY, frozen_web_required_contract_versions
 from spine.core.errors import SpineValidationError
+from spine.core.task_completion_contracts import REQUIREMENTS as TASK_COMPLETION_REQUIREMENTS
 from spine.ledger import connect
 from spine.ledger.identity import read_ledger_instance_id
 
@@ -42,8 +43,8 @@ class PeopleInstalledContractTests(unittest.TestCase):
         self.assertEqual(len(installed.schemas), 36)
         for name, entry in installed.companion["commands"].items():
             if entry["local"]:
-                self.assertEqual(COMMAND_RUNTIME_CONTRACT_REGISTRY[name].required_contract_versions,
-                                 tuple(entry["required_contract_versions"]))
+                local_versions = set(entry["required_contract_versions"]) | set(TASK_COMPLETION_REQUIREMENTS.get(name, ()))
+                self.assertEqual(COMMAND_RUNTIME_CONTRACT_REGISTRY[name].required_contract_versions, tuple(sorted(local_versions)))
         self.assertIn("spine.schedule-create.v4", COMMAND_RUNTIME_CONTRACT_REGISTRY["schedule.create"].required_contract_versions)
         self.assertNotIn("spine.schedule-create.v4", frozen_web_required_contract_versions("schedule.create"))
         self.assertNotIn(CONTRACT, frozen_web_required_contract_versions("schedule.create"))

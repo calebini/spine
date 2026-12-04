@@ -27,7 +27,7 @@ class CompositeAuthoringTests(LifecycleLedgerCase):
         ctx = CommandContext(ledger=self.db)
         def never():
             self.fail("policy-only create or committed replay sampled a materialization clock")
-        self.assertFalse(handle("schedule.create", req, ctx)["ok"])
+        self.assertFalse(handle("schedule.create", req, CommandContext(ledger=self.db, transport_metadata={"adapter": "web"}))["ok"])
         before = self.db.execute("SELECT COUNT(*) FROM temporal_anchors").fetchone()[0]
         preview = create(req, CommandContext(ledger=self.db, dry_run=True), now=never)
         self.assertTrue(preview.get("dry_run"), preview)

@@ -1,4 +1,4 @@
-"""Private TC2 materialization. No selector registration or delivery authority."""
+"""Lifecycle materialization for explicit commands and automatic planning; never sends."""
 
 from collections.abc import Callable, Mapping
 from datetime import UTC, datetime, timedelta

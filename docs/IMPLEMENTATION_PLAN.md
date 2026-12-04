@@ -9,15 +9,17 @@ see [validation](TZDB_COMPATIBILITY_VALIDATION.md) and [operations](TZDB_COMPATI
 
 
 Role: Roadmap rationale and delivery history; current task status lives in [BACKLOG.md](BACKLOG.md)
-Last updated: 2026-12-01 (SPINE-105 task-completion reminder implementation sequence)
+Last updated: 2026-12-04 (task-completion reminder worker and trusted-local activation)
 
 This is a non-normative delivery plan. The specifications and machine-readable contracts remain authoritative.
 
 ## Task-completion reminders — implementation sequence (SPINE-105)
 
-**Status:** TC1 committed; [TC2](BACKLOG.md#spine-107--tc2-rolling-task-completion-reminder-planning-and-readback)
-implemented locally through private command and scheduler entry points.
-TC3 not started: no lifecycle worker dispatch or public activation. Build against the
+**Status:** TC1 and [TC2](BACKLOG.md#spine-107--tc2-rolling-task-completion-reminder-planning-and-readback)
+checkpointed (`86bce45`, `2842256`). TC3 implements worker admission and
+dispatch plus the eight trusted-local selectors. Worker admission and a real
+worker dispatch to a fake sender were verified before enabling those selectors.
+No release or deployment is implied. The implementation follows the
 [ratified design and its numbered acceptance cases](../specs/task-completion-reminders.md),
 [machine contracts](../specs/task-completion-reminder-contracts.md) and
 [fixture manifest](../contracts/task-completion-reminder-fixture-manifest.json).
@@ -37,6 +39,13 @@ due date, or reuse of the cancelled row would each violate the contract.
 The existing receipt holds result identity facts; use the owning receipt for
 replay evidence. Keep the existing attempt ledger. Worker activation is
 transient evidence, not a new ledger checkpoint.
+
+**TC3 migration decision: 22 → 23.** A lifecycle slot is not a task due
+instant. Even a timed task may have an independent reminder cadence. The
+operator approved [versioned title-only rendering](../specs/notification-rendering.md)
+so the worker can persist the exact message authorized at attempt start without
+inventing a time anchor. Schema 23 adds immutable, attempt-linked rendering
+evidence; it does not rewrite finite renderings, enqueue work or backfill messages.
 
 1. **TC1 — Storage, identity and internal authoring.** Migrate the policy,
    schedule and work representations with family-specific checks, preserving

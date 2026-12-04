@@ -12,10 +12,7 @@ from spine.core.errors import SpineValidationError
 from spine.core.hashing import hash_canonical_json
 from spine.core.notifications import CANONICAL_JSON_VERSION, NormalizedNotificationPolicy
 from spine.core.schedule import parse_scheduled_fact
-
-AUTHORING = "spine.notification-schedule-authoring.v3"
-CONTRACT = "spine.notification-schedule.contract.v2"
-NORMALIZATION = "spine.notification-schedule.normalization.v2"
+from spine.core.task_completion_contracts import AUTHORING, CONTRACT, NORMALIZATION
 
 
 def _preimage(derivation: str, **fields: object) -> dict[str, object]:

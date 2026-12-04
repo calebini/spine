@@ -1,0 +1,2219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/task-completion-reminders/responses.schema.json",
+  "title": "Task-completion reminders: responses (source only)",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/create"
+    },
+    {
+      "$ref": "#/$defs/update"
+    },
+    {
+      "$ref": "#/$defs/show"
+    },
+    {
+      "$ref": "#/$defs/opportunities"
+    },
+    {
+      "$ref": "#/$defs/materialize"
+    },
+    {
+      "$ref": "#/$defs/directCreate"
+    },
+    {
+      "$ref": "#/$defs/directEdit"
+    },
+    {
+      "$ref": "#/$defs/directDisable"
+    },
+    {
+      "$ref": "#/$defs/failure"
+    }
+  ],
+  "$defs": {
+    "createLifecyclePolicy": {
+      "type": "object",
+      "required": [
+        "policy_key",
+        "notification_intent_id",
+        "notification_policy_id",
+        "notification_schedule_id",
+        "normalized_notification_schedule_hash",
+        "status",
+        "presentation",
+        "presentation_hash",
+        "notification"
+      ],
+      "properties": {
+        "policy_key": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-create-response-v3.schema.json#/$defs/policy/properties/policy_key"
+        },
+        "notification_intent_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-create-response-v3.schema.json#/$defs/policy/properties/notification_intent_id"
+        },
+        "notification_policy_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-create-response-v3.schema.json#/$defs/policy/properties/notification_policy_id"
+        },
+        "notification_schedule_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-create-response-v3.schema.json#/$defs/policy/properties/notification_schedule_id"
+        },
+        "normalized_notification_schedule_hash": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-create-response-v3.schema.json#/$defs/policy/properties/normalized_notification_schedule_hash"
+        },
+        "status": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-create-response-v3.schema.json#/$defs/policy/properties/status"
+        },
+        "presentation": {
+          "$ref": "policy.schema.json#/$defs/stored/properties/presentation"
+        },
+        "presentation_hash": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-create-response-v3.schema.json#/$defs/policy/properties/presentation_hash"
+        },
+        "notification": {
+          "$ref": "policy.schema.json#/$defs/authoring"
+        }
+      },
+      "additionalProperties": false
+    },
+    "updateLifecyclePolicy": {
+      "type": "object",
+      "required": [
+        "policy_key",
+        "notification_intent_id",
+        "notification_policy_id",
+        "notification_schedule_id",
+        "normalized_notification_schedule_hash",
+        "status",
+        "effect",
+        "presentation",
+        "presentation_hash",
+        "notification"
+      ],
+      "properties": {
+        "policy_key": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-update-response-v3.schema.json#/$defs/policyResult/properties/policy_key"
+        },
+        "notification_intent_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-update-response-v3.schema.json#/$defs/policyResult/properties/notification_intent_id"
+        },
+        "notification_policy_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-update-response-v3.schema.json#/$defs/policyResult/properties/notification_policy_id"
+        },
+        "notification_schedule_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-update-response-v3.schema.json#/$defs/policyResult/properties/notification_schedule_id"
+        },
+        "normalized_notification_schedule_hash": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-update-response-v3.schema.json#/$defs/policyResult/properties/normalized_notification_schedule_hash"
+        },
+        "status": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-update-response-v3.schema.json#/$defs/policyResult/properties/status"
+        },
+        "effect": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-update-response-v3.schema.json#/$defs/policyResult/properties/effect"
+        },
+        "presentation": {
+          "$ref": "policy.schema.json#/$defs/stored/properties/presentation"
+        },
+        "presentation_hash": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-update-response-v3.schema.json#/$defs/policyResult/properties/presentation_hash"
+        },
+        "notification": {
+          "$ref": "policy.schema.json#/$defs/authoring"
+        }
+      },
+      "additionalProperties": false
+    },
+    "create": {
+      "type": "object",
+      "required": [
+        "ok",
+        "command",
+        "response_contract",
+        "effect",
+        "command_id",
+        "command_receipt_id",
+        "audit_id",
+        "created_at_utc",
+        "item_id",
+        "item_type",
+        "current_version",
+        "title",
+        "delivery",
+        "policies",
+        "materialization",
+        "phases",
+        "receipt",
+        "archetype",
+        "notification_profile",
+        "people"
+      ],
+      "properties": {
+        "ok": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/ok"
+        },
+        "command": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/command"
+        },
+        "response_contract": {
+          "const": "spine.schedule-create-response.v5"
+        },
+        "effect": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/effect"
+        },
+        "dry_run": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/dry_run"
+        },
+        "command_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/command_id"
+        },
+        "command_receipt_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/command_receipt_id"
+        },
+        "audit_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/audit_id"
+        },
+        "created_at_utc": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/created_at_utc"
+        },
+        "item_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/item_id"
+        },
+        "item_type": {
+          "const": "task"
+        },
+        "current_version": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/current_version"
+        },
+        "title": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/title"
+        },
+        "scheduled_time": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/scheduled_time"
+        },
+        "primary_location": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/primary_location"
+        },
+        "delivery": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/delivery"
+        },
+        "policies": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "https://cortext.local/spine/contracts/schemas/schedule-create-response-v3.schema.json#/$defs/policy"
+              },
+              {
+                "$ref": "#/$defs/createLifecyclePolicy"
+              }
+            ]
+          },
+          "contains": {
+            "$ref": "#/$defs/createLifecyclePolicy"
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        "materialization": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/materialization"
+        },
+        "phases": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/phases"
+        },
+        "receipt": {
+          "type": "object",
+          "required": [
+            "receipt_contract",
+            "command_receipt_id",
+            "effect",
+            "semantic_facts_hash",
+            "created_at_utc"
+          ],
+          "properties": {
+            "receipt_contract": {
+              "const": "spine.schedule-create-receipt.v5"
+            },
+            "command_receipt_id": {
+              "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/receipt/properties/command_receipt_id"
+            },
+            "effect": {
+              "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/receipt/properties/effect"
+            },
+            "semantic_facts_hash": {
+              "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/receipt/properties/semantic_facts_hash"
+            },
+            "created_at_utc": {
+              "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/receipt/properties/created_at_utc"
+            },
+            "creation_clock": {
+              "$ref": "policy.schema.json#/$defs/clock"
+            }
+          },
+          "additionalProperties": false
+        },
+        "archetype": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/archetype"
+        },
+        "notification_profile": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/notification_profile"
+        },
+        "people": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/people"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/allOf/0"
+        },
+        {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/allOf/1"
+        },
+        {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/allOf/2"
+        },
+        {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/allOf/3"
+        },
+        {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/allOf/4"
+        },
+        {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/allOf/5"
+        },
+        {
+          "if": {
+            "properties": {
+              "materialization": {
+                "properties": {
+                  "mode": {
+                    "const": "bounded"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "receipt": {
+                "required": [
+                  "creation_clock"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "receipt": {
+                "not": {
+                  "required": [
+                    "creation_clock"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "not": {
+              "required": [
+                "scheduled_time"
+              ]
+            }
+          },
+          "then": {
+            "properties": {
+              "materialization": {
+                "properties": {
+                  "mode": {
+                    "const": "none"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "receipt": {
+              "properties": {
+                "creation_clock": {
+                  "properties": {
+                    "protected_slots": {
+                      "maxItems": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "effect": {
+                "const": "schedule_create_replay"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "dry_run"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "update": {
+      "type": "object",
+      "required": [
+        "ok",
+        "command",
+        "response_contract",
+        "effect",
+        "command_id",
+        "command_receipt_id",
+        "item_id",
+        "item_type",
+        "target_version",
+        "current_version",
+        "truth_changed",
+        "work_changed",
+        "changed_dimensions",
+        "scheduled_time",
+        "policies",
+        "disabled_notification_intent_ids",
+        "work_reconciliation",
+        "materialization",
+        "phases",
+        "receipt",
+        "archetype_action",
+        "notification_profile_action",
+        "presentation_changes",
+        "people"
+      ],
+      "properties": {
+        "ok": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json#/properties/ok"
+        },
+        "command": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json#/properties/command"
+        },
+        "response_contract": {
+          "const": "spine.schedule-update-response.v5"
+        },
+        "effect": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json#/properties/effect"
+        },
+        "command_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json#/properties/command_id"
+        },
+        "command_receipt_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json#/properties/command_receipt_id"
+        },
+        "audit_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json#/properties/audit_id"
+        },
+        "item_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json#/properties/item_id"
+        },
+        "item_type": {
+          "const": "task"
+        },
+        "target_version": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json#/properties/target_version"
+        },
+        "current_version": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json#/properties/current_version"
+        },
+        "truth_changed": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json#/properties/truth_changed"
+        },
+        "work_changed": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json#/properties/work_changed"
+        },
+        "changed_dimensions": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json#/properties/changed_dimensions"
+        },
+        "scheduled_time": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json#/properties/scheduled_time"
+        },
+        "primary_location_change": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json#/properties/primary_location_change"
+        },
+        "policies": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "https://cortext.local/spine/contracts/schemas/schedule-update-response-v3.schema.json#/$defs/policyResult"
+              },
+              {
+                "$ref": "#/$defs/updateLifecyclePolicy"
+              }
+            ]
+          },
+          "contains": {
+            "$ref": "#/$defs/updateLifecyclePolicy"
+          },
+          "minContains": 0,
+          "maxContains": 1
+        },
+        "disabled_notification_intent_ids": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json#/properties/disabled_notification_intent_ids"
+        },
+        "work_reconciliation": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json#/properties/work_reconciliation"
+        },
+        "materialization": {
+          "oneOf": [
+            {
+              "$ref": "https://cortext.local/spine/contracts/schemas/schedule-create-response.schema.json#/$defs/materializationNone"
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "https://cortext.local/spine/contracts/schemas/schedule-create-response.schema.json#/$defs/materializationBounded"
+                },
+                {
+                  "if": {
+                    "properties": {
+                      "state": {
+                        "const": "materialized"
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "work_instance_ids": {
+                        "minItems": 1
+                      },
+                      "opportunity_work": {
+                        "minItems": 1
+                      },
+                      "work_instance_count": {
+                        "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/decimalPositive"
+                      },
+                      "opportunity_count": {
+                        "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/decimalPositive"
+                      }
+                    }
+                  },
+                  "else": {
+                    "properties": {
+                      "opportunity_count": {
+                        "const": "0"
+                      },
+                      "work_instance_count": {
+                        "const": "0"
+                      },
+                      "work_instance_ids": {
+                        "const": []
+                      },
+                      "opportunity_work": {
+                        "const": []
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "object",
+              "required": [
+                "mode",
+                "state",
+                "evaluated_at_utc",
+                "range_start_utc",
+                "range_end_utc",
+                "limit",
+                "opportunity_count",
+                "work_instance_count",
+                "opportunity_work",
+                "work_instance_ids"
+              ],
+              "properties": {
+                "mode": {
+                  "$ref": "https://cortext.local/spine/contracts/schemas/schedule-create-response.schema.json#/$defs/materializationBounded/properties/mode"
+                },
+                "state": {
+                  "const": "completed_all_protected"
+                },
+                "evaluated_at_utc": {
+                  "$ref": "https://cortext.local/spine/contracts/schemas/schedule-create-response.schema.json#/$defs/materializationBounded/properties/evaluated_at_utc"
+                },
+                "range_start_utc": {
+                  "$ref": "https://cortext.local/spine/contracts/schemas/schedule-create-response.schema.json#/$defs/materializationBounded/properties/range_start_utc"
+                },
+                "range_end_utc": {
+                  "$ref": "https://cortext.local/spine/contracts/schemas/schedule-create-response.schema.json#/$defs/materializationBounded/properties/range_end_utc"
+                },
+                "limit": {
+                  "$ref": "https://cortext.local/spine/contracts/schemas/schedule-create-response.schema.json#/$defs/materializationBounded/properties/limit"
+                },
+                "opportunity_count": {
+                  "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/decimalPositive"
+                },
+                "work_instance_count": {
+                  "const": "0"
+                },
+                "opportunity_work": {
+                  "const": []
+                },
+                "work_instance_ids": {
+                  "const": []
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "phases": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json#/properties/phases"
+        },
+        "receipt": {
+          "type": "object",
+          "required": [
+            "receipt_contract",
+            "command_receipt_id",
+            "effect",
+            "semantic_facts_hash",
+            "created_at_utc"
+          ],
+          "properties": {
+            "receipt_contract": {
+              "const": "spine.schedule-update-receipt.v5"
+            },
+            "command_receipt_id": {
+              "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json#/properties/receipt/properties/command_receipt_id"
+            },
+            "effect": {
+              "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json#/properties/receipt/properties/effect"
+            },
+            "semantic_facts_hash": {
+              "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json#/properties/receipt/properties/semantic_facts_hash"
+            },
+            "created_at_utc": {
+              "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json#/properties/receipt/properties/created_at_utc"
+            },
+            "creation_clock": {
+              "$ref": "policy.schema.json#/$defs/clock"
+            }
+          },
+          "additionalProperties": false
+        },
+        "dry_run": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json#/properties/dry_run"
+        },
+        "archetype_action": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json#/properties/archetype_action"
+        },
+        "notification_profile_action": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json#/properties/notification_profile_action"
+        },
+        "notification_profile": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json#/properties/notification_profile"
+        },
+        "presentation_changes": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json#/properties/presentation_changes"
+        },
+        "people": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json#/properties/people"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json#/allOf/0"
+        },
+        {
+          "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-update-response-v4.schema.json#/allOf/1"
+        },
+        {
+          "if": {
+            "properties": {
+              "materialization": {
+                "properties": {
+                  "mode": {
+                    "const": "bounded"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "receipt": {
+                "required": [
+                  "creation_clock"
+                ]
+              },
+              "phases": {
+                "properties": {
+                  "opportunities": {
+                    "const": "expanded"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "receipt": {
+                "not": {
+                  "required": [
+                    "creation_clock"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "materialization": {
+                "properties": {
+                  "state": {
+                    "const": "completed_all_protected"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "receipt": {
+                "properties": {
+                  "creation_clock": {
+                    "properties": {
+                      "protected_slots": {
+                        "minItems": 1
+                      }
+                    }
+                  }
+                }
+              },
+              "phases": {
+                "properties": {
+                  "work": {
+                    "enum": [
+                      "reconciled",
+                      "none"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "materialization": {
+                "properties": {
+                  "state": {
+                    "const": "completed_zero_selected"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "receipt": {
+                "properties": {
+                  "creation_clock": {
+                    "properties": {
+                      "protected_slots": {
+                        "maxItems": 0
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "effect": {
+                "const": "schedule_update_replay"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "dry_run"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "show": {
+      "type": "object",
+      "required": [
+        "ok",
+        "command",
+        "response_contract",
+        "item",
+        "scheduled_times",
+        "lifecycle",
+        "delivery_targets",
+        "included"
+      ],
+      "properties": {
+        "ok": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/properties/ok"
+        },
+        "command": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/properties/command"
+        },
+        "response_contract": {
+          "const": "spine.schedule-show.v3"
+        },
+        "item": {
+          "allOf": [
+            {
+              "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/properties/item"
+            },
+            {
+              "required": [
+                "task_detail"
+              ]
+            },
+            {
+              "properties": {
+                "item_type": {
+                  "const": "task"
+                },
+                "task_detail": {
+                  "required": [
+                    "task_status"
+                  ],
+                  "properties": {
+                    "task_status": {
+                      "enum": [
+                        "open",
+                        "done",
+                        "cancelled"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "primary_location": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/properties/primary_location"
+        },
+        "notification_profile": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/properties/notification_profile"
+        },
+        "scheduled_times": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/properties/scheduled_times"
+        },
+        "recurrence": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/properties/recurrence"
+        },
+        "authoring_receipt": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/properties/authoring_receipt"
+        },
+        "lifecycle": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/properties/lifecycle"
+        },
+        "delivery_targets": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/properties/delivery_targets"
+        },
+        "included": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/properties/included"
+        },
+        "notification_policies": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/$defs/policy"
+              },
+              {
+                "$ref": "policy.schema.json#/$defs/stored"
+              }
+            ]
+          },
+          "maxItems": 100
+        },
+        "notification_policies_count": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/properties/notification_policies_count"
+        },
+        "notification_policies_limit": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/properties/notification_policies_limit"
+        },
+        "notification_policies_truncated": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/properties/notification_policies_truncated"
+        },
+        "work_instances": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/$defs/work"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "work_instance_id",
+                  "item_id",
+                  "item_version",
+                  "work_kind",
+                  "eligible_at_utc",
+                  "status",
+                  "attempt_count",
+                  "created_at_utc",
+                  "updated_at_utc",
+                  "target_anchor_role",
+                  "application_scope",
+                  "notification_intent_id",
+                  "notification_policy_id",
+                  "notification_opportunity_id",
+                  "delivery_target_id"
+                ],
+                "properties": {
+                  "work_instance_id": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/$defs/work/properties/work_instance_id"
+                  },
+                  "item_id": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/$defs/work/properties/item_id"
+                  },
+                  "item_version": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/$defs/work/properties/item_version"
+                  },
+                  "notification_policy_id": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/$defs/work/properties/notification_policy_id"
+                  },
+                  "notification_policy_item_version": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/$defs/work/properties/notification_policy_item_version"
+                  },
+                  "notification_intent_id": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/$defs/work/properties/notification_intent_id"
+                  },
+                  "notification_opportunity_id": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/$defs/work/properties/notification_opportunity_id"
+                  },
+                  "target_anchor_role": {
+                    "const": "task_lifecycle"
+                  },
+                  "application_scope": {
+                    "const": "item"
+                  },
+                  "delivery_target_id": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/$defs/work/properties/delivery_target_id"
+                  },
+                  "work_kind": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/$defs/work/properties/work_kind"
+                  },
+                  "eligible_at_utc": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/$defs/work/properties/eligible_at_utc"
+                  },
+                  "status": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/$defs/work/properties/status"
+                  },
+                  "attempt_count": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/$defs/work/properties/attempt_count"
+                  },
+                  "next_attempt_at_utc": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/$defs/work/properties/next_attempt_at_utc"
+                  },
+                  "reason_code": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/$defs/work/properties/reason_code"
+                  },
+                  "created_at_utc": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/$defs/work/properties/created_at_utc"
+                  },
+                  "updated_at_utc": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/$defs/work/properties/updated_at_utc"
+                  }
+                },
+                "additionalProperties": false,
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "cancelled"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "reason_code"
+                  ],
+                  "properties": {
+                    "reason_code": {
+                      "enum": [
+                        "notification_schedule_superseded",
+                        "notification_target_changed",
+                        "notification_routing_changed",
+                        "notification_policy_disabled",
+                        "parent_lifecycle_terminal",
+                        "notification_slot_missed"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "maxItems": 1000
+        },
+        "work_instances_count": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/properties/work_instances_count"
+        },
+        "work_instances_limit": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/properties/work_instances_limit"
+        },
+        "work_instances_truncated": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/properties/work_instances_truncated"
+        },
+        "side_effect_attempts": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {"oneOf": [
+            {"$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/$defs/attempt"},
+            {"$ref": "title-rendering.schema.json#/$defs/attempt"}
+          ]}
+        },
+        "side_effect_attempts_count": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/properties/side_effect_attempts_count"
+        },
+        "side_effect_attempts_limit": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/properties/side_effect_attempts_limit"
+        },
+        "side_effect_attempts_truncated": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/properties/side_effect_attempts_truncated"
+        },
+        "relations": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/properties/relations"
+        },
+        "temporal_bindings": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/properties/temporal_bindings"
+        },
+        "dry_run": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/properties/dry_run"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/allOf/0"
+        },
+        {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/allOf/1"
+        },
+        {
+          "if": {
+            "properties": {
+              "included": {
+                "contains": {
+                  "const": "policies"
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "notification_policies",
+              "notification_policies_count",
+              "notification_policies_limit",
+              "notification_policies_truncated"
+            ],
+            "if": {
+              "properties": {
+                "notification_policies_limit": {
+                  "const": "0"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "notification_policies": {
+                  "maxItems": 0
+                }
+              },
+              "if": {
+                "properties": {
+                  "notification_policies_count": {
+                    "const": "0"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "notification_policies_truncated": {
+                    "const": false
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "notification_policies_truncated": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "included": {
+                "contains": {
+                  "const": "work"
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "work_instances",
+              "work_instances_count",
+              "work_instances_limit",
+              "work_instances_truncated"
+            ],
+            "if": {
+              "properties": {
+                "work_instances_limit": {
+                  "const": "0"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "work_instances": {
+                  "maxItems": 0
+                }
+              },
+              "if": {
+                "properties": {
+                  "work_instances_count": {
+                    "const": "0"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "work_instances_truncated": {
+                    "const": false
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "work_instances_truncated": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "included": {
+                "contains": {
+                  "const": "attempts"
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "side_effect_attempts",
+              "side_effect_attempts_count",
+              "side_effect_attempts_limit",
+              "side_effect_attempts_truncated"
+            ],
+            "if": {
+              "properties": {
+                "side_effect_attempts_limit": {
+                  "const": "0"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "side_effect_attempts": {
+                  "maxItems": 0
+                }
+              },
+              "if": {
+                "properties": {
+                  "side_effect_attempts_count": {
+                    "const": "0"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "side_effect_attempts_truncated": {
+                    "const": false
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "side_effect_attempts_truncated": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "opportunities": {
+      "type": "object",
+      "required": [
+        "ok",
+        "command",
+        "response_contract",
+        "item_id",
+        "item_type",
+        "current_version",
+        "evaluated_at_utc",
+        "range_start_utc",
+        "range_end_utc",
+        "limit",
+        "opportunities",
+        "has_more",
+        "next_cursor",
+        "diagnostics"
+      ],
+      "properties": {
+        "ok": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/ok"
+        },
+        "command": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/command"
+        },
+        "response_contract": {
+          "const": "spine.notification-opportunities.v2"
+        },
+        "item_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/item_id"
+        },
+        "item_type": {
+          "const": "task"
+        },
+        "current_version": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/current_version"
+        },
+        "evaluated_at_utc": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/evaluated_at_utc"
+        },
+        "range_start_utc": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/range_start_utc"
+        },
+        "range_end_utc": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/range_end_utc"
+        },
+        "limit": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/limit"
+        },
+        "opportunities": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "notification_opportunity_id",
+                  "notification_schedule_slot_key",
+                  "notification_intent_id",
+                  "notification_policy_id",
+                  "item_id",
+                  "source_item_version",
+                  "normalized_notification_schedule_hash",
+                  "anchor_role",
+                  "application_scope",
+                  "eligible_at_utc",
+                  "recipient_kind",
+                  "channel",
+                  "delivery_target_id",
+                  "lifecycle",
+                  "actionable"
+                ],
+                "properties": {
+                  "notification_opportunity_id": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/opportunities/items/properties/notification_opportunity_id"
+                  },
+                  "notification_schedule_slot_key": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/opportunities/items/properties/notification_schedule_slot_key"
+                  },
+                  "notification_intent_id": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/opportunities/items/properties/notification_intent_id"
+                  },
+                  "notification_policy_id": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/opportunities/items/properties/notification_policy_id"
+                  },
+                  "item_id": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/opportunities/items/properties/item_id"
+                  },
+                  "source_item_version": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/opportunities/items/properties/source_item_version"
+                  },
+                  "normalized_notification_schedule_hash": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/opportunities/items/properties/normalized_notification_schedule_hash"
+                  },
+                  "anchor_role": {
+                    "const": "task_lifecycle"
+                  },
+                  "application_scope": {
+                    "const": "item"
+                  },
+                  "eligible_at_utc": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/opportunities/items/properties/eligible_at_utc"
+                  },
+                  "recipient_kind": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/opportunities/items/properties/recipient_kind"
+                  },
+                  "recipient_subject_id": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/opportunities/items/properties/recipient_subject_id"
+                  },
+                  "recipient_group_id": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/opportunities/items/properties/recipient_group_id"
+                  },
+                  "channel": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/opportunities/items/properties/channel"
+                  },
+                  "delivery_target_id": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/opportunities/items/properties/delivery_target_id"
+                  },
+                  "lifecycle": {
+                    "enum": [
+                      "open",
+                      "completed",
+                      "cancelled",
+                      "archived"
+                    ]
+                  },
+                  "actionable": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/opportunities/items/properties/actionable"
+                  },
+                  "reason_code": {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/opportunities/items/properties/reason_code"
+                  }
+                },
+                "additionalProperties": false,
+                "allOf": [
+                  {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/opportunities/items/allOf/0"
+                  },
+                  {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/opportunities/items/allOf/1"
+                  },
+                  {
+                    "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/opportunities/items/allOf/2"
+                  },
+                  {
+                    "if": {
+                      "properties": {
+                        "lifecycle": {
+                          "enum": [
+                            "completed",
+                            "cancelled",
+                            "archived"
+                          ]
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "actionable": {
+                          "const": false
+                        }
+                      },
+                      "required": [
+                        "reason_code"
+                      ],
+                      "if": {
+                        "properties": {
+                          "lifecycle": {
+                            "const": "archived"
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "reason_code": {
+                            "enum": [
+                              "notification_policy_disabled",
+                              "item_inactive"
+                            ]
+                          }
+                        }
+                      },
+                      "else": {
+                        "properties": {
+                          "reason_code": {
+                            "enum": [
+                              "notification_policy_disabled",
+                              "task_not_open"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/opportunities/items"
+              }
+            ]
+          }
+        },
+        "has_more": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/has_more"
+        },
+        "next_cursor": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/next_cursor"
+        },
+        "diagnostics": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/properties/diagnostics"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-opportunity-response.schema.json#/allOf/0"
+        }
+      ]
+    },
+    "materialize": {
+      "type": "object",
+      "required": [
+        "ok",
+        "command",
+        "response_contract",
+        "command_receipt_id",
+        "item_id",
+        "item_type",
+        "target_version",
+        "current_version",
+        "materialized_at_utc",
+        "range_start_utc",
+        "range_end_utc",
+        "limit",
+        "creation_clock",
+        "selected_notification_opportunity_ids",
+        "created_work_instance_ids",
+        "retained_work_instance_ids",
+        "cancelled_work_instance_ids",
+        "changed",
+        "effect"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "command": {
+          "const": "notification_work.materialize"
+        },
+        "response_contract": {
+          "const": "spine.notification-work-materialize.v2"
+        },
+        "command_receipt_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+        },
+        "item_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+        },
+        "item_type": {
+          "const": "task"
+        },
+        "target_version": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/decimalPositive"
+        },
+        "current_version": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/decimalPositive"
+        },
+        "materialized_at_utc": {
+          "$ref": "policy.schema.json#/$defs/utc"
+        },
+        "range_start_utc": {
+          "$ref": "policy.schema.json#/$defs/utc"
+        },
+        "range_end_utc": {
+          "$ref": "policy.schema.json#/$defs/utc"
+        },
+        "limit": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/decimalPositive"
+        },
+        "notification_intent_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+        },
+        "creation_clock": {
+          "$ref": "policy.schema.json#/$defs/clock"
+        },
+        "selected_notification_opportunity_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "created_work_instance_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "retained_work_instance_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "cancelled_work_instance_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "changed": {
+          "type": "boolean"
+        },
+        "effect": {
+          "enum": [
+            "notification_work_created",
+            "notification_work_reconciled",
+            "notification_work_all_retained",
+            "notification_work_zero_selected",
+            "notification_work_cancelled_only",
+            "notification_work_selection_protected"
+          ]
+        },
+        "audit_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+        },
+        "dry_run": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "allOf": [
+            {
+              "properties": {
+                "effect": {
+                  "const": "notification_work_created"
+                },
+                "changed": {
+                  "const": true
+                }
+              }
+            },
+            {
+              "properties": {
+                "created_work_instance_ids": {
+                  "minItems": 1
+                },
+                "retained_work_instance_ids": {},
+                "cancelled_work_instance_ids": {
+                  "maxItems": 0
+                }
+              }
+            },
+            {
+              "required": [
+                "audit_id"
+              ]
+            },
+            {
+              "properties": {
+                "selected_notification_opportunity_ids": {
+                  "minItems": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "properties": {
+                "effect": {
+                  "const": "notification_work_reconciled"
+                },
+                "changed": {
+                  "const": true
+                }
+              }
+            },
+            {
+              "allOf": [
+                {
+                  "properties": {
+                    "created_work_instance_ids": {},
+                    "retained_work_instance_ids": {},
+                    "cancelled_work_instance_ids": {
+                      "minItems": 1
+                    }
+                  }
+                },
+                {
+                  "anyOf": [
+                    {
+                      "properties": {
+                        "created_work_instance_ids": {
+                          "minItems": 1
+                        },
+                        "retained_work_instance_ids": {},
+                        "cancelled_work_instance_ids": {}
+                      }
+                    },
+                    {
+                      "properties": {
+                        "created_work_instance_ids": {},
+                        "retained_work_instance_ids": {
+                          "minItems": 1
+                        },
+                        "cancelled_work_instance_ids": {}
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "required": [
+                "audit_id"
+              ]
+            },
+            {
+              "properties": {
+                "selected_notification_opportunity_ids": {
+                  "minItems": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "properties": {
+                "effect": {
+                  "const": "notification_work_all_retained"
+                },
+                "changed": {
+                  "const": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "created_work_instance_ids": {
+                  "maxItems": 0
+                },
+                "retained_work_instance_ids": {
+                  "minItems": 1
+                },
+                "cancelled_work_instance_ids": {
+                  "maxItems": 0
+                }
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "audit_id"
+                ]
+              }
+            },
+            {
+              "properties": {
+                "selected_notification_opportunity_ids": {
+                  "minItems": 1
+                }
+              }
+            },
+            {
+              "properties": {
+                "creation_clock": {
+                  "properties": {
+                    "protected_slots": {
+                      "maxItems": 0
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "properties": {
+                "effect": {
+                  "const": "notification_work_zero_selected"
+                },
+                "changed": {
+                  "const": false
+                }
+              }
+            },
+            {
+              "properties": {
+                "created_work_instance_ids": {
+                  "maxItems": 0
+                },
+                "retained_work_instance_ids": {
+                  "maxItems": 0
+                },
+                "cancelled_work_instance_ids": {
+                  "maxItems": 0
+                }
+              }
+            },
+            {
+              "not": {
+                "required": [
+                  "audit_id"
+                ]
+              }
+            },
+            {
+              "properties": {
+                "selected_notification_opportunity_ids": {
+                  "maxItems": 0
+                }
+              }
+            },
+            {
+              "properties": {
+                "creation_clock": {
+                  "properties": {
+                    "protected_slots": {
+                      "maxItems": 0
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "properties": {
+                "effect": {
+                  "const": "notification_work_cancelled_only"
+                },
+                "changed": {
+                  "const": true
+                }
+              }
+            },
+            {
+              "properties": {
+                "created_work_instance_ids": {
+                  "maxItems": 0
+                },
+                "retained_work_instance_ids": {
+                  "maxItems": 0
+                },
+                "cancelled_work_instance_ids": {
+                  "minItems": 1
+                }
+              }
+            },
+            {
+              "required": [
+                "audit_id"
+              ]
+            },
+            {
+              "if": {
+                "properties": {
+                  "selected_notification_opportunity_ids": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "creation_clock": {
+                    "properties": {
+                      "protected_slots": {
+                        "minItems": 1
+                      }
+                    }
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "creation_clock": {
+                    "properties": {
+                      "protected_slots": {
+                        "maxItems": 0
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "properties": {
+            "effect": {
+              "const": "notification_work_selection_protected"
+            },
+            "changed": {
+              "const": false
+            },
+            "selected_notification_opportunity_ids": {
+              "minItems": 1
+            },
+            "created_work_instance_ids": {
+              "maxItems": 0
+            },
+            "cancelled_work_instance_ids": {
+              "maxItems": 0
+            }
+          },
+          "not": {
+            "required": [
+              "audit_id"
+            ]
+          },
+          "allOf": [
+            {
+              "properties": {
+                "creation_clock": {
+                  "properties": {
+                    "protected_slots": {
+                      "minItems": 1
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "directCreate": {
+      "type": "object",
+      "required": [
+        "ok",
+        "command",
+        "response_contract",
+        "command_receipt_id",
+        "item_id",
+        "target_version",
+        "current_version",
+        "notification_intent_id",
+        "notification_policy_id",
+        "notification_schedule_id",
+        "normalized_notification_schedule_hash",
+        "effect",
+        "created",
+        "notification"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "command": {
+          "const": "reminder.create"
+        },
+        "response_contract": {
+          "const": "spine.notification-schedule-authoring-response.v3"
+        },
+        "command_receipt_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+        },
+        "audit_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+        },
+        "item_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+        },
+        "target_version": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/decimalPositive"
+        },
+        "current_version": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/decimalPositive"
+        },
+        "notification_intent_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+        },
+        "notification_policy_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+        },
+        "notification_schedule_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+        },
+        "normalized_notification_schedule_hash": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/sha256"
+        },
+        "effect": {
+          "enum": [
+            "reminder_created",
+            "reminder_duplicate_noop"
+          ]
+        },
+        "created": {
+          "type": "boolean"
+        },
+        "dry_run": {
+          "type": "boolean"
+        },
+        "notification": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/task-completion-reminders/policy.schema.json"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "effect": {
+                "const": "reminder_duplicate_noop"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "audit_id"
+              ]
+            },
+            "properties": {
+              "created": {
+                "const": false
+              }
+            }
+          },
+          "else": {
+            "required": [
+              "audit_id"
+            ],
+            "properties": {
+              "created": {
+                "const": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    "directEdit": {
+      "type": "object",
+      "required": [
+        "ok",
+        "command",
+        "response_contract",
+        "command_receipt_id",
+        "item_id",
+        "target_version",
+        "current_version",
+        "notification_intent_id",
+        "notification_policy_id",
+        "notification_schedule_id",
+        "normalized_notification_schedule_hash",
+        "effect",
+        "updated",
+        "notification"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "command": {
+          "const": "reminder.edit"
+        },
+        "response_contract": {
+          "const": "spine.notification-schedule-authoring-response.v3"
+        },
+        "command_receipt_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+        },
+        "audit_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+        },
+        "item_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+        },
+        "target_version": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/decimalPositive"
+        },
+        "current_version": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/decimalPositive"
+        },
+        "notification_intent_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+        },
+        "notification_policy_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+        },
+        "notification_schedule_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+        },
+        "normalized_notification_schedule_hash": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/sha256"
+        },
+        "effect": {
+          "enum": [
+            "reminder_updated",
+            "reminder_edit_noop"
+          ]
+        },
+        "updated": {
+          "type": "boolean"
+        },
+        "dry_run": {
+          "type": "boolean"
+        },
+        "notification": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/task-completion-reminders/policy.schema.json"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "effect": {
+                "const": "reminder_edit_noop"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "audit_id"
+              ]
+            },
+            "properties": {
+              "updated": {
+                "const": false
+              }
+            }
+          },
+          "else": {
+            "required": [
+              "audit_id"
+            ],
+            "properties": {
+              "updated": {
+                "const": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    "directDisable": {
+      "type": "object",
+      "required": [
+        "ok",
+        "command",
+        "response_contract",
+        "command_receipt_id",
+        "item_id",
+        "target_version",
+        "current_version",
+        "notification_intent_id",
+        "notification_policy_id",
+        "notification_schedule_id",
+        "normalized_notification_schedule_hash",
+        "effect",
+        "disabled",
+        "notification"
+      ],
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "command": {
+          "const": "reminder.disable"
+        },
+        "response_contract": {
+          "const": "spine.notification-schedule-authoring-response.v3"
+        },
+        "command_receipt_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+        },
+        "audit_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+        },
+        "item_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+        },
+        "target_version": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/decimalPositive"
+        },
+        "current_version": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/decimalPositive"
+        },
+        "notification_intent_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+        },
+        "notification_policy_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+        },
+        "notification_schedule_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+        },
+        "normalized_notification_schedule_hash": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/sha256"
+        },
+        "effect": {
+          "enum": [
+            "reminder_disabled",
+            "reminder_disable_noop"
+          ]
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "dry_run": {
+          "type": "boolean"
+        },
+        "notification": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/task-completion-reminders/policy.schema.json"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "effect": {
+                "const": "reminder_disable_noop"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "audit_id"
+              ]
+            },
+            "properties": {
+              "disabled": {
+                "const": false
+              }
+            }
+          },
+          "else": {
+            "required": [
+              "audit_id"
+            ],
+            "properties": {
+              "disabled": {
+                "const": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    "failure": {
+      "type": "object",
+      "required": [
+        "ok",
+        "command",
+        "error"
+      ],
+      "properties": {
+        "ok": {
+          "const": false
+        },
+        "command": {
+          "enum": [
+            "item.show",
+            "schedule.show",
+            "reminder.create",
+            "reminder.edit",
+            "reminder.disable",
+            "notification.opportunities",
+            "notification_work.materialize",
+            "schedule.create",
+            "schedule.update"
+          ]
+        },
+        "error": {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+            },
+            "message": {
+              "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+            },
+            "field": {
+              "$ref": "https://cortext.local/spine/contracts/schemas/notification-types.schema.json#/$defs/id"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "command": {
+            "enum": [
+              "item.show",
+              "schedule.show"
+            ]
+          },
+          "error": {
+            "properties": {
+              "code": {
+                "const": "unsupported_contract_version"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "error": {
+            "required": [
+              "field"
+            ],
+            "properties": {
+              "field": {
+                "const": "contract_version"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

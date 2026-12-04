@@ -8,6 +8,8 @@ from types import MappingProxyType
 from typing import Literal
 
 from spine import IMPLEMENTED_CONTRACT_VERSIONS
+from spine.core.task_completion_contracts import RENDER as _TITLE_RENDERING
+from spine.core.task_completion_contracts import REQUIREMENTS as _TASK_COMPLETION_REQUIREMENTS
 
 COMMAND_RUNTIME_CONTRACT_REGISTRY_ID = "spine.command-runtime-contract-registry.v1"
 CANONICAL_JSON_CONTRACT = "spine.canonical-json.v1"
@@ -390,6 +392,8 @@ _PEOPLE_SUCCESSOR_REQUIREMENTS = {
 }
 for _command, _versions in _PEOPLE_SUCCESSOR_REQUIREMENTS.items():
     _ADDITIONAL_REQUIREMENTS[_command] += _versions
+for _command, _versions in _TASK_COMPLETION_REQUIREMENTS.items():
+    _ADDITIONAL_REQUIREMENTS[_command] += _versions
 _requirements({"people.list"}, "spine.people-and-responsibility.v1", "spine.people-cursor.v1")
 _requirements({"item.people.show"}, "spine.people-and-responsibility.v1")
 _requirements({"item.people.update"}, "spine.people-and-responsibility.v1", "spine.item-people-receipt.v1",
@@ -415,7 +419,7 @@ def frozen_web_required_contract_versions(command: str) -> tuple[str, ...]:
     prerequisite outside that closed set still invalidates the frozen registry.
     """
     local = {"spine.notification-rendering-integration.v1", *_SUCCESSOR_REQUIREMENTS.get(command, ()),
-             *_PEOPLE_SUCCESSOR_REQUIREMENTS.get(command, ())}
+             *_PEOPLE_SUCCESSOR_REQUIREMENTS.get(command, ()), *_TASK_COMPLETION_REQUIREMENTS.get(command, ())}
     return tuple(v for v in COMMAND_RUNTIME_CONTRACT_REGISTRY[command].required_contract_versions if v not in local)
 
 
@@ -435,6 +439,7 @@ WORKER_REQUIRED_CONTRACT_VERSIONS = tuple(
     sorted(
         {version for command in WORKER_COMMANDS for version in COMMAND_RUNTIME_CONTRACT_REGISTRY[command].required_contract_versions}
         | {
+            *_TITLE_RENDERING,
             "spine.notification-rendering.v1",
             "spine.notification-rendering.concise-en-ca.v1",
             "spine.notification-rendering-input.v1",

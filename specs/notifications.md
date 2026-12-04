@@ -169,9 +169,9 @@ A boundary expression is exactly one of:
 
 `repeat_window` contains required `start`, `stop`, `stop_inclusive`, and `cadence`. Both boundaries are resolved for each selected target. The resolved start MUST be earlier than the resolved stop, or equal only when `stop_inclusive=true`. A repeat window is always bounded; unbounded notification repetition is forbidden.
 
-The separate [ratified task-completion reminder design](task-completion-reminders.md)
-defines a lifecycle-conditioned successor policy for one task, with an optional
-time cutoff and bounded rolling materialization. It does not relax this v1
+The [task-completion reminder contract](task-completion-reminders.md)
+defines the trusted-local successor policy for one standalone task, with an
+optional time cutoff and bounded rolling materialization. It does not relax this v1
 `repeat_window` rule or add a v1 schedule kind.
 
 `cadence.kind=fixed_elapsed` requires canonical decimal-string `interval_seconds` in `1..31557600`. Its first candidate is the resolved start, and later candidates add exact SI seconds. `stop_inclusive=false` retains candidates strictly before the stop; `true` also retains an equal candidate.

@@ -22,6 +22,7 @@ from spine.adapters import (
     OpenClawOutboundMessage,
     SpineTickerdWorkAdapter,
 )
+from spine.core.worker_activation import WorkerActivation
 from spine.ledger import connect, initialize_schema
 from spine.runtime.preflight import (
     BootstrapEventSink,
@@ -33,10 +34,27 @@ from spine.runtime.preflight import (
 from spine.runtime.storage_safety import SpineStorageSafetyGate, StorageSafetyLatch, StorageSafetyPolicy
 from spine.runtime.tickerd_observe import RUNTIME_MODES
 from spine.runtime.tickerd_runner import SpineRunnerPaths, _ledger_path, _tickerd_runner_types, report_database_unavailable
+from spine.services.task_completion_horizon import TaskCompletionHorizon
 
 FAKE_OPENCLAW_RESULTS = ("delivered", "transient", "permanent", "blocked", "binding_error", "send_exception")
 OPENCLAW_SENDERS = ("fake", "gateway")
 WORKER_BINDINGS = ("openclaw",)
+
+
+@dataclass(frozen=True)
+class _AvailabilityGate:
+    storage: SpineStorageSafetyGate
+    activation: WorkerActivation
+
+    def evaluate(self, context: Any) -> Any:
+        try:
+            decision = self.storage.evaluate(context)
+            if decision.action.value != "allow":
+                self.activation.deactivate()
+            return decision
+        except Exception:
+            self.activation.deactivate()
+            raise
 
 
 @dataclass(frozen=True)
@@ -193,6 +211,7 @@ def run_spine_worker(
         openclaw_fake_result=openclaw_fake_result,
         enrichment=enrichment,
     )
+    activation = WorkerActivation()
     adapter = SpineTickerdWorkAdapter(
         connection,
         runtime_mode=runtime_mode,
@@ -200,6 +219,8 @@ def run_spine_worker(
         storage_safety_latch=latch,
         scheduler_actor_subject_id=scheduler_actor_subject_id,
         recurring_tasks=recurring,
+        activation=activation,
+        task_completion=TaskCompletionHorizon(),
     )
     kernel = RuntimeKernel(
         config,
@@ -217,9 +238,12 @@ def run_spine_worker(
         health_sink=health,
         event_sink=events,
         install_signal_handlers=install_signal_handlers,
-        safety_gate=safety_gate,
+        safety_gate=_AvailabilityGate(safety_gate, activation),
     )
-    return runner.run(max_cycles=max_cycles)
+    try:
+        return runner.run(max_cycles=max_cycles)
+    finally:
+        activation.deactivate()
 
 
 def _report_database_unavailable(args: argparse.Namespace, db_path: Path) -> int:

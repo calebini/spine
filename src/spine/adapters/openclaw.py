@@ -233,7 +233,7 @@ class OpenClawNotificationProcessor:
             request_work_row: Mapping[str, object],
             request_envelope: Any,
         ) -> AttemptBackedSideEffectRequest[OpenClawOutboundMessage]:
-            if self.enrichment is not None:
+            if self.enrichment is not None and request_work_row.get("target_anchor_role") != "task_lifecycle":
                 from spine.adapters.enriched_notifications import build_enriched_request
 
                 return build_enriched_request(request_connection, request_work_row, request_envelope,

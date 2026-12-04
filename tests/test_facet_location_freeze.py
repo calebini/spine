@@ -98,7 +98,7 @@ class FacetLocationFreezeTests(unittest.TestCase):
         with self.assertRaises(SpineValidationError):
             verify_runtime_schema(h.db)
         result = migrate_schema(h.db)
-        self.assertEqual(result.applied_versions, (18, 19, 20, 21, 22))
+        self.assertEqual(result.applied_versions, (18, 19, 20, 21, 22, 23))
         for table, rows in before.items():
             if table != "ledger_schema":
                 self.assertEqual(all_rows(h.db)[table], rows, table)

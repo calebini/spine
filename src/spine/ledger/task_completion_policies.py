@@ -24,6 +24,19 @@ def _standalone_or_detached(db: sqlite3.Connection, item_id: str) -> bool:
     )
 
 
+def verify_finalized_task_recurrence(db: sqlite3.Connection, item_id: str, version: int) -> None:
+    # Recurrence and reminder mutations may be composed in either order. The
+    # newly current result matters, not an intermediate policy copy or history.
+    stream = db.execute(
+        """SELECT 1 FROM notification_policies p JOIN coordination_items i
+             ON i.item_id=p.item_id AND i.current_version=p.version
+           WHERE p.item_id=? AND p.version=? AND p.target_anchor_role='task_lifecycle' AND p.status='active'""",
+        (item_id, version),
+    ).fetchone()
+    if stream and db.execute(current_recurrence_header_sql("task"), (item_id, version)).fetchone():
+        raise SpineValidationError("invalid_request:patch.recurrence", "recurrence and an active lifecycle reminder cannot share a task")
+
+
 def require_standalone_open(connection: sqlite3.Connection, item: str, version: int) -> None:
     if (
         not connection.execute(

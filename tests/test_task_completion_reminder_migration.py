@@ -43,6 +43,11 @@ def old_data(db, columns):
 
 class TaskCompletionMigrationTests(unittest.TestCase):
     def setUp(self):
+        # This is the TC1 populated 21 -> 22 (including rollback) witness.
+        # Keep exercising that exact checkpoint after the active schema advances.
+        for field in ("spine.ledger.migrate.CURRENT_SCHEMA_VERSION", "spine.ledger.preflight.CURRENT_SCHEMA_VERSION",
+                      "spine.ledger.sqlite.IMPLEMENTED_LEDGER_SCHEMA_VERSION", "spine.commands.core.IMPLEMENTED_LEDGER_SCHEMA_VERSION"):
+            self.enterContext(patch(field, 22))
         root = tempfile.TemporaryDirectory()
         self.addCleanup(root.cleanup)
         self.path = Path(root.name) / "disposable.sqlite"

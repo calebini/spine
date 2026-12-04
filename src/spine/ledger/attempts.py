@@ -85,6 +85,27 @@ def create_started_attempt(
                     connection, item_id=item_id, source_item_version=source_item_version,
                     work_instance_id=work_instance_id, candidate_action_id=candidate_action_id, projection_id=projection_id,
                 )
+            if work_instance_id is not None:
+                from spine.ledger.task_completion_admission import is_lifecycle_work, require_rendered_attempt_scope
+
+                if is_lifecycle_work(connection, work_instance_id):
+                    from spine.ledger.work import assert_work_instance_not_stale
+
+                    if manage_transaction or candidate_action_id is not None or projection_id is not None:
+                        raise SpineValidationError("stale_work_instance", "lifecycle admission belongs to the rendered work transaction")
+                    require_rendered_attempt_scope(connection, work_instance_id)
+                    lease = connection.execute(
+                        """SELECT w.status,w.attempt_count,
+                              (SELECT COUNT(*) FROM side_effect_attempts a WHERE a.work_instance_id=w.work_instance_id),
+                              EXISTS(SELECT 1 FROM side_effect_attempts a WHERE a.work_instance_id=w.work_instance_id
+                                     AND a.attempt_status IN ('started','succeeded'))
+                           FROM work_instances w WHERE w.work_instance_id=?""", (work_instance_id,),
+                    ).fetchone()
+                    if lease[0] != "in_progress" or lease[1] <= lease[2] or lease[3]:
+                        raise SpineValidationError("stale_work_instance", "lifecycle attempt requires a current unused lease")
+                    # Authoritative recheck and precise clock sample after obtaining
+                    # BOTH writer locks, immediately before inserting the attempt.
+                    assert_work_instance_not_stale(connection, work_instance_id)
             connection.execute(
                 """
                 INSERT INTO side_effect_attempts (
@@ -194,7 +215,11 @@ def _resolve_attempt_binding(
         if work is None:
             return item_id, source_item_version
         if work["target_anchor_role"] == "task_lifecycle":
-            raise SpineValidationError("stale_work_instance", "task-lifecycle dispatch is not active")
+            from spine.ledger.task_completion_admission import require_rendered_attempt_scope
+
+            require_rendered_attempt_scope(connection, work_instance_id)
+            if candidate_action_id is not None or projection_id is not None:
+                raise SpineValidationError("stale_work_instance", "lifecycle reminder is not a projection or candidate action")
         item_id = item_id or work["item_id"]
         if projection_id is not None:
             source_item_version = source_item_version or work["item_version"]

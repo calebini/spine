@@ -7,8 +7,9 @@ Created: 2026-06-19
 ## 1. Purpose
 
 The [ratified task-completion reminder machine contract](task-completion-reminder-contracts.md)
-specifies trusted-local successor selectors only. It is not an entry in the
-implemented command registry or a change to an existing caller's negotiated version.
+specifies the implemented schema-23 trusted-local successors for eight existing
+commands. They require explicit version selection, do not upgrade an existing
+caller’s negotiated version, and are not in the protected web registry.
 
 The accepted [notification rendering definitions](notification-rendering-definitions.md)
 reserves a catalog create/publish/retire/show/list family and versioned

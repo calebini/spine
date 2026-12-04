@@ -1,7 +1,14 @@
 # Spine Agent Quickstart
 
-Status: executable cold-start path for the schema-20 runtime
+Status: trusted-local cold-start path; check the installed schema and contracts with `system.info`
 Audience: an agent with repository access and no prior Spine context
+
+**“Remind me until I mark the task complete”**: on schema 23, use the
+[task-completion reminder workflow](AGENT_OPERATOR_GUIDE.md#repeat-until-a-task-is-complete).
+Keep one task and let its reminders repeat. The cutoff is optional; do not
+ask for an artificial deadline. For an undated task, creation saves the policy
+and the rolling worker queues the reminders. Verify with `schedule.show` v3;
+queueing is not delivery.
 
 Runtime 0.12.0 adds [recurring-source related-task rules](RECURRING_RELATED_TASKS.md).
 Use a rule for one pickup/task per recurring source occurrence; keep

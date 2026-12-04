@@ -184,12 +184,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             people_cursor_config = load_people_config(os.environ.get("SPINE_PEOPLE_CURSOR_CONFIG", ""))
         from spine.commands.people_candidate import accepts as people_request
         from spine.commands.rendering_candidate import accepts as rendering_request
+        from spine.commands.task_completion_runtime import accepts as task_completion_request
 
         connection = _open_ledger(
             args.db,
             writable=command in WRITE_COMMANDS and (
                 not args.dry_run or recurring or command in FACET_WRITES or rendering_request(command, request)
-                or people_request(command, request)),
+                or people_request(command, request) or task_completion_request(command, request)),
         )
     except SpineValidationError as exc:
         code, _, field = exc.code.partition(":")

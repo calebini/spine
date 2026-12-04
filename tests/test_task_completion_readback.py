@@ -50,8 +50,8 @@ class TaskCompletionReadbackTests(SlotLedgerCase):
                 (empty[section], empty[section + "_count"], empty[section + "_limit"], empty[section + "_truncated"]),
                 ([], str(total), "0", total > 0),
             )
-        denied = handle("schedule.show", {"item_id": self.item, "contract_version": "spine.schedule-show.v3"}, ctx)
-        self.assertFalse(denied["ok"])
+        admitted = handle("schedule.show", {"item_id": self.item, "contract_version": "spine.schedule-show.v3"}, ctx)
+        self.assertEqual(admitted, result)
 
     def test_private_read_never_finishes_callers_transaction(self):
         self.policy()

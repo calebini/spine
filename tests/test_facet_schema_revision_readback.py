@@ -370,12 +370,17 @@ for name in ('notification-rendering-disclosure-contract-registry.v2.json',
     assert hashlib.sha256(rendering.joinpath(name).read_bytes()).hexdigest() == rendering_pins[name]
 assert resources.files('spine.ledger.migrations').joinpath('0021_attached_field_disclosures.sql').is_file()
 assert resources.files('spine.ledger.migrations').joinpath('0022_task_completion_reminders.sql').is_file()
+assert resources.files('spine.ledger.migrations').joinpath('0023_task_completion_renderings.sql').is_file()
 assert resources.files('spine.ledger').joinpath('schema_object_manifest.schema21.json').is_file()
+assert resources.files('spine.ledger').joinpath('schema_object_manifest.schema22.json').is_file()
 entry = COMMAND_RUNTIME_CONTRACT_REGISTRY['facet_schema.revision.show']
 print(json.dumps({'version': __version__, 'schema': IMPLEMENTED_LEDGER_SCHEMA_VERSION,
                  'requirements': entry.required_contract_versions, 'files': sorted(pins['files'])}))
 """))
-            self.assertEqual((facts["version"], facts["schema"]), (__version__, 22))
+            # Reuse the isolated offline install, rather than build the release twice.
+            from tests.test_task_completion_release import verify_installed_tc3_migration
+            verify_installed_tc3_migration(self, environment, work, clean_env)
+            self.assertEqual((facts["version"], facts["schema"]), (__version__, 23))
             self.assertEqual(facts["requirements"], list(COMMAND_RUNTIME_CONTRACT_REGISTRY[COMMAND].required_contract_versions))
             self.assertEqual(set(facts["files"]), {
                 "facet-schema-revision-readback.v1.json",

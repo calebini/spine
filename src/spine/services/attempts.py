@@ -18,6 +18,7 @@ from spine.ledger import (
 )
 from spine.ledger.notification_renderings import get_notification_rendering, insert_notification_rendering
 from spine.ledger.provenance import record_stale_work_provenance_report
+from spine.ledger.task_completion_admission import worker_write
 from spine.models.enums import AttemptStatus
 
 
@@ -92,8 +93,7 @@ def prepare_work_attempt(
             "notification_rendering_persistence_conflict",
             "rendered attempt start requires an independent transaction boundary",
         )
-    connection.execute("BEGIN IMMEDIATE")
-    try:
+    with worker_write(connection, work_instance_id, rendered_attempt=True):
         existing_attempt = connection.execute(
             "SELECT * FROM side_effect_attempts WHERE attempt_id = ?",
             (attempt_id,),
@@ -108,7 +108,6 @@ def prepare_work_attempt(
                 idempotency_key=idempotency_key,
                 request_envelope=request_envelope,
             )
-            connection.commit()
             return AttemptGate(
                 attempt=StartedAttempt(
                     attempt_id=attempt_id,
@@ -129,7 +128,16 @@ def prepare_work_attempt(
             work_row=dict(work_row),
             rendering=notification_rendering,
         )
-        if getattr(connection, "_renderings_enabled", False) and adapter_name == "openclaw":
+        if work_row["target_anchor_role"] == "task_lifecycle" and (
+            not isinstance(request_envelope, dict)
+            or request_envelope.get("body_text") != notification_rendering.body_text
+            or request_envelope.get("notification_rendering_id") != notification_rendering.notification_rendering_id
+            or request_envelope.get("rendered_content_hash") != notification_rendering.rendered_content_hash
+        ):
+            raise SpineValidationError("notification_rendering_persistence_conflict", "outbound lifecycle body must match its rendering")
+        if work_row["target_anchor_role"] == "task_lifecycle" or (
+            getattr(connection, "_renderings_enabled", False) and adapter_name == "openclaw"
+        ):
             # Destination text is outside the ordinary rendering preimage. Fence
             # it too, so a route edit after preparation cannot send the old body
             # to an unfenced destination.
@@ -165,10 +173,6 @@ def prepare_work_attempt(
             rendering=notification_rendering,
             manage_transaction=False,
         )
-        connection.commit()
-    except Exception:
-        connection.rollback()
-        raise
     return AttemptGate(attempt=attempt)
 
 

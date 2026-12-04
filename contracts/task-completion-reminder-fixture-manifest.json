@@ -1,10 +1,10 @@
 {
   "package": "spine.task-completion-reminders.v1",
   "design_version": "1.0.0",
-  "status": "ratified_source_only",
+  "status": "implemented_trusted_local",
   "ratified": "2026-12-01",
   "surface": "trusted_local",
-  "runtime_activation": false,
+  "runtime_activation": true,
   "schema_root": "contracts/schemas/task-completion-reminders",
   "fixture_root": "tests/fixtures/task_completion_reminders/contracts",
   "commands": {

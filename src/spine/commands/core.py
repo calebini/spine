@@ -157,6 +157,10 @@ def handle(command: str, request: Mapping[str, Any], context: CommandContext) ->
     if context.ledger is None:
         return _error(command, "invalid_request", f"{command} requires CommandContext.ledger", "ledger")
     try:
+        from spine.commands import task_completion_runtime
+
+        if task_completion_runtime.accepts(command, request):
+            return task_completion_runtime.execute(command, request, context)
         if command.startswith("schedule.related_task_rule."):
             from spine.commands.recurring_task_admission import execute_public
 
@@ -786,6 +790,7 @@ def _handle_schedule_show(request: Mapping[str, Any], context: CommandContext, *
         work_limit=work_limit,
         attempts_limit=attempts_limit,
         rendering_v2=rendering_v2,
+        lifecycle_reader=lifecycle_reader,
     )
     if lifecycle_reader:
         result["response_contract"] = "spine.schedule-show.v3"

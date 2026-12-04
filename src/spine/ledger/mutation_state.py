@@ -149,3 +149,10 @@ class TransactionMutationState:
     def finalize(self, db: LedgerConnection) -> None:
         for component in self._components():
             component.finalize(db)
+        if self.facets.allocations and getattr(db, "_lifecycle_renderings_enabled", False):
+            from spine.ledger.task_completion_policies import verify_finalized_task_recurrence
+
+            # Every supported recurrence author allocates an item version in
+            # the same transaction. Check only those versions, after composition.
+            for item_id, version in self.facets.allocations:
+                verify_finalized_task_recurrence(db, item_id, version)

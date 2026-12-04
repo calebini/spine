@@ -288,7 +288,7 @@ class LifecycleStorageTests(LifecycleLedgerCase):
                 )
         self.assertEqual(self.db.execute("SELECT count(*) FROM notification_policies").fetchone()[0], 0)
 
-    def test_successor_selectors_are_not_advertised_or_accepted(self):
+    def test_successor_selectors_are_advertised_but_not_admitted_from_web(self):
         from spine import IMPLEMENTED_CONTRACT_VERSIONS
 
         bindings = {"item_id": self.item, "actor_subject_id": "owner", "recipient_subject_id": "owner", "delivery_target_id": "route_1"}
@@ -298,8 +298,8 @@ class LifecycleStorageTests(LifecycleLedgerCase):
             request = fixture["request"]
             request.update({k: v for k, v in bindings.items() if k in request})
             with self.subTest(command=fixture["command"]):
-                self.assertNotIn(request["contract_version"], IMPLEMENTED_CONTRACT_VERSIONS)
-                response = handle(fixture["command"], request, CommandContext(ledger=self.db))
+                self.assertIn(request["contract_version"], IMPLEMENTED_CONTRACT_VERSIONS)
+                response = handle(fixture["command"], request, CommandContext(ledger=self.db, transport_metadata={"adapter": "web"}))
                 self.assertFalse(response["ok"], response)
                 self.assertEqual(self.db.total_changes, writes_before)
 

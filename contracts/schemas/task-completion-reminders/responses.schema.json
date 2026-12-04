@@ -983,7 +983,12 @@
           "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/properties/work_instances_truncated"
         },
         "side_effect_attempts": {
-          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/properties/side_effect_attempts"
+          "type": "array",
+          "maxItems": 1000,
+          "items": {"oneOf": [
+            {"$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/$defs/attempt"},
+            {"$ref": "title-rendering.schema.json#/$defs/attempt"}
+          ]}
         },
         "side_effect_attempts_count": {
           "$ref": "https://cortext.local/spine/contracts/schemas/schedule-show-response-v2.schema.json#/properties/side_effect_attempts_count"

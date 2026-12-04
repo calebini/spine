@@ -1,12 +1,15 @@
 """Spine coordination ledger package and implemented public declarations."""
 
+from spine.core.task_completion_contracts import VERSIONS as _TASK_COMPLETION_VERSIONS
+
 __all__ = ["IMPLEMENTED_CONTRACT_VERSIONS", "IMPLEMENTED_LEDGER_SCHEMA_VERSION", "__version__"]
 
 __version__ = "0.14.0"
 
-IMPLEMENTED_LEDGER_SCHEMA_VERSION = 22
+IMPLEMENTED_LEDGER_SCHEMA_VERSION = 23
 IMPLEMENTED_CONTRACT_VERSIONS = frozenset(
     {
+        *_TASK_COMPLETION_VERSIONS,
         "spine.recurring-related-tasks.v1",
         "spine.recurring-related-tasks.normalization.v1",
         "spine.recurring-related-tasks-response.v1",
