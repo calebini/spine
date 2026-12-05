@@ -24,7 +24,35 @@ from tests import test_recurring_task_commands as helpers
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def _witness_dump(value):
+    """Encode the RF1 witness format, independent of ast.dump's debugging defaults."""
+    if isinstance(value, ast.AST):
+        fields = []
+        for name, child in ast.iter_fields(value):
+            # The captured format elides empty list fields and absent optional
+            # fields, not literal None or None entries inside populated lists.
+            if isinstance(child, list) and not child:
+                continue
+            if child is None and not (name == "value" and isinstance(value, (ast.Constant, ast.MatchSingleton))):
+                continue
+            fields.append(f"{name}={_witness_dump(child)}")
+        return f"{type(value).__name__}({', '.join(fields)})"
+    if isinstance(value, list):
+        return "[" + ", ".join(_witness_dump(child) for child in value) + "]"
+    return repr(value)
+
+
 class SharedRecurringRuntimeTests(unittest.TestCase):
+    def test_witness_format_omits_empty_fields_but_preserves_executable_differences(self):
+        def dumped(statement):
+            return _witness_dump(ast.parse(statement))
+
+        self.assertEqual(dumped("return f()"), "Module(body=[Return(value=Call(func=Name(id='f', ctx=Load())))])")
+        self.assertEqual(dumped("return None"), "Module(body=[Return(value=Constant(value=None))])")
+        self.assertNotEqual(dumped("return"), dumped("return None"))
+        self.assertNotEqual(dumped("return f()"), dumped("return f(x=None)"))
+        self.assertNotEqual(dumped("return f(a, b)"), dumped("return f(b, a)"))
+
     def test_extracted_and_preexisting_admission_bodies_match_captured_baseline(self):
         witness = json.loads((ROOT / "tests/fixtures/internal_operations/rf1_runtime_catalog_witness.json").read_text())
         amendment = json.loads((ROOT / "tests/fixtures/internal_operations/r2_admission_read_body_amendment.json").read_text())
@@ -100,7 +128,7 @@ class SharedRecurringRuntimeTests(unittest.TestCase):
                     self.assertEqual(len(sizing), 1)
                     self.assertEqual(ast.unparse(sizing[0].value), "response_sizer(command, value, now, dry_run=context.dry_run)")
                     calls[0].keywords.remove(sizing[0])
-                body = ast.dump(ast.Module(body=node.body, type_ignores=[]), include_attributes=False) if node else "missing"
+                body = _witness_dump(ast.Module(body=node.body, type_ignores=[])) if node else "missing"
                 if hashlib.sha256(body.encode()).hexdigest() != entry["body_sha256"]:
                     failures.append((entry["path"], entry["name"]))
             if not failures:

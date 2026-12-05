@@ -520,6 +520,15 @@ populated 21 → 22 → 23 ledger, deep-verified it, and validated actual CLI
 responses for all eight selectors. Injected migration failure preserved
 schema 22, ledger contents, and connection state. No live sends or deployment.
 
+**0.15.0 qualification follow-up (2026-12-05):** The recurring-runtime body
+witness now encodes its captured AST format independently of Python's debug
+printer. The unchanged hashes match on Python 3.12 and 3.14; reversing operands
+in a guarded function is still rejected. On Python 3.12 the exact release
+wheel and pinned Tickerd passed the reminder and witness checks in a fresh
+environment satisfying the declared dependencies. A private schema-21 staging
+snapshot migrated through 22 and 23 and passed deep verification with the
+same ledger identity and work, attempt and receipt counts. Not a deployment.
+
 ### SPINE-075 — Specify recurring-source per-occurrence related tasks
 
 **Status:** Done — first design draft written (2026-11-07), machine-codified and
