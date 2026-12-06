@@ -4,6 +4,7 @@ This directory contains Spine's normative design and compatibility promises.
 
 Current spec surface:
 
+- [Subject timezones](subject-timezones.md) — draft home and temporary travel preferences for new requests and optional display; no rescheduling.
 - [timezone-compatibility.md](timezone-compatibility.md): implemented automatic per-zone byte identity, trusted baseline schema/provisioning and coherent provider capture; no ledger migration
 
 - [decisions/0006-evidence-bound-timezone-compatibility.md](decisions/0006-evidence-bound-timezone-compatibility.md): accepted logical v1.0.0 automatic per-zone byte-identity admission against trusted authored-release references; no release-pair allowlist or per-upgrade approval; SPINE-062 implemented by the timezone runtime contract

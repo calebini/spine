@@ -354,6 +354,16 @@ deployment occurred.
 
 ## Selected feature design
 
+### SPINE-110 — Specify subject home and temporary travel timezones
+
+**Status:** Draft for review (2026-12-06); no runtime or machine contracts.
+The [subject timezone design](../specs/subject-timezones.md) covers effective-time
+resolution for new requests and optional display. Existing items, recurrence,
+reminder work and historical evidence never follow preference changes. V1 reuses
+explicit grants for operator-provisioned, named-subject use only; preference
+management stays with self and the trusted operator. WhatsApp grant administration
+is deferred.
+
 ### SPINE-105 — Specify reminders that repeat until task completion
 
 **Status:** Specification complete. [Design v1.0.0](../specs/task-completion-reminders.md)
