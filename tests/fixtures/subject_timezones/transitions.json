@@ -1,5 +1,40 @@
 [
   {
+    "id": "fresh_create_dry_run",
+    "setup": "Fresh v6 schedule.create, transport dry-run context; all required authority at admission.",
+    "action": "Compute the subject-local conversion; check all authority again before releasing the result.",
+    "outcome": "Only still-authorized callers get would-be facts. Neither success nor denial issues a guard.",
+    "unchanged": "All state, including receipts, evidence, work and attempts; no external calls.",
+    "release_cases": [
+      {"use": true, "scope": true, "people": true, "response": "public_receipt_example", "body_patch": {"dry_run": true}},
+      {"use": false, "scope": true, "people": true, "response": "denied", "body_patch": {"command": "schedule.create"}},
+      {"use": true, "scope": false, "people": true, "response": "denied", "body_patch": {"command": "schedule.create"}},
+      {"use": true, "scope": true, "people": false, "response": "denied", "body_patch": {"command": "schedule.create"}}
+    ]
+  },
+  {
+    "id": "nested_private_evidence",
+    "setup": "Use public_receipt_example with its inherited open archetype object.",
+    "action": "Embed the restricted-evidence fixture inside archetype.resolution_evidence.",
+    "outcome": "Structurally valid body, forbidden public projection; never release the private record.",
+    "unchanged": "No additional disclosure or mutation."
+  },
+  {
+    "id": "target_window_budget",
+    "setup": "Home Europe/Paris. In the 48-hour window around 2026-12-15 09:00 nominal UTC, place 100 one-minute Etc/UTC periods away from the mapped instant.",
+    "action": "Resolve at 100; then add a disjoint 101st period covering 09:00Z and retry a fresh create.",
+    "outcome": "100 gives the home answer 08:00Z. At 101 return resource_limit before conversion; no truncated home answer or write.",
+    "unchanged": "No item, work or success receipt on overflow."
+  },
+  {
+    "id": "display_release_offsets",
+    "setup": "Use converted and canonical_only. Inject the following synthetic display-zone offsets at the stored instant; these are test data, not historical tzdb claims.",
+    "offset_seconds_by_release": {"2026a": -14400, "2026e": -18000},
+    "action": "Read under current display release 2026e, then repeat when that release is unavailable with no admitted equivalent.",
+    "outcome": "At 08:00Z return 03:00 Toronto under 2026e, never 04:00 calculated under 2026a. When unavailable return null display, not a relabelled fallback.",
+    "unchanged": "Canonical instant, authored wall time and pin 2026a on both reads."
+  },
+  {
     "id": "cross_owner",
     "setup": "Named active use grant; independent create authority; exact subject ID; no roster relation",
     "action": "create without assigning subject",

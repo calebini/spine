@@ -65,14 +65,19 @@ preview uses the same proposed create request **without** an earlier preview
 guard. Capture one preference revision and one concrete tzdb selection for
 both legs. For bounded work, enumerate overrides intersecting the requested
 wall datetime interpreted as UTC ±24 hours (IANA offsets have magnitude less
-than a day), plus home. Stop unresolved with `resource_limit` on more than
+than a day). Count intersecting periods before deduplicating zones. Include
+home as a fallback candidate only if the stored periods leave a gap in that
+window. A single period or adjacent periods covering the whole window rule
+out the fallback without loading home-zone data. If a period itself selects
+the same zone as home, that zone remains a candidate. Stop with `resource_limit` on more than
 100 intersecting periods or 101 distinct candidate zones; never silently
 truncate and accept a partial set. Use the target algorithm and unavailable
 data/fold rules in [§3](subject-timezones.md#3-resolving-a-new-request).
 A missing/unusable reference zone yields `date_required`, not a guessed date.
 
-Return the concrete time plus an opaque, integrity-protected guard, not a
-preference revision or trip ID. Bind it to the ledger, initiator, normalized
+Only `subject_timezone.resolve` issues a preview guard alongside the concrete
+time. The guard is opaque and integrity-protected, not a preference revision
+or trip ID. Bind it to the ledger, initiator, normalized
 proposed create, preference snapshot and concrete resolver selection. It
 confers no authority. A commit based on a preview must echo its guard. On a
 fresh direct create, capture and recheck the same inputs within the command.
@@ -81,6 +86,16 @@ ordinary item authority and any independently requested people associations.
 Commit restricted conversion provenance, concrete anchor, ordinary scheduling
 facts and receipt atomically. For recurrence, only the seed is resolved.
 
+A fresh v6 `schedule.create` in the inherited dry-run **command context**
+is a preview, not a commit. Check subject-use and the applicable item/scope
+and people authority at admission and again before releasing the conversion.
+If authority is lost, return only the safe denial, not the would-be receipt
+or converted time. Authorized fresh success has `dry_run: true`, with
+`schedule_created` as both top-level and nested receipt effect. Its IDs,
+receipt, work and phase facts are hypothetical: persist nothing (including
+restricted evidence), invoke no delivery, and issue no preview guard.
+This does not change protected replay of an already committed command.
+
 For v6, the receipt's semantic hash covers the canonical normalized scheduling
 intent with the **original subject-local** scheduled_time (including the tzdb
 directive, expression kind, subject, and relative reference instant). Exclude
@@ -88,7 +103,9 @@ the transport guard and computed answer. Retain the answer and exact source
 revision separately as [restricted evidence](../contracts/schemas/subject-timezones/resolution-evidence.v1.schema.json):
 the original basis, preference revision, home/period source, relative reference
 conversion when applicable, and pinned target conversion. Both conversions
-share the captured release. No public receipt or projection embeds this object.
+share the captured release. No public receipt or projection embeds this object,
+including inside inherited open objects such as `archetype`. Validate this
+before release; top-level structural rejection alone does not establish privacy.
 Perform protected receipt lookup
 before fresh resolution or guard validation: check original initiator and
 current item/receipt disclosure rights first, then compare intent. An
@@ -120,10 +137,16 @@ Nothing in this package introduces a new authentication mechanism.
 The [fixture inventory](../contracts/subject-timezones-fixture-manifest.json)
 distinguishes public wire evidence from the private authoring record.
 The [wire examples](../tests/fixtures/subject_timezones/wire.json) are individual
-envelopes, not a single execution transcript. [Rejected shapes](../tests/fixtures/subject_timezones/invalid-wire.json),
+envelopes, not a single execution transcript. For every success or failure,
+the body command must match the fixture envelope, even for the shared failure
+schema. [Rejected envelopes](../tests/fixtures/subject_timezones/invalid-wire.json),
 [wall-time vectors](../tests/fixtures/subject_timezones/resolution.json) and
 [state/permission scenarios](../tests/fixtures/subject_timezones/transitions.json)
-separate structural checks from rules that require runtime state.
+separate structural checks from rules that require runtime state. Top-level
+privacy rejection is structural; nested evidence rejection is a semantic
+release check. The differing-offset display scenario uses synthetic offsets
+for two release selections, not the host timezone database as proof of
+historical release behavior.
 The [offline checks](../tests/test_subject_timezone_contracts.py) do not call
 Spine or prove transactional enforcement. Before activation: review the
 machine package, then specify physical history/indexing, migration, guard and

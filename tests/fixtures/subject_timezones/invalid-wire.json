@@ -1,4 +1,9 @@
 {
+  "wrong_failure_command": {
+    "command": "subject_timezone.resolve",
+    "side": "failure",
+    "body": {"ok": false, "command": "subject_timezone.show", "error": {"code": "access_denied", "message": "Not authorized."}}
+  },
   "group_use": {
     "command": "web_access.plan",
     "side": "request",

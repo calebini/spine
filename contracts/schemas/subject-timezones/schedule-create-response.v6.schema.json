@@ -16,6 +16,7 @@
       "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/effect"
     },
     "dry_run": {
+      "description": "On fresh success, true marks an authorized would-be result. Recheck use and item/scope disclosure before release. Nothing is persisted or sent; no preview guard is issued.",
       "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/dry_run"
     },
     "command_id": {

@@ -371,8 +371,12 @@ Recheck 002 on `03c5c3d` closed seven findings; only 02 remained partial.
 The follow-up patch requires a definite date if the subject's reference-time
 zone is unknown and adds the clarification exchange. [Focused recheck 003](../whetstone_runs/subject-timezones-contract-audit-003/change_audit/change_audit_report.md)
 on `9317901` passed with no findings, closing 02. That review covered the
-logical design, not the subsequent machine package. Next: review the candidate
-wire contracts and offline fixtures before ratification and implementation planning.
+logical design, not the subsequent machine package. [Machine consistency pass 001](../whetstone_runs/subject-timezones-machine-contract-audit-001/change_audit/change_audit_report.md)
+on `f40fcda` returned two majors and four minors. The candidate companion,
+fixtures, and offline checks now address F01–F06: unavailable-home exclusion,
+dry-run disclosure, nested evidence, the period limit, release-specific display
+offsets and command matching. Patched locally, not externally rechecked.
+Next: focused consistency recheck before machine ratification.
 
 ### SPINE-105 — Specify reminders that repeat until task completion
 

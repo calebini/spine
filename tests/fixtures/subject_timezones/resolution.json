@@ -1,5 +1,15 @@
 [
   {
+    "id": "unavailable_home_fully_covered",
+    "home": "Europe/Paris",
+    "periods": [
+      {"zone": "Etc/UTC", "start": "2026-12-14T00:00:00Z", "end": "2026-12-17T00:00:00Z"}
+    ],
+    "expression": {"kind": "date", "local_date": "2026-12-15", "local_time": "09:00:00"},
+    "unavailable": ["Europe/Paris"],
+    "expected": {"timezone": "Etc/UTC", "utc_instant": "2026-12-15T09:00:00Z"}
+  },
+  {
     "id": "future_trip",
     "home": "Europe/Paris",
     "periods": [

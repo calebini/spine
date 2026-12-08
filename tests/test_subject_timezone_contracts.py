@@ -23,7 +23,7 @@ def utc(value):
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
-def wall_oracle(case):
+def wall_oracle(case, limits):
     """Enumerate both folds and round-trip. Never guess missing candidate data."""
     periods = [(utc(p["start"]), utc(p["end"]), p["zone"]) for p in case["periods"]]
 
@@ -45,9 +45,20 @@ def wall_oracle(case):
     wall = datetime.fromisoformat(day + "T" + expression["local_time"])
     nominal = wall.replace(tzinfo=UTC)
     span = timedelta(days=1)
-    zones = {z for a, b, z in periods if a < nominal + span and b > nominal - span}
-    if case["home"]:
+    start, end = nominal - span, nominal + span
+    intersecting = sorted((a, b, z) for a, b, z in periods if a < end and b > start)
+    if len(intersecting) > limits["max_candidate_periods"]:
+        return "resource_limit"
+    zones = {z for _, _, z in intersecting}
+    covered_to = start
+    for a, b, _ in intersecting:
+        if a > covered_to:
+            break
+        covered_to = max(covered_to, b)
+    if case["home"] and covered_to < end:
         zones.add(case["home"])
+    if len(zones) > limits["max_candidate_zones"]:
+        return "resource_limit"
     pairs = set()
     for z in zones:
         if z in case["unavailable"]:
@@ -79,8 +90,12 @@ class SubjectTimezoneContracts(unittest.TestCase):
         link = self.contract["timezone_failure"] if row["side"] == "failure" else self.contract["commands"][name][row["side"]]
         path, _, fragment = link.partition("#")
         schema = load(ROOT / self.contract["schema_directory"] / path)
+        envelope_body = {"$ref": schema["$id"] + ("#" + fragment if fragment else "")}
+        if row["side"] in {"success", "failure"}:
+            envelope_body["properties"] = {"command": {"const": name}}
+            envelope_body["required"] = ["command"]
         return Draft202012Validator(
-            {"$ref": schema["$id"] + ("#" + fragment if fragment else "")},
+            envelope_body,
             registry=self.registry,
             format_checker=FormatChecker(),
         )
@@ -116,7 +131,61 @@ class SubjectTimezoneContracts(unittest.TestCase):
     def test_resolution_vectors(self):
         for case in load(FIXTURES / "resolution.json"):
             with self.subTest(case=case["id"]):
-                self.assertEqual(wall_oracle(case), case["expected"])
+                self.assertEqual(wall_oracle(case, self.contract["limits"]), case["expected"])
+
+    def test_adjacent_coverage_does_not_hide_a_gap_or_an_applicable_unavailable_zone(self):
+        case = next(c for c in load(FIXTURES / "resolution.json") if c["id"] == "unavailable_home_fully_covered")
+        (period,) = case["periods"]
+        split = "2026-12-15T00:00:00Z"
+        left, right = {**period, "end": split}, {**period, "start": split}
+        for periods, expected in (
+            ([right, left], case["expected"]),
+            ([left, {**right, "start": "2026-12-15T00:00:01Z"}], "time_unresolved"),
+            ([left, {**right, "zone": case["home"]}], "time_unresolved"),
+        ):
+            with self.subTest(periods=periods):
+                self.assertEqual(wall_oracle({**case, "periods": periods}, self.contract["limits"]), expected)
+
+    def test_period_limit_counts_intersections_not_distinct_zones(self):
+        base = utc("2026-12-15T00:00:00Z")
+
+        def period(minute):
+            def stamp(m):
+                return (base + timedelta(minutes=m)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+            return {"zone": "Etc/UTC", "start": stamp(minute), "end": stamp(minute + 1)}
+
+        hundred = [period(i) for i in range(100)]
+        case = {
+            "expression": {"kind": "date", "local_date": "2026-12-15", "local_time": "09:00:00"},
+            "home": "Europe/Paris",
+            "unavailable": [],
+        }
+        home = {"timezone": "Europe/Paris", "utc_instant": "2026-12-15T08:00:00Z"}
+        for periods, expected in ((hundred + [period(-1440)], home), (hundred + [period(540)], "resource_limit")):
+            self.assertEqual(wall_oracle({**case, "periods": periods}, self.contract["limits"]), expected)
+
+    def test_fresh_dry_run_release_vectors(self):
+        case = next(c for c in load(FIXTURES / "transitions.json") if c["id"] == "fresh_create_dry_run")
+        self.assertEqual(
+            {tuple(row[k] for k in ("use", "scope", "people")) for row in case["release_cases"]},
+            {(True, True, True), (False, True, True), (True, False, True), (True, True, False)},
+        )
+        for release in case["release_cases"]:
+            with self.subTest(release=release):
+                example = self.wire[release["response"]]
+                body = {**example["body"], **release["body_patch"]}
+                validator = self.validator({**example, "command": "schedule.create"})
+                validator.validate(body)
+                self.assertEqual(body["ok"], all(release[k] for k in ("use", "scope", "people")))
+                self.assertFalse(validator.is_valid({**body, "preview_guard": "must-not-issue"}))
+                if body["ok"]:
+                    self.assertIs(body["dry_run"], True)
+                    self.assertEqual(body["effect"], "schedule_created")
+                    self.assertEqual(body["receipt"]["effect"], "schedule_created")
+                else:
+                    self.assertEqual(set(body), {"ok", "command", "error"})
+                    self.assertEqual(body["error"]["code"], "access_denied")
 
     def test_public_projection_and_pin_separation(self):
         body = self.wire["converted"]["body"]
@@ -131,6 +200,27 @@ class SubjectTimezoneContracts(unittest.TestCase):
         fallback = self.wire["canonical_only"]["body"]
         self.assertEqual(fallback["canonical"], body["canonical"])
         self.assertIsNone(fallback["display"])
+
+    def test_display_uses_selected_release_data_not_just_its_label(self):
+        case = next(c for c in load(FIXTURES / "transitions.json") if c["id"] == "display_release_offsets")
+        offsets = case["offset_seconds_by_release"]
+        converted = self.wire["converted"]["body"]
+        canonical = converted["canonical"]["value"]
+        current = "2026e"
+        self.assertEqual((canonical["utc_instant"], canonical["timezone_database_version"]), ("2026-12-15T08:00:00Z", "2026a"))
+        self.assertNotEqual(offsets[canonical["timezone_database_version"]], offsets[current])
+        for available, name in ((offsets, "converted"), ({"2026a": offsets["2026a"]}, "canonical_only")):
+            body = self.wire[name]["body"]
+            self.assertEqual(body["canonical"], converted["canonical"])
+            if current not in available:
+                self.assertIsNone(body["display"])
+                continue
+            display = body["display"]
+            wall = utc(canonical["utc_instant"]) + timedelta(seconds=available[current])
+            self.assertEqual(display["timezone_database_version"], current)
+            self.assertEqual(display["utc_instant"], canonical["utc_instant"])
+            self.assertEqual(display["offset_seconds"], str(available[current]))
+            self.assertEqual((display["local_date"], display["local_time"]), (wall.date().isoformat(), wall.time().isoformat()))
 
     def test_inventory_and_private_evidence_boundary(self):
         manifest = load(ROOT / "contracts/subject-timezones-fixture-manifest.json")
@@ -147,6 +237,22 @@ class SubjectTimezoneContracts(unittest.TestCase):
         scenarios = load(FIXTURES / manifest["fixtures"]["runtime_acceptance_scenarios"])
         self.assertEqual(len(scenarios), len({case["id"] for case in scenarios}))
         self.assertTrue(all(case["outcome"] and case["unchanged"] for case in scenarios))
+
+    def test_private_evidence_in_an_open_subobject_is_not_a_public_projection(self):
+        private = load(FIXTURES / "restricted-evidence.json")
+
+        def embeds_evidence(value):
+            if isinstance(value, dict):
+                return value.get("evidence_contract") == private["evidence_contract"] or any(embeds_evidence(v) for v in value.values())
+            return isinstance(value, list) and any(embeds_evidence(v) for v in value)
+
+        for row in self.wire.values():
+            if row["side"] != "request":
+                self.assertFalse(embeds_evidence(row["body"]))
+        row = self.wire["public_receipt_example"]
+        leak = {**row["body"], "archetype": {"resolution_evidence": private}}
+        self.validator(row).validate(leak)  # Shape is intentionally inherited, not a disclosure gate.
+        self.assertTrue(embeds_evidence(leak))
 
     def test_preview_guard_only_on_commit_and_compatible_grant_revoke(self):
         create = self.wire["create"]
