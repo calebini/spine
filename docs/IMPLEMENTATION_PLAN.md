@@ -13,6 +13,13 @@ Last updated: 2026-12-04 (task-completion reminder worker and trusted-local acti
 
 This is a non-normative delivery plan. The specifications and machine-readable contracts remain authoritative.
 
+## Subject timezones (SPINE-110)
+
+The [logical design](../specs/subject-timezones.md) was ratified 2026-12-08.
+The [wire package](../specs/subject-timezone-contracts.md) is a source-only
+candidate. Review that package before planning storage and runtime changes;
+no preference lookup is part of worker delivery or existing item reads.
+
 ## Task-completion reminders — implementation sequence (SPINE-105)
 
 **Status:** TC1 and [TC2](BACKLOG.md#spine-107--tc2-rolling-task-completion-reminder-planning-and-readback)

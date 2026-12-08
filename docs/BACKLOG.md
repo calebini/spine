@@ -356,7 +356,8 @@ deployment occurred.
 
 ### SPINE-110 — Specify subject home and temporary travel timezones
 
-**Status:** Draft for review (2026-12-06); no runtime or machine contracts.
+**Status:** Logical design v1.0.0 ratified (2026-12-08); source-only
+[machine contracts and fixtures](../specs/subject-timezone-contracts.md) drafted, not ratified or implemented.
 The [subject timezone design](../specs/subject-timezones.md) covers effective-time
 resolution for new requests and optional display. Existing items, recurrence,
 reminder work and historical evidence never follow preference changes. V1 reuses
@@ -368,7 +369,10 @@ returned `needs_revision` (eight majors). The draft now addresses findings 01–
 with resolution, replay, disclosure and cross-owner acceptance cases.
 Recheck 002 on `03c5c3d` closed seven findings; only 02 remained partial.
 The follow-up patch requires a definite date if the subject's reference-time
-zone is unknown and adds the clarification exchange. Not yet rechecked or ratified.
+zone is unknown and adds the clarification exchange. [Focused recheck 003](../whetstone_runs/subject-timezones-contract-audit-003/change_audit/change_audit_report.md)
+on `9317901` passed with no findings, closing 02. That review covered the
+logical design, not the subsequent machine package. Next: review the candidate
+wire contracts and offline fixtures before ratification and implementation planning.
 
 ### SPINE-105 — Specify reminders that repeat until task completion
 

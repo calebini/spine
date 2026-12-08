@@ -1,0 +1,276 @@
+[
+  {
+    "id": "future_trip",
+    "home": "Europe/Paris",
+    "periods": [
+      {
+        "zone": "America/Toronto",
+        "start": "2026-12-10T15:00:00Z",
+        "end": "2026-12-17T15:00:00Z"
+      }
+    ],
+    "expression": {
+      "kind": "date",
+      "local_date": "2026-12-15",
+      "local_time": "09:00:00"
+    },
+    "unavailable": [],
+    "expected": {
+      "timezone": "America/Toronto",
+      "utc_instant": "2026-12-15T14:00:00Z"
+    }
+  },
+  {
+    "id": "corrected_trip",
+    "home": "Europe/Paris",
+    "periods": [
+      {
+        "zone": "America/Toronto",
+        "start": "2026-12-10T15:00:00Z",
+        "end": "2026-12-14T15:00:00Z"
+      }
+    ],
+    "expression": {
+      "kind": "date",
+      "local_date": "2026-12-15",
+      "local_time": "09:00:00"
+    },
+    "unavailable": [],
+    "expected": {
+      "timezone": "Europe/Paris",
+      "utc_instant": "2026-12-15T08:00:00Z"
+    }
+  },
+  {
+    "id": "boundary_two_candidates",
+    "home": "Europe/Paris",
+    "periods": [
+      {
+        "zone": "America/Toronto",
+        "start": "2026-12-10T15:00:00Z",
+        "end": "2026-12-17T15:00:00Z"
+      }
+    ],
+    "expression": {
+      "kind": "date",
+      "local_date": "2026-12-10",
+      "local_time": "11:00:00"
+    },
+    "unavailable": [],
+    "expected": "time_unresolved"
+  },
+  {
+    "id": "missing_competitor",
+    "home": "Europe/Paris",
+    "periods": [
+      {
+        "zone": "America/Toronto",
+        "start": "2026-12-10T15:00:00Z",
+        "end": "2026-12-17T15:00:00Z"
+      }
+    ],
+    "expression": {
+      "kind": "date",
+      "local_date": "2026-12-10",
+      "local_time": "11:00:00"
+    },
+    "unavailable": [
+      "America/Toronto"
+    ],
+    "expected": "time_unresolved"
+  },
+  {
+    "id": "exact_end_home",
+    "home": "Europe/Paris",
+    "periods": [
+      {
+        "zone": "America/Toronto",
+        "start": "2026-12-10T15:00:00Z",
+        "end": "2026-12-17T15:00:00Z"
+      }
+    ],
+    "expression": {
+      "kind": "date",
+      "local_date": "2026-12-17",
+      "local_time": "16:00:00"
+    },
+    "unavailable": [],
+    "expected": {
+      "timezone": "Europe/Paris",
+      "utc_instant": "2026-12-17T15:00:00Z"
+    }
+  },
+  {
+    "id": "unknown_reference",
+    "home": null,
+    "periods": [
+      {
+        "zone": "America/Toronto",
+        "start": "2026-12-10T12:00:00Z",
+        "end": "2026-12-17T12:00:00Z"
+      }
+    ],
+    "expression": {
+      "kind": "relative_day",
+      "day": "tomorrow",
+      "local_time": "09:00:00",
+      "reference_utc": "2026-12-10T01:00:00Z"
+    },
+    "unavailable": [],
+    "expected": "date_required"
+  },
+  {
+    "id": "unusable_reference",
+    "home": "Europe/Paris",
+    "periods": [
+      {
+        "zone": "America/Toronto",
+        "start": "2026-12-10T12:00:00Z",
+        "end": "2026-12-17T12:00:00Z"
+      }
+    ],
+    "expression": {
+      "kind": "relative_day",
+      "day": "tomorrow",
+      "local_time": "09:00:00",
+      "reference_utc": "2026-12-10T01:00:00Z"
+    },
+    "unavailable": [
+      "Europe/Paris"
+    ],
+    "expected": "date_required"
+  },
+  {
+    "id": "definite_followup",
+    "home": null,
+    "periods": [
+      {
+        "zone": "America/Toronto",
+        "start": "2026-12-10T12:00:00Z",
+        "end": "2026-12-17T12:00:00Z"
+      }
+    ],
+    "expression": {
+      "kind": "date",
+      "local_date": "2026-12-11",
+      "local_time": "09:00:00"
+    },
+    "unavailable": [],
+    "expected": {
+      "timezone": "America/Toronto",
+      "utc_instant": "2026-12-11T14:00:00Z"
+    }
+  },
+  {
+    "id": "relative_known",
+    "home": "Europe/Paris",
+    "periods": [
+      {
+        "zone": "America/Toronto",
+        "start": "2026-12-10T12:00:00Z",
+        "end": "2026-12-17T12:00:00Z"
+      }
+    ],
+    "expression": {
+      "kind": "relative_day",
+      "day": "tomorrow",
+      "local_time": "09:00:00",
+      "reference_utc": "2026-12-10T01:00:00Z"
+    },
+    "unavailable": [],
+    "expected": {
+      "timezone": "America/Toronto",
+      "utc_instant": "2026-12-11T14:00:00Z"
+    }
+  },
+  {
+    "id": "outside_without_home",
+    "home": null,
+    "periods": [
+      {
+        "zone": "America/Toronto",
+        "start": "2026-12-10T12:00:00Z",
+        "end": "2026-12-17T12:00:00Z"
+      }
+    ],
+    "expression": {
+      "kind": "date",
+      "local_date": "2026-12-18",
+      "local_time": "09:00:00"
+    },
+    "unavailable": [],
+    "expected": "time_unresolved"
+  },
+  {
+    "id": "partial_fold",
+    "home": "Europe/Paris",
+    "periods": [
+      {
+        "zone": "Etc/UTC",
+        "start": "2026-10-25T01:00:00Z",
+        "end": "2026-10-25T02:00:00Z"
+      }
+    ],
+    "expression": {
+      "kind": "date",
+      "local_date": "2026-10-25",
+      "local_time": "02:30:00"
+    },
+    "unavailable": [],
+    "expected": "time_unresolved"
+  },
+  {
+    "id": "irrelevant_fold",
+    "home": "Europe/Paris",
+    "periods": [
+      {
+        "zone": "Etc/UTC",
+        "start": "2026-10-25T00:00:00Z",
+        "end": "2026-10-25T03:00:00Z"
+      }
+    ],
+    "expression": {
+      "kind": "date",
+      "local_date": "2026-10-25",
+      "local_time": "02:30:00"
+    },
+    "unavailable": [],
+    "expected": {
+      "timezone": "Etc/UTC",
+      "utc_instant": "2026-10-25T02:30:00Z"
+    }
+  },
+  {
+    "id": "gap_alternative",
+    "home": "Europe/Paris",
+    "periods": [
+      {
+        "zone": "Etc/UTC",
+        "start": "2026-03-29T02:00:00Z",
+        "end": "2026-03-29T03:00:00Z"
+      }
+    ],
+    "expression": {
+      "kind": "date",
+      "local_date": "2026-03-29",
+      "local_time": "02:30:00"
+    },
+    "unavailable": [],
+    "expected": {
+      "timezone": "Etc/UTC",
+      "utc_instant": "2026-03-29T02:30:00Z"
+    }
+  },
+  {
+    "id": "gap_only",
+    "home": "Europe/Paris",
+    "periods": [],
+    "expression": {
+      "kind": "date",
+      "local_date": "2026-03-29",
+      "local_time": "02:30:00"
+    },
+    "unavailable": [],
+    "expected": "time_unresolved"
+  }
+]

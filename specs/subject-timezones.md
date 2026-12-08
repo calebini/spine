@@ -1,7 +1,8 @@
 # Subject home timezone and temporary travel overrides
 
-Status: Revised draft for review, 2026-12-08. Proposed behavior only; not an implemented
-command, permission, migration, or change to existing request defaults.
+Status: Ratified logical design v1.0.0, 2026-12-08. The separate
+[machine contract candidate](subject-timezone-contracts.md) is not ratified or
+implemented. No command, permission, migration or request default is activated.
 
 ## 1. Purpose and boundary
 
@@ -135,7 +136,7 @@ or recorded rendering evidence. Current displays may reflect corrected preferenc
 historical scheduling/attempt evidence must not. The proposed
 Google Tasks catch-up flow is a distinct consumer:
 if using effective local time for “today”, look up the zone at the run's fixed
-start instant and retain its cutoff date for every page and retry. This draft
+start instant and retain its cutoff date for every page and retry. This design
 does not activate or change that adapter.
 
 ## 5. Authority and preservation
@@ -204,6 +205,6 @@ trip import, batch rescheduling or worker-side preference lookup in this slice.
 | Caleb creates his own item using Lynn's exact ID solely as a time basis, with a use grant but no shared roster. | Allowed with independent create authority. No people association or directory label is returned; adding Lynn as an assignee would need its own D-01 checks. |
 | Existing Paris item pinned to release A; current display release B gives a different offset than A in the display zone. | Convert the stored instant using B for the display zone and label it accordingly. The canonical instant and pin A stay unchanged. Unsupported B conversion: ordinary authorized read only. |
 
-Before implementation: define the versioned provisioning, command and read
-shapes, resource validation, durable storage, bounds and wire fixtures for
-this policy. No existing command acquires new implicit behavior from this draft.
+The [source-only candidate](subject-timezone-contracts.md) defines wire shapes,
+bounds and fixtures. Physical storage, migration, runtime enforcement and
+activation are separate work. Existing commands acquire no implicit behavior.

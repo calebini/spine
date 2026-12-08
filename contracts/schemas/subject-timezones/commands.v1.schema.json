@@ -1,0 +1,834 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/subject-timezones/commands.v1.schema.json",
+  "$defs": {
+    "expression": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "date"
+            },
+            "local_date": {
+              "type": "string",
+              "format": "date"
+            },
+            "local_time": {
+              "$ref": "https://cortext.local/spine/contracts/schemas/schedule-create-request-v3.schema.json#/$defs/localTime"
+            }
+          },
+          "required": [
+            "kind",
+            "local_date",
+            "local_time"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "relative_day"
+            },
+            "day": {
+              "enum": [
+                "today",
+                "tomorrow"
+              ]
+            },
+            "local_time": {
+              "$ref": "https://cortext.local/spine/contracts/schemas/schedule-create-request-v3.schema.json#/$defs/localTime"
+            },
+            "reference_utc": {
+              "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/utc"
+            }
+          },
+          "required": [
+            "kind",
+            "day",
+            "local_time",
+            "reference_utc"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "basis": {
+      "type": "object",
+      "properties": {
+        "time_basis": {
+          "const": "subject_local"
+        },
+        "subject_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/id"
+        },
+        "expression": {
+          "$ref": "#/$defs/expression"
+        },
+        "timezone_database_version": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-create-request-v3.schema.json#/$defs/timezoneDatabaseVersionDirective"
+        },
+        "recurrence": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-create-request-v3.schema.json#/$defs/inheritedRecurrence"
+        }
+      },
+      "required": [
+        "time_basis",
+        "subject_id",
+        "expression",
+        "timezone_database_version"
+      ],
+      "additionalProperties": false
+    },
+    "endpoint": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "utc"
+            },
+            "instant": {
+              "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/utc"
+            }
+          },
+          "required": [
+            "kind",
+            "instant"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "zoned_local"
+            },
+            "local_date": {
+              "type": "string",
+              "format": "date"
+            },
+            "local_time": {
+              "$ref": "https://cortext.local/spine/contracts/schemas/schedule-create-request-v3.schema.json#/$defs/localTime"
+            },
+            "timezone": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "pattern": "^[A-Za-z][A-Za-z0-9._+/-]*$"
+            },
+            "timezone_database_version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32,
+              "pattern": "^[0-9]{4}[a-z]+$"
+            }
+          },
+          "required": [
+            "kind",
+            "local_date",
+            "local_time",
+            "timezone",
+            "timezone_database_version"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "instant": {
+      "type": "object",
+      "properties": {
+        "local_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "local_time": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-create-request-v3.schema.json#/$defs/localTime"
+        },
+        "utc_instant": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/utc"
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "pattern": "^[A-Za-z][A-Za-z0-9._+/-]*$"
+        },
+        "timezone_database_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[0-9]{4}[a-z]+$"
+        },
+        "offset_seconds": {
+          "type": "string",
+          "pattern": "^(0|-?[1-9][0-9]{0,4})$"
+        }
+      },
+      "required": [
+        "local_date",
+        "local_time",
+        "utc_instant",
+        "timezone",
+        "timezone_database_version",
+        "offset_seconds"
+      ],
+      "additionalProperties": false
+    },
+    "periodInput": {
+      "type": "object",
+      "properties": {
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "pattern": "^[A-Za-z][A-Za-z0-9._+/-]*$"
+        },
+        "start": {
+          "$ref": "#/$defs/endpoint"
+        },
+        "end": {
+          "$ref": "#/$defs/endpoint"
+        }
+      },
+      "required": [
+        "timezone",
+        "start",
+        "end"
+      ],
+      "additionalProperties": false
+    },
+    "period": {
+      "type": "object",
+      "properties": {
+        "period_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/id"
+        },
+        "period": {
+          "$ref": "#/$defs/periodInput"
+        },
+        "start_utc": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/utc"
+        },
+        "end_utc": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/utc"
+        }
+      },
+      "required": [
+        "period_id",
+        "period",
+        "start_utc",
+        "end_utc"
+      ],
+      "additionalProperties": false
+    },
+    "change": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "set_home"
+            },
+            "timezone": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "pattern": "^[A-Za-z][A-Za-z0-9._+/-]*$"
+            }
+          },
+          "required": [
+            "kind",
+            "timezone"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "clear_home"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "add_period"
+            },
+            "period_id": {
+              "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/id"
+            },
+            "period": {
+              "$ref": "#/$defs/periodInput"
+            }
+          },
+          "required": [
+            "kind",
+            "period_id",
+            "period"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "correct_period"
+            },
+            "period_id": {
+              "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/id"
+            },
+            "period": {
+              "$ref": "#/$defs/periodInput"
+            }
+          },
+          "required": [
+            "kind",
+            "period_id",
+            "period"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "withdraw_period"
+            },
+            "period_id": {
+              "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/id"
+            }
+          },
+          "required": [
+            "kind",
+            "period_id"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "updateRequest": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "spine.subject-timezones.v1"
+        },
+        "command_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/id"
+        },
+        "actor_subject_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/id"
+        },
+        "subject_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/id"
+        },
+        "expected_revision": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/decimal"
+        },
+        "change": {
+          "$ref": "#/$defs/change"
+        }
+      },
+      "required": [
+        "contract_version",
+        "command_id",
+        "actor_subject_id",
+        "subject_id",
+        "expected_revision",
+        "change"
+      ],
+      "additionalProperties": false
+    },
+    "updateResponse": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "command": {
+          "const": "subject_timezone.update"
+        },
+        "response_contract": {
+          "const": "spine.subject-timezones.v1"
+        },
+        "command_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/id"
+        },
+        "command_receipt_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/id"
+        },
+        "audit_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/id"
+        },
+        "subject_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/id"
+        },
+        "revision": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/decimal"
+        },
+        "changed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "ok",
+        "command",
+        "response_contract",
+        "command_id",
+        "command_receipt_id",
+        "audit_id",
+        "subject_id",
+        "revision",
+        "changed"
+      ],
+      "additionalProperties": false
+    },
+    "showRequest": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "spine.subject-timezones.v1"
+        },
+        "subject_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/id"
+        },
+        "start_utc": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/utc"
+        },
+        "end_utc": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/utc"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "contract_version",
+        "subject_id",
+        "start_utc",
+        "end_utc",
+        "limit"
+      ],
+      "additionalProperties": false
+    },
+    "showResponse": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "command": {
+          "const": "subject_timezone.show"
+        },
+        "response_contract": {
+          "const": "spine.subject-timezones.v1"
+        },
+        "subject_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/id"
+        },
+        "revision": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/decimal"
+        },
+        "home_timezone": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "pattern": "^[A-Za-z][A-Za-z0-9._+/-]*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "periods": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/period"
+          },
+          "maxItems": 100
+        },
+        "next_cursor": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "ok",
+        "command",
+        "response_contract",
+        "subject_id",
+        "revision",
+        "home_timezone",
+        "periods",
+        "next_cursor"
+      ],
+      "additionalProperties": false
+    },
+    "resolveRequest": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "spine.subject-timezones.v1"
+        },
+        "proposed_create": {
+          "$ref": "schedule-create-request.v6.schema.json",
+          "not": {"required": ["preview_guard"]}
+        }
+      },
+      "required": [
+        "contract_version",
+        "proposed_create"
+      ],
+      "additionalProperties": false
+    },
+    "resolveResponse": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "command": {
+          "const": "subject_timezone.resolve"
+        },
+        "response_contract": {
+          "const": "spine.subject-timezones.v1"
+        },
+        "resolved": {
+          "$ref": "#/$defs/instant"
+        },
+        "preview_guard": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "ok",
+        "command",
+        "response_contract",
+        "resolved",
+        "preview_guard"
+      ],
+      "additionalProperties": false
+    },
+    "displayRequest": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "spine.subject-timezones.v1"
+        },
+        "subject_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/id"
+        },
+        "item_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/id"
+        },
+        "anchor": {
+          "enum": [
+            "event_start",
+            "event_end",
+            "task_due"
+          ]
+        }
+      },
+      "required": [
+        "contract_version",
+        "subject_id",
+        "item_id",
+        "anchor"
+      ],
+      "additionalProperties": false
+    },
+    "canonical": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "zoned"
+            },
+            "value": {
+              "$ref": "#/$defs/instant"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "utc"
+            },
+            "utc_instant": {
+              "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/utc"
+            }
+          },
+          "required": [
+            "kind",
+            "utc_instant"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "date"
+            },
+            "local_date": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "required": [
+            "kind",
+            "local_date"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "undated"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "displayResponse": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "const": true
+        },
+        "command": {
+          "const": "subject_timezone.display"
+        },
+        "response_contract": {
+          "const": "spine.subject-timezones.v1"
+        },
+        "item_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/id"
+        },
+        "item_version": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/decimal"
+        },
+        "canonical": {
+          "$ref": "#/$defs/canonical"
+        },
+        "display": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/instant"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "ok",
+        "command",
+        "response_contract",
+        "item_id",
+        "item_version",
+        "canonical",
+        "display"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "canonical": {
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "date",
+                      "undated"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "display": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "grant": {
+      "type": "object",
+      "properties": {
+        "operation": {
+          "const": "create"
+        },
+        "resource_kind": {
+          "const": "subject_timezone_preferences"
+        },
+        "resource_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/id"
+        },
+        "resource_owner_revision": {
+          "const": "1"
+        },
+        "grantee": {
+          "type": "object",
+          "properties": {
+            "owner_kind": {
+              "const": "subject"
+            },
+            "owner_subject_id": {
+              "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/id"
+            }
+          },
+          "required": [
+            "owner_kind",
+            "owner_subject_id"
+          ],
+          "additionalProperties": false
+        },
+        "operations": {
+          "const": [
+            "subject_timezone.use"
+          ]
+        },
+        "starts_at_utc": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/utc"
+        },
+        "ends_at_utc": {
+          "oneOf": [
+            {
+              "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/utc"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "operation",
+        "resource_kind",
+        "resource_id",
+        "resource_owner_revision",
+        "grantee",
+        "operations",
+        "starts_at_utc",
+        "ends_at_utc"
+      ],
+      "additionalProperties": false
+    },
+    "failure": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "const": false
+        },
+        "command": {
+          "enum": ["subject_timezone.update", "subject_timezone.show", "subject_timezone.resolve", "subject_timezone.display", "schedule.create"]
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "enum": [
+                "access_denied",
+                "date_required",
+                "time_unresolved",
+                "stale_preview",
+                "version_conflict",
+                "period_conflict",
+                "invalid_request",
+                "command_id_conflict",
+                "stale_cursor",
+                "resource_limit"
+              ]
+            },
+            "message": {
+              "type": "string", "minLength": 1, "maxLength": 256
+            }
+          },
+          "required": [
+            "code", "message"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "ok",
+        "command",
+        "error"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/updateRequest"
+    },
+    {
+      "$ref": "#/$defs/updateResponse"
+    },
+    {
+      "$ref": "#/$defs/showRequest"
+    },
+    {
+      "$ref": "#/$defs/showResponse"
+    },
+    {
+      "$ref": "#/$defs/resolveRequest"
+    },
+    {
+      "$ref": "#/$defs/resolveResponse"
+    },
+    {
+      "$ref": "#/$defs/displayRequest"
+    },
+    {
+      "$ref": "#/$defs/displayResponse"
+    },
+    {
+      "$ref": "#/$defs/failure"
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/subject-timezones/schedule-create-response.v6.schema.json",
+  "type": "object",
+  "properties": {
+    "ok": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/ok"
+    },
+    "command": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/command"
+    },
+    "response_contract": {
+      "const": "spine.schedule-create-response.v6"
+    },
+    "effect": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/effect"
+    },
+    "dry_run": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/dry_run"
+    },
+    "command_id": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/command_id"
+    },
+    "command_receipt_id": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/command_receipt_id"
+    },
+    "audit_id": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/audit_id"
+    },
+    "created_at_utc": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/created_at_utc"
+    },
+    "item_id": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/item_id"
+    },
+    "item_type": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/item_type"
+    },
+    "current_version": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/current_version"
+    },
+    "title": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/title"
+    },
+    "scheduled_time": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/scheduled_time"
+    },
+    "primary_location": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/primary_location"
+    },
+    "recurrence": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/recurrence"
+    },
+    "delivery": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/delivery"
+    },
+    "policies": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/policies"
+    },
+    "materialization": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/materialization"
+    },
+    "phases": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/phases"
+    },
+    "receipt": {
+      "type": "object",
+      "properties": {
+        "receipt_contract": {
+          "const": "spine.schedule-create-receipt.v6"
+        },
+        "command_receipt_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-create-response-v3.schema.json#/$defs/receipt/properties/command_receipt_id"
+        },
+        "effect": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-create-response-v3.schema.json#/$defs/receipt/properties/effect"
+        },
+        "semantic_facts_hash": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-create-response-v3.schema.json#/$defs/receipt/properties/semantic_facts_hash"
+        },
+        "created_at_utc": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/schedule-create-response-v3.schema.json#/$defs/receipt/properties/created_at_utc"
+        }
+      },
+      "required": [
+        "receipt_contract",
+        "command_receipt_id",
+        "effect",
+        "semantic_facts_hash",
+        "created_at_utc"
+      ],
+      "additionalProperties": false
+    },
+    "archetype": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/archetype"
+    },
+    "notification_profile": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/notification_profile"
+    },
+    "people": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/properties/people"
+    }
+  },
+  "required": [
+    "ok",
+    "command",
+    "response_contract",
+    "effect",
+    "command_id",
+    "command_receipt_id",
+    "audit_id",
+    "created_at_utc",
+    "item_id",
+    "item_type",
+    "current_version",
+    "title",
+    "scheduled_time",
+    "delivery",
+    "policies",
+    "materialization",
+    "phases",
+    "receipt",
+    "archetype",
+    "notification_profile",
+    "people"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/allOf/0"
+    },
+    {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/allOf/1"
+    },
+    {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/allOf/2"
+    },
+    {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/allOf/3"
+    },
+    {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/allOf/4"
+    },
+    {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-response-v4.schema.json#/allOf/5"
+    }
+  ]
+}

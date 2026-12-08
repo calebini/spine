@@ -1,0 +1,786 @@
+{
+  "set_home": {
+    "command": "subject_timezone.update",
+    "side": "request",
+    "body": {
+      "contract_version": "spine.subject-timezones.v1",
+      "command_id": "tz-1",
+      "subject_id": "subject_lynn",
+      "actor_subject_id": "subject_lynn",
+      "expected_revision": "0",
+      "change": {
+        "kind": "set_home",
+        "timezone": "Europe/Paris"
+      }
+    }
+  },
+  "add_period": {
+    "command": "subject_timezone.update",
+    "side": "request",
+    "body": {
+      "contract_version": "spine.subject-timezones.v1",
+      "command_id": "tz-2",
+      "subject_id": "subject_lynn",
+      "actor_subject_id": "subject_lynn",
+      "expected_revision": "1",
+      "change": {
+        "kind": "add_period",
+        "period_id": "trip-1",
+        "period": {
+          "timezone": "America/Toronto",
+          "start": {
+            "kind": "utc",
+            "instant": "2026-12-10T15:00:00Z"
+          },
+          "end": {
+            "kind": "zoned_local",
+            "local_date": "2026-12-17",
+            "local_time": "10:00:00",
+            "timezone": "America/Toronto",
+            "timezone_database_version": "2026e"
+          }
+        }
+      }
+    }
+  },
+  "correct_period": {
+    "command": "subject_timezone.update",
+    "side": "request",
+    "body": {
+      "contract_version": "spine.subject-timezones.v1",
+      "command_id": "tz-3",
+      "subject_id": "subject_lynn",
+      "actor_subject_id": "subject_lynn",
+      "expected_revision": "2",
+      "change": {
+        "kind": "correct_period",
+        "period_id": "trip-1",
+        "period": {
+          "timezone": "America/Toronto",
+          "start": {
+            "kind": "utc",
+            "instant": "2026-12-10T15:00:00Z"
+          },
+          "end": {
+            "kind": "utc",
+            "instant": "2026-12-14T15:00:00Z"
+          }
+        }
+      }
+    }
+  },
+  "withdraw_period": {
+    "command": "subject_timezone.update",
+    "side": "request",
+    "body": {
+      "contract_version": "spine.subject-timezones.v1",
+      "command_id": "tz-4",
+      "subject_id": "subject_lynn",
+      "actor_subject_id": "subject_lynn",
+      "expected_revision": "3",
+      "change": {
+        "kind": "withdraw_period",
+        "period_id": "trip-1"
+      }
+    }
+  },
+  "clear_home": {
+    "command": "subject_timezone.update",
+    "side": "request",
+    "body": {
+      "contract_version": "spine.subject-timezones.v1",
+      "command_id": "tz-5",
+      "subject_id": "subject_lynn",
+      "actor_subject_id": "subject_lynn",
+      "expected_revision": "4",
+      "change": {
+        "kind": "clear_home"
+      }
+    }
+  },
+  "updated": {
+    "command": "subject_timezone.update",
+    "side": "success",
+    "body": {
+      "ok": true,
+      "command": "subject_timezone.update",
+      "response_contract": "spine.subject-timezones.v1",
+      "subject_id": "subject_lynn",
+      "command_id": "tz-1",
+      "revision": "1",
+      "command_receipt_id": "receipt-1",
+      "audit_id": "audit-1",
+      "changed": true
+    }
+  },
+  "range": {
+    "command": "subject_timezone.show",
+    "side": "request",
+    "body": {
+      "contract_version": "spine.subject-timezones.v1",
+      "subject_id": "subject_lynn",
+      "start_utc": "2026-12-01T00:00:00Z",
+      "end_utc": "2026-12-31T00:00:00Z",
+      "limit": 20
+    }
+  },
+  "period_page": {
+    "command": "subject_timezone.show",
+    "side": "success",
+    "body": {
+      "ok": true,
+      "command": "subject_timezone.show",
+      "response_contract": "spine.subject-timezones.v1",
+      "subject_id": "subject_lynn",
+      "revision": "2",
+      "home_timezone": "Europe/Paris",
+      "periods": [
+        {
+          "period_id": "trip-1",
+          "period": {
+            "timezone": "America/Toronto",
+            "start": {
+              "kind": "utc",
+              "instant": "2026-12-10T15:00:00Z"
+            },
+            "end": {
+              "kind": "zoned_local",
+              "local_date": "2026-12-17",
+              "local_time": "10:00:00",
+              "timezone": "America/Toronto",
+              "timezone_database_version": "2026e"
+            }
+          },
+          "start_utc": "2026-12-10T15:00:00Z",
+          "end_utc": "2026-12-17T15:00:00Z"
+        }
+      ],
+      "next_cursor": null
+    }
+  },
+  "create": {
+    "command": "schedule.create",
+    "side": "request",
+    "body": {
+      "contract_version": "spine.schedule-create.v6",
+      "command_id": "subject-local-create",
+      "actor_subject_id": "subject_caleb",
+      "created_at_utc": "2026-12-06T12:00:00Z",
+      "item": {
+        "item_type": "event",
+        "title": "Dentist appointment",
+        "archetype": {
+          "item_archetype_id": "item_archetype_example",
+          "revision_resolution": "current",
+          "selection_source": "agent_selected"
+        },
+        "event_detail": {
+          "all_day": false
+        }
+      },
+      "scheduled_time": {
+        "time_basis": "subject_local",
+        "subject_id": "subject_lynn",
+        "expression": {
+          "kind": "date",
+          "local_date": "2026-12-15",
+          "local_time": "09:00:00"
+        },
+        "timezone_database_version": {
+          "kind": "system_current"
+        }
+      },
+      "delivery": {
+        "recipient_kind": "subject",
+        "recipient_subject_id": "subject_owner",
+        "channel": "whatsapp",
+        "target": {
+          "resolution": "explicit",
+          "delivery_target_id": "delivery_target_owner_whatsapp"
+        }
+      },
+      "notification_plan": {
+        "mode": "archetype_default",
+        "scope_chain": [
+          {
+            "owner_kind": "subject",
+            "owner_subject_id": "subject_owner"
+          },
+          {
+            "owner_kind": "system"
+          }
+        ],
+        "on_no_match": "fail",
+        "suppress_template_keys": [],
+        "replacements": [],
+        "custom_additions": [],
+        "rendering_applications": [
+          {
+            "source_kind": "profile_template",
+            "source_key": "day_before",
+            "selection": {
+              "kind": "ordinary"
+            }
+          }
+        ]
+      },
+      "materialization": {
+        "mode": "none"
+      }
+    }
+  },
+  "relative_preview": {
+    "command": "subject_timezone.resolve",
+    "side": "request",
+    "body": {
+      "contract_version": "spine.subject-timezones.v1",
+      "proposed_create": {
+        "contract_version": "spine.schedule-create.v6",
+        "command_id": "subject-local-create",
+        "actor_subject_id": "subject_caleb",
+        "created_at_utc": "2026-12-06T12:00:00Z",
+        "item": {
+          "item_type": "event",
+          "title": "Dentist appointment",
+          "archetype": {
+            "item_archetype_id": "item_archetype_example",
+            "revision_resolution": "current",
+            "selection_source": "agent_selected"
+          },
+          "event_detail": {
+            "all_day": false
+          }
+        },
+        "scheduled_time": {
+          "time_basis": "subject_local",
+          "subject_id": "subject_lynn",
+          "expression": {
+            "kind": "relative_day",
+            "day": "tomorrow",
+            "local_time": "09:00:00",
+            "reference_utc": "2026-12-10T01:00:00Z"
+          },
+          "timezone_database_version": {
+            "kind": "system_current"
+          }
+        },
+        "delivery": {
+          "recipient_kind": "subject",
+          "recipient_subject_id": "subject_owner",
+          "channel": "whatsapp",
+          "target": {
+            "resolution": "explicit",
+            "delivery_target_id": "delivery_target_owner_whatsapp"
+          }
+        },
+        "notification_plan": {
+          "mode": "archetype_default",
+          "scope_chain": [
+            {
+              "owner_kind": "subject",
+              "owner_subject_id": "subject_owner"
+            },
+            {
+              "owner_kind": "system"
+            }
+          ],
+          "on_no_match": "fail",
+          "suppress_template_keys": [],
+          "replacements": [],
+          "custom_additions": [],
+          "rendering_applications": [
+            {
+              "source_kind": "profile_template",
+              "source_key": "day_before",
+              "selection": {
+                "kind": "ordinary"
+              }
+            }
+          ]
+        },
+        "materialization": {
+          "mode": "none"
+        }
+      }
+    }
+  },
+  "resolved": {
+    "command": "subject_timezone.resolve",
+    "side": "success",
+    "body": {
+      "ok": true,
+      "command": "subject_timezone.resolve",
+      "response_contract": "spine.subject-timezones.v1",
+      "resolved": {
+        "timezone": "America/Toronto",
+        "local_date": "2026-12-15",
+        "local_time": "09:00:00",
+        "utc_instant": "2026-12-15T14:00:00Z",
+        "timezone_database_version": "2026e",
+        "offset_seconds": "-18000"
+      },
+      "preview_guard": "opaque-bound-preview"
+    }
+  },
+  "public_receipt_example": {
+    "command": "schedule.create",
+    "side": "success",
+    "body": {
+      "ok": true,
+      "command": "schedule.create",
+      "response_contract": "spine.schedule-create-response.v6",
+      "effect": "schedule_created",
+      "command_id": "schedule-create-event-countdown-001",
+      "command_receipt_id": "command_receipt_schedule_create_event_countdown_001",
+      "audit_id": "audit_schedule_create_event_countdown_001",
+      "created_at_utc": "2035-02-01T12:00:00Z",
+      "item_id": "item_schedule_create_event_countdown_001",
+      "item_type": "event",
+      "current_version": "1",
+      "title": "Dentist appointment",
+      "scheduled_time": {
+        "anchor_id": "anchor_schedule_create_event_countdown_001",
+        "time_basis": "local_instant",
+        "local_date": "2035-02-14",
+        "local_time": "10:00:00",
+        "timezone": "America/Toronto",
+        "timezone_database_version": "2035a",
+        "resolution_kind": "unambiguous",
+        "utc_instant": "2035-02-14T15:00:00Z",
+        "offset_seconds": "-18000"
+      },
+      "delivery": {
+        "delivery_target_id": "delivery_target_owner_whatsapp",
+        "resolution_source": "explicit",
+        "recipient_kind": "subject",
+        "recipient_subject_id": "subject_owner",
+        "channel": "whatsapp",
+        "adapter_name": "openclaw",
+        "target_ref": "owner-whatsapp-example",
+        "delivery_state": "not_attempted_by_command"
+      },
+      "policies": [
+        {
+          "policy_key": "countdown",
+          "notification_intent_id": "notification_intent_countdown",
+          "notification_policy_id": "notification_policy_countdown",
+          "notification_schedule_id": "notification_schedule_countdown",
+          "normalized_notification_schedule_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "status": "active",
+          "presentation": {
+            "kind": "ordinary"
+          },
+          "presentation_hash": "6d5522cfdf85172ff7f5409081477e09a4ed3ac6c1e5cbb5a4a070d143a1e3f9"
+        }
+      ],
+      "materialization": {
+        "mode": "bounded",
+        "state": "materialized",
+        "evaluated_at_utc": "2035-02-01T12:00:00Z",
+        "range_start_utc": "2035-02-14T13:00:00Z",
+        "range_end_utc": "2035-02-14T15:00:01Z",
+        "limit": "100",
+        "opportunity_count": "6",
+        "work_instance_count": "6",
+        "opportunity_work": [
+          {
+            "policy_key": "countdown",
+            "notification_intent_id": "notification_intent_countdown",
+            "notification_policy_id": "notification_policy_countdown",
+            "notification_opportunity_id": "notification_opportunity_countdown_01",
+            "eligible_at_utc": "2035-02-14T13:00:00Z",
+            "work_instance_id": "work_instance_countdown_01"
+          },
+          {
+            "policy_key": "countdown",
+            "notification_intent_id": "notification_intent_countdown",
+            "notification_policy_id": "notification_policy_countdown",
+            "notification_opportunity_id": "notification_opportunity_countdown_02",
+            "eligible_at_utc": "2035-02-14T13:20:00Z",
+            "work_instance_id": "work_instance_countdown_02"
+          },
+          {
+            "policy_key": "countdown",
+            "notification_intent_id": "notification_intent_countdown",
+            "notification_policy_id": "notification_policy_countdown",
+            "notification_opportunity_id": "notification_opportunity_countdown_03",
+            "eligible_at_utc": "2035-02-14T13:40:00Z",
+            "work_instance_id": "work_instance_countdown_03"
+          },
+          {
+            "policy_key": "countdown",
+            "notification_intent_id": "notification_intent_countdown",
+            "notification_policy_id": "notification_policy_countdown",
+            "notification_opportunity_id": "notification_opportunity_countdown_04",
+            "eligible_at_utc": "2035-02-14T14:00:00Z",
+            "work_instance_id": "work_instance_countdown_04"
+          },
+          {
+            "policy_key": "countdown",
+            "notification_intent_id": "notification_intent_countdown",
+            "notification_policy_id": "notification_policy_countdown",
+            "notification_opportunity_id": "notification_opportunity_countdown_05",
+            "eligible_at_utc": "2035-02-14T14:20:00Z",
+            "work_instance_id": "work_instance_countdown_05"
+          },
+          {
+            "policy_key": "countdown",
+            "notification_intent_id": "notification_intent_countdown",
+            "notification_policy_id": "notification_policy_countdown",
+            "notification_opportunity_id": "notification_opportunity_countdown_06",
+            "eligible_at_utc": "2035-02-14T14:40:00Z",
+            "work_instance_id": "work_instance_countdown_06"
+          }
+        ],
+        "work_instance_ids": [
+          "work_instance_countdown_01",
+          "work_instance_countdown_02",
+          "work_instance_countdown_03",
+          "work_instance_countdown_04",
+          "work_instance_countdown_05",
+          "work_instance_countdown_06"
+        ]
+      },
+      "phases": {
+        "item": "created",
+        "policies": "authored",
+        "provenance": "not_applicable",
+        "opportunities": "expanded",
+        "work": "materialized",
+        "delivery": "not_attempted"
+      },
+      "archetype": null,
+      "notification_profile": null,
+      "receipt": {
+        "receipt_contract": "spine.schedule-create-receipt.v6",
+        "command_receipt_id": "command_receipt_schedule_create_event_countdown_001",
+        "effect": "schedule_created",
+        "semantic_facts_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "created_at_utc": "2035-02-01T12:00:00Z"
+      },
+      "people": []
+    }
+  },
+  "display": {
+    "command": "subject_timezone.display",
+    "side": "request",
+    "body": {
+      "contract_version": "spine.subject-timezones.v1",
+      "subject_id": "subject_lynn",
+      "item_id": "appointment",
+      "anchor": "event_start"
+    }
+  },
+  "converted": {
+    "command": "subject_timezone.display",
+    "side": "success",
+    "body": {
+      "ok": true,
+      "command": "subject_timezone.display",
+      "response_contract": "spine.subject-timezones.v1",
+      "item_id": "appointment",
+      "item_version": "1",
+      "canonical": {
+        "kind": "zoned",
+        "value": {
+          "timezone": "Europe/Paris",
+          "local_date": "2026-12-15",
+          "local_time": "09:00:00",
+          "utc_instant": "2026-12-15T08:00:00Z",
+          "timezone_database_version": "2026a",
+          "offset_seconds": "3600"
+        }
+      },
+      "display": {
+        "timezone": "America/Toronto",
+        "local_date": "2026-12-15",
+        "local_time": "03:00:00",
+        "utc_instant": "2026-12-15T08:00:00Z",
+        "timezone_database_version": "2026e",
+        "offset_seconds": "-18000"
+      }
+    }
+  },
+  "canonical_only": {
+    "command": "subject_timezone.display",
+    "side": "success",
+    "body": {
+      "ok": true,
+      "command": "subject_timezone.display",
+      "response_contract": "spine.subject-timezones.v1",
+      "item_id": "appointment",
+      "item_version": "1",
+      "canonical": {
+        "kind": "zoned",
+        "value": {
+          "timezone": "Europe/Paris",
+          "local_date": "2026-12-15",
+          "local_time": "09:00:00",
+          "utc_instant": "2026-12-15T08:00:00Z",
+          "timezone_database_version": "2026a",
+          "offset_seconds": "3600"
+        }
+      },
+      "display": null
+    }
+  },
+  "date": {
+    "command": "subject_timezone.display",
+    "side": "success",
+    "body": {
+      "ok": true,
+      "command": "subject_timezone.display",
+      "response_contract": "spine.subject-timezones.v1",
+      "item_id": "appointment",
+      "item_version": "1",
+      "canonical": {
+        "kind": "date",
+        "local_date": "2026-12-15"
+      },
+      "display": null
+    }
+  },
+  "undated": {
+    "command": "subject_timezone.display",
+    "side": "success",
+    "body": {
+      "ok": true,
+      "command": "subject_timezone.display",
+      "response_contract": "spine.subject-timezones.v1",
+      "item_id": "appointment",
+      "item_version": "1",
+      "canonical": {
+        "kind": "undated"
+      },
+      "display": null
+    }
+  },
+  "denied": {
+    "command": "subject_timezone.resolve",
+    "side": "failure",
+    "body": {
+      "ok": false,
+      "command": "subject_timezone.resolve",
+      "error": {
+        "code": "access_denied",
+        "message": "Not authorized."
+      }
+    }
+  },
+  "clarify": {
+    "command": "subject_timezone.resolve",
+    "side": "failure",
+    "body": {
+      "ok": false,
+      "command": "subject_timezone.resolve",
+      "error": {
+        "code": "date_required",
+        "message": "Which calendar date?"
+      }
+    }
+  },
+  "grant_plan": {
+    "command": "web_access.plan",
+    "side": "request",
+    "body": {
+      "contract_version": "spine.trusted-web-provisioning.v4",
+      "ledger_id": "configured-ledger",
+      "realm_id": "explicit-realm",
+      "expected_access_epoch": "9",
+      "grants": [
+        {
+          "operation": "create",
+          "resource_kind": "subject_timezone_preferences",
+          "resource_id": "subject_lynn",
+          "resource_owner_revision": "1",
+          "grantee": {
+            "owner_kind": "subject",
+            "owner_subject_id": "subject_caleb"
+          },
+          "operations": [
+            "subject_timezone.use"
+          ],
+          "starts_at_utc": "2026-12-01T00:00:00Z",
+          "ends_at_utc": null
+        }
+      ]
+    }
+  },
+  "revoke": {
+    "command": "web_access.plan",
+    "side": "request",
+    "body": {
+      "contract_version": "spine.trusted-web-provisioning.v4",
+      "ledger_id": "configured-ledger",
+      "realm_id": "explicit-realm",
+      "expected_access_epoch": "9",
+      "grants": [
+        {
+          "operation": "revoke",
+          "grant_id": "grant-tz",
+          "expected_revision": "1"
+        }
+      ]
+    }
+  },
+  "planned": {
+    "command": "web_access.plan",
+    "side": "success",
+    "body": {
+      "contract_version": "spine.trusted-web-provisioning.v4",
+      "ok": true,
+      "command": "web_access.plan",
+      "normalized_plan": {
+        "contract_version": "spine.trusted-web-provisioning.v4",
+        "ledger_id": "configured-ledger",
+        "realm_id": "explicit-realm",
+        "expected_access_epoch": "9",
+        "grants": [
+          {
+            "operation": "create",
+            "resource_kind": "subject_timezone_preferences",
+            "resource_id": "subject_lynn",
+            "resource_owner_revision": "1",
+            "grantee": {
+              "owner_kind": "subject",
+              "owner_subject_id": "subject_caleb"
+            },
+            "operations": [
+              "subject_timezone.use"
+            ],
+            "starts_at_utc": "2026-12-01T00:00:00Z",
+            "ends_at_utc": null
+          }
+        ],
+        "operators": [],
+        "memberships": [],
+        "item_adoptions": [],
+        "route_approvals": []
+      },
+      "access_state_before": {
+        "singleton_id": "1",
+        "ledger_id": "configured-ledger",
+        "realm_id": "explicit-realm",
+        "mode": "multi_user",
+        "identity_mode": "trusted_identity",
+        "access_epoch": "9",
+        "recovery_epoch": "4"
+      },
+      "references": [
+        {
+          "kind": "subject",
+          "id": "subject_caleb",
+          "revision": null,
+          "state_hash": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "kind": "subject",
+          "id": "subject_lynn",
+          "revision": null,
+          "state_hash": "2222222222222222222222222222222222222222222222222222222222222222"
+        }
+      ],
+      "plan_hash": "8ebcc265ee7039dc51657c04499295612a53a2135a7a64834754f9053927d9a8",
+      "can_apply": true,
+      "conflicts": [],
+      "warnings": []
+    }
+  },
+  "apply": {
+    "command": "web_access.apply",
+    "side": "request",
+    "body": {
+      "contract_version": "spine.trusted-web-provisioning.v4",
+      "command_id": "grant-use",
+      "actor_subject_id": "operator-subject",
+      "action_timestamp_utc": "2026-12-01T00:00:00Z",
+      "expected_access_epoch": "9",
+      "plan": {
+        "contract_version": "spine.trusted-web-provisioning.v4",
+        "ok": true,
+        "command": "web_access.plan",
+        "normalized_plan": {
+          "contract_version": "spine.trusted-web-provisioning.v4",
+          "ledger_id": "configured-ledger",
+          "realm_id": "explicit-realm",
+          "expected_access_epoch": "9",
+          "grants": [
+            {
+              "operation": "create",
+              "resource_kind": "subject_timezone_preferences",
+              "resource_id": "subject_lynn",
+              "resource_owner_revision": "1",
+              "grantee": {
+                "owner_kind": "subject",
+                "owner_subject_id": "subject_caleb"
+              },
+              "operations": [
+                "subject_timezone.use"
+              ],
+              "starts_at_utc": "2026-12-01T00:00:00Z",
+              "ends_at_utc": null
+            }
+          ],
+          "operators": [],
+          "memberships": [],
+          "item_adoptions": [],
+          "route_approvals": []
+        },
+        "access_state_before": {
+          "singleton_id": "1",
+          "ledger_id": "configured-ledger",
+          "realm_id": "explicit-realm",
+          "mode": "multi_user",
+          "identity_mode": "trusted_identity",
+          "access_epoch": "9",
+          "recovery_epoch": "4"
+        },
+        "references": [
+          {
+            "kind": "subject",
+            "id": "subject_caleb",
+            "revision": null,
+            "state_hash": "1111111111111111111111111111111111111111111111111111111111111111"
+          },
+          {
+            "kind": "subject",
+            "id": "subject_lynn",
+            "revision": null,
+            "state_hash": "2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        ],
+        "plan_hash": "8ebcc265ee7039dc51657c04499295612a53a2135a7a64834754f9053927d9a8",
+        "can_apply": true,
+        "conflicts": [],
+        "warnings": []
+      }
+    }
+  },
+  "applied": {
+    "command": "web_access.apply",
+    "side": "success",
+    "body": {
+      "contract_version": "spine.trusted-web-provisioning.v4",
+      "ok": true,
+      "command": "web_access.apply",
+      "command_id": "grant-use",
+      "command_receipt_id": "command_receipt_0beef22750ca7a7da6a549e7fa6e175165b55623cf2d8013d0882bf47af35d1a",
+      "audit_id": "access_audit_7b2623eb64ddae2fa87be53f1cc327a65c8f27c0e288e2456e66f7d24f416c86",
+      "effect": "web_access_applied",
+      "changed": true,
+      "replayed": false,
+      "access_epoch": "10",
+      "plan_hash": "8ebcc265ee7039dc51657c04499295612a53a2135a7a64834754f9053927d9a8",
+      "results": [
+        {
+          "operation_path": "/grants/0",
+          "effect": "created",
+          "row_ids": [
+            "grant-tz"
+          ],
+          "current_revision": "1"
+        }
+      ]
+    }
+  }
+}

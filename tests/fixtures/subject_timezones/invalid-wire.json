@@ -1,0 +1,296 @@
+{
+  "group_use": {
+    "command": "web_access.plan",
+    "side": "request",
+    "body": {
+      "contract_version": "spine.trusted-web-provisioning.v4",
+      "ledger_id": "configured-ledger",
+      "realm_id": "explicit-realm",
+      "expected_access_epoch": "9",
+      "grants": [
+        {
+          "operation": "create",
+          "resource_kind": "subject_timezone_preferences",
+          "resource_id": "subject_lynn",
+          "resource_owner_revision": "1",
+          "grantee": {
+            "owner_kind": "subject_group",
+            "owner_group_id": "family"
+          },
+          "operations": [
+            "subject_timezone.use"
+          ],
+          "starts_at_utc": "2026-12-01T00:00:00Z",
+          "ends_at_utc": null
+        }
+      ]
+    }
+  },
+  "delegated_manage": {
+    "command": "web_access.plan",
+    "side": "request",
+    "body": {
+      "contract_version": "spine.trusted-web-provisioning.v4",
+      "ledger_id": "configured-ledger",
+      "realm_id": "explicit-realm",
+      "expected_access_epoch": "9",
+      "grants": [
+        {
+          "operation": "create",
+          "resource_kind": "subject_timezone_preferences",
+          "resource_id": "subject_lynn",
+          "resource_owner_revision": "1",
+          "grantee": {
+            "owner_kind": "subject",
+            "owner_subject_id": "subject_caleb"
+          },
+          "operations": [
+            "subject_timezone.manage"
+          ],
+          "starts_at_utc": "2026-12-01T00:00:00Z",
+          "ends_at_utc": null
+        }
+      ]
+    }
+  },
+  "mixed_time_bases": {
+    "command": "schedule.create",
+    "side": "request",
+    "body": {
+      "contract_version": "spine.schedule-create.v6",
+      "command_id": "subject-local-create",
+      "actor_subject_id": "subject_caleb",
+      "created_at_utc": "2026-12-06T12:00:00Z",
+      "item": {
+        "item_type": "event",
+        "title": "Dentist appointment",
+        "archetype": {
+          "item_archetype_id": "item_archetype_example",
+          "revision_resolution": "current",
+          "selection_source": "agent_selected"
+        },
+        "event_detail": {
+          "all_day": false
+        }
+      },
+      "scheduled_time": {
+        "time_basis": "subject_local",
+        "subject_id": "subject_lynn",
+        "expression": {
+          "kind": "date",
+          "local_date": "2026-12-15",
+          "local_time": "09:00:00"
+        },
+        "timezone_database_version": {
+          "kind": "system_current"
+        },
+        "timezone": "Europe/Paris"
+      },
+      "delivery": {
+        "recipient_kind": "subject",
+        "recipient_subject_id": "subject_owner",
+        "channel": "whatsapp",
+        "target": {
+          "resolution": "explicit",
+          "delivery_target_id": "delivery_target_owner_whatsapp"
+        }
+      },
+      "notification_plan": {
+        "mode": "archetype_default",
+        "scope_chain": [
+          {
+            "owner_kind": "subject",
+            "owner_subject_id": "subject_owner"
+          },
+          {
+            "owner_kind": "system"
+          }
+        ],
+        "on_no_match": "fail",
+        "suppress_template_keys": [],
+        "replacements": [],
+        "custom_additions": [],
+        "rendering_applications": [
+          {
+            "source_kind": "profile_template",
+            "source_key": "day_before",
+            "selection": {
+              "kind": "ordinary"
+            }
+          }
+        ]
+      },
+      "materialization": {
+        "mode": "none"
+      }
+    }
+  },
+  "second_reference_zone": {
+    "command": "schedule.create",
+    "side": "request",
+    "body": {
+      "contract_version": "spine.schedule-create.v6",
+      "command_id": "subject-local-create",
+      "actor_subject_id": "subject_caleb",
+      "created_at_utc": "2026-12-06T12:00:00Z",
+      "item": {
+        "item_type": "event",
+        "title": "Dentist appointment",
+        "archetype": {
+          "item_archetype_id": "item_archetype_example",
+          "revision_resolution": "current",
+          "selection_source": "agent_selected"
+        },
+        "event_detail": {
+          "all_day": false
+        }
+      },
+      "scheduled_time": {
+        "time_basis": "subject_local",
+        "subject_id": "subject_lynn",
+        "expression": {
+          "kind": "relative_day",
+          "day": "tomorrow",
+          "local_time": "09:00:00",
+          "reference_utc": "2026-12-10T01:00:00Z",
+          "reference_timezone": "Europe/Paris"
+        },
+        "timezone_database_version": {
+          "kind": "system_current"
+        }
+      },
+      "delivery": {
+        "recipient_kind": "subject",
+        "recipient_subject_id": "subject_owner",
+        "channel": "whatsapp",
+        "target": {
+          "resolution": "explicit",
+          "delivery_target_id": "delivery_target_owner_whatsapp"
+        }
+      },
+      "notification_plan": {
+        "mode": "archetype_default",
+        "scope_chain": [
+          {
+            "owner_kind": "subject",
+            "owner_subject_id": "subject_owner"
+          },
+          {
+            "owner_kind": "system"
+          }
+        ],
+        "on_no_match": "fail",
+        "suppress_template_keys": [],
+        "replacements": [],
+        "custom_additions": [],
+        "rendering_applications": [
+          {
+            "source_kind": "profile_template",
+            "source_key": "day_before",
+            "selection": {
+              "kind": "ordinary"
+            }
+          }
+        ]
+      },
+      "materialization": {
+        "mode": "none"
+      }
+    }
+  },
+  "ambiguous_endpoint": {
+    "command": "subject_timezone.update",
+    "side": "request",
+    "body": {
+      "contract_version": "spine.subject-timezones.v1",
+      "command_id": "tz-1",
+      "subject_id": "subject_lynn",
+      "actor_subject_id": "subject_lynn",
+      "expected_revision": "0",
+      "change": {
+        "kind": "add_period",
+        "period_id": "trip",
+        "period": {
+          "timezone": "America/Toronto",
+          "start": {
+            "kind": "utc",
+            "instant": "2026-12-10T15:00:00Z"
+          },
+          "end": {
+            "kind": "zoned_local",
+            "local_date": "2026-12-17",
+            "local_time": "10:00:00"
+          }
+        }
+      }
+    }
+  },
+  "unbounded_page": {
+    "command": "subject_timezone.show",
+    "side": "request",
+    "body": {
+      "contract_version": "spine.subject-timezones.v1",
+      "subject_id": "subject_lynn",
+      "start_utc": "2026-12-01T00:00:00Z",
+      "end_utc": "2026-12-31T00:00:00Z",
+      "limit": 101
+    }
+  },
+  "leak_period_id": {
+    "command": "subject_timezone.resolve",
+    "side": "success",
+    "body": {
+      "ok": true,
+      "command": "subject_timezone.resolve",
+      "response_contract": "spine.subject-timezones.v1",
+      "resolved": {
+        "timezone": "America/Toronto",
+        "local_date": "2026-12-15",
+        "local_time": "09:00:00",
+        "utc_instant": "2026-12-15T14:00:00Z",
+        "timezone_database_version": "2026e",
+        "offset_seconds": "-18000"
+      },
+      "preview_guard": "opaque-bound-preview",
+      "period_id": "trip"
+    }
+  },
+  "synthetic_midnight": {
+    "command": "subject_timezone.display",
+    "side": "success",
+    "body": {
+      "ok": true,
+      "command": "subject_timezone.display",
+      "response_contract": "spine.subject-timezones.v1",
+      "item_id": "appointment",
+      "item_version": "1",
+      "canonical": {
+        "kind": "date",
+        "local_date": "2026-12-15"
+      },
+      "display": {
+        "timezone": "America/Toronto",
+        "local_date": "2026-12-15",
+        "local_time": "03:00:00",
+        "utc_instant": "2026-12-15T08:00:00Z",
+        "timezone_database_version": "2026e",
+        "offset_seconds": "-18000"
+      }
+    }
+  },
+  "assert_operator": {
+    "command": "subject_timezone.update",
+    "side": "request",
+    "body": {
+      "contract_version": "spine.subject-timezones.v1",
+      "command_id": "tz-1",
+      "subject_id": "subject_lynn",
+      "actor_subject_id": "subject_lynn",
+      "expected_revision": "0",
+      "change": {
+        "kind": "clear_home"
+      },
+      "trusted_operator": true
+    }
+  }
+}

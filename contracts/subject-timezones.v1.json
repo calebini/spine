@@ -1,0 +1,52 @@
+{
+  "status": "source_only_candidate",
+  "logical_design_version": "1.0.0",
+  "schema_directory": "contracts/schemas/subject-timezones/",
+  "commands": {
+    "subject_timezone.update": {
+      "request": "commands.v1.schema.json#/$defs/updateRequest",
+      "success": "commands.v1.schema.json#/$defs/updateResponse"
+    },
+    "subject_timezone.show": {
+      "request": "commands.v1.schema.json#/$defs/showRequest",
+      "success": "commands.v1.schema.json#/$defs/showResponse"
+    },
+    "subject_timezone.resolve": {
+      "request": "commands.v1.schema.json#/$defs/resolveRequest",
+      "success": "commands.v1.schema.json#/$defs/resolveResponse"
+    },
+    "subject_timezone.display": {
+      "request": "commands.v1.schema.json#/$defs/displayRequest",
+      "success": "commands.v1.schema.json#/$defs/displayResponse"
+    },
+    "schedule.create": {
+      "request": "schedule-create-request.v6.schema.json",
+      "success": "schedule-create-response.v6.schema.json"
+    },
+    "web_access.plan": {
+      "request": "provisioning-plan-request.v4.schema.json",
+      "success": "provisioning-plan-response.v4.schema.json"
+    },
+    "web_access.apply": {
+      "request": "provisioning-apply-request.v4.schema.json",
+      "success": "provisioning-apply-response.v4.schema.json"
+    }
+  },
+  "timezone_failure": "commands.v1.schema.json#/$defs/failure",
+  "limits": {
+    "max_page_size": 100,
+    "max_range_days": 366,
+    "max_candidate_periods": 100,
+    "max_candidate_zones": 101
+  },
+  "grant": {
+    "resource_kind": "subject_timezone_preferences",
+    "resource_id_source": "subject_id",
+    "invariant_resource_owner_revision": "1",
+    "operations": [
+      "subject_timezone.use"
+    ],
+    "grantee_kind": "subject",
+    "provisioning": "trusted_operator_only"
+  }
+}

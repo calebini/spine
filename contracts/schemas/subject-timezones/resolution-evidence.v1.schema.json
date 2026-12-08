@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/subject-timezones/resolution-evidence.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "evidence_contract": {
+      "const": "spine.subject-timezone-resolution-evidence.v1"
+    },
+    "command_id": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/id"
+    },
+    "item_id": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/id"
+    },
+    "item_version": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/decimal"
+    },
+    "preference_revision": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/decimal"
+    },
+    "requested_basis": {
+      "$ref": "commands.v1.schema.json#/$defs/basis"
+    },
+    "selected_source": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "home"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "period"
+            },
+            "period_id": {
+              "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/id"
+            }
+          },
+          "required": [
+            "kind",
+            "period_id"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "reference_conversion": {
+      "oneOf": [
+        {
+          "$ref": "commands.v1.schema.json#/$defs/instant"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "resolved": {
+      "$ref": "commands.v1.schema.json#/$defs/instant"
+    }
+  },
+  "required": [
+    "evidence_contract",
+    "command_id",
+    "item_id",
+    "item_version",
+    "preference_revision",
+    "requested_basis",
+    "selected_source",
+    "reference_conversion",
+    "resolved"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "requested_basis": {
+            "properties": {
+              "expression": {
+                "properties": {
+                  "kind": {
+                    "const": "relative_day"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reference_conversion": {
+            "$ref": "commands.v1.schema.json#/$defs/instant"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "reference_conversion": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}

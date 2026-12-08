@@ -1,0 +1,13 @@
+{
+  "status": "source_only_candidate",
+  "descriptor": "contracts/subject-timezones.v1.json",
+  "fixture_directory": "tests/fixtures/subject_timezones",
+  "fixtures": {
+    "wire": "wire.json",
+    "invalid_wire": "invalid-wire.json",
+    "resolution_vectors": "resolution.json",
+    "runtime_acceptance_scenarios": "transitions.json",
+    "restricted_evidence": "restricted-evidence.json"
+  },
+  "restricted_evidence_schema": "resolution-evidence.v1.schema.json"
+}

@@ -1,0 +1,40 @@
+{
+  "evidence_contract": "spine.subject-timezone-resolution-evidence.v1",
+  "command_id": "subject-local-create",
+  "item_id": "scheduled-item",
+  "item_version": "1",
+  "preference_revision": "2",
+  "requested_basis": {
+    "time_basis": "subject_local",
+    "subject_id": "subject_lynn",
+    "expression": {
+      "kind": "relative_day",
+      "day": "tomorrow",
+      "local_time": "09:00:00",
+      "reference_utc": "2026-12-10T01:00:00Z"
+    },
+    "timezone_database_version": {
+      "kind": "system_current"
+    }
+  },
+  "selected_source": {
+    "kind": "period",
+    "period_id": "trip-1"
+  },
+  "reference_conversion": {
+    "utc_instant": "2026-12-10T01:00:00Z",
+    "local_date": "2026-12-10",
+    "local_time": "02:00:00",
+    "timezone": "Europe/Paris",
+    "timezone_database_version": "2026e",
+    "offset_seconds": "3600"
+  },
+  "resolved": {
+    "utc_instant": "2026-12-11T14:00:00Z",
+    "local_date": "2026-12-11",
+    "local_time": "09:00:00",
+    "timezone": "America/Toronto",
+    "timezone_database_version": "2026e",
+    "offset_seconds": "-18000"
+  }
+}

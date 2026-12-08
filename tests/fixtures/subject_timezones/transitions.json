@@ -1,0 +1,114 @@
+[
+  {
+    "id": "cross_owner",
+    "setup": "Named active use grant; independent create authority; exact subject ID; no roster relation",
+    "action": "create without assigning subject",
+    "outcome": "allow, no directory or people association",
+    "unchanged": "people and grants"
+  },
+  {
+    "id": "no_transitive_authority",
+    "setup": "Roster member or shared-item reader only",
+    "action": "request private period list or new subject-local preview",
+    "outcome": "deny without itinerary or derived time",
+    "unchanged": "all state"
+  },
+  {
+    "id": "chat_reshare",
+    "setup": "Self or trusted-local agent acting on a WhatsApp grant request",
+    "action": "create or revoke use grant",
+    "outcome": "deny; no operator substitution",
+    "unchanged": "access epoch and grants"
+  },
+  {
+    "id": "manage_separate",
+    "setup": "Delegated use only",
+    "action": "correct period",
+    "outcome": "deny",
+    "unchanged": "preference revision"
+  },
+  {
+    "id": "race_overlap",
+    "setup": "Two writers at same revision; overlapping ranges",
+    "action": "commit both",
+    "outcome": "at most one succeeds; stale revision must conflict",
+    "unchanged": "losing command has no success evidence"
+  },
+  {
+    "id": "adjacent",
+    "setup": "First period ends at t; second starts at t",
+    "action": "resolve instant t",
+    "outcome": "second period wins",
+    "unchanged": "preferences"
+  },
+  {
+    "id": "stale_preview",
+    "setup": "Preview before trip correction",
+    "action": "commit original guard",
+    "outcome": "stale_preview; no automatic conversion",
+    "unchanged": "items and work"
+  },
+  {
+    "id": "revoked_commit",
+    "setup": "Only use grant revoked after preview",
+    "action": "commit new command",
+    "outcome": "access_denied",
+    "unchanged": "items and work"
+  },
+  {
+    "id": "replay",
+    "setup": "Same initiator, same normalized intent and item/receipt authority; grant expired or trip withdrawn",
+    "action": "retry committed command",
+    "outcome": "original canonical receipt; no new use or conversion",
+    "unchanged": "all state"
+  },
+  {
+    "id": "changed_basis",
+    "setup": "Same authorized initiator and command ID, different subject or relative expression/reference, same possible UTC answer",
+    "action": "retry",
+    "outcome": "command_id_conflict before fresh conversion",
+    "unchanged": "all state"
+  },
+  {
+    "id": "unauthorized_replay",
+    "setup": "Wrong initiator or item/receipt disclosure lost",
+    "action": "retry with matching or conflicting intent",
+    "outcome": "deny before conflict or outcome disclosure",
+    "unchanged": "all state"
+  },
+  {
+    "id": "release",
+    "setup": "Use lost after conversion; item readable",
+    "action": "release display / preview",
+    "outcome": "canonical only / deny",
+    "unchanged": "all state"
+  },
+  {
+    "id": "lost_item",
+    "setup": "Item authority lost before release",
+    "action": "release display",
+    "outcome": "deny entire result",
+    "unchanged": "all state"
+  },
+  {
+    "id": "preservation",
+    "setup": "Existing daily series, independently bound task and elapsed reminders incl. leased or attempted work",
+    "action": "change home, shorten or withdraw travel",
+    "outcome": "no scheduling or rendering side effects",
+    "unchanged": "existing item/version, recurrence/related-task bindings, opportunity/work/attempt identities and instants"
+  },
+  {
+    "id": "seed",
+    "setup": "Series seeded during Toronto trip",
+    "action": "expand after trip",
+    "outcome": "keep concrete Toronto series, not future effective zone",
+    "unchanged": "seed and recurrence rules"
+  },
+  {
+    "id": "stale_page",
+    "setup": "Preference revision changed after page one",
+    "action": "resume original cursor",
+    "outcome": "stale_cursor; no mixed snapshots",
+    "unchanged": "all state"
+  }
+]
