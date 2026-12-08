@@ -375,8 +375,10 @@ logical design, not the subsequent machine package. [Machine consistency pass 00
 on `f40fcda` returned two majors and four minors. The candidate companion,
 fixtures, and offline checks now address F01–F06: unavailable-home exclusion,
 dry-run disclosure, nested evidence, the period limit, release-specific display
-offsets and command matching. Patched locally, not externally rechecked.
-Next: focused consistency recheck before machine ratification.
+offsets and command matching. [Machine recheck 002](../whetstone_runs/subject-timezones-machine-contract-audit-002/change_audit/change_audit_report.md)
+on `d922c8c` closed F01 and F03–F06; F02 retained one minor wording ambiguity.
+The candidate companion now distinguishes echoing a resolve guard from a fresh
+create after a dry run. This wording change has not been externally rechecked.
 
 ### SPINE-105 — Specify reminders that repeat until task completion
 

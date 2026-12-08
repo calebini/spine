@@ -79,9 +79,10 @@ Only `subject_timezone.resolve` issues a preview guard alongside the concrete
 time. The guard is opaque and integrity-protected, not a preference revision
 or trip ID. Bind it to the ledger, initiator, normalized
 proposed create, preference snapshot and concrete resolver selection. It
-confers no authority. A commit based on a preview must echo its guard. On a
-fresh direct create, capture and recheck the same inputs within the command.
-Changed preview inputs require a new preview; revoked use denies. Recheck
+confers no authority. Only a create that relies on a `subject_timezone.resolve`
+result must echo that result's `preview_guard`. If its bound inputs have
+changed, resolve again; revoked use denies the create. On a fresh direct
+create, capture and recheck the inputs within the command. Recheck
 ordinary item authority and any independently requested people associations.
 Commit restricted conversion provenance, concrete anchor, ordinary scheduling
 facts and receipt atomically. For recurrence, only the seed is resolved.
@@ -94,6 +95,9 @@ or converted time. Authorized fresh success has `dry_run: true`, with
 `schedule_created` as both top-level and nested receipt effect. Its IDs,
 receipt, work and phase facts are hypothetical: persist nothing (including
 restricted evidence), invoke no delivery, and issue no preview guard.
+A real create following only that dry run is a fresh direct create: it
+requires no guard, resolves the current inputs again and rechecks subject-use
+and applicable item/scope and people permissions before committing.
 This does not change protected replay of an already committed command.
 
 For v6, the receipt's semantic hash covers the canonical normalized scheduling
