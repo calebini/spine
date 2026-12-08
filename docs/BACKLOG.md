@@ -365,8 +365,10 @@ management stays with self and the trusted operator. WhatsApp grant administrati
 is deferred.
 **Review follow-up (2026-12-08):** Bounded consistency pass 001 on `1e445af`
 returned `needs_revision` (eight majors). The draft now addresses findings 01–08
-with resolution, replay, disclosure and cross-owner acceptance cases. Manual
-patch only; no external recheck or ratification yet.
+with resolution, replay, disclosure and cross-owner acceptance cases.
+Recheck 002 on `03c5c3d` closed seven findings; only 02 remained partial.
+The follow-up patch requires a definite date if the subject's reference-time
+zone is unknown and adds the clarification exchange. Not yet rechecked or ratified.
 
 ### SPINE-105 — Specify reminders that repeat until task completion
 

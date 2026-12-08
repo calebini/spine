@@ -34,7 +34,8 @@ separate under [people and responsibility](people-and-responsibility.md).
   wins; at the last end instant, home applies, or the timezone is unknown.
   No timer, reset write, or worker is needed. A trip can be used without a
   home zone for a definite date and time when it unambiguously covers the target.
-  A relative day also needs a known zone at the request's reference instant (§3).
+  A subject-local relative day also needs the subject's effective zone at the
+  request's reference instant (§3).
 - Support deliberate set/clear of home and create/correct/withdraw of a period.
   Mutations must be authorized, atomic, version-checked, idempotent and
   auditable. Corrections change current answers, not historical receipts. Reads
@@ -73,10 +74,13 @@ separate under [people and responsibility](people-and-responsibility.md).
 4. For “tomorrow at 09:00 her time”, first interpret “tomorrow” using the
    subject's effective zone at an explicit request reference instant, then
    resolve 09:00 on that date under steps 2–3. Both conversions use the same
-   preference snapshot and timezone-data selection. If the reference zone is
-   unknown or unusable, ask for a definite date or explicit reference time
-   basis; the zone of a future trip cannot supply today's date. For elapsed language such as
-   “in 20 minutes”, use the existing elapsed-time contract instead.
+   preference snapshot and timezone-data selection. If the subject's zone at
+   the reference instant is unknown or unusable, ask “Which calendar date?”
+   and create nothing. V1 does not accept a separate reference zone to interpret
+   “tomorrow” while keeping the target in the subject's local time. Once the
+   caller supplies a definite date, skip the relative-day calculation and resolve
+   09:00 on that date under steps 2–3; the subject's zone at request time is no
+   longer needed. For “in 20 minutes”, use the existing elapsed-time contract.
 5. Commit through the ordinary scheduling path with concrete schedule facts,
    including the applicable named zone, instant and pinned tzdb facts under
    [timezone compatibility](timezone-compatibility.md). Retain as restricted
@@ -191,7 +195,8 @@ trip import, batch rescheduling or worker-side preference lookup in this slice.
 | Lynn asks Anchor in WhatsApp to grant or revoke Caleb's access. | No grant mutation, even when Lynn can manage her own preferences or Anchor can invoke a local CLI. Direct her to the trusted operator. |
 | Paris home, Etc/UTC override on Oct 25, 2026 from 01:00Z to 02:00Z; request 02:30 local. | Paris 02:30 maps to 00:30Z and 01:30Z. Only the former lies in home time, but the fold still bars authoring. |
 | Paris home, Etc/UTC override on Mar 29, 2026 from 02:00Z to 03:00Z; request 02:30 local. | Paris has a gap, not missing data. The override supplies the only valid instant, 02:30Z. Without that override there is no answer. |
-| No home; Toronto trip starts Dec 10 at 12:00Z. At 01:00Z on Dec 10 ask for “tomorrow at 09:00 her time.” | Reference zone unknown: ask for the date. A definite Dec 11 at 09:00 resolves to 14:00Z inside the trip. |
+| Lynn has no home zone and a Toronto override from Dec 10 to Dec 17, 2026, both at 12:00Z. At 01:00Z on Dec 10, Caleb asks for “tomorrow at 09:00 her time.” | Ask “Which calendar date?” and create nothing. “Tomorrow by the Paris calendar” is still not a definite date; do not use Paris or the future Toronto override to pick the day. |
+| Caleb replies “December 11, 2026,” keeping 09:00 in Lynn's local time. | Resolve the definite date under the Toronto override: Dec 11 at 09:00 America/Toronto is Dec 11 at 14:00Z. No home or reference-time zone is required for this request. |
 | Repeat the Dec 10 11:00 Paris/Toronto case with no admitted Toronto data. | Toronto cannot be ruled out. Do not silently schedule the known Paris answer at 10:00Z. |
 | Retry the same command after only Caleb's use grant expires; then retry after his item or receipt access is lost. | First: original permitted canonical result, no new conversion. Second: deny disclosure, even with an otherwise identical request. A different initiator cannot retrieve it either. |
 | Reuse a command ID for “09:00 Caleb's time” instead of “09:00 Lynn's time”; both resolve to Paris. | For the authorized initiator, different subject means semantic conflict before conversion. An unchanged retry after a trip correction remains compatible. |
