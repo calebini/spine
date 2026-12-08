@@ -1,6 +1,6 @@
 # Subject home timezone and temporary travel overrides
 
-Status: Draft for review, 2026-12-06. Proposed behavior only; not an implemented
+Status: Revised draft for review, 2026-12-08. Proposed behavior only; not an implemented
 command, permission, migration, or change to existing request defaults.
 
 ## 1. Purpose and boundary
@@ -33,7 +33,8 @@ separate under [people and responsibility](people-and-responsibility.md).
   writes. Adjacent periods are allowed. At a shared boundary the later period
   wins; at the last end instant, home applies, or the timezone is unknown.
   No timer, reset write, or worker is needed. A trip can be used without a
-  home zone when it unambiguously covers the request.
+  home zone for a definite date and time when it unambiguously covers the target.
+  A relative day also needs a known zone at the request's reference instant (§3).
 - Support deliberate set/clear of home and create/correct/withdraw of a period.
   Mutations must be authorized, atomic, version-checked, idempotent and
   auditable. Corrections change current answers, not historical receipts. Reads
@@ -49,20 +50,32 @@ separate under [people and responsibility](people-and-responsibility.md).
 2. With a known instant, select the override covering that instant, otherwise
    home. For a requested **wall date and time** there is no instant yet. Consider
    home and the distinct override zones that can cover that wall time, using one
-   captured, supported timezone-data version. For each possible conversion,
-   retain it only if the resulting instant lies in the interval where that zone
-   is effective. Deduplicate identical zone/instant answers. Do not select the
-   zone at noon or at request time as a shortcut.
-3. Accept exactly one valid answer. Reject an ambiguous/nonexistent initial
-   local time under the existing [scheduling](schedule-create.md) rules; do not
-   use a trip boundary to pick one side of a DST fold. A travel transition can
-   itself give two plausible answers or none. Ask for an explicit zone or
-   instant; never guess one. Missing usable preferences or timezone data also
-   cannot silently fall back to host or group time. A denied lookup must not
-   reveal a private preference. An unresolved request creates nothing.
+   captured timezone-data selection under [timezone compatibility](timezone-compatibility.md).
+   Resolve each potentially effective zone using its exact selected release or
+   an admitted byte-identical substitute for that release **and zone**. Missing
+   data is not a DST gap: if the zone cannot independently be ruled out by the
+   stored interval bounds, stop unresolved rather than counting a partial result.
+3. For each evaluated zone, find all instants representing the wall time **before**
+   testing which zone is effective at each instant:
+   - A gap contributes no instant. Do not shift the clock forward.
+   - A fold with **any** mapping in that zone's effective period makes the
+     request ambiguous, even if its other mapping lies outside the period.
+     If neither mapping is effective, the fold is irrelevant.
+   - An ordinary (unique) mapping contributes its zone/instant pair only if
+     that zone is effective then. Deduplicate identical pairs.
+
+   Accept only one pair with no unresolved or ambiguous competitor. A gap in
+   one zone does not invalidate a unique effective answer in another. With no
+   answer or multiple answers, ask for a different or explicitly zoned time or
+   an exact instant; explicit local anchors still obey [scheduling](schedule-create.md)
+   gap/fold rejection. Never fall back to host or group time. An unresolved
+   request creates nothing; a denied lookup reveals no private preference.
 4. For “tomorrow at 09:00 her time”, first interpret “tomorrow” using the
    subject's effective zone at an explicit request reference instant, then
-   resolve 09:00 on that date under steps 2–3. For elapsed language such as
+   resolve 09:00 on that date under steps 2–3. Both conversions use the same
+   preference snapshot and timezone-data selection. If the reference zone is
+   unknown or unusable, ask for a definite date or explicit reference time
+   basis; the zone of a future trip cannot supply today's date. For elapsed language such as
    “in 20 minutes”, use the existing elapsed-time contract instead.
 5. Commit through the ordinary scheduling path with concrete schedule facts,
    including the applicable named zone, instant and pinned tzdb facts under
@@ -70,10 +83,21 @@ separate under [people and responsibility](people-and-responsibility.md).
    authoring evidence the subject, home/override source and exact revision,
    requested local time, and reference instant if used. Verify the selected
    preference snapshot and current use authority at commit; if either check
-   fails, do not write. Successful
-   same-command replay returns the original authorized outcome without
-   resolving against today's preferences. Public item readback need not and
-   must not expose private trip history merely because it exposes the item zone.
+   fails, do not write. Public item readback must not expose private trip
+   history merely because it exposes the item zone.
+
+**Retry of an existing command ID:** Before any fresh resolution, apply the
+protected replay order in [people and responsibility §13.2](people-and-responsibility.md#132-authoring-identity-and-receipts):
+check the original initiating identity and current item and receipt disclosure
+authority before revealing an outcome or compatibility conflict. Compare the
+ordinary normalized request facts **and** the original time basis, exact subject,
+normalized local expression (including relative vs definite date), and explicit
+reference instant when applicable. Different intent is a command-ID conflict
+even if the computed UTC instants would coincide. The resolved instant, concrete
+zone and preference revision are results, not substitutes for those inputs.
+A compatible, authorized replay returns the original permitted item/receipt
+facts without consulting current preferences, timezone data or a fresh use grant;
+it never reauthors work or returns the restricted preference evidence.
 
 A new recurring schedule can use this rule to resolve its **seed**. Its accepted
 zone and [recurrence rules](recurrence.md) then govern the series, including
@@ -87,9 +111,18 @@ For an authorized request such as “what time is my Paris appointment in Lynn's
 local time?”, convert the stored instant using Lynn's effective zone **at the
 appointment instant**. Label the converted time and zone separately from the
 canonical scheduled time and zone; expose the offset where needed to distinguish
-repeated wall times. Enforce both item-read and preference-use authority.
-If conversion is unavailable, an authorized ordinary read can still show the
-original time. Do not relabel it as Lynn's local time.
+repeated wall times. For this optional current display, capture the Spine
+resolver's current concrete timezone-data release once per read and resolve
+the **display zone** against it under [timezone compatibility](timezone-compatibility.md).
+Identify that release with the conversion. Do not reuse the item's authored
+pin for this purpose or replace it with the display release.
+
+Check item-read and preference-use authority at admission and again at release
+under [Spine permissions §6](permissions.md). This also applies to a preview
+that reveals a conversion: check use and the preview's own required item/scope
+authority before releasing it. If use expires or conversion is unavailable,
+withhold the conversion; return an ordinary item view only if independently
+readable at release. Do not label the original time as Lynn's local time.
 
 A date-only/all-day item remains a calendar date, not a synthetic midnight to
 convert. An undated task remains undated. A display conversion does not change
@@ -109,7 +142,8 @@ timezone-preferences resource**. Extend the explicit grant framework in
 or a grant per trip, item or reminder. Reuse its grantee identity, effective
 interval, status, revisions, revocation and granting evidence. The grant's
 interval controls when the caller can use it, not which travel period applies:
-check authority at request time and resolve the zone at the target time.
+check authority at admission and at commit or disclosure as applicable; resolve
+the zone at the target time, not the authorization instant.
 
 | Action | V1 authority | Boundary |
 |---|---|---|
@@ -118,7 +152,12 @@ check authority at request time and resolve the zone at the target time.
 | Issue or revoke delegated `use` | Trusted operator through the trusted-local provisioning path only | Neither self-management nor `use` permits re-sharing. No group-wide grants or WhatsApp grant administration in v1. |
 
 A roster entry, assignment, group-admin role, shared chat or agent speaking
-on someone's behalf confers none of these rights. A WhatsApp request to add
+on someone's behalf confers none of these rights. An exact known subject ID
+may be used solely as a time basis across item-owner scopes with independent
+preference-use and item authority. This is not a people association: it does
+not add a participant or assignee, discover people or disclose directory labels.
+People policy D-01 still applies to discovery and to any separately requested
+participant or assignee, even in the same command. A WhatsApp request to add
 or revoke a grant must not be executed under the agent's local privileges.
 Timezone use can reveal the effective offset or zone for a requested time;
 it does not disclose override boundaries, trip history, IDs or private audit
@@ -141,7 +180,7 @@ trip import, batch rescheduling or worker-side preference lookup in this slice.
 |---|---|
 | Lynn's home is Europe/Paris; America/Toronto override is active from 2026-12-10 15:00Z to 2026-12-17 15:00Z. On Dec 6 request Dec 15 at 09:00 her time. | Schedule 14:00Z in America/Toronto. At the exact end, instant lookup returns Europe/Paris. |
 | An existing Dec 15 appointment is at 09:00 Paris (08:00Z). Add the trip. | Optional display: 03:00 Toronto. Appointment, reminder instants, queued/leased work and attempt evidence unchanged. |
-| Shorten the trip to end Dec 14 after scheduling the 14:00Z item. | Prior item and command replay still identify 14:00Z. A fresh request for Dec 15 at 09:00 her time resolves to 08:00Z. |
+| Shorten the trip to end Dec 14 after scheduling the 14:00Z item. | Prior item and authorized compatible replay still identify 14:00Z. A fresh request for Dec 15 at 09:00 her time resolves to 08:00Z. |
 | Paris home switches to Toronto at 2026-12-10 15:00Z. Request Dec 10 at 11:00 her time. | Both 10:00Z (Paris) and 16:00Z (Toronto) fit. Ask which zone; no item or receipt of success. DST gaps/folds at initial authoring also fail closed. |
 | No home; one covering trip; later request outside the trip. | First request can resolve; later one needs a zone. An explicitly zoned request works without reading private preferences. |
 | Two writers submit overlapping periods; a preview races a correction. | At most one overlapping write commits. Stale authoring cannot silently pick a new instant. Withdrawing a period does not erase the old resolution evidence. |
@@ -150,6 +189,15 @@ trip import, batch rescheduling or worker-side preference lookup in this slice.
 | The operator grants Caleb use of Lynn's timezone. | With independent item authority Caleb can schedule or display in Lynn's local time; he cannot list her trips, change home, or grant access to someone else. Lynn and the trusted operator can still edit her preferences. |
 | The grant expires or is revoked between preview and commit, with no other use authority. | Commit is denied without writing. Previously scheduled items and queued reminders stay unchanged. |
 | Lynn asks Anchor in WhatsApp to grant or revoke Caleb's access. | No grant mutation, even when Lynn can manage her own preferences or Anchor can invoke a local CLI. Direct her to the trusted operator. |
+| Paris home, Etc/UTC override on Oct 25, 2026 from 01:00Z to 02:00Z; request 02:30 local. | Paris 02:30 maps to 00:30Z and 01:30Z. Only the former lies in home time, but the fold still bars authoring. |
+| Paris home, Etc/UTC override on Mar 29, 2026 from 02:00Z to 03:00Z; request 02:30 local. | Paris has a gap, not missing data. The override supplies the only valid instant, 02:30Z. Without that override there is no answer. |
+| No home; Toronto trip starts Dec 10 at 12:00Z. At 01:00Z on Dec 10 ask for “tomorrow at 09:00 her time.” | Reference zone unknown: ask for the date. A definite Dec 11 at 09:00 resolves to 14:00Z inside the trip. |
+| Repeat the Dec 10 11:00 Paris/Toronto case with no admitted Toronto data. | Toronto cannot be ruled out. Do not silently schedule the known Paris answer at 10:00Z. |
+| Retry the same command after only Caleb's use grant expires; then retry after his item or receipt access is lost. | First: original permitted canonical result, no new conversion. Second: deny disclosure, even with an otherwise identical request. A different initiator cannot retrieve it either. |
+| Reuse a command ID for “09:00 Caleb's time” instead of “09:00 Lynn's time”; both resolve to Paris. | For the authorized initiator, different subject means semantic conflict before conversion. An unchanged retry after a trip correction remains compatible. |
+| Revoke the sole use grant after computing a display or preview but before release. | No converted result is released. Loss of item-read authority also withholds the ordinary item view. |
+| Caleb creates his own item using Lynn's exact ID solely as a time basis, with a use grant but no shared roster. | Allowed with independent create authority. No people association or directory label is returned; adding Lynn as an assignee would need its own D-01 checks. |
+| Existing Paris item pinned to release A; current display release B gives a different offset than A in the display zone. | Convert the stored instant using B for the display zone and label it accordingly. The canonical instant and pin A stay unchanged. Unsupported B conversion: ordinary authorized read only. |
 
 Before implementation: define the versioned provisioning, command and read
 shapes, resource validation, durable storage, bounds and wire fixtures for

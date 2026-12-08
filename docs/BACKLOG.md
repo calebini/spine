@@ -363,6 +363,10 @@ reminder work and historical evidence never follow preference changes. V1 reuses
 explicit grants for operator-provisioned, named-subject use only; preference
 management stays with self and the trusted operator. WhatsApp grant administration
 is deferred.
+**Review follow-up (2026-12-08):** Bounded consistency pass 001 on `1e445af`
+returned `needs_revision` (eight majors). The draft now addresses findings 01–08
+with resolution, replay, disclosure and cross-owner acceptance cases. Manual
+patch only; no external recheck or ratification yet.
 
 ### SPINE-105 — Specify reminders that repeat until task completion
 
