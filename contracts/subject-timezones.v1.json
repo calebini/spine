@@ -1,5 +1,7 @@
 {
-  "status": "source_only_candidate",
+  "status": "ratified_source_only",
+  "ratified": "2026-12-11",
+  "runtime_verified": false,
   "logical_design_version": "1.0.0",
   "schema_directory": "contracts/schemas/subject-timezones/",
   "commands": {

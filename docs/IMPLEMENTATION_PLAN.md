@@ -15,10 +15,67 @@ This is a non-normative delivery plan. The specifications and machine-readable c
 
 ## Subject timezones (SPINE-110)
 
-The [logical design](../specs/subject-timezones.md) was ratified 2026-12-08.
-The [wire package](../specs/subject-timezone-contracts.md) is a source-only
-candidate. Review that package before planning storage and runtime changes;
-no preference lookup is part of worker delivery or existing item reads.
+**Planned, not implemented.** The [logical design](../specs/subject-timezones.md)
+and [machine contracts](../specs/subject-timezone-contracts.md) are ratified.
+Use the [fixture inventory](../contracts/subject-timezones-fixture-manifest.json)
+as the acceptance baseline. Deliver TZ1 → TZ2 → TZ3; keep new commands out of
+runtime declarations until their authorization and transactional checks pass.
+No preference read belongs in worker delivery or an ordinary item read.
+
+**TZ1 — Store and manage preferences.** Design the physical layout before
+writing the migration: one aggregate revision per person, current and historical
+home/period facts, restricted resolution evidence, and indexes for subject-local
+point, overlap and keyset-page reads. Schema 23 cannot store the new grant kind
+or operation: extend the existing grant constraints (migrations 0013 and 0017),
+not a second ACL. Allocate the next free schema version at implementation time
+and update its expected-object manifest. Implement update/show internally with
+self/operator checks, atomic receipt and audit, non-reusable period IDs, and
+revision-bound opaque cursors. Absence is revision zero, not an inferred home.
+
+*Exit:* Fresh and populated disposable ledgers migrate and verify; injected
+migration failure leaves the prior schema and data intact. Check recovery from
+the pre-upgrade backup. Preserve existing grant history and every scheduled
+item, work row and attempt. Race overlapping writes (at most one succeeds);
+test adjacent periods, correction/withdrawal, no-op/replay, stale cursors,
+bounded indexed reads and denial of management to a use-only grantee.
+
+**TZ2 — Authorize use, resolve and display.** Build on TZ1 and the existing
+trusted-local provisioning path in `src/spine/web/provisioning.py`. Add v4
+plan/apply for named-subject use only; reuse epoch, references, hash and revoke
+rules without changing v3. Use the existing timezone provider in
+`src/spine/timezones.py` for one coherent selection per resolution. Implement
+the bounded resolver and selected-anchor display; check use and independent
+item/scope rights at admission and release. A guard or cursor must be opaque,
+integrity-protected and scoped as ratified; settle key provisioning, rotation
+and invalidation before exposing either.
+
+*Exit:* Operator grant/revoke works, ordinary roster membership grants nothing,
+and delegated use cannot inspect or edit trips. Run the resolution vectors
+against the implementation: definite-date clarification, gaps/folds, full
+override coverage versus unavailable competitors, and 100 versus 101 periods.
+Prove display uses the current release's offset while the authored pin stays
+intact. Test revocation before release, canonical-only fallback for a still
+readable item, denial for an unreadable item, and no fabricated instant for
+date-only or undated items.
+
+**TZ3 — Integrate scheduling and activate.** Connect the resolver to the
+existing `schedule.create` transaction and protected receipt lookup. Implement
+`subject_timezone.resolve` and the v6 create lane: guard only a create relying
+on a resolve result; after a dry run, resolve afresh and recheck permissions.
+Commit restricted provenance with the concrete seed and ordinary receipt, never
+as public receipt content. Check replay authority before intent comparison or
+fresh conversion. Keep recurrence fixed to its accepted seed zone.
+
+*Exit:* Exercise resolve → guarded create, stale guard, revoked use, dry run →
+unguarded real create, compatible replay after a trip change or grant expiry,
+conflicting intent and denial after receipt-access loss. Inject a failure
+between evidence and item writes; neither may survive. Confirm nested evidence
+cannot leak. On an existing schedule, change preferences and compare versions,
+recurrence/bindings, reminder cadence, queued/leased work and attempts: none
+may change. Then wire only the intended command surfaces, version declarations,
+packaged contracts and operator guidance. Verify installed-package readback,
+preflight and predecessor lanes; no implicit defaults, new web allowlist,
+WhatsApp grant administration or deployment as part of ratification.
 
 ## Task-completion reminders — implementation sequence (SPINE-105)
 

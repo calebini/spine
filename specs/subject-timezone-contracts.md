@@ -1,12 +1,12 @@
 # Subject timezone wire contracts
 
-Status: **candidate, not activated**, 2026-12-08. The authoritative policy is
+Status: **ratified source contracts and fixtures, not activated**, 2026-12-11. The authoritative policy is
 [Subject timezones v1.0.0](subject-timezones.md). The [descriptor](../contracts/subject-timezones.v1.json)
 maps command names to exact [request and response schemas](../contracts/schemas/subject-timezones/).
 These are source contracts, not entries in a deployed registry, package or web
 allowlist. No chat, HTTP or CLI route, migration or worker change is implied.
 
-| Candidate surface | Meaning |
+| Ratified surface | Meaning |
 |---|---|
 | `subject_timezone.update` | Self or trusted operator: one set/clear/add/correct/withdraw at one expected subject-preference revision. |
 | `subject_timezone.show` | Same management authority: home plus a bounded page of intersecting current periods, never the history of other subjects. |
@@ -152,6 +152,6 @@ release check. The differing-offset display scenario uses synthetic offsets
 for two release selections, not the host timezone database as proof of
 historical release behavior.
 The [offline checks](../tests/test_subject_timezone_contracts.py) do not call
-Spine or prove transactional enforcement. Before activation: review the
-machine package, then specify physical history/indexing, migration, guard and
-cursor key management and enforcement tests against the scenarios.
+Spine or prove transactional enforcement. The [three-slice implementation
+plan](../docs/IMPLEMENTATION_PLAN.md#subject-timezones-spine-110) orders the
+remaining storage, migration, authorization and activation work.

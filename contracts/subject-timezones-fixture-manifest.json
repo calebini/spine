@@ -1,5 +1,7 @@
 {
-  "status": "source_only_candidate",
+  "status": "ratified_source_only",
+  "ratified": "2026-12-11",
+  "runtime_verified": false,
   "descriptor": "contracts/subject-timezones.v1.json",
   "fixture_directory": "tests/fixtures/subject_timezones",
   "fixtures": {

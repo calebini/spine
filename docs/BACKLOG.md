@@ -356,8 +356,9 @@ deployment occurred.
 
 ### SPINE-110 — Specify subject home and temporary travel timezones
 
-**Status:** Logical design v1.0.0 ratified (2026-12-08); source-only
-[machine contracts and fixtures](../specs/subject-timezone-contracts.md) drafted, not ratified or implemented.
+**Status:** Specification complete. Logical design v1.0.0 ratified 2026-12-08;
+[machine contracts and fixtures](../specs/subject-timezone-contracts.md) ratified
+2026-12-11 as source only. Runtime work has not started.
 The [subject timezone design](../specs/subject-timezones.md) covers effective-time
 resolution for new requests and optional display. Existing items, recurrence,
 reminder work and historical evidence never follow preference changes. V1 reuses
@@ -377,8 +378,11 @@ fixtures, and offline checks now address F01–F06: unavailable-home exclusion,
 dry-run disclosure, nested evidence, the period limit, release-specific display
 offsets and command matching. [Machine recheck 002](../whetstone_runs/subject-timezones-machine-contract-audit-002/change_audit/change_audit_report.md)
 on `d922c8c` closed F01 and F03–F06; F02 retained one minor wording ambiguity.
-The candidate companion now distinguishes echoing a resolve guard from a fresh
-create after a dry run. This wording change has not been externally rechecked.
+[F02-only machine recheck 003](../whetstone_runs/subject-timezones-machine-contract-audit-003/change_audit/change_audit_report.md)
+on `f27ccbf` passed with zero findings and the boundary preserved. This closes
+the last residual: only a create relying on a resolve result must echo its guard.
+**Next:** [TZ1 → TZ2 → TZ3](IMPLEMENTATION_PLAN.md#subject-timezones-spine-110);
+begin with preference storage and management when implementation is authorized.
 
 ### SPINE-105 — Specify reminders that repeat until task completion
 

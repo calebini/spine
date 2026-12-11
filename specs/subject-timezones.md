@@ -1,8 +1,8 @@
 # Subject home timezone and temporary travel overrides
 
 Status: Ratified logical design v1.0.0, 2026-12-08. The separate
-[machine contract candidate](subject-timezone-contracts.md) is not ratified or
-implemented. No command, permission, migration or request default is activated.
+[machine contracts and fixtures](subject-timezone-contracts.md) were ratified
+2026-12-11 as source only. No command, permission, migration or request default is activated.
 
 ## 1. Purpose and boundary
 
@@ -205,6 +205,6 @@ trip import, batch rescheduling or worker-side preference lookup in this slice.
 | Caleb creates his own item using Lynn's exact ID solely as a time basis, with a use grant but no shared roster. | Allowed with independent create authority. No people association or directory label is returned; adding Lynn as an assignee would need its own D-01 checks. |
 | Existing Paris item pinned to release A; current display release B gives a different offset than A in the display zone. | Convert the stored instant using B for the display zone and label it accordingly. The canonical instant and pin A stay unchanged. Unsupported B conversion: ordinary authorized read only. |
 
-The [source-only candidate](subject-timezone-contracts.md) defines wire shapes,
+The [ratified source contracts](subject-timezone-contracts.md) define wire shapes,
 bounds and fixtures. Physical storage, migration, runtime enforcement and
 activation are separate work. Existing commands acquire no implicit behavior.
