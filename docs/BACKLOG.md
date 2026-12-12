@@ -357,8 +357,8 @@ deployment occurred.
 ### SPINE-111 — Define the application API boundary and calendar range query
 
 **Status:** Logical design and [machine contracts](../specs/application-calendar-contracts.md)
-ratified v1.0.0 on 2026-12-12. Backend planned, not started. Source only;
-no runtime activation.
+ratified v1.0.0 on 2026-12-12. CAL1 implemented privately; no public
+registration or runtime activation.
 [Decision 0008](../specs/decisions/0008-application-api-boundary.md) covers
 queries and mutations. The [first view](../specs/application-calendar-view.md)
 is read-only. Build on SPINE-015 and protected people reads; preserve current
@@ -469,9 +469,17 @@ authorized context → CAL4 pagination and fresh release checks → CAL5 package
 HTTP activation. Keep CAL1–4 private. Kinflow adoption requires a separate
 measured request and output trace.
 
-**Next:** CAL1 — prove authorized singleton placement and whole-range coverage
-on disposable ledgers. Measure two reads of the 40-activity case against
-the shared budget before extending the query.
+**CAL1 (2026-12-12):** Added [private core reads](../src/spine/web/calendar_read.py)
+and [singleton placement](../src/spine/web/calendar_placement.py) after plan
+`ac793b3`. [Disposable-ledger tests](../tests/test_application_calendar_read.py)
+cover admission, owner/group/grant visibility, intervals, points, civil dates,
+defer, terminal states, protected sources, coverage and capacity. The broader
+calendar, web, independent and people read checks passed (287 tests, 653
+subtests); final calendar and declaration checks after cursor-input and
+interruption handling changes passed (52 tests, 220 subtests). Ruff passed.
+
+**Next:** CAL2 — replace the private stop on an eligible series with bounded
+recurring overlap and occurrence identity. No public page or consumer change.
 
 ### SPINE-110 — Specify subject home and temporary travel timezones
 

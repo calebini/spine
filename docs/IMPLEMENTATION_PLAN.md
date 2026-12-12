@@ -33,7 +33,7 @@ the existing API or requiring a matching write endpoint for every view.
    [fixture oracles](../contracts/application-calendar-fixture-manifest.json).
    The recurrence and logical-result limits are contract ceilings, not measured
    backend performance. Shipped registrations and pins remain unchanged.
-3. **Backend planned, not started.** Baseline `e98b4cf`: 86 tests and 549
+3. **Backend in progress; CAL1 private.** Baseline `e98b4cf`: 86 tests and 549
    subtests passed including the runtime declaration checks. Deliver CAL1
    through CAL5 in order. Keep the query private through CAL4; no route,
    discovery advertisement, runtime declaration or released pin changes.
@@ -81,6 +81,15 @@ Prove a smaller page cannot admit a 101st distinct resource. Seed the
 and measure query plans, statements and SQLite VM steps for two reads. Check
 exact limits and one over without changing existing read limits. Resolve any
 index or budget shortfall before building on this path.
+
+**CAL1 measurement (2026-12-12):** On the disposable 40-activity fixture,
+two complete core snapshots (limits 50 and 10) shared one budget: 35,164
+of 75,000 core VM steps, 82 of 100 access-proof rows, 40 distinct items
+and 24 traced statements including preflight and transactions. Discovery,
+root and anchor queries used indexed searches. No new index was needed for
+this case. The remaining proof allowance is narrow: remeasure with grants,
+follow-source checks and optional context before release. These were two
+private reads, not a release fence, page count or Kinflow trace.
 
 **CAL2 — Recurring overlap and occurrence identity.** Extend CAL1 with
 bounded regular-start lookback by duration basis, using proven zone-offset
