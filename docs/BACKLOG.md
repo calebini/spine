@@ -356,7 +356,7 @@ deployment occurred.
 
 ### SPINE-111 — Define the application API boundary and calendar range query
 
-**Status:** In progress — direction recorded and first design drafted 2026-12-12.
+**Status:** In progress — revised calendar design v0.2 awaiting recheck.
 [Decision 0008](../specs/decisions/0008-application-api-boundary.md) covers
 queries and mutations. The [first view](../specs/application-calendar-view.md)
 is read-only. Build on SPINE-015 and protected people reads; preserve current
@@ -366,7 +366,21 @@ contracts and the existing Kinflow integration.
 calendar result, demonstrates a bounded way to include earlier-start overlaps
 and defines [acceptance cases](../specs/application-calendar-view.md#6-acceptance-examples)
 for authorization, coverage, pagination and elimination of per-item calls.
-**Next:** Review those choices before ratification and machine contracts.
+
+**Bounded reviews (2026-12-12):** On the same 14 inputs from `d753a99`,
+[structural integrity](../whetstone_runs/application-calendar-contract-audit-001/structural_integrity/change_audit/change_audit_report.md)
+(6 majors) and [buildability](../whetstone_runs/application-calendar-contract-audit-001/buildability/change_audit/change_audit_report.md)
+(5 majors, 2 minors) both returned `needs_revision`, boundary preserved:
+false, no blockers. Both flagged linked-context overflow across page sizes
+(F03/06) and equal-bound due windows (F06/05).
+
+**Manual follow-up (2026-12-12):** [Calendar draft v0.2](../specs/application-calendar-view.md)
+addresses structural F01–F06 and buildability 01–07. It specifies the
+authorized candidate set and existing capacity limits, overlap and exception
+selection, recurring end and identity rules, disclosure and action checks,
+and page-independent optional context. The acceptance cases now include the
+minimum class/preparation flow and its no-follow-up-read requirement.
+**Next:** Recheck both lenses before ratification and machine contracts.
 No implementation, new write route or client cutover is selected here.
 
 ### SPINE-110 — Specify subject home and temporary travel timezones

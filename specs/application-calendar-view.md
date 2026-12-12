@@ -1,6 +1,6 @@
 # Application API: calendar range
 
-Status: Draft v0.1 · 2026-12-12 · SPINE-111. Proposed semantics only.
+Status: Draft v0.2 · 2026-12-12 · SPINE-111. Proposed semantics only.
 No new route, registry entry, schema version or client migration is active.
 
 ## 1. What one query must answer
@@ -20,6 +20,16 @@ not a new calendar store or a Google Calendar export. It builds on
 selection difference from [agenda](schedule-operations.md#42-selection-and-expansion)
 is **interval overlap even when the primary event start is a point**. Existing
 agenda responses cannot be relabeled as this view.
+
+**Minimum first use:** place a class and its due preparation tasks, distinguish
+deferred work, identify responsibility and show the authorized connections.
+Request **people and responsibility** and **linked items** together. Placement,
+title, status, identity, actionability and defer state come from the core;
+neither section is needed to place a row. If people are unavailable, make no
+assignment claim. If links are unavailable, present the activities independently,
+without a relationship count. Neither case warrants a detail lookup. Location,
+reminder evidence and operation eligibility remain separate opt-ins. This
+defines the flow to prove, not a requirement for every client to request it.
 
 ## 2. Query and result
 
@@ -44,16 +54,43 @@ The following are logical fields, not wire names to implement against.
   date span clipped to the query** with exclusive end, separately from the
   unclipped original interval. A point occupies its containing date. The
   client may draw multiple cells but must not synthesize multiple activities.
-- For recurrence include the canonical occurrence ID/key, recurrence revision
-  and source version. Keep item, series and occurrence scopes explicit. Match
-  by identity, never title, displayed day or time. Singleton entries have no
-  fabricated occurrence. A moved occurrence retains its canonical identity.
+- For a dated task return the effective agenda defer state (`not_deferred`,
+  `deferred` or `defer_elapsed`) at the query evaluation instant. Include the
+  resolved defer instant when applicable. A future defer makes the calendar
+  entry non-actionable even if already due; it does not change the canonical
+  occurrence lifecycle, occurrence actionability or edit rights.
+- Preserve [recurrence identity](recurrence.md#5-identity-and-occurrence-keys).
+  The item and `recurrence_set_id` identify the series; `occurrence_key`
+  identifies the original selector. A move retaining that selector retains
+  the key, **not** the revision-bound `occurrence_id`. Return the exact ID,
+  key, `recurrence_revision_id`, current item and source versions. Validate
+  the current target before reuse; never transfer an old action to a new
+  revision or match by title, day or time. Singletons have no occurrence.
 
 ## 3. Placement, overlap and unknown time
 
-Authorize root candidates before expansion, ordering, counts or diagnostics.
-Exclude archived items. Apply terminal selection to effective lifecycle,
-including occurrence overrides; retained terminal entries are not actionable.
+### Candidate set before time filtering
+
+Use the existing bounded web discovery model: enumerate and deduplicate
+readable item IDs through subject/group ownership and current effective
+grantee indexes. Admit the entire set before date selection, not just
+items whose stored anchors fall in range. Never start from a relation graph.
+Keep authorized endpoint discovery separate from range membership.
+Select current non-archived events and tasks. Unless terminal inclusion
+was requested, exclude cancelled events and done/cancelled tasks before
+time resolution, then exclude terminal occurrences after overlays. A retained
+terminal entry is not actionable.
+
+This first profile deliberately does **not** support an arbitrarily large
+readable catalog. Enforce §5 during discovery, including on out-of-range
+items. A smaller page cannot make an over-limit candidate set admissible.
+Resolve each eligible root's own time and required prerequisites before
+discarding it as out of range; a stored due date cannot exclude a task
+whose current time is unknown. A proven absence of a primary anchor is
+different from an unavailable one.
+
+### Placement
+
 Use [canonical recurrence](recurrence.md), exception precedence and
 [timezone compatibility](timezone-compatibility.md), not host defaults, the
 operator's home zone or a browser library. Reject ambiguous, nonexistent or
@@ -64,32 +101,84 @@ For the resulting half-open instant range `[A,B)`:
 
 | Effective fact | Inclusion and placement |
 |---|---|
-| Timed event with positive duration or task due window `[s,e)` | Include once iff `s < B && e > A`. Preserve the real bounds. An exclusive end at midnight does not occupy that next date. |
-| Point task due, event without end, or explicit equal start/end | Include iff `A <= s < B`. Distinguish absent end from explicit zero duration. Never invent a duration. |
+| Timed event or task due window `[s,e)` with `s < e` | Include once iff `s < B && e > A`. Preserve the real bounds. An exclusive end at midnight does not occupy that next date. |
+| Point task due, timed event without end, or timed event with equal start/end | Include iff `A <= s < B`. Distinguish absent end from explicit zero duration. Never invent a duration. |
 | All-day event or date-only task due | Follow agenda's civil-date placement in the view calendar. Preserve the authored date and zone. Intersect the date span, using the exclusive event end date or one civil day if absent. Do not shift the date via UTC. |
 | Task with only defer time or no due anchor | No dated entry. Deferral affects a dated task's state, never a second entry. This query is not an undated inventory. |
 
 A local due **window** uses its resolved exclusive bounds, not the date-only
-rule. Preserve canonical gap/fold decisions and authored pins. Apply moves,
-additions, exclusions, duration/end overrides and lifecycle overlays before
-final selection. Never assume a shared series duration covers every instance.
-An event starting outside the range and ending inside it is a required result,
-including when only an override creates the overlap.
+rule. A stored equal-bound UTC due window is legal in the ledger but cannot
+meet the [read projection](independent-activity-read-contracts.md#2-closed-projection-and-temporal-mapping):
+classify the task as unplaced, never as a point or an empty result.
+For a matching civil span, derive its start and exclusive end at the actual
+view midnights. If either required midnight is missing or ambiguous despite
+valid query boundaries, the affected root is unplaced. Do not invent a
+sort instant, shift the date, or reject unrelated rows.
 
-The implementation must prove bounded candidate selection for both ordinary
-and exceptional spans. A range query over expressed starts alone, a fixed
-lookback or a scan from series inception is insufficient. A possible strategy
-is a proven bound for regular spans plus separate bounded selection of all
-relevant exceptions, followed by canonical expansion and identity deduplication.
-An unprovable search within the core budget fails with `capacity_exceeded`;
-it is not a successful empty or truncated calendar.
+### Effective occurrence bounds
+
+Use the canonical virtual occurrence detail, not a duration inferred by the
+client. For an inherited end, subtract the item's seed start from its seed
+end and add that difference to the occurrence start **in the series basis**:
+calendar days for `local_date`, wall-clock arithmetic before resolution for
+`local_instant`, elapsed seconds for `instant_utc`. Use the original start for
+the unmodified interval and the expressed start after a move for the effective
+one. No seed end means none to inherit. An explicit `end_scheduled_fact`
+replaces the effective end absolutely; explicit null clears it. Apply the
+one-day or point rule to absent ends, without fabricating an authored end.
+Keep original and effective bounds distinct. Resolve with the authored pins
+and canonical gap/fold rules, never by carrying a UTC offset across a move.
+
+### Bounded selection of recurring overlaps
+
+Use two candidate sources per authorized current series, under one budget:
+
+1. **Regular starts.** Seek by segment and active rule into a conservative
+   window of original starts. For UTC use `[A − d, B)`, where `d` is the
+   inherited duration (zero for a point). For a civil query `[a,b)` and
+   span of `n` days use `[a − (n − 1) days, b)`. For local instants use
+   `[A + minOffset − d, B + maxOffset)` as wall-clock labels, with wall
+   duration `d` and proven lower/upper offsets covering **all** possible
+   ends/starts under the pinned zone, not just the two boundary offsets.
+   These bounds include earlier starts that can still be active. Apply the
+   exact placement predicate after resolution. A recurring task uses its
+   due point or date, not its defer time.
+2. **Exceptions.** Independently select the bounded active additions,
+   exclusions and overrides for the revision, including original selectors
+   outside that window. In particular inspect distant moves and end-only
+   extensions. Use the [selector-local proof](recurrence.md#7-mutation-revision-lineage-and-occurrence-lifecycle)
+   at each exceptional original as needed, not an expansion spanning the
+   distance to it. Merge rule and addition sources before deriving keys,
+   apply exclusions, moves, patches and lifecycle in canonical order, and
+   test the effective bounds. A moved-out original cannot survive in the
+   regular stream. Emit each surviving occurrence once by canonical identity.
+
+For both sources, [rule-local rank](recurrence.md#6-expansion-semantics)
+must be exact. Seek using calendar-period arithmetic: count valid selectors
+after position, segment and rule bounds using interval arithmetic or
+repeating Gregorian cycles plus partial periods. Subtract qualifying slots
+in bounded gap intervals from the pinned zone. A fold counts once. Apply
+`COUNT` before exclusions, overrides or cross-source collapse. Never scan
+from inception, count only the query window or infer exhaustion from a page.
+
+Charge the seek, prefix proof, exception selection and expansion together.
+If the required regular window exceeds the canonical 3,660-day limit in
+its basis, the exception set exceeds the work bound or completeness cannot
+be proven within budget, fail the query with `capacity_exceeded`. Do not
+truncate, reset the budget by splitting ranges, or present a resource
+failure as unknown time. The existing start-based expansion API is unchanged.
+
+### Unplaced cores and coverage
 
 If a readable item's time itself is unavailable, follow the
 [independent time rules](independent-activity-reads.md#42-closed-temporal-availability-union):
 return one unplaced core for that item, not speculative occurrences. Do not
 reveal a stale due date, hidden source, reason for lost access or claimed range
-membership. Do not reconcile on read. A genuinely unscheduled task is different.
-An inaccessible task following a readable class does not affect that class.
+membership. Suppress all dated rows for that root, including otherwise
+placeable occurrences, and any temporal actionability. Do not reconcile
+on read. A required upstream source can affect this generic availability;
+an inaccessible downstream follower cannot. Neither the response nor public
+snapshot evidence may identify the protected dependency or explain its absence.
 
 Temporal coverage concerns the authorized candidate set, not just this page.
 It is incomplete if any candidate is unplaced. A complete result with more
@@ -113,13 +202,22 @@ field allowlists, not redaction of full receipts. Support these bounded facts:
 
 ### Action and attention facts
 
-For example, an open standalone task may offer `complete` as a candidate if
-the caller can edit it. This says nothing about assigning a particular person.
-Series edit rights never imply an occurrence edit. Distinguish unsupported
-operations from eligibility not established; neither is an instruction to show
-or hide a control. Do not traverse hidden dependents to produce a hint, a
-denial reason or an enabled/disabled difference. The actual write may still
-fail its [connected-effect checks](independent-activity-reads.md#8-cross-resource-writes-stay-separately-protected).
+A positive entry names an [admitted operation](trusted-multi-operator-web-api.md#6-closed-first-command-surface-and-permissions),
+target scope and version. It requires the caller's authority **and every
+mandatory precondition decidable from the target alone**. For example,
+`task.complete` can apply to an editable open standalone task, not by
+implication to a single occurrence. [Schedule update](schedule-operations.md)
+requires an active scheduled event or open task with a `local_instant`
+start or due anchor even for a title change. An all-day event or window-due
+task cannot qualify. An operation hint does not authorize every patch.
+
+Root edit authority, agenda actionability and command eligibility are
+different facts. Distinguish an unsupported operation, a known unmet target
+condition and eligibility not established. Use the last when a required
+check would expose unavailable time or another protected fact. Never probe
+hidden dependents for a hint or reason. Execution still checks current
+authority, target/version, proposed inputs and
+[connected effects](independent-activity-reads.md#8-cross-resource-writes-stay-separately-protected).
 
 Return predicates, not triage text. For example, an open task can have
 `responsibility_state=unassigned` and `time.availability=unavailable` at
@@ -130,8 +228,9 @@ an overdue-history query or a new definition of lateness.
 
 ### Edge scope and disclosure
 
-For each page provide flat, directed `part_of` and `depends_on` edges incident
-to its returned roots, with a page-local map of the authorized endpoints
+When requested and available, provide flat, directed `part_of` and
+`depends_on` edges incident to the page's roots, with a page-local map
+of the authorized endpoints
 (ID, version, type, title and lifecycle). Include incoming and outgoing edges
 once per canonical relation identity per page. Repeated context on another
 page must agree. Non-root endpoints are context only: never count or place
@@ -139,46 +238,98 @@ them as range results. Do not walk beyond the first hop or issue nested cursors.
 For example, a preparation task due yesterday can still be named beside
 today's class without being moved to today.
 
-Use the [stored direction](ontology.md) and disclose an edge only when the
-edge, both endpoints and all returned facts are authorized. Do not duplicate
-inverse aliases. A task pointing to a recurring class is linked to the item;
+Use the [stored direction](ontology.md#45-coordination_item_relations) and
+the independent [relation projection](../contracts/trusted-web-read-projection.v1.json).
+In **either** incident direction, admit only an active ordinary `part_of` or
+`depends_on` row with SQL NULL or exactly `{}` as stored metadata, independent
+current item-read authority for both endpoints and permission for every
+returned field. Different owners are allowed under that rule. Opaque metadata
+cannot be stripped to qualify. Omit an independently protected relation
+without an affirmative mapping, even if both endpoints are readable.
+Drive indexed endpoint probes from the authorized set, including readable
+out-of-range context, not a scan of all followers. Filter before accounting,
+including selection of endpoint summaries. No inverse aliases, metadata,
+binding facts or new access grants. V1 and write restrictions are unchanged.
+
+A task pointing to a recurring class is linked to the item;
 only separately authorized exact occurrence evidence may associate it with
 a particular lesson. A `part_of` link alone proves neither time inheritance nor
 responsibility. A client may draw a connector or count **visible** linked tasks,
 not assume it knows all preparation work.
 
-No hidden-only link may change an authorized result, hint, count, availability,
-capacity signal, cursor or diagnostic. An authorized empty set and only hidden
-links look the same. Apply the [optional section rules](independent-activity-reads.md#5-optional-sections-and-disclosure-safe-completeness)
+No hidden optional link or inaccessible downstream follower may change an
+authorized result, hint, count, availability, capacity signal, cursor or diagnostic.
+This does not override §3 for prerequisites of the root's own time.
+An authorized empty set and only hidden links look the same. Apply the
+[optional section rules](independent-activity-reads.md#5-optional-sections-and-disclosure-safe-completeness)
 before counting or paging. Never expose a hidden-resource indicator. Where
 the complete authorized section exceeds its own budget, return the generic
 unavailable section, not a misleading subset. Do not mask an authorization
 change or loss of core integrity as missing optional context.
+
+### Page-independent optional facts
+
+Determine availability before paging, per requested section and distinct
+root/version (also the exact occurrence for occurrence-scoped facts).
+Evaluate in canonical stream order, then section order above, once per
+distinct scope per snapshot. Reserve the cost of the release check. Shared
+optional work limits apply across scopes; an authorized computation that
+cannot fit its optional allowance yields `availability=unavailable` with
+`reason_code=context_unavailable`, never a partial set. Do not make that
+decision using page neighbors. Hard request limits still apply.
+
+For links, measure each root's complete authorized edge set with its own
+endpoint summaries **before** page deduplication. Retain the membership of
+each available root's set when sharing rows on the page. A root over 64 KiB
+alone is unavailable even if another root supplies common endpoints. Do not
+reconstruct an unavailable set from another root's links.
+
+Pack the longest consecutive prefix fitting the requested row limit and
+page byte ceilings, including the deduplicated section maps and continuation.
+End the page **before** the next entry would overflow, even below the row
+limit. Resume at the next entry with the same facts. Never downgrade a
+section just to fit a neighbor. If no entry fits after applying the individual
+section rules, fail capacity rather than return an empty nonfinal page.
 
 ## 5. Consistency, cost and compatibility
 
 - One query, one logical authorized snapshot. Reuse [independent read
   fences](independent-activity-reads.md#7-snapshot-epoch-version-and-pagination-guarantees)
   and people release rules. Before releasing each page recheck current
-  selection, epoch, grants and time-based transitions, plus all contributing
-  versions, membership, edges and supporting facts. A coarse epoch change
-  still invalidates without revealing its cause. Discard changed results;
-  never keep a database transaction open between requests.
+  selection, epoch, grants and time-based transitions. Repeat bounded
+  discovery and selection in a fresh snapshot, not just version checks on
+  returned IDs. Compare the entire authorized candidate membership, versions,
+  temporal proofs, coverage, requested sections and supporting evidence with
+  the initial snapshot, on first release and every continuation. A new match,
+  newly unplaced item or changed authorized fact invalidates the chain
+  (`access_changed`); loss of admission still denies. A coarse epoch change
+  invalidates without revealing its cause. Never include inaccessible facts
+  in public hashes or keep a transaction open between requests.
 - Order dated entries by the [agenda ordering tuple](schedule-operations.md#43-entry-view-and-ordering)
   on the actual expressed start/due, not the clipped day. Follow with unplaced
   cores by item ID. One page limit counts both, not endpoint summaries.
   Bind the opaque continuation to contract, ledger/realm, selection and
-  identity, authority, normalized query, includes, evaluation instant, zone
-  release, authorized snapshot, last stream/key and original expiry. Never
-  renew it. Reject changed or invalid continuations; clients discard the chain
-  and restart rather than merging old and new results.
+  identity, authority, normalized query including page size and includes,
+  evaluation instant, zone release, authorized snapshot, last stream/key
+  and original expiry. Never renew it. Bound validity by the next relevant
+  permission transition.
+  Reject changed or invalid continuations; clients discard the chain and
+  restart rather than merging old and new results. Compare different page
+  sizes using independent queries at equivalent snapshots, never mid-chain.
 - Use the stricter applicable [read bounds](../contracts/trusted-web-read-normalization.v1.json)
   and [people limits](../contracts/people-and-responsibility.v1.json). Charge
   candidate discovery, expansion, permission checks, optional work, release
-  checks and serialization against one request budget. Reserve core capacity.
-  Max 100 rows per page, 4 MiB response, 1 MiB optional total, 64 KiB per
-  section, five seconds per request and 900 seconds original cursor lifetime.
-  No budget reset per activity. Use bounded set reads; no hidden-row scans.
+  checks and serialization against one request budget. The 1,000 authorized
+  candidate-row ceiling does not increase the 100 resolved-resource or 100
+  access-proof-row ceilings; identity, grants and supporting proofs consume
+  their applicable allowances too. Fetch at most ceiling plus one to detect
+  overflow. Mandatory discovery or proof overflow fails `capacity_exceeded`
+  with no partial result, even if only one activity would match.
+  Enforce 75,000 core and 25,000 optional SQL VM steps, five seconds total,
+  2 MiB reserved for core, 4 MiB response, 1 MiB optional total, 64 KiB per
+  section, 100 rows per page and 900 seconds original cursor lifetime.
+  Use bounded set reads; no hidden-row scans, budget reset per activity or
+  second allowance at release.
 - Reads cause no durable write, external call, work scheduling or cache fill in
   the ledger. Clients still validate contract, selection and query generation,
   reject late pages and clear stale displays. Unknown capability, invalid data
@@ -192,23 +343,63 @@ change or loss of core integrity as missing optional context.
 
 ## 6. Acceptance examples
 
+### Authority and page independence
+
 | Case | Required result |
 |---|---|
 | An authorized class, and a private pickup following it | Class and occurrence facts match the no-pickup case. No extra lookup, hidden count, changed hint or explanation. |
-| An authorized pickup whose required source is inaccessible or stale | One unplaced task, incomplete time coverage, no stale time, invented occurrence or overdue claim. |
-| Dec 12 query; one event runs Dec 11 23:30–Dec 12 01:00, another ends exactly at Dec 12 00:00 | First appears once with original times and Dec 12 occupied. Second is absent. A point at Dec 12 00:00 is included. |
-| An earlier recurring start overlaps only because its end was overridden; another instance moves in, a third is excluded | Include the first two exactly once with correct identities and effective facts. No fixed lookback or client-side expansion. |
-| A civil month crosses a DST shift, with multi-day all-day events and a local due window | Respect civil spans and exclusive ends, actual window instants and differing day lengths. No duplicated row at page boundaries. |
-| No active assignees; active assignee without label access; unavailable role section | Respectively unassigned, assigned without a name, and no determination. No directory lookup by the consumer. |
+| Readable pickup with an inaccessible or stale required class, stored due outside the range, plus one in-range appointment; page sizes 1 and 100 | Appointment first, one unplaced pickup last. Both queries report incomplete coverage from page one. No due value, source evidence, invented occurrence or overdue claim. |
+| Both endpoints readable across owners; active ordinary edge viewed from either end. Repeat with opaque metadata or missing required relation authority | First returns one canonical directed edge and its endpoints. Other cases match no edge, including counts, hints and page boundaries. |
 | One task is part of a series, another depends on it; endpoints cross pages | Each page's links are usable alone. Direction survives; no guessed occurrence, extra calendar member or inferred binding. |
-| A root edit hint is positive, but a connected write is inadmissible | The hint discloses no private blocker. The existing command still denies without partial effects. |
-| First page has only dated rows, last has an unplaced core; selection changes, grant expires or a relevant appointment moves between pages | Without a change, coverage is incomplete from page one. With a change, reject the stale chain, never assemble mixed results. |
-| Optional section overflow versus unprovable core overlap | First preserves the dated result with safe section unavailability. Second fails, never claims complete coverage. |
-| 40 independent dated activities fitting one page and budgets; then the same query at a smaller limit | After selection/discovery: one calendar call, then only page calls in the smaller-limit case. Same facts and order. Zero catalog, per-item, per-occurrence or relationship follow-ups. |
+| Two disjoint root link sets measuring 40 KiB each, repeat one root on another occurrence; compare limits 1 and 50 | Never combine the disjoint sets in a 64 KiB section. Close the page early; both sets remain available, repeated membership agrees. One 65 KiB set alone is unavailable at both limits; core order and coverage are unchanged. |
+| No active assignees; active assignee without label access; unavailable role section | Respectively unassigned, assigned without a name, and no determination. No directory lookup by the consumer. |
+| Editor of an all-day event or window-due task; separately, a qualifying local-instant target with a prohibited connected write | No positive `schedule.update` for the first two even for title edits. For the last, the same root hint with or without the private blocker; execution still denies the prohibited write atomically. |
+| Between assembly and release or between pages: selection changes, grant expires, a new match appears or an out-of-range task becomes unplaced | Discard the stale result in every case, even if the current page would look identical. No merging, partial release or disclosure of the cause. |
 
-Before ratification settle the bounded overlap proof for each supported time
-shape and the minimum optional context for the first consumer. Before coding,
-publish field allowlists, action/target and evidence predicates, numeric work
-limits, cursor and error mappings, machine fixtures and negative privacy pairs.
+### Placement and bounded work
+
+| Case | Required result |
+|---|---|
+| Dec 12 query; one event runs Dec 11 23:30–Dec 12 01:00, another ends exactly at Dec 12 00:00 | First appears once with original times and Dec 12 occupied. Second is absent. A point at Dec 12 00:00 is included. |
+| UTC due window `[12:00,12:00)` inside the range and a timed event with the same equal bounds | Event appears as a point, task appears once unplaced with no time values; coverage incomplete. |
+| `Pacific/Apia` view `[2011-12-29, 2012-01-01)`, timed entries on Dec 29 and 31, Tokyo date-only task for Dec 30 | Valid outer boundaries. Both timed entries in date order, then one unplaced task, incomplete coverage. No synthetic sort instant for the skipped midnight. |
+| New York daily at 02:30 from Mar 7, 2026, `COUNT=2`; exclude Mar 7, seek directly to Mar 9 | Mar 7 consumed one slot, Mar 8 gap consumed none, Mar 9 is the second and last. No enumeration from inception to determine rank. |
+| A civil month crosses a DST shift, with multi-day all-day events and a local due window | Respect civil spans and exclusive ends, actual window instants and differing day lengths. No duplicated row at page boundaries. |
+| 101 independently readable active items, only one in range; page sizes 1 and 100 | Both fail `capacity_exceeded` before releasing rows. Pagination cannot bypass the resource ceiling. |
+| Required UTC expansion of 3,661 days, or more active exception proofs than the core budget permits | Each fails `capacity_exceeded`, not incomplete coverage, a partial result or a successful empty range. |
+
+**Distant exceptions.** Query Dec 12–14 inclusive in UTC for a daily
+10:00–11:00Z event starting Nov 1. Extend just Nov 1's end to Dec 12
+01:00Z, move Nov 2 to Dec 12 09:00Z, move Dec 12 out to Dec 16 09:00Z,
+include a duplicate rule start via an active addition on Dec 13, and
+exclude Dec 14. Expect exactly three entries in order: Nov 1 extended,
+Nov 2 moved, Dec 13 merged. For the move retaining its selector, compare
+against the prior revision: same key, new occurrence ID, no old target reuse.
+
+**Moved end across DST.** Move a weekly New York event from Mar 7, 2026,
+01:30–03:30 (06:30–08:30Z) to Mar 8 at 01:30. Query Mar 8 in Los Angeles
+(`[Mar 8 08:00Z, Mar 9 07:00Z)`). With no end patch, the inherited New York
+end is 03:30 (07:30Z), so the occurrence starting 06:30Z is outside. With
+replacement end 04:30 (08:30Z) include it once, retaining the original
+interval. With an explicit clear it is a point at 06:30Z, outside. Do not
+add two elapsed hours to the moved start.
+
+### First-consumer trace
+
+At a fixed evaluation instant, use 40 dated activities fitting all budgets,
+including a class, an assigned deferred preparation task linked to the class,
+and an unassigned due task. Request both §1 sections at limits 50 and 10
+in separate queries. After selection/discovery expect one call versus four,
+with identical ordered identities, occupied dates, lifecycle, defer and
+responsibility facts, and identical per-root authorized edges. Split class
+and preparation task across pages; neither needs a detail lookup. Repeat with
+each section unavailable in turn: preserve placement and the other facts,
+applying the §1 fallback. In every case expect zero catalog, schedule,
+occurrence, directory or relationship follow-ups beyond page requests.
+
+Before ratification review these selection bounds and first-consumer cases.
+Before coding, publish field allowlists, action/target and evidence predicates,
+numeric work limits, cursor and error mappings, machine fixtures and negative
+privacy pairs.
 Prove the last case with a consumer request trace as well as backend query-cost
 tests. A conforming schema alone cannot show that the view became simpler.
