@@ -1,6 +1,6 @@
 # Subject timezone storage and atomicity
 
-Status: **Draft for bounded buildability review**, 2026-12-12 · SPINE-110 / TZ1.
+Status: **Revised draft awaiting focused buildability recheck**, 2026-12-12 · SPINE-110 / TZ1.
 No schema version reserved, migration supplied or command activated.
 
 ## 1. Scope and authority
@@ -102,13 +102,24 @@ an index is never authority for repairing missing history.
    trusted operator). A body actor is not authentication. Deny inaccessible
    targets without disclosing preferences. A use grant never permits management.
    Admission must not infer the operator from an agent acting for another user.
-2. Look up the global `command_receipts.command_id`. Protect existing evidence
-   by its original initiator and current disclosure rights on its **original**
-   subject/resource before revealing success or conflict. Compare command and
-   complete canonical intent, not just supplied keys. For an authorized match
-   return the original `updateResponse` before checking live revision, period
-   status or zone availability. Different authorized intent:
-   `command_id_conflict`. Do not issue another audit or update.
+2. Look up the global `command_receipts.command_id` without invoking
+   `compatible_replay` first: it can signal a command mismatch before
+   disclosure is checked. For any hit, verify the original initiator first.
+   Authority over the requested subject is not authority over the old receipt.
+   - For `subject_timezone.update`, use the unique audit by receipt ID to
+     identify the **original** subject and check current management and
+     receipt disclosure rights there. Only then compare the complete canonical
+     intent (§3 step 4). Different intent yields `command_id_conflict`; an
+     exact match returns the original permitted `updateResponse` without
+     revalidating current revision, period state or tzdb availability.
+   - For another command, use its existing protected disclosure check on the
+     original resource and receipt. Only a positive result permits
+     `command_id_conflict`. Never replay its body or require a timezone audit
+     for it.
+   - A different or unprovable initiator, missing required evidence, denied
+     access or no applicable disclosure check yields the same generic
+     `access_denied`, without identifying the prior command or resource.
+     No hit can fall through to a fresh write or produce another audit.
 3. For a fresh command compare `expected_revision` to the latest aggregate,
    including for a prospective no-op. Mismatch: `version_conflict`. Validate
    supplied named zones with the admitted provider, endpoint evidence and
@@ -144,10 +155,28 @@ disclosure. Test these attributes directly, not just an access-epoch cache.
 
 ## 4. Bounded reads and conflict detection
 
-Read home, revision, projections and exact history under one snapshot. Scope
-every seek by subject. Use the partial index with its literal live predicate;
-hydrate a returned period by exact composite key. Fail closed on inconsistent
-pointers. Do not fetch an itinerary to answer one instant.
+Read home, revision, projections and history under one snapshot. Scope every
+seek by subject. Use the partial index with its literal live predicate. For
+**each consulted projection row**, reverse-seek the period-history PK for its
+`(subject_id,period_id)` prefix, highest revision first, limit one. Require
+that newest row to match the pointer, status and both UTC boundaries. Use
+that row for hydration; an exact FK hit alone can name superseded history.
+Check before returning, counting or discarding a candidate, including a
+lookahead and an expired predecessor before home fallback. Missing or
+inconsistent history fails the operation closed: no partial answer,
+fallback, repair or write.
+
+On correction or withdrawal, validate the old projection **before** appending
+history, under the same writer lock. After the append, the projection trigger
+checks the incoming row against the new latest revision, excluding the
+outgoing row of that ID from neighbor checks (§2.2). Do not test that
+outgoing pointer against the just-appended history.
+
+These bounded checks cannot detect a projection absent from the search.
+The writer checks parity for each affected ID before commit (including a
+withdrawn tombstone); explicit deep verification checks completeness in
+both directions across all history (§7). Never scan history on a routine
+read to prove absence.
 
 - **Point:** greatest start ≤ instant, at most one row. Use it iff end >
   instant; else use home or unknown. Adjacent intervals are valid.
@@ -155,9 +184,10 @@ pointers. Do not fetch an itinerary to answer one instant.
   and the nearest start ≥ a for start < b. On correction take up to two
   neighbors on each side so the old row can be skipped. With non-overlapping
   live history this also catches containment and identical starts.
-- **Intersection:** for `[a,b)` first consider the one predecessor starting
-  strictly before a and ending after a, then seek starts in `[a,b)`. Count
-  the predecessor against the budget. Stop at the requested cap plus one,
+- **Intersection:** for `[a,b)` first fetch the nearest start strictly
+  before a, validate it, then include it only if its end exceeds a. Seek
+  starts in `[a,b)`. Count only an intersecting predecessor against the
+  result cap. Stop at the requested cap plus one,
   not a count over the range. No OFFSET, unbounded historical filtering or
   sort of all matches.
 - **Show:** require 0 < range ≤ 366 elapsed days, limit 1–100. Order by
@@ -230,21 +260,36 @@ without introducing a new ACL or changing existing grant rows:
   owning grant: this operation iff the new kind. No other operations for this
   kind, including manage. Preserve the operation PK and deferred revision FK.
   Prevent a root update from switching into or out of this kind or retargeting
-  a timezone grant. Preserve historical timezone operations against change
-  or deletion, including after revocation. Retain the resource subject against deletion while any
-  such grant exists, including revoked grants.
+  a timezone grant. Reject updates or deletes of timezone operations,
+  including attempts to move a row to or from another grant or revision.
 - Validate the resource subject and named grantee on creation; enforce an
-  existing active person resource and active subject grantee. Revocation must
-  still work after deactivation. Keep the existing FK to the grantee and
-  guard the polymorphic resource with triggers. At use check the current
-  subjects, status, effective interval, current revision and exact operation;
-  never use the appointment instant as the authority clock.
+  existing active person resource and active subject grantee. Keep the
+  grantee FK. For the polymorphic resource, abort both deletion of the
+  subject and any update changing `subjects.subject_id` while a timezone
+  grant names the old ID. Seek by resource kind and ID without filtering
+  status, interval or preference history. Revoked grants retain the key too.
+  These guards do not freeze subject status or kind. Preserve history and
+  allow revocation after deactivation or loss of person kind. At use check
+  current subject eligibility, grant status, effective interval, current
+  revision and exact operation; never use the appointment instant as the
+  authority clock.
 
-TZ2 preserves the existing [provisioning sequence](../src/spine/web/provisioning.py):
-insert the root, operation, then immutable grant revision under deferred keys.
-Check the full operation set before commit, not in a root-insert trigger.
-The active revision requires exactly one use operation; a revoked revision
-has none and keeps its prior operation history. Verify root/revision parity.
+TZ1 installs the following aborting triggers for timezone grants. TZ2 uses
+the existing [provisioning sequence](../src/spine/web/provisioning.py) and
+[history writer](../src/spine/web/history.py) under deferred revision keys:
+
+1. On creation insert the active root, then its use operation. Permit an
+   operation insert only for the root's current active revision and only
+   while no `access_grant_revisions` row exists for that grant/revision.
+2. Before inserting the immutable revision require agreement with the current
+   root and check the complete operation set for **that revision**: exactly
+   one `subject_timezone.use` if active, none if revoked. Insertion seals the
+   set, including an empty one. Reject any later insert for the sealed pair.
+3. To revoke, advance the root to revoked and record its new revision without
+   inserting operations. Keep the previous revision and its operation intact.
+   Verify root/revision parity before commit; never require the operation to
+   exist at root insertion.
+
 Only trusted operator provisioning may issue or revoke; v4 binds references to
 subject records, not trips. Retain plan hash, epoch, receipt and access audit
 rules. No new operation in v3, group grants for this kind, chat administration,
@@ -257,6 +302,14 @@ implementation; if the predecessor changes, recheck its actual DDL, grants
 and manifest before using this plan. Both [fresh initialization](../src/spine/ledger/sqlite.py)
 and [ordered upgrades](../src/spine/ledger/migrate.py) must reach the same
 verified schema through the same TZ1 step. Do not edit historical migrations.
+
+Package one uniquely numbered `NNNN_subject_timezone_storage.sql` entry in
+`spine.ledger.migrations` for the allocated successor. It must be discoverable
+by `_available_migrations()` in the installed package. Dispatch that version
+explicitly in `_apply_migration` to the same atomic installer called by
+`initialize_schema` after the predecessor. Return without running the generic
+SQL path or recording the version twice. The installer owns the transaction
+and mandatory verification below on both paths.
 
 1. Stop writers and verify a restorable consistent backup. Archive the packaged
    predecessor manifest under its versioned name (currently
@@ -310,7 +363,15 @@ never infer a missing historical fact from current state.
 Use disposable ledgers and the [ratified cases](../tests/fixtures/subject_timezones/transitions.json).
 These are exit tests, not evidence that they have run.
 
-- **Upgrade:** compare fresh and populated predecessor upgrades, including
+- **Upgrade:** from the installed package exercise `initialize_schema` on
+  an empty ledger and `migrate_schema` on populated schema 23. Require
+  discovery and application of the numbered successor exactly once on
+  upgrade, and matching verified schema objects on both paths. Also inject
+  failure in the installer's successor check after version recording via
+  `migrate_schema(..., verify=False)`. Reopen and verify schema 23, ledger ID,
+  grant roots, operations and revision history unchanged, no successor
+  objects or version row. Direct installer tests alone are insufficient.
+  Compare fresh and populated predecessor upgrades, including
   local-only and provisioned ledgers, all five existing resource kinds, group
   and subject grantees, revoked history, extra dependent objects and existing
   schedules. Confirm preflight rejects a missing/drifted trigger or index and
@@ -323,11 +384,33 @@ These are exit tests, not evidence that they have run.
   stale and oversized revisions, exact retry after later changes, conflict and
   denial before disclosure. Inject failure after each write. Race separate
   connections for overlapping writes and same-ID retry; verify one effect.
+- **Global receipt collision:** an initiator of `schedule.create` loses read
+  access to the original item but can manage subject B. An update for B
+  reusing that ID returns generic `access_denied`, as for a different
+  initiator or unsupported disclosure check. With original disclosure
+  established, expect `command_id_conflict`. Neither path writes. A matching
+  authorized timezone retry still succeeds after withdrawal and loss of
+  the endpoint's original tzdb release.
 - **Read cost and privacy:** assert indexed query plans and bounded visited
   rows with many expired, superseded, withdrawn and unrelated periods. Include
   a trip spanning the whole range, one-row pages, a final exact-limit page,
   366-day boundary, changed caller/scope, stale and tampered cursors, and
   use-only denial. Check the 100/101-period input boundary for TZ2.
+- **Stale projection:** on one UTC date, correct P from `[10:00,12:00)` at
+  revision 2 to `[20:00,22:00)` at revision 3. In an inconsistent fixture
+  leave the live projection pointing to 2 with matching old bounds and a
+  valid FK. Both a show covering the old interval and a point lookup at
+  21:00 must fail closed, even with a home configured. Verify the bounded
+  latest-row seek. Separately omit a required projection: test writer
+  rollback for the affected ID and deep detection of a persisted omission.
+- **Grant sealing and retention:** use synthetic rows with a resource person
+  distinct from grantor and grantee, no preference history and no other FK
+  retaining that person. Accept root → use → active revision 1, then revoked
+  root → empty revision 2. Reject sealing active without use or revoked
+  with use, late insertion of use at 2, and mutation/removal of use at 1.
+  Reject deletion and ID change of the resource both before and after
+  revocation. In separate cases deactivate or change the resource to a
+  non-person: retain history, deny use and still allow revocation.
 - **Seams:** reject mismatched grant/operation pairs and malformed source
   links. Verify a trip at revision 2 still selected at aggregate 4, with a
   different reference source; a later withdrawal must not invalidate historical
