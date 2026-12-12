@@ -373,7 +373,8 @@ No implementation, new write route or client cutover is selected here.
 
 **Status:** TZ1 storage design v1.0.0 ratified 2026-12-12. Logical design v1.0.0 ratified 2026-12-08;
 [machine contracts and fixtures](../specs/subject-timezone-contracts.md) ratified
-2026-12-11 as source only. Runtime work has not started.
+2026-12-11 as source only. TZ1 implemented and verified locally 2026-12-12;
+no public timezone commands or scheduling behavior are activated.
 The [subject timezone design](../specs/subject-timezones.md) covers effective-time
 resolution for new requests and optional display. Existing items, recurrence,
 reminder work and historical evidence never follow preference changes. V1 reuses
@@ -409,7 +410,29 @@ on `5a99ec1` returned `pass_with_minor_clarification` (boundary preserved;
 clarification was applied manually before ratification: §8 now requires
 checking a stale lookahead on a one-row page and failing before returning
 any row or cursor. No further review claimed.
-**Next:** Implement internal preference storage and management only under the
+
+**TZ1 implementation (2026-12-12):** Following ratification in `ba0a0cd`,
+schema 24 extends the existing grant vocabulary and installs immutable
+preference history, indexed current periods and restricted evidence storage.
+Internal management checks active person and self/operator authority, protects
+global receipt conflicts, and validates every consulted period against its
+latest history, including a discarded predecessor and pagination lookahead.
+The [migration rehearsal](../tests/test_subject_timezone_migration.py),
+[grant guards](../tests/test_subject_timezone_grants.py),
+[history verification](../tests/test_subject_timezone_storage.py) and
+[management tests](../tests/test_subject_timezone_management.py) use disposable
+ledgers only. An offline, non-editable wheel passed all 54 focused timezone
+tests and 118 subtests, including populated 23 → 24, failure rollback, backup
+restore, concurrent writes and unchanged scheduling and delivery history.
+The wider regression run used a clean snapshot plus TZ1. Seven historical
+byte checks reproduced the predecessor's host-tzdb drift and passed with the
+isolated checkpoint label `2026e-rearguard`; no frozen evidence was changed.
+The schema-20 rendering upgrade check now requires five empty timezone tables
+alongside the preserved predecessor rows and passed on rerun. 53 tests skipped.
+Focused Ruff and strict typing passed. Whole-project mypy still reports 53
+pre-existing errors (59 on the predecessor); no new diagnostics.
+
+**Next:** TZ2 — authorize use, resolve and display under the
 [TZ1 → TZ2 → TZ3 implementation](IMPLEMENTATION_PLAN.md#subject-timezones-spine-110).
 
 ### SPINE-105 — Specify reminders that repeat until task completion

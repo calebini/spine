@@ -45,30 +45,29 @@ there is no new runtime, consumer trace or acceptance result yet.
 
 ## Subject timezones (SPINE-110)
 
-**Planned, not implemented.** The [logical design](../specs/subject-timezones.md)
+**TZ1 complete locally; no public activation.** The [logical design](../specs/subject-timezones.md)
 and [machine contracts](../specs/subject-timezone-contracts.md) are ratified.
 Use the [fixture inventory](../contracts/subject-timezones-fixture-manifest.json)
 as the acceptance baseline. Deliver TZ1 → TZ2 → TZ3; keep new commands out of
 runtime declarations until their authorization and transactional checks pass.
 No preference read belongs in worker delivery or an ordinary item read.
 
-**TZ1 — Store and manage preferences.** Implement the
+**TZ1 — Store and manage preferences (2026-12-12).** Schema 24 implements the
 [storage design](../specs/subject-timezone-storage.md) ratified 2026-12-12:
 one aggregate revision per person, current and historical
 home/period facts, restricted resolution evidence, and indexes for subject-local
-point, overlap and keyset-page reads. Schema 23 cannot store the new grant kind
-or operation: extend the existing grant constraints (migrations 0013 and 0017),
-not a second ACL. Allocate the next free schema version at implementation time
-and update its expected-object manifest. Implement update/show internally with
+point, overlap and keyset-page reads. Migration 0024 extends the existing
+grant constraints in place and preserves the schema-23 object manifest
+alongside the successor. Update/show remain internal with
 self/operator checks, atomic receipt and audit, non-reusable period IDs, and
 revision-bound opaque cursors. Absence is revision zero, not an inferred home.
 
-*Exit:* Fresh and populated disposable ledgers migrate and verify; injected
-migration failure leaves the prior schema and data intact. Check recovery from
-the pre-upgrade backup. Preserve existing grant history and every scheduled
-item, work row and attempt. Race overlapping writes (at most one succeeds);
-test adjacent periods, correction/withdrawal, no-op/replay, stale cursors,
-bounded indexed reads and denial of management to a use-only grantee.
+*Exit verified:* [SPINE-110](BACKLOG.md#spine-110--specify-subject-home-and-temporary-travel-timezones)
+records the installed-wheel rehearsal on fresh and populated disposable
+ledgers, injected rollback and backup recovery. Tests preserved grant history,
+scheduled items, work and attempts; covered competing writers, adjacent
+periods, corrections, withdrawal, no-op/replay, stale cursors and bounded
+indexed reads; and denied management to a use-only grantee.
 
 **TZ2 — Authorize use, resolve and display.** Build on TZ1 and the existing
 trusted-local provisioning path in `src/spine/web/provisioning.py`. Add v4

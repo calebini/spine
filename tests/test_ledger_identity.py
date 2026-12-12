@@ -65,7 +65,7 @@ class LedgerIdentityTests(unittest.TestCase):
             expected = schema13_identity(db)
             with patch("spine.ledger.migrate._utc_now", return_value=f"2026-09-0{values[0]}T00:00:00Z"):
                 result = migrate_schema(db)
-                self.assertEqual(result.applied_versions, (14, 15, 16, 17, 18, 19, 20, 21, 22, 23))
+                self.assertEqual(result.applied_versions, (14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24))
             self.assertEqual(read_ledger_instance_id(db), expected)
             identities.append(expected)
             changes = db.total_changes

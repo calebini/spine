@@ -380,7 +380,7 @@ print(json.dumps({'version': __version__, 'schema': IMPLEMENTED_LEDGER_SCHEMA_VE
             # Reuse the isolated offline install, rather than build the release twice.
             from tests.test_task_completion_release import verify_installed_tc3_migration
             verify_installed_tc3_migration(self, environment, work, clean_env)
-            self.assertEqual((facts["version"], facts["schema"]), (__version__, 23))
+            self.assertEqual((facts["version"], facts["schema"]), (__version__, 24))
             self.assertEqual(facts["requirements"], list(COMMAND_RUNTIME_CONTRACT_REGISTRY[COMMAND].required_contract_versions))
             self.assertEqual(set(facts["files"]), {
                 "facet-schema-revision-readback.v1.json",

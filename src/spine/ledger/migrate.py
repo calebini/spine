@@ -11,12 +11,14 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from importlib import resources
 from pathlib import Path
+from typing import cast
 
 from spine.core import SpineValidationError
 from spine.ledger.common import utc_z_from_datetime
 from spine.ledger.identity import install_identity, read_ledger_instance_id
 from spine.ledger.preflight import CURRENT_SCHEMA_VERSION, current_schema_version, verify_runtime_schema
 from spine.ledger.sqlite import assert_ledger_invariants, connect, initialize_schema
+from spine.ledger.transactions import LedgerConnection
 
 
 @dataclass(frozen=True)
@@ -130,6 +132,12 @@ def verify_schema(connection: sqlite3.Connection, *, expected_version: int | Non
             connection.execute("BEGIN")
         try:
             verify_recurring_deep(connection)
+            if runtime_result.schema_version >= 24:
+                from spine.ledger.subject_timezone_migration import verify_timezone_grants
+                from spine.ledger.subject_timezone_storage import verify_storage
+
+                verify_timezone_grants(connection)
+                verify_storage(connection)
         finally:
             if owns_snapshot:
                 connection.rollback()
@@ -181,20 +189,27 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 def _apply_migration(connection: sqlite3.Connection, *, version: int, migration_name: str) -> None:
+    # Each modern installer itself checks the connection before any writes.
+    ledger = cast(LedgerConnection, connection)
+    if version == 24:
+        from spine.ledger.subject_timezone_migration import install_subject_timezone_storage
+
+        install_subject_timezone_storage(ledger, applied_at_utc=_utc_now())
+        return
     if version == 23:
         from spine.ledger.task_completion_rendering_migration import install_task_completion_renderings
 
-        install_task_completion_renderings(connection, applied_at_utc=_utc_now())
+        install_task_completion_renderings(ledger, applied_at_utc=_utc_now())
         return
     if version == 22:
         from spine.ledger.task_completion_migration import install_task_completion_storage
 
-        install_task_completion_storage(connection, applied_at_utc=_utc_now())
+        install_task_completion_storage(ledger, applied_at_utc=_utc_now())
         return
     if version == 21:
         from spine.ledger.rendering_disclosure_migration import install_attached_field_disclosures
 
-        install_attached_field_disclosures(connection, applied_at_utc=_utc_now())
+        install_attached_field_disclosures(ledger, applied_at_utc=_utc_now())
         return
     if version == 20:
         from spine.ledger.recurring_task_migration import install_recurring_task_storage

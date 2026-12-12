@@ -5,6 +5,7 @@ from __future__ import annotations
 import sqlite3
 from importlib import resources
 from pathlib import Path
+from typing import cast
 
 from spine import IMPLEMENTED_LEDGER_SCHEMA_VERSION
 from spine.core.errors import SpineValidationError
@@ -115,18 +116,24 @@ def initialize_schema(connection: sqlite3.Connection) -> None:
         from spine.ledger.recurring_task_migration import install_recurring_task_storage
 
         install_recurring_task_storage(connection, applied_at_utc="1970-01-01T00:00:00Z")
+    # Schema 20 and each subsequent installer require a checked ledger.
+    ledger = cast(LedgerConnection, connection)
     if IMPLEMENTED_LEDGER_SCHEMA_VERSION >= 21:
         from spine.ledger.rendering_disclosure_migration import install_attached_field_disclosures
 
-        install_attached_field_disclosures(connection, applied_at_utc="1970-01-01T00:00:00Z")
+        install_attached_field_disclosures(ledger, applied_at_utc="1970-01-01T00:00:00Z")
     if IMPLEMENTED_LEDGER_SCHEMA_VERSION >= 22:
         from spine.ledger.task_completion_migration import install_task_completion_storage
 
-        install_task_completion_storage(connection, applied_at_utc="1970-01-01T00:00:00Z")
+        install_task_completion_storage(ledger, applied_at_utc="1970-01-01T00:00:00Z")
     if IMPLEMENTED_LEDGER_SCHEMA_VERSION >= 23:
         from spine.ledger.task_completion_rendering_migration import install_task_completion_renderings
 
-        install_task_completion_renderings(connection, applied_at_utc="1970-01-01T00:00:00Z")
+        install_task_completion_renderings(ledger, applied_at_utc="1970-01-01T00:00:00Z")
+    if IMPLEMENTED_LEDGER_SCHEMA_VERSION >= 24:
+        from spine.ledger.subject_timezone_migration import install_subject_timezone_storage
+
+        install_subject_timezone_storage(ledger, applied_at_utc="1970-01-01T00:00:00Z")
 
 
 def _is_file_backed_database(database: str) -> bool:
