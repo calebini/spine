@@ -388,3 +388,12 @@ schema lookup, OAuth server, OpenClaw extension or web-triggered transport send 
 
 The backend is opt-in and deliberately unverified identity selection on a restricted
 network. See `docs/TRUSTED_WEB_OPERATIONS.md`; verified admission is still deferred.
+
+### Application-facing queries and commands
+
+[Decision 0008](decisions/0008-application-api-boundary.md) places use-case
+assembly in this backend. Spine supplies authorized facts, scoped action
+eligibility and typed relationships; clients own presentation and interaction.
+Use existing command semantics and transaction boundaries for writes. The
+[calendar range draft](application-calendar-view.md) is the first proposed
+read. Neither document activates an endpoint or changes existing callers.

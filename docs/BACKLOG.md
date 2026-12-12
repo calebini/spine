@@ -1,6 +1,6 @@
 # Spine Backlog
 
-Last updated: 2026-12-04
+Last updated: 2026-12-12
 
 This is the single work queue for Spine development. The
 [implementation plan](IMPLEMENTATION_PLAN.md) explains roadmap direction and delivery
@@ -353,6 +353,21 @@ now separately selected under SPINE-094. No push, migration, public activation o
 deployment occurred.
 
 ## Selected feature design
+
+### SPINE-111 — Define the application API boundary and calendar range query
+
+**Status:** In progress — direction recorded and first design drafted 2026-12-12.
+[Decision 0008](../specs/decisions/0008-application-api-boundary.md) covers
+queries and mutations. The [first view](../specs/application-calendar-view.md)
+is read-only. Build on SPINE-015 and protected people reads; preserve current
+contracts and the existing Kinflow integration.
+
+**Done when:** The reviewed design identifies the minimum self-contained
+calendar result, demonstrates a bounded way to include earlier-start overlaps
+and defines [acceptance cases](../specs/application-calendar-view.md#6-acceptance-examples)
+for authorization, coverage, pagination and elimination of per-item calls.
+**Next:** Review those choices before ratification and machine contracts.
+No implementation, new write route or client cutover is selected here.
 
 ### SPINE-110 — Specify subject home and temporary travel timezones
 
