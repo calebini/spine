@@ -1,6 +1,7 @@
 {
   "contract_version": "spine.application-calendar-cursor.v1",
-  "status": "candidate",
+  "status": "ratified_source_only",
+  "ratified": "2026-12-12",
   "payload_schema": "contracts/schemas/application-calendar/cursor.schema.json",
   "api_contract": "spine.application-calendar-api.v1",
   "result_contract": "spine.application-calendar-range.v1",

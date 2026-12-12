@@ -356,8 +356,8 @@ deployment occurred.
 
 ### SPINE-111 — Define the application API boundary and calendar range query
 
-**Status:** Logical design ratified; [candidate machine contracts](../specs/application-calendar-contracts.md)
-defined, awaiting separate ratification. Source only.
+**Status:** Logical design and [machine contracts](../specs/application-calendar-contracts.md)
+ratified v1.0.0 on 2026-12-12. Source only; no runtime activation.
 [Decision 0008](../specs/decisions/0008-application-api-boundary.md) covers
 queries and mutations. The [first view](../specs/application-calendar-view.md)
 is read-only. Build on SPINE-015 and protected people reads; preserve current
@@ -406,8 +406,8 @@ unavailable sections (07). Section 6 includes examples for all three.
 (06–07, page sizing and consumer acceptance) both returned `pass` with
 zero findings and the boundary preserved. These were design checks only.
 
-**Ratification (2026-12-12):** Decision 0008 and the calendar range design
-are accepted at v1.0.0. The independent machine-contract gate remains open.
+**Design ratification (2026-12-12):** Decision 0008 and the calendar range design
+were accepted at v1.0.0. Machine-contract ratification was a separate step.
 No implementation, new write route or client cutover is selected here.
 
 **Machine package (2026-12-12):** [Registry](../contracts/application-calendar.v1.json),
@@ -418,7 +418,52 @@ The six calendar test modules plus the trusted-web, independent-read and
 people contract suites passed offline (78 tests, 497 subtests). Includes
 the signed page chain, privacy pairs, longest-fitting prefix and 40-activity
 render-ready oracle. No route registration, SQL-cost qualification or live
-consumer trace. Next gate: machine-contract review and ratification.
+consumer trace.
+
+**Machine consistency review (2026-12-12):** On `a599064`, the
+[58-input bounded pass](../whetstone_runs/application-calendar-machine-audit-001/consistency/change_audit/change_audit_report.md)
+returned `needs_revision` (boundary preserved: false; 0 blockers, 6 majors,
+2 minors). Local triage: F01 misreads the negative fixture. The occurrence
+is cancelled but the placement remains actionable; setting both flags
+false passes the schema and placement checks. Retain the negative and add
+paired terminal-inclusion examples. Reproduced F03 (terminal parent) and
+F04 (moved civil date across a skipped midnight) in the offline helpers.
+
+**Machine patch (2026-12-12):** Retained F01's negative case and paired
+legal cancelled placement with both terminal-selection settings. F02–F04
+separate parent preconditions, occurrence actionability and effective-date
+placement. F05–F06 preserve item-linked history and apply each budget's
+aggregation rule. F07–F08 distinguish initial epoch mismatch, changed query
+binding, lost identity and a valid switch before release or between pages.
+Calendar, trusted-web, independent-read and people suites passed offline
+(83 tests, 532 subtests); calendar Ruff passed. No change to Decision 0008,
+the logical design, wire shapes or runtime.
+
+**Focused machine recheck (2026-12-12):** The
+[30-input F01–F08 pass](../whetstone_runs/application-calendar-machine-audit-002/consistency/change_audit/change_audit_report.md)
+returned `needs_revision` (boundary preserved: false; 0 blockers, 1 major,
+3 minors). Reproduced the major in the offline placement helper: for an
+all-day span crossing Apia's skipped 2011-12-30 it rejects the correct
+exclusive end of Dec 31 and accepts Dec 30. The three minors are missing
+regression cases, not observed runtime failures.
+
+**Recheck follow-up (2026-12-12):** Patched all four findings in offline
+tests and fixtures. The Apia regression failed before the correction and
+now accepts the Dec 31 exclusive end and rejects Dec 30. Date-only spans
+clip by expressed civil dates; displayed instants still require valid view
+midnights. Added cancelled singleton coverage, omission of a bound epoch
+guard and evidence changes only at continuation release. Calendar,
+trusted-web, independent-read and people suites passed (84 tests, 549
+subtests); calendar Ruff and diff checks passed. No wire or runtime changes.
+
+**Machine ratification (2026-12-12):** Accepted the v1 source package after
+the four corrections and local verification, not a further external pass.
+The registry, cursor and fixture manifest agree on source-only status.
+All seven schemas retain their validation rules. The 84 contract tests
+(549 subtests) and two runtime declaration tests passed after the status change.
+
+**Next:** Backend implementation is a separate decision. Release and query
+budget evidence and a live consumer request/output trace remain outstanding.
 
 ### SPINE-110 — Specify subject home and temporary travel timezones
 

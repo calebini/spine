@@ -44,6 +44,27 @@
     "zone": "Pacific/Apia",
     "range": ["2011-12-29", "2012-01-01"],
     "authored": {"local_date": "2011-12-30", "timezone": "Asia/Tokyo"},
-    "expected": "unplaced"
+    "expected": "unplaced",
+    "moved": {
+      "occurrence": {
+        "occurrence_id": "apia-move-r2", "occurrence_key": "selector-2011-12-30",
+        "recurrence_set_id": "tokyo-series", "recurrence_revision_id": "revision-2",
+        "source_item_version": "2", "lifecycle": "active", "actionable": true
+      },
+      "view_local_date": "2011-12-31", "view_local_time": "00:00:00",
+      "sort_at_utc": "2011-12-30T10:00:00Z", "end_at_utc": "2011-12-31T10:00:00Z",
+      "view_end_local": "2012-01-01T00:00:00",
+      "occupied_start_date": "2011-12-31", "occupied_end_date_exclusive": "2012-01-01"
+    },
+    "moved_across_skip": {
+      "original_end_date": "2012-01-01",
+      "expressed_dates": ["2011-12-29", "2011-12-31"],
+      "expected": {
+        "view_local_date": "2011-12-29", "view_local_time": "00:00:00",
+        "sort_at_utc": "2011-12-29T10:00:00Z", "end_at_utc": "2011-12-30T10:00:00Z",
+        "view_end_local": "2011-12-31T00:00:00",
+        "occupied_start_date": "2011-12-29", "occupied_end_date_exclusive": "2011-12-31"
+      }
+    }
   }
 }

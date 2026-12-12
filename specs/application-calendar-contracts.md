@@ -1,11 +1,11 @@
 # Calendar range: wire contracts and acceptance vectors
 
-Status: Candidate v1 · 2026-12-12 · SPINE-111 · source only.
+Status: Ratified machine contracts v1.0.0 · 2026-12-12 · SPINE-111 · source only.
 
 [Decision 0008](decisions/0008-application-api-boundary.md) and the
 [calendar range design](application-calendar-view.md) are ratified at v1.0.0.
 The design owns membership, semantics, disclosure and acceptance. This
-companion proposes the exact first wire family. The [registry](../contracts/application-calendar.v1.json)
+companion defines the first wire family. The [registry](../contracts/application-calendar.v1.json)
 owns operation names, paths, versions, budgets and status mapping. Its
 `capability` object is the **only** discovery result, not the whole source
 registry. This package is neither a runtime declaration nor a change to the
@@ -91,16 +91,19 @@ unplaced root; never mix both for one item.
   before and after exception handling (equal on singletons). An absent end
   is null, an explicit zero-duration event retains the end, a due window
   carries both bounds in its primary. `all_day` means a date basis, not
-  a timed window. Keep authored dates and zones. Use the actual view
-  midnights for date spans including the implicit exclusive next day.
+  a timed window. Validate original dates in their authored civil basis.
+  Require actual view-zone midnights only for the expressed date span,
+  including the implicit exclusive next day. A skipped original date in
+  the view zone does not invalidate a move to a placeable span.
   `sort_at_utc`, `end_at_utc`, local date/time and `view_end_local` refer
   to unclipped effective bounds; point without end has null end coordinates.
   Clip only `occupied_start_date` and `occupied_end_date_exclusive`.
 - Events have null defer. For tasks resolve the effective defer at the
   fixed evaluation instant: absent → `not_deferred` with null instant;
   later → `deferred`; equal or earlier → `defer_elapsed`. Calendar
-  actionability requires an open/scheduled root, an actionable occurrence
-  if present, and no future defer. It is not edit authority.
+  actionability is true iff the root is open/scheduled, the occurrence
+  (if present) is actionable and there is no future defer. A terminal
+  parent does not rewrite the occurrence flag. Neither flag is edit authority.
 - `unplaced_items`: include only core, recurrence header or null, generic
   unavailable time and sections. No due value, guessed occurrence, stale
   selector, protected reason, defer or temporal actionability. A task
@@ -116,8 +119,9 @@ unplaced root; never mix both for one item.
 ## 3. Authorized item context
 
 All seven [sections](../contracts/schemas/application-calendar/sections.schema.json)
-are present on every core, strictly scoped to the **parent item and current
-version**, including on recurring rows. This profile does not claim an
+are present on every core. The **parent item and current version** identify
+the context and its reuse key, including on recurring rows; they do not
+impose a version filter on every source row. This profile does not claim an
 occurrence-specific venue, delivery, role, link or write target. Compute
 each requested scope once per snapshot and repeat it identically. Process
 first appearances in stream order, then `primary_location`, `people`,
@@ -132,6 +136,10 @@ of authority or a broken core as an optional failure.
 
 1. Reuse the [v2 agenda section projections](../contracts/trusted-web-read-projection.v1.json)
    for primary location and separate policy, work and attempt summaries.
+   Count fully authorized current-version policies only. Count fully
+   authorized item-linked notification work and attempts across versions,
+   including earlier-version work. Require disclosure of the referenced
+   policy, intent and target evidence, and of the work for each attempt.
    The count equals the sum of disclosed status buckets in each summary.
    No route, body, receipt, recipient or inference of delivery success.
 2. Use the complete [people projection](../contracts/schemas/people/types.schema.json)
@@ -151,7 +159,8 @@ of authority or a broken core as an optional failure.
    target precondition → `unmet`; a required fact that cannot safely be
    established → `not_established`; otherwise → `eligible`. A hidden time
    prevents a positive update hint, not an unrelated completion hint.
-   Check the root, never a private dependent. The eventual command rechecks
+   Check the current root, never a private dependent. A resolved occurrence
+   does not establish the root's primary anchor. The eventual command rechecks
    all proposed inputs, version, authority and connected effects.
 4. `linked_items.value.relation_ids` is the sorted, unique, complete
    authorized incident set for this root, under the design's
@@ -201,10 +210,16 @@ and forbidden in operation.
   or write a proof to the ledger. A terminal response needs no new family.
   A conflict with an existing proof fails closed, never overwrites it.
 - Recheck selection first. No admitted identity → `identity_unavailable`;
-  a valid different selection, changed epoch/authority, missing proof,
+  switching to another valid selection (even between pages), changed
+  epoch/authority, missing proof,
   absent resume key, changed authorized evidence or expired authenticated
   cursor → `access_changed`. Malformed or wrongly signed tokens, changed
   normalized query, invalid request shape or bounds → `invalid_request`.
+  On continuation, validate the original query binding before comparing
+  the guard to the live epoch: changing, adding or removing the bound guard
+  is `invalid_request`. A well-formed supplied `expected_access_epoch`
+  unequal to the live epoch at admission or fresh release is
+  `access_changed`, including on the initial request.
   Unavailable operation → `operation_unavailable`; unavailable admission
   infrastructure → `admission_unavailable`; unsatisfied domain requirement
   such as unavailable requested release → `domain_failure`. Hard resource
@@ -224,13 +239,15 @@ request budget covers admission, assembly, fresh release and serialization,
 not one budget per root, pass or exception. Reserve the release work before
 spending optional allowances. Use the same bounded plan and counters for
 the repeated proof; a different outcome invalidates the page, not permission
-to drop context.
+to drop context. Sum additive work across both reads. Check each regular
+window and each logical snapshot separately; count the union of resolved
+resource IDs. Staying within capacity does not excuse a changed proof.
 
 | Meter | Unit and failure rule |
 |---|---|
 | Discovery | Count authorized candidate rows before date filtering, max 1,000. Independently bound distinct resolved resources at 100, including authorized support and endpoints, and access-proof rows at 100. Include identity and grant evidence. Re-reading consumes row work, not new distinct resource IDs. Probe at most one over a ceiling to detect overflow. |
 | Recurrence | Apply the 3,660-day maximum separately to each required unsplit regular window in its own basis. Bound selected definition rows (segments, rules, additions, exclusions and overrides) at 1,000 cumulatively. Limit recurrence work to 100,000 units; charge each visited period or arithmetic rank block, examined selector, offset transition or gap/fold proof, and exception application, including repeats, rejected and merged candidates. No scan from inception. |
-| Logical result | At most 1,000 resolved plus unplaced cores **together** before splitting. Count once per snapshot; rechecking them consumes computation, not a second result. The definition-row, work-unit and logical-result maxima are proposed calendar caps, not measured throughput or changes to canonical expansion. |
+| Logical result | At most 1,000 resolved plus unplaced cores **together** before splitting. Count once per snapshot; rechecking them consumes computation, not a second result. The definition-row, work-unit and logical-result maxima are calendar limits, not measured throughput or changes to canonical expansion. |
 | SQL and elapsed time | 75,000 core plus 25,000 optional VM steps; 100,000 total, 5,000 ms total including at most 2,000 ms busy wait. No borrowing between phases or doubling for release. Apply inherited role, optional-row and policy-lineage bounds as well. |
 | Bytes | Request body at most 1 MiB. Bound projected core work separately at 2 MiB (canonical core objects without sections); charge requested optional scope values across the request at most 1 MiB, reserving rechecks. Page response at most 4 MiB including envelope, wrappers, map and actual token. |
 
@@ -270,9 +287,9 @@ data. The 40-row fixture prescribes render-ready facts and request counts;
 it is **not** an observed client trace. Symbolic byte increments test the
 prefix algorithm in isolation, not the feasibility of a particular dataset.
 
-Before coding, review and ratify this machine package separately. Before
-advertising anything, pin the complete family and transitive references,
-prove the [acceptance cases](application-calendar-view.md#6-acceptance-examples)
+Ratification covers the source contracts and offline fixtures only. Before
+advertising this capability, pin the complete family and transitive references
+and prove the [acceptance cases](application-calendar-view.md#6-acceptance-examples)
 against actual permissions, SQL plans, recurrence, deadlines, release races,
 full transport and negative privacy pairs. Before consumer adoption require
 a measured request **and output** trace with no follow-up reads. Do not change

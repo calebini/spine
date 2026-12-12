@@ -1,8 +1,8 @@
 # Application API: calendar range
 
 Status: Ratified logical design v1.0.0 · 2026-12-12 · SPINE-111.
-The [wire companion](application-calendar-contracts.md) is a separate
-candidate. No new route, registry entry, schema version or client migration is active.
+The [wire companion](application-calendar-contracts.md) is separately ratified
+as source only. No new route, registry entry, schema version or client migration is active.
 
 ## 1. What one query must answer
 
@@ -430,8 +430,8 @@ relationship follow-ups beyond page requests.
 ### Delivery gates
 
 The operator ratified the reviewed v0.3 semantics, including these selection
-bounds and first-consumer cases. Before coding, ratify the field allowlists,
-action/target and evidence predicates, numeric work limits, cursor and error
-mappings, machine fixtures and negative privacy pairs. Before consumer
+bounds and first-consumer cases. The ratified [machine contracts](application-calendar-contracts.md)
+define the field allowlists, action/target and evidence predicates, numeric
+work limits, cursor and error mappings, fixtures and negative privacy pairs. Before consumer
 adoption, prove the last case with an actual consumer request and output trace
 as well as backend query-cost tests. Schema conformance alone is insufficient.

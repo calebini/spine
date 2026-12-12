@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cortext.local/spine/contracts/schemas/application-calendar/capabilities.schema.json",
-  "title": "SPINE-111 candidate: selected-identity discovery",
+  "title": "SPINE-111: selected-identity discovery",
   "type": "object",
   "properties": {
     "contract_version": {"const": "spine.application-calendar-api.v1"},

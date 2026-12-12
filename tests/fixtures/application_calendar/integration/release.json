@@ -1,8 +1,22 @@
 {
-  "purpose": "Change one fact with page-one entries fixed. Repeat each case both before initial release and on continuation. Synthetic proof names stand for authorized observations, not wire fields.",
-  "phases": ["before_first_release", "between_pages"],
+  "purpose": "Change one fact with page-one entries fixed. Repeat each case before initial release, between pages and at continuation release. Synthetic proof names stand for authorized observations, not wire fields.",
+  "phases": {
+    "before_first_release": {"original": null, "assembled": "baseline", "fresh": "changed"},
+    "between_pages": {"original": "baseline", "assembled": "changed", "fresh": "changed"},
+    "before_continuation_release": {"original": "baseline", "assembled": "baseline", "fresh": "changed"}
+  },
+  "guard_cases": [
+    {"request": "request", "expected_access_epoch": "4", "live_epoch": "4", "expect": "unchanged"},
+    {"request": "request", "expected_access_epoch": "4", "live_epoch": "5", "expect": "access_changed"},
+    {"request": "request", "live_epoch": "4", "expect": "unchanged"},
+    {"request": "request_continuation", "expected_access_epoch": "4", "live_epoch": "4", "expect": "unchanged"},
+    {"request": "request_continuation", "live_epoch": "4", "expect": "invalid_request"},
+    {"request": "request_continuation", "expected_access_epoch": "4", "live_epoch": "5", "expect": "access_changed"},
+    {"request": "request_continuation", "expected_access_epoch": "5", "live_epoch": "5", "expect": "invalid_request"},
+    {"request": "request_continuation", "expected_access_epoch": "5", "live_epoch": "4", "expect": "invalid_request"}
+  ],
   "baseline": {
-    "selected": true,
+    "selection_id": "selection-1",
     "epoch": "4",
     "authorized_roots": ["class", "elsewhere", "pickup", "prep"],
     "temporal_proofs": ["event-ok", "outside", "unknown", "due-ok"],
@@ -13,8 +27,13 @@
   "cases": [
     {
       "change": "invalid_identity",
-      "delta": {"selected": false},
+      "delta": {"selection_id": null},
       "expect": "identity_unavailable"
+    },
+    {
+      "change": "different_valid_selection",
+      "delta": {"selection_id": "selection-2"},
+      "expect": "access_changed"
     },
     {
       "change": "epoch",

@@ -17,7 +17,7 @@ def _case(name):
     return json.loads((CASES / f"{name}.json").read_text())
 
 
-def assert_sections(entry, include):
+def assert_sections(entry, include, *, root_evidence=None):
     """Cross-field checks on an already schema-validated dated or unplaced entry."""
     sections = entry["sections"]
     assert {k for k, v in sections.items() if v["availability"] != "not_requested"} == set(include)
@@ -48,8 +48,18 @@ def assert_sections(entry, include):
             assert (state == "unsupported") == (operation == "task.complete" and entry["item_type"] == "event")
             if state == "eligible":
                 assert entry["status"] == "active" and entry["detail_status"] in ("scheduled", "open")
-                if operation == "schedule.update":
-                    assert placed is not None and placed["expressed"]["primary"]["anchor_kind"] == "local_instant"
+        # A wire placement cannot prove current parent preconditions. Only the
+        # offline vectors supply edit authority and independent root evidence.
+        if root_evidence is not None:
+            eligible = root_evidence["edit"] and entry["detail_status"] in ("scheduled", "open")
+            base = "eligible" if eligible else "unmet"
+            update = base
+            if eligible and root_evidence["root_anchor"] != "local_instant":
+                update = "not_established" if root_evidence["root_anchor"] is None else "unmet"
+            assert target["eligibility"] == {
+                "schedule.cancel": base, "schedule.update": update,
+                "task.complete": base if entry["item_type"] == "task" else "unsupported",
+            }
 
 
 class CalendarSectionTests(unittest.TestCase):
@@ -67,7 +77,7 @@ class CalendarSectionTests(unittest.TestCase):
         sections = _case("all_available_task")
         entry = {
             **_case("link_map")["endpoints"][1], "sections": sections,
-            "placement": {"occurrence": None, "expressed": {"primary": {"anchor_kind": "local_instant"}}},
+            "placement": {"occurrence": None},
         }
         self.sections.validate(sections)
         assert_sections(entry, sections)
@@ -86,6 +96,34 @@ class CalendarSectionTests(unittest.TestCase):
         sections["attempts"]["value"]["count"] = "1"
         with self.assertRaises(AssertionError):
             assert_sections(entry, sections)
+
+    def test_current_policy_but_item_linked_work_and_attempts(self):
+        root = _case("link_map")["endpoints"][1]
+        # Offline source evidence only: authorized means the row and its full
+        # prerequisite chain are disclosable. No provenance goes on the wire.
+        evidence = {
+            "policies": [("pickup", "3", "active", True), ("pickup", "2", "disabled", True)],
+            "work": [("pickup", "3", "eligible", True), ("pickup", "2", "succeeded", True),
+                     ("pickup", "2", "failed", False), ("other", "2", "succeeded", True)],
+            "attempts": [("pickup", "2", "succeeded", True), ("pickup", "2", "failed", False),
+                         ("other", "2", "succeeded", True)],
+        }
+        sections = _case("all_available_task")
+        for name, rows in evidence.items():
+            value = sections[name]["value"]
+            counts = dict.fromkeys(value["status_counts"], 0)
+            for item_id, version, status, authorized in rows:
+                if authorized and item_id == root["item_id"] and (name != "policies" or version == root["current_version"]):
+                    counts[status] += 1
+            value.update(count=str(sum(counts.values())), status_counts={s: str(n) for s, n in counts.items()})
+
+        self.sections.validate(sections)
+        assert_sections({**root, "placement": {"occurrence": None}, "sections": sections}, sections)
+        expected = _case("all_available_task")
+        for name, total in (("work", "2"), ("attempts", "1")):
+            expected[name]["value"]["count"] = total
+            expected[name]["value"]["status_counts"]["succeeded"] = "1"
+        self.assertEqual(sections, expected)
 
     def test_no_disclosure_by_fallback_or_unknown_fields(self):
         partial = _case("people_unavailable")
@@ -137,31 +175,32 @@ class CalendarSectionTests(unittest.TestCase):
     def test_action_hints_are_whole_root_facts(self):
         for case in _case("action_cases"):
             with self.subTest(case=case):
-                eligible = case["edit"] and case["detail_status"] in ("scheduled", "open")
-                base = "eligible" if eligible else "unmet"
-                update = base
-                if eligible and case["anchor"] != "local_instant":
-                    update = "not_established" if case["anchor"] is None else "unmet"
-                self.assertEqual(case["expect"], {
-                    "schedule.cancel": base, "schedule.update": update,
-                    "task.complete": base if case["item_type"] == "task" else "unsupported",
-                })
                 sections = _case("people_unavailable")
                 sections["actions"] = _case("all_available_task")["actions"]
                 target = sections["actions"]["value"]
-                target.update(eligibility=case["expect"], target_scope="series")
+                target["eligibility"] = case["expect"].copy()
                 entry = {
                     "item_id": target["item_id"], "current_version": "3", "status": "active",
                     "item_type": case["item_type"], "detail_status": case["detail_status"], "sections": sections,
                 }
-                if case["anchor"] is None:
+                if "occurrence_fixture" in case:
+                    fixture = CASES.parent / "placements" / (case["occurrence_fixture"] + ".json")
+                    entry["placement"] = json.loads(fixture.read_text())
+                    target["target_scope"] = "series"
+                elif case["root_anchor"] is None:
                     entry["recurrence"] = {"recurrence_set_id": "series"}
+                    target["target_scope"] = "series"
                 else:
-                    entry["placement"] = {
-                        "occurrence": {"occurrence_id": "row"}, "expressed": {"primary": {"anchor_kind": case["anchor"]}},
-                    }
+                    entry["placement"] = {"occurrence": None}
                 self.sections.validate(sections)
-                assert_sections(entry, ["actions", "people", "linked_items"])
-                target["target_scope"] = "item"
+                include = ["actions", "people", "linked_items"]
+                assert_sections(entry, include, root_evidence=case)
+                if "occurrence_fixture" in case and case["root_anchor"] is None:
+                    self.assertEqual(entry["placement"]["expressed"]["primary"]["anchor_kind"], "local_instant")
+                    target["eligibility"]["schedule.update"] = "eligible"
+                    with self.assertRaises(AssertionError):
+                        assert_sections(entry, include, root_evidence=case)
+                    target["eligibility"] = case["expect"].copy()
+                target["target_scope"] = "item" if target["target_scope"] == "series" else "series"
                 with self.assertRaises(AssertionError):
-                    assert_sections(entry, ["actions", "people", "linked_items"])
+                    assert_sections(entry, include)

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cortext.local/spine/contracts/schemas/application-calendar/response.schema.json",
-  "title": "SPINE-111 candidate: calendar.range page",
+  "title": "SPINE-111: calendar.range page",
   "$defs": {
     "entry": {
       "type": "object",

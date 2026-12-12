@@ -1,6 +1,7 @@
 {
   "contract_version": "spine.application-calendar-registry.v1",
-  "status": "candidate_source_only",
+  "status": "ratified_source_only",
+  "ratified": "2026-12-12",
   "logical_specification": "specs/application-calendar-view.md",
   "logical_spec_version": "1.0.0",
   "runtime_implemented": false,

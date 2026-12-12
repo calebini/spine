@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cortext.local/spine/contracts/schemas/application-calendar/cursor.schema.json",
-  "$comment": "Candidate. Root validates the authenticated payload, not the transport string. Enforce the separate codec, time and private proof rules.",
+  "$comment": "Root validates the authenticated payload, not the transport string. Enforce the separate codec, time and private proof rules.",
   "$defs": {
     "token": {
       "type": "string",

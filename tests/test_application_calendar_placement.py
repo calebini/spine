@@ -49,7 +49,8 @@ def instant(anchor):
     return utc
 
 
-def bounds(facts, view_zone):
+def bounds(facts):
+    """Keep civil spans in dates and timed spans in UTC instants."""
     primary, end = facts["primary"], facts["end"]
     kind = primary["anchor_kind"]
     if end:
@@ -58,7 +59,7 @@ def bounds(facts, view_zone):
         first = date.fromisoformat(primary["local_date"])
         stop = date.fromisoformat(end["local_date"]) if end else first + DAY
         assert stop > first
-        return midnight(first, view_zone), midnight(stop, view_zone)
+        return first, stop
     if kind in {"local_window", "utc_window"}:
         start, stop = (datetime.fromisoformat(primary[k]) for k in ("window_start_utc", "window_end_utc"))
         assert start < stop, "empty due window must be unplaced"
@@ -87,26 +88,34 @@ def assert_placement(placement, *, view_zone, range_start, range_end, evaluated_
     else:
         for field in ("anchor_kind", "timezone", "timezone_database_version"):
             assert before["primary"].get(field) == after["primary"].get(field)
-    bounds(before, view_zone)
-    start, end = bounds(after, view_zone)
-    assert overlaps(start, end, midnight(first, view_zone), midnight(stop, view_zone))
+    bounds(before)
+    lower, upper = midnight(first, view_zone), midnight(stop, view_zone)
+    if placement["all_day"]:
+        # A skipped interior date must not shorten the expressed civil span.
+        occupied_start, occupied_stop = bounds(after)
+        assert overlaps(occupied_start, occupied_stop, first, stop)
+        start, end = midnight(occupied_start, view_zone), midnight(occupied_stop, view_zone)
+    else:
+        start, end = bounds(after)
+        assert overlaps(start, end, lower, upper)
+        occupied_start = start.astimezone(zone).date()
+        last = end - timedelta(seconds=1) if end is not None and end > start else start
+        occupied_stop = last.astimezone(zone).date() + DAY
     assert datetime.fromisoformat(placement["sort_at_utc"]) == start
     local = start.astimezone(zone)
     assert placement["view_local_date"] == local.date().isoformat()
     assert placement["view_local_time"] == local.time().isoformat()
-    last = local.date()
     if end is not None:
         assert datetime.fromisoformat(placement["end_at_utc"]) == end
         assert placement["view_end_local"] == end.astimezone(zone).replace(tzinfo=None).isoformat()
-        if end > start:
-            last = (end - timedelta(seconds=1)).astimezone(zone).date()
-    assert placement["occupied_start_date"] == max(first, local.date()).isoformat()
-    assert placement["occupied_end_date_exclusive"] == min(stop, last + DAY).isoformat()
+    assert placement["occupied_start_date"] == max(first, occupied_start).isoformat()
+    assert placement["occupied_end_date_exclusive"] == min(stop, occupied_stop).isoformat()
     defer = placement["defer"]
     if defer and defer["until_utc"] is not None:
         assert defer["state"] == ("deferred" if defer["until_utc"] > evaluated_at_utc else "defer_elapsed")
-    if occ:
-        assert placement["actionable"] == (occ["actionable"] and not (defer and defer["state"] == "deferred"))
+    # A positive conclusion also needs the parent lifecycle, checked at page scope.
+    if (occ and not occ["actionable"]) or (defer and defer["state"] == "deferred"):
+        assert not placement["actionable"]
 
 
 class CalendarPlacementTests(unittest.TestCase):
@@ -169,8 +178,13 @@ class CalendarPlacementTests(unittest.TestCase):
         self.check_placement("task_deferred", task | {"occurrence": completed})
         self.assertFalse(self.validator.is_valid(fixture("moved_dst") | {"actionable": False, "occurrence": completed}))
         self.assertFalse(self.validator.is_valid(task | {"occurrence": occurrence | {"actionable": False}}))
-        cancelled = completed | {"lifecycle": "cancelled"}
-        self.assertFalse(self.validator.is_valid(fixture("moved_dst") | {"occurrence": cancelled}))
+
+    def test_cancelled_event_cannot_be_actionable(self):
+        event = fixture("moved_dst")
+        event["occurrence"].update(lifecycle="cancelled", actionable=False)
+        self.assertTrue(event["actionable"])
+        self.assertFalse(self.validator.is_valid(event))
+        self.check_placement("moved_dst", event | {"actionable": False})
 
     def test_exclusive_boundary_and_zero_duration(self):
         for start, end, expected in self.vectors["utc_boundaries"]:
@@ -204,12 +218,48 @@ class CalendarPlacementTests(unittest.TestCase):
         counted = valid[: int(case["count"])]
         self.assertEqual([x for x in counted if x not in case["excluded"]], case["expected"])
 
+    def test_skipped_original_date_does_not_unplace_a_moved_civil_occurrence(self):
+        case = self.vectors["missing_midnight"]
+        event = fixture("all_day")
+        event.update(case["moved"])
+        event["original"]["primary"].update(case["authored"])
+        event["original"]["end"] = None
+        event["expressed"]["primary"]["local_date"] = event["view_local_date"]
+        event["expressed"]["end"] = None
+        args = {
+            "view_zone": case["zone"], "range_start": case["range"][0], "range_end": case["range"][1],
+            "evaluated_at_utc": "2011-12-29T12:00:00Z",
+        }
+        self.validator.validate(event)
+        assert_placement(event, **args)
+        # The same missing date still prevents placement when it is the effective date.
+        with self.assertRaisesRegex(AssertionError, "no unique"):
+            assert_placement(event | {"expressed": event["original"]}, **args)
+
+    def test_explicit_civil_end_across_skipped_view_date(self):
+        case = self.vectors["missing_midnight"]
+        span = case["moved_across_skip"]
+        event = fixture("all_day")
+        event["occurrence"] = case["moved"]["occurrence"]
+        event["original"]["primary"].update(case["authored"])
+        event["original"]["end"]["local_date"] = span["original_end_date"]
+        event["expressed"]["primary"]["local_date"], event["expressed"]["end"]["local_date"] = span["expressed_dates"]
+        event.update(span["expected"])
+        args = {
+            "view_zone": case["zone"], "range_start": case["range"][0], "range_end": case["range"][1],
+            "evaluated_at_utc": "2011-12-29T12:00:00Z",
+        }
+        self.validator.validate(event)
+        assert_placement(event, **args)
+        with self.assertRaises(AssertionError):
+            assert_placement(event | {"occupied_end_date_exclusive": "2011-12-30"}, **args)
+
     def test_local_window_and_fall_fold(self):
         window = fixture("local_window")
         for field in ("original", "expressed"):
             window[field]["primary"]["window_end_utc"] = "2026-03-09T05:00:00Z"
         with self.assertRaises(AssertionError):
-            bounds(window["expressed"], "UTC")
+            bounds(window["expressed"])
         anchor = fixture("moved_dst")["expressed"]["primary"] | {
             "local_date": "2026-11-01",
             "utc_instant": "2026-11-01T05:30:00Z",

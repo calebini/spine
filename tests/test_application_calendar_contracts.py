@@ -15,7 +15,7 @@ from referencing import Registry, Resource
 from spine import IMPLEMENTED_CONTRACT_VERSIONS
 from spine.core.canonical_json import canonical_json_bytes
 from spine.core.hashing import hash_canonical_json
-from tests.test_application_calendar_cursor import DOMAIN, KEY, VECTORS, family, query_preimage
+from tests.test_application_calendar_cursor import DOMAIN, KEY, RULES, VECTORS, family, query_preimage
 from tests.test_application_calendar_placement import FORMATS, assert_placement
 from tests.test_application_calendar_sections import assert_sections
 
@@ -126,9 +126,10 @@ def assert_page(page, preimage):
                 range_end=query["end_date_exclusive"],
                 evaluated_at_utc=result["evaluated_at_utc"],
             )
-            if p["occurrence"] is None:
-                open_item = row["detail_status"] in {"scheduled", "open"}
-                assert p["actionable"] == (open_item and (p["defer"] or {}).get("state") != "deferred")
+            open_item = row["detail_status"] in {"scheduled", "open"}
+            active_occurrence = p["occurrence"] is None or p["occurrence"]["actionable"]
+            deferred = (p["defer"] or {}).get("state") == "deferred"
+            assert p["actionable"] == (open_item and active_occurrence and not deferred)
     assert_links(rows, result["link_map"])
     assert len(canonical_json_bytes(page)) <= REG["limits"]["response_bytes"]
 
@@ -191,8 +192,16 @@ class CalendarContractTests(unittest.TestCase):
             assert doc["$id"] == "https://cortext.local/spine/" + path.relative_to(ROOT).as_posix()
             cls.validators[path.name.split(".")[0]] = Draft202012Validator(doc, registry=registry, format_checker=FORMATS)
 
-    def test_candidate_only_and_predecessor_ceiling(self):
-        self.assertEqual(REG["status"], "candidate_source_only")
+    def test_ratified_source_only_and_predecessor_ceiling(self):
+        manifest = load(ROOT / REG["fixture_manifest"])
+        for document in (REG, RULES, manifest):
+            self.assertEqual(document["status"], "ratified_source_only")
+            self.assertEqual(document["ratified"], REG["ratified"])
+        self.assertEqual(RULES["contract_version"], REG["capability"]["cursor_contract"])
+        self.assertCountEqual(
+            manifest["pending_evidence"],
+            ["backend_release_and_query_budget_tests", "live_consumer_request_and_output_trace"],
+        )
         self.assertFalse(REG["read"]["writes"] or REG["runtime_implemented"])
         for version in (
             REG["contract_version"],
@@ -332,6 +341,62 @@ class CalendarContractTests(unittest.TestCase):
         assert_chain([empty])
         self.assertEqual(empty["result"]["coverage"], "complete")
         self.assertFalse(empty["result"]["entries"] or empty["result"]["unplaced_items"])
+
+    def test_terminal_filter_and_parent_occurrence_actionability(self):
+        # A terminal parent does not rewrite the occurrence's own lifecycle or flag.
+        for parent, lifecycle, actionable in (
+            ("scheduled", None, True),
+            ("cancelled", None, False),
+            ("scheduled", "active", True),
+            ("scheduled", "cancelled", False),
+            ("cancelled", "active", False),
+        ):
+            for include in (False, True):
+                with self.subTest(parent=parent, lifecycle=lifecycle, include_terminal=include):
+                    page = wire("empty")
+                    result = page["result"]
+                    result["query"]["include_terminal"] = include
+                    preimage = query_preimage({"contract_version": REG["api_contract"], "request": result["query"]})
+                    result["query_hash"] = hash_canonical_json(preimage)
+                    placement = wire("page_2")["result"]["entries"][0]["placement"]
+                    placement["actionable"] = actionable
+                    if lifecycle is not None:
+                        placement["occurrence"] = {
+                            "occurrence_id": "class-r2",
+                            "occurrence_key": "selector-2026-12-12",
+                            "recurrence_set_id": "class-series",
+                            "recurrence_revision_id": "revision-2",
+                            "source_item_version": "2",
+                            "lifecycle": lifecycle,
+                            "actionable": lifecycle == "active",
+                        }
+                    else:
+                        self.assertIsNone(placement["occurrence"])
+                    result["entries"] = [
+                        {
+                            "item_id": "class",
+                            "item_type": "event",
+                            "current_version": "2",
+                            "status": "active",
+                            "detail_status": parent,
+                            "title": "Science class",
+                            "placement": placement,
+                            "sections": {
+                                key: {"scope": "authorized_only", "availability": "not_requested"} for key in REG["capability"]["sections"]
+                            },
+                        }
+                    ]
+                    snapshot = result | {"route": ROUTE, "contract_version": REG["snapshot"]["contract_version"]}
+                    result["source_snapshot_hash"] = hash_canonical_json({k: snapshot[k] for k in REG["snapshot"]["fields"]})
+                    if not include and (parent == "cancelled" or lifecycle == "cancelled"):
+                        self.assertFalse(self.validators["response"].is_valid(page))
+                        continue
+                    self.validators["response"].validate(page)
+                    assert_page(page, preimage)
+                    assert_chain([page])
+                    placement["actionable"] = not actionable
+                    with self.assertRaises(AssertionError):
+                        assert_page(page, preimage)
 
     def test_protected_facts_and_false_completion_are_rejected(self):
         valid = self.validators["response"]

@@ -4,7 +4,9 @@ from copy import deepcopy
 from datetime import datetime, timedelta
 from unittest import TestCase
 
-from tests.test_application_calendar_contracts import CASES, REG, assert_links, load, row_key
+from spine.core.hashing import hash_canonical_json
+from tests.test_application_calendar_contracts import CASES, REG, assert_links, load, row_key, wire
+from tests.test_application_calendar_cursor import query_preimage
 from tests.test_application_calendar_placement import assert_placement
 from tests.test_application_calendar_sections import assert_sections
 
@@ -107,18 +109,47 @@ class CalendarIntegrationTests(TestCase):
                     self.assertEqual(trace, baseline)
                 baseline = trace
 
+    def test_initial_epoch_guard_and_continuation_binding(self):
+        bound = wire("page_1")["result"]
+        for case in load(CASES / "integration/release.json")["guard_cases"]:
+            with self.subTest(case=case):
+                request = wire(case["request"])
+                if "expected_access_epoch" in case:
+                    request["expected_access_epoch"] = case["expected_access_epoch"]
+                else:
+                    request.pop("expected_access_epoch")
+                cursor = request["request"].get("cursor")
+                if cursor is not None:
+                    self.assertEqual(cursor, bound["next_cursor"])
+                if cursor is not None and hash_canonical_json(query_preimage(request)) != bound["query_hash"]:
+                    outcome = "invalid_request"
+                elif "expected_access_epoch" in request and request["expected_access_epoch"] != case["live_epoch"]:
+                    outcome = "access_changed"
+                else:
+                    outcome = "unchanged"
+                self.assertEqual(case["expect"], outcome)
+
     def test_private_fence_is_distinct_from_public_page_equality(self):
         fixture = load(CASES / "integration/release.json")
         first = fixture["baseline"]
+        self.assertEqual(set(fixture["phases"]), {"before_first_release", "between_pages", "before_continuation_release"})
         for change in fixture["cases"]:
-            with self.subTest(change=change["change"]):
-                current = {**first, **change["delta"]}
-                if not current["selected"]:
-                    expected = "identity_unavailable"
-                elif current != first:
-                    expected = "access_changed"
-                else:
-                    expected = "unchanged"
-                self.assertEqual(change["expect"], expected)
-                if expected != "unchanged":
-                    self.assertIn(expected, REG["transport"]["http_status"])
+            observations = {"baseline": first, "changed": first | change["delta"], None: None}
+            for name, phase in fixture["phases"].items():
+                with self.subTest(phase=name, change=change["change"]):
+                    original = observations[phase["original"]]
+                    assembled = observations[phase["assembled"]]
+                    fresh = observations[phase["fresh"]]
+                    # The continuation must match the family both at assembly and at release.
+                    self.assertEqual(original is None, name == "before_first_release")
+                    if name == "before_continuation_release":
+                        self.assertEqual(original, assembled)
+                    if assembled["selection_id"] is None or fresh["selection_id"] is None:
+                        outcome = "identity_unavailable"
+                    elif fresh != assembled or (original is not None and assembled != original):
+                        outcome = "access_changed"
+                    else:
+                        outcome = "unchanged"
+                    self.assertEqual(change["expect"], outcome)
+                    if outcome != "unchanged":
+                        self.assertIn(outcome, REG["transport"]["http_status"])

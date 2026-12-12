@@ -9,7 +9,7 @@ see [validation](TZDB_COMPATIBILITY_VALIDATION.md) and [operations](TZDB_COMPATI
 
 
 Role: Roadmap rationale and delivery history; current task status lives in [BACKLOG.md](BACKLOG.md)
-Last updated: 2026-12-12 (application API ratification and candidate calendar contracts)
+Last updated: 2026-12-12 (application API boundary and calendar contract ratification)
 
 This is a non-normative delivery plan. The specifications and machine-readable contracts remain authoritative.
 
@@ -27,12 +27,12 @@ the existing API or requiring a matching write endpoint for every view.
 1. **Ratified 2026-12-12:** Decision 0008 and calendar range v1.0.0.
    The design covers application commands and queries; the first capability
    is read-only. No reduced time coverage, wider disclosure or higher budget.
-2. **Candidate, source only:** The [wire companion](../specs/application-calendar-contracts.md)
+2. **Ratified 2026-12-12, source only:** The [wire companion](../specs/application-calendar-contracts.md)
    defines discovery, request/page/error schemas, private release checks,
    [cursor rules](../contracts/application-calendar-cursor.v1.json) and
    [fixture oracles](../contracts/application-calendar-fixture-manifest.json).
-   Review and ratify this package separately, including the proposed recurrence
-   work and logical-result limits. Preserve shipped registrations and pins.
+   The recurrence and logical-result limits are contract ceilings, not measured
+   backend performance. Shipped registrations and pins remain unchanged.
 3. If separately authorized, implement the query and verify the
    [acceptance examples](../specs/application-calendar-view.md#6-acceptance-examples).
    Compare consumer requests and backend work on the same fixtures. Confirm

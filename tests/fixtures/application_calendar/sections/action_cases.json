@@ -1,34 +1,41 @@
 [
   {
-    "item_type": "event", "detail_status": "scheduled", "anchor": "local_date", "edit": true,
+    "item_type": "event", "detail_status": "scheduled", "root_anchor": "local_date", "edit": true,
     "expect": {"schedule.cancel": "eligible", "schedule.update": "unmet", "task.complete": "unsupported"}
   },
   {
-    "item_type": "task", "detail_status": "open", "anchor": "utc_window", "edit": true,
+    "item_type": "task", "detail_status": "open", "root_anchor": "utc_window", "edit": true,
     "expect": {"schedule.cancel": "eligible", "schedule.update": "unmet", "task.complete": "eligible"}
   },
   {
-    "item_type": "task", "detail_status": "open", "anchor": "local_instant", "edit": true,
+    "item_type": "task", "detail_status": "open", "root_anchor": "local_instant", "edit": true,
     "expect": {"schedule.cancel": "eligible", "schedule.update": "eligible", "task.complete": "eligible"}
   },
   {
-    "item_type": "task", "detail_status": "done", "anchor": "local_instant", "edit": true,
+    "item_type": "task", "detail_status": "done", "root_anchor": "local_instant", "edit": true,
     "expect": {"schedule.cancel": "unmet", "schedule.update": "unmet", "task.complete": "unmet"}
   },
   {
-    "item_type": "task", "detail_status": "open", "anchor": "local_instant", "edit": false,
+    "item_type": "task", "detail_status": "open", "root_anchor": "local_instant", "edit": false,
     "expect": {"schedule.cancel": "unmet", "schedule.update": "unmet", "task.complete": "unmet"}
   },
   {
-    "item_type": "task", "detail_status": "open", "anchor": null, "edit": true,
+    "item_type": "task", "detail_status": "open", "root_anchor": null, "edit": true,
     "expect": {"schedule.cancel": "eligible", "schedule.update": "not_established", "task.complete": "eligible"}
   },
   {
-    "item_type": "event", "detail_status": "scheduled", "anchor": "local_instant", "edit": true,
+    "item_type": "event", "detail_status": "scheduled", "root_anchor": null, "edit": true,
+    "occurrence_fixture": "moved_dst",
+    "expect": {"schedule.cancel": "eligible", "schedule.update": "not_established", "task.complete": "unsupported"}
+  },
+  {
+    "item_type": "event", "detail_status": "scheduled", "root_anchor": "local_instant", "edit": true,
+    "occurrence_fixture": "moved_dst",
     "expect": {"schedule.cancel": "eligible", "schedule.update": "eligible", "task.complete": "unsupported"}
   },
   {
-    "item_type": "event", "detail_status": "scheduled", "anchor": "local_instant", "edit": true,
+    "item_type": "event", "detail_status": "scheduled", "root_anchor": "local_instant", "edit": true,
+    "occurrence_fixture": "moved_dst",
     "private_connected_write_blocker": true,
     "expect": {"schedule.cancel": "eligible", "schedule.update": "eligible", "task.complete": "unsupported"}
   }

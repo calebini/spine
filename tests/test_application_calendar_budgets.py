@@ -55,6 +55,27 @@ def _page_bytes(prefix, sections, maps):
     return sum(_size(sections[root]) for root in prefix) + _size(shared)
 
 
+def _mandatory_charges(case):
+    """Measure capacity only, independently of any release-time evidence drift."""
+    work = Counter()
+    resources = set()
+    windows = []
+    snapshots = []
+    for phase in ("assembly", "release"):
+        meters = case[phase].copy()
+        # Compact inclusive ranges name the same synthetic resource IDs in both passes.
+        ids = meters.pop("resolved_resources", None)
+        if ids:
+            resources.update(range(ids["first_id"], ids["last_id"] + 1))
+        windows.extend(meters.pop("regular_window_days", []))
+        snapshots.append(meters.pop("logical_rows", 0))
+        work.update(meters)
+    work["resolved_resources"] = len(resources)
+    work["regular_window_days"] = max(windows, default=0)
+    work["logical_rows"] = max(snapshots)
+    return work
+
+
 class CalendarBudgetTests(unittest.TestCase):
     def test_links_stable_before_page_deduplication(self):
         bound = LIMITS["section_bytes"]
@@ -101,12 +122,13 @@ class CalendarBudgetTests(unittest.TestCase):
                 self.assertEqual(max(fits, default="capacity_exceeded"), case["expect"])
 
     def test_mandatory_checks_share_request_allowances(self):
-        # Deltas are already charged in the applicable units. One matching row cannot
-        # shrink the discovery set or buy a second CPU, proof or clock budget at release.
+        # Neither a small page nor a fresh release snapshot resets the work allowance.
         for case in VECTORS["mandatory"]:
-            charged = Counter(case["assembly"]) + Counter(case["release"])
+            charged = _mandatory_charges(case)
             overflow = any(count > LIMITS[k] for k, count in charged.items())
             for limit in (1, int(REGISTRY["capability"]["limit_max"])):
                 with self.subTest(case=case["case"], limit=limit):
-                    result = "capacity_exceeded" if overflow else ["only-match"][:limit]
-                    self.assertEqual(result, case["expect"])
+                    rows = case["assembly"].get("logical_rows", 1)
+                    result = "capacity_exceeded" if overflow else min(rows, limit)
+                    expected = case["expect"]
+                    self.assertEqual(result, expected[str(limit)] if isinstance(expected, dict) else expected)
