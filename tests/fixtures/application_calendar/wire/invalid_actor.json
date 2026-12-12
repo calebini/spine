@@ -1,0 +1,14 @@
+{
+  "contract_version": "spine.application-calendar-api.v1",
+  "request": {
+    "start_date": "2026-12-12",
+    "end_date_exclusive": "2026-12-13",
+    "timezone": "Etc/UTC",
+    "timezone_database_version": "2026e",
+    "include_terminal": false,
+    "include": ["people", "linked_items"],
+    "limit": "1"
+  },
+  "expected_access_epoch": "4",
+  "actor_subject_id": "self"
+}

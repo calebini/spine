@@ -356,7 +356,8 @@ deployment occurred.
 
 ### SPINE-111 — Define the application API boundary and calendar range query
 
-**Status:** In progress — calendar draft v0.3 patched; recheck pending.
+**Status:** Logical design ratified; [candidate machine contracts](../specs/application-calendar-contracts.md)
+defined, awaiting separate ratification. Source only.
 [Decision 0008](../specs/decisions/0008-application-api-boundary.md) covers
 queries and mutations. The [first view](../specs/application-calendar-view.md)
 is read-only. Build on SPINE-015 and protected people reads; preserve current
@@ -397,8 +398,27 @@ separates bare relationship disclosure from temporal binding evidence (F02),
 measures each prefix with its actual continuation state (06) and checks the
 consumer's assignment, deferral and link output across page splits and
 unavailable sections (07). Section 6 includes examples for all three.
-**Next:** Recheck these changes before ratification and machine contracts.
+
+**Final focused rechecks (2026-12-12):** On `ddf95b7`,
+[structural integrity](../whetstone_runs/application-calendar-contract-audit-003/structural_integrity/change_audit/change_audit_report.md)
+(F02, relationship disclosure) and
+[buildability](../whetstone_runs/application-calendar-contract-audit-003/buildability/change_audit/change_audit_report.md)
+(06–07, page sizing and consumer acceptance) both returned `pass` with
+zero findings and the boundary preserved. These were design checks only.
+
+**Ratification (2026-12-12):** Decision 0008 and the calendar range design
+are accepted at v1.0.0. The independent machine-contract gate remains open.
 No implementation, new write route or client cutover is selected here.
+
+**Machine package (2026-12-12):** [Registry](../contracts/application-calendar.v1.json),
+[cursor rules](../contracts/application-calendar-cursor.v1.json), seven
+[schemas](../contracts/schemas/application-calendar/) and
+[32 fixtures](../contracts/application-calendar-fixture-manifest.json).
+The six calendar test modules plus the trusted-web, independent-read and
+people contract suites passed offline (78 tests, 497 subtests). Includes
+the signed page chain, privacy pairs, longest-fitting prefix and 40-activity
+render-ready oracle. No route registration, SQL-cost qualification or live
+consumer trace. Next gate: machine-contract review and ratification.
 
 ### SPINE-110 — Specify subject home and temporary travel timezones
 

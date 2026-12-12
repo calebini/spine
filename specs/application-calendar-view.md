@@ -1,7 +1,8 @@
 # Application API: calendar range
 
-Status: Draft v0.3 · 2026-12-12 · SPINE-111. Proposed semantics only.
-No new route, registry entry, schema version or client migration is active.
+Status: Ratified logical design v1.0.0 · 2026-12-12 · SPINE-111.
+The [wire companion](application-calendar-contracts.md) is a separate
+candidate. No new route, registry entry, schema version or client migration is active.
 
 ## 1. What one query must answer
 
@@ -33,7 +34,7 @@ defines the flow to prove, not a requirement for every client to request it.
 
 ## 2. Query and result
 
-The following are logical fields, not wire names to implement against.
+These are logical fields. The companion assigns the separate wire names.
 
 - Use the [trusted web admission](trusted-multi-operator-web-api.md) selection,
   permissions and release checks. No request-body actor, subscription to a
@@ -354,8 +355,8 @@ fail `capacity_exceeded` rather than return an empty nonfinal page.
 - Require separate capability discovery and versioned request, result and
   cursor contracts before activation. Preserve v1 complete-or-deny reads and
   writes, independent v2 and people v3, local commands and workers as shipped.
-  This draft does not choose a route number, authorize writes, replace Kinflow's
-  default view or claim parity for detail, undated or overdue flows.
+  This design does not authorize writes, replace Kinflow's default view or
+  claim parity for detail, undated or overdue flows.
 
 ## 6. Acceptance examples
 
@@ -426,9 +427,11 @@ every run:
 In every case expect zero catalog, schedule, occurrence, directory or
 relationship follow-ups beyond page requests.
 
-Before ratification review these selection bounds and first-consumer cases.
-Before coding, publish field allowlists, action/target and evidence predicates,
-numeric work limits, cursor and error mappings, machine fixtures and negative
-privacy pairs.
-Prove the last case with a consumer request trace as well as backend query-cost
-tests. A conforming schema alone cannot show that the view became simpler.
+### Delivery gates
+
+The operator ratified the reviewed v0.3 semantics, including these selection
+bounds and first-consumer cases. Before coding, ratify the field allowlists,
+action/target and evidence predicates, numeric work limits, cursor and error
+mappings, machine fixtures and negative privacy pairs. Before consumer
+adoption, prove the last case with an actual consumer request and output trace
+as well as backend query-cost tests. Schema conformance alone is insufficient.

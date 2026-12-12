@@ -1,0 +1,21 @@
+{
+  "actions": {"availability": "not_requested", "scope": "authorized_only"},
+  "attempts": {"availability": "not_requested", "scope": "authorized_only"},
+  "linked_items": {"availability": "not_requested", "scope": "authorized_only"},
+  "people": {
+    "availability": "available", "scope": "authorized_only", "coverage": "complete",
+    "value": {
+      "responsibility_state": "unassigned",
+      "projection": {
+        "item_id": "pickup", "item_type": "task", "item_version": "3",
+        "associations": [
+          {"item_subject_role_id": "role-a", "subject_id": "lee", "role": "assignee", "status": "active"}
+        ],
+        "subjects": [{"subject_id": "lee", "label": {"availability": "not_disclosed"}}]
+      }
+    }
+  },
+  "policies": {"availability": "not_requested", "scope": "authorized_only"},
+  "primary_location": {"availability": "not_requested", "scope": "authorized_only"},
+  "work": {"availability": "not_requested", "scope": "authorized_only"}
+}

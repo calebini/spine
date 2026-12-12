@@ -9,7 +9,7 @@ see [validation](TZDB_COMPATIBILITY_VALIDATION.md) and [operations](TZDB_COMPATI
 
 
 Role: Roadmap rationale and delivery history; current task status lives in [BACKLOG.md](BACKLOG.md)
-Last updated: 2026-12-12 (application API decision and calendar draft)
+Last updated: 2026-12-12 (application API ratification and candidate calendar contracts)
 
 This is a non-normative delivery plan. The specifications and machine-readable contracts remain authoritative.
 
@@ -18,30 +18,40 @@ This is a non-normative delivery plan. The specifications and machine-readable c
 The [architecture](../specs/architecture.md#application-facing-queries-and-commands)
 and [Decision 0008](../specs/decisions/0008-application-api-boundary.md) put
 shared query assembly and mutation orchestration inside the existing backend.
-Start with the [calendar draft](../specs/application-calendar-view.md) because
+Start with the [calendar range](../specs/application-calendar-view.md) because
 the current Plan client joins a catalog, individual schedules and agenda pages.
 The independent-read preview already avoids much of that work. Preserve its
 privacy protections and prove earlier-start overlap rather than rebuilding
 the existing API or requiring a matching write endpoint for every view.
 
-1. Review the minimum useful calendar facts and bounded selection strategy.
-   Escalate any reduced time coverage, wider disclosure or higher budget;
-   none is implicit in this direction.
-2. After design ratification, define the capability, schemas, cursor, cost
-   limits and positive/negative fixtures. Preserve released consumers.
+1. **Ratified 2026-12-12:** Decision 0008 and calendar range v1.0.0.
+   The design covers application commands and queries; the first capability
+   is read-only. No reduced time coverage, wider disclosure or higher budget.
+2. **Candidate, source only:** The [wire companion](../specs/application-calendar-contracts.md)
+   defines discovery, request/page/error schemas, private release checks,
+   [cursor rules](../contracts/application-calendar-cursor.v1.json) and
+   [fixture oracles](../contracts/application-calendar-fixture-manifest.json).
+   Review and ratify this package separately, including the proposed recurrence
+   work and logical-result limits. Preserve shipped registrations and pins.
 3. If separately authorized, implement the query and verify the
    [acceptance examples](../specs/application-calendar-view.md#6-acceptance-examples).
    Compare consumer requests and backend work on the same fixtures. Confirm
    which client joins and fallback paths can actually be removed before
    selecting any further views, write composites or Kinflow migration.
 
-Draft evidence (2026-12-12; informational SHA-256, not release pins):
+Original draft evidence (2026-12-12; historical SHA-256, not release pins):
 architecture `ebbc63eb255f845eeb24bf9dcf419d4d326548352100b701285ff975a47e7b18`,
 decision `c03d6dcb70dee4944cd4a1f224154ba5230cb6b560c18ed15f8003f2889a0310`,
 calendar `c61a9439085f79cd55cb3286f2bdd3a588244b6cffa5242908d06c2f9458fbed`.
 Existing offline trusted-web, independent-read and people contract suites:
 48 tests and 340 subtests passed. These checks cover the baseline only;
-there is no new runtime, consumer trace or acceptance result yet.
+they predate the calendar package.
+
+Candidate evidence (2026-12-12): calendar and predecessor contract suites,
+78 tests and 497 subtests passed. The 40-activity oracle compares one page
+with four for identical placement, defer, assignment and relationship facts
+under complete and unavailable context. This is not a measured Kinflow trace
+or a backend capacity result. No runtime or consumer behavior changed.
 
 ## Subject timezones (SPINE-110)
 

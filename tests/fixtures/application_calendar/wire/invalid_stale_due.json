@@ -1,0 +1,83 @@
+{
+  "contract_version": "spine.application-calendar-api.v1",
+  "ok": true,
+  "identity_basis": "self_selected",
+  "account_id": "account-operator",
+  "subject_id": "subject-operator",
+  "selection_id": "selection-1",
+  "account_revision": "1",
+  "subject_revision": "16363150936457851414029911242858600427483963480664177817195700031540625834583",
+  "account_subject_binding_revision": "1",
+  "access_epoch": "4",
+  "result_contract": "spine.application-calendar-range.v1",
+  "result": {
+    "query": {
+      "start_date": "2026-12-12",
+      "end_date_exclusive": "2026-12-13",
+      "timezone": "Etc/UTC",
+      "timezone_database_version": "2026e",
+      "include_terminal": false,
+      "include": ["linked_items", "people"],
+      "limit": "1"
+    },
+    "range_start_utc": "2026-12-12T00:00:00Z",
+    "range_end_utc": "2026-12-13T00:00:00Z",
+    "evaluated_at_utc": "2026-12-12T08:00:00Z",
+    "query_hash": "d116cd865a2bb13a377ca73d0732a2c1d75139b55e478db2a19e89b43993b3f2",
+    "source_snapshot_hash": "28ceac0d4ec4daeb6f3f6af4259079919bcf642fae5095d10b1e6d141ad374db",
+    "coverage": "incomplete",
+    "entries": [],
+    "unplaced_items": [
+      {
+        "item_id": "pickup",
+        "current_version": "1",
+        "item_type": "task",
+        "title": "Collect supplies",
+        "status": "active",
+        "detail_status": "open",
+        "sections": {
+          "actions": {"availability": "not_requested", "scope": "authorized_only"},
+          "attempts": {"availability": "not_requested", "scope": "authorized_only"},
+          "linked_items": {
+            "availability": "available",
+            "scope": "authorized_only",
+            "coverage": "complete",
+            "value": {
+              "relation_ids": []
+            }
+          },
+          "people": {
+            "availability": "available",
+            "scope": "authorized_only",
+            "coverage": "complete",
+            "value": {
+              "responsibility_state": "unassigned",
+              "projection": {
+                "item_id": "pickup",
+                "item_type": "task",
+                "item_version": "1",
+                "associations": [],
+                "subjects": []
+              }
+            }
+          },
+          "policies": {"availability": "not_requested", "scope": "authorized_only"},
+          "primary_location": {"availability": "not_requested", "scope": "authorized_only"},
+          "work": {"availability": "not_requested", "scope": "authorized_only"}
+        },
+        "recurrence": null,
+        "time": {
+          "availability": "unavailable",
+          "reason_code": "temporal_facts_unavailable",
+          "due_at_utc": "2026-12-10T12:00:00Z"
+        }
+      }
+    ],
+    "link_map": {
+      "relations": [],
+      "endpoints": []
+    },
+    "has_more": false,
+    "next_cursor": null
+  }
+}

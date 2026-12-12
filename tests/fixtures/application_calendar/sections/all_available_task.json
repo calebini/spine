@@ -1,0 +1,42 @@
+{
+  "actions": {
+    "availability": "available", "scope": "authorized_only", "coverage": "complete",
+    "value": {
+      "item_id": "pickup", "target_version": "3", "target_scope": "item",
+      "eligibility": {"schedule.cancel": "eligible", "schedule.update": "eligible", "task.complete": "eligible"}
+    }
+  },
+  "attempts": {
+    "availability": "available", "scope": "authorized_only", "coverage": "complete",
+    "value": {"count": "0", "status_counts": {"started": "0", "failed": "0", "succeeded": "0", "rejected": "0"}}
+  },
+  "linked_items": {
+    "availability": "available", "scope": "authorized_only", "coverage": "complete",
+    "value": {"relation_ids": ["pickup-class"]}
+  },
+  "people": {
+    "availability": "available", "scope": "authorized_only", "coverage": "complete",
+    "value": {
+      "responsibility_state": "assigned",
+      "projection": {
+        "item_id": "pickup", "item_type": "task", "item_version": "3",
+        "associations": [
+          {"item_subject_role_id": "role-a", "subject_id": "lee", "role": "assignee", "status": "active"}
+        ],
+        "subjects": [{"subject_id": "lee", "label": {"availability": "not_disclosed"}}]
+      }
+    }
+  },
+  "policies": {
+    "availability": "available", "scope": "authorized_only", "coverage": "complete",
+    "value": {"count": "1", "status_counts": {"active": "1", "disabled": "0"}}
+  },
+  "primary_location": {
+    "availability": "available", "scope": "authorized_only", "coverage": "complete",
+    "value": {"location_id": "school", "item_location_id": "pickup-school", "role": "primary", "label": "School", "kind": "place"}
+  },
+  "work": {
+    "availability": "available", "scope": "authorized_only", "coverage": "complete",
+    "value": {"count": "1", "status_counts": {"eligible": "1", "in_progress": "0", "failed": "0", "succeeded": "0", "cancelled": "0"}}
+  }
+}

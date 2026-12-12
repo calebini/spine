@@ -1,0 +1,20 @@
+{
+  "base": {
+    "group_read_class": true, "direct_read_pickup": true, "fields_readable": true,
+    "metadata_json": "{}", "relation_restricted": false, "binding": "absent"
+  },
+  "cases": [
+    {"vary": {}, "visible": true},
+    {"vary": {"binding": "undisclosable"}, "visible": true},
+    {"vary": {"binding": "disclosable", "metadata_json": null}, "visible": true},
+    {"vary": {"relation_type": "depends_on"}, "visible": true},
+    {"vary": {"metadata_json": "{\"private\":true}"}, "visible": false},
+    {"vary": {"metadata_json": "{ }"}, "visible": false},
+    {"vary": {"relation_restricted": true}, "visible": false},
+    {"vary": {"relation_restricted": true, "binding": "undisclosable"}, "visible": false},
+    {"vary": {"direct_read_pickup": false}, "visible": false},
+    {"vary": {"group_read_class": false}, "visible": false},
+    {"vary": {"fields_readable": false}, "visible": false},
+    {"vary": {"relation_status": "inactive"}, "visible": false}
+  ]
+}

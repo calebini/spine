@@ -1,0 +1,25 @@
+{
+  "contract_version": "spine.application-calendar-api.v1",
+  "ok": true,
+  "identity_basis": "self_selected",
+  "account_id": "account-operator",
+  "subject_id": "subject-operator",
+  "selection_id": "selection-1",
+  "account_revision": "1",
+  "subject_revision": "16363150936457851414029911242858600427483963480664177817195700031540625834583",
+  "account_subject_binding_revision": "1",
+  "access_epoch": "4",
+  "result_contract": "spine.application-calendar-registry.v1",
+  "result": {
+    "route": "calendar.range",
+    "method": "POST",
+    "path": "/api/v1/application/calendar/range",
+    "result_contract": "spine.application-calendar-range.v1",
+    "cursor_contract": "spine.application-calendar-cursor.v1",
+    "optional_guards": ["expected_access_epoch"],
+    "sections": ["actions", "attempts", "linked_items", "people", "policies", "primary_location", "work"],
+    "max_civil_days": "31",
+    "limit_default": "50",
+    "limit_max": "100"
+  }
+}

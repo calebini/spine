@@ -1,0 +1,133 @@
+{
+  "purpose": "Public test key only. Synthetic identity and source digest. One overlapping event before the range and at least two unplaced tasks; position changes, family does not.",
+  "test_key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "queries": [
+    {
+      "input": {
+        "contract_version": "spine.application-calendar-api.v1",
+        "request": {
+          "start_date": "2026-12-12",
+          "end_date_exclusive": "2026-12-15",
+          "timezone": "Europe/Paris",
+          "timezone_database_version": "2026e",
+          "include_terminal": false
+        }
+      },
+      "preimage": {
+        "contract_version": "spine.application-calendar-api.v1",
+        "route": "calendar.range",
+        "request": {
+          "start_date": "2026-12-12",
+          "end_date_exclusive": "2026-12-15",
+          "timezone": "Europe/Paris",
+          "timezone_database_version": "2026e",
+          "include_terminal": false,
+          "include": [],
+          "limit": "50"
+        },
+        "expected_access_epoch": null
+      },
+      "query_hash": "0cd3aaab605be808920305eb850982f21d20e3b448d852c45ac5bd3099bbd78e"
+    },
+    {
+      "input": {
+        "contract_version": "spine.application-calendar-api.v1",
+        "request": {
+          "start_date": "2026-12-12",
+          "end_date_exclusive": "2026-12-15",
+          "timezone": "Europe/Paris",
+          "timezone_database_version": "2026e",
+          "include_terminal": false,
+          "include": [
+            "people",
+            "linked_items"
+          ],
+          "limit": "1"
+        },
+        "expected_access_epoch": "4"
+      },
+      "preimage": {
+        "contract_version": "spine.application-calendar-api.v1",
+        "route": "calendar.range",
+        "request": {
+          "start_date": "2026-12-12",
+          "end_date_exclusive": "2026-12-15",
+          "timezone": "Europe/Paris",
+          "timezone_database_version": "2026e",
+          "include_terminal": false,
+          "include": [
+            "linked_items",
+            "people"
+          ],
+          "limit": "1"
+        },
+        "expected_access_epoch": "4"
+      },
+      "query_hash": "692438e31754a7580a3e4416e8ca39178a12b6cc012bd986cda33c70cc6694b0"
+    }
+  ],
+  "family_digest": "d3c1d0ec88f3909abe10da86de119366790220da1f460ca9f9e5272c122aade3",
+  "tokens": [
+    {
+      "payload": {
+        "contract_version": "spine.application-calendar-cursor.v1",
+        "route": "calendar.range",
+        "ledger_id": "ledger-example",
+        "realm_id": "realm-example",
+        "recovery_epoch": "1",
+        "account_id": "account-operator",
+        "account_revision": "1",
+        "subject_id": "subject-operator",
+        "subject_revision": "16363150936457851414029911242858600427483963480664177817195700031540625834583",
+        "account_subject_binding_revision": "1",
+        "selection_id": "selection-1",
+        "access_epoch": "4",
+        "query_hash": "692438e31754a7580a3e4416e8ca39178a12b6cc012bd986cda33c70cc6694b0",
+        "source_snapshot_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "evaluated_at_utc": "2026-12-12T08:00:00Z",
+        "issued_at_utc": "2026-12-12T08:00:01Z",
+        "expires_at_utc": "2026-12-12T08:15:01Z",
+        "authorization_evaluated_at_utc": "2026-12-12T08:00:00Z",
+        "authorization_valid_until_utc": "2026-12-12T08:10:00Z",
+        "stream": "resolved",
+        "last_key": [
+          "2026-12-11",
+          "1",
+          "2026-12-11T22:30:00Z",
+          "event_start",
+          "class",
+          ""
+        ]
+      },
+      "wire": "cal1.eyJhY2Nlc3NfZXBvY2giOiI0IiwiYWNjb3VudF9pZCI6ImFjY291bnQtb3BlcmF0b3IiLCJhY2NvdW50X3JldmlzaW9uIjoiMSIsImFjY291bnRfc3ViamVjdF9iaW5kaW5nX3JldmlzaW9uIjoiMSIsImF1dGhvcml6YXRpb25fZXZhbHVhdGVkX2F0X3V0YyI6IjIwMjYtMTItMTJUMDg6MDA6MDBaIiwiYXV0aG9yaXphdGlvbl92YWxpZF91bnRpbF91dGMiOiIyMDI2LTEyLTEyVDA4OjEwOjAwWiIsImNvbnRyYWN0X3ZlcnNpb24iOiJzcGluZS5hcHBsaWNhdGlvbi1jYWxlbmRhci1jdXJzb3IudjEiLCJldmFsdWF0ZWRfYXRfdXRjIjoiMjAyNi0xMi0xMlQwODowMDowMFoiLCJleHBpcmVzX2F0X3V0YyI6IjIwMjYtMTItMTJUMDg6MTU6MDFaIiwiaXNzdWVkX2F0X3V0YyI6IjIwMjYtMTItMTJUMDg6MDA6MDFaIiwibGFzdF9rZXkiOlsiMjAyNi0xMi0xMSIsIjEiLCIyMDI2LTEyLTExVDIyOjMwOjAwWiIsImV2ZW50X3N0YXJ0IiwiY2xhc3MiLCIiXSwibGVkZ2VyX2lkIjoibGVkZ2VyLWV4YW1wbGUiLCJxdWVyeV9oYXNoIjoiNjkyNDM4ZTMxNzU0YTc1ODBhM2U0NDE2ZThjYTM5MTc4YTEyYjZjYzAxMmJkOTg2Y2RhMzNjNzBjYzY2OTRiMCIsInJlYWxtX2lkIjoicmVhbG0tZXhhbXBsZSIsInJlY292ZXJ5X2Vwb2NoIjoiMSIsInJvdXRlIjoiY2FsZW5kYXIucmFuZ2UiLCJzZWxlY3Rpb25faWQiOiJzZWxlY3Rpb24tMSIsInNvdXJjZV9zbmFwc2hvdF9oYXNoIjoiYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYSIsInN0cmVhbSI6InJlc29sdmVkIiwic3ViamVjdF9pZCI6InN1YmplY3Qtb3BlcmF0b3IiLCJzdWJqZWN0X3JldmlzaW9uIjoiMTYzNjMxNTA5MzY0NTc4NTE0MTQwMjk5MTEyNDI4NTg2MDA0Mjc0ODM5NjM0ODA2NjQxNzc4MTcxOTU3MDAwMzE1NDA2MjU4MzQ1ODMifQ.6OllnpcyuiabJK8FnqaGwhiHY1hHV9k1KzcmXlGT0bo"
+    },
+    {
+      "payload": {
+        "contract_version": "spine.application-calendar-cursor.v1",
+        "route": "calendar.range",
+        "ledger_id": "ledger-example",
+        "realm_id": "realm-example",
+        "recovery_epoch": "1",
+        "account_id": "account-operator",
+        "account_revision": "1",
+        "subject_id": "subject-operator",
+        "subject_revision": "16363150936457851414029911242858600427483963480664177817195700031540625834583",
+        "account_subject_binding_revision": "1",
+        "selection_id": "selection-1",
+        "access_epoch": "4",
+        "query_hash": "692438e31754a7580a3e4416e8ca39178a12b6cc012bd986cda33c70cc6694b0",
+        "source_snapshot_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "evaluated_at_utc": "2026-12-12T08:00:00Z",
+        "issued_at_utc": "2026-12-12T08:00:01Z",
+        "expires_at_utc": "2026-12-12T08:15:01Z",
+        "authorization_evaluated_at_utc": "2026-12-12T08:00:00Z",
+        "authorization_valid_until_utc": "2026-12-12T08:10:00Z",
+        "stream": "unplaced",
+        "last_key": [
+          "pickup"
+        ]
+      },
+      "wire": "cal1.eyJhY2Nlc3NfZXBvY2giOiI0IiwiYWNjb3VudF9pZCI6ImFjY291bnQtb3BlcmF0b3IiLCJhY2NvdW50X3JldmlzaW9uIjoiMSIsImFjY291bnRfc3ViamVjdF9iaW5kaW5nX3JldmlzaW9uIjoiMSIsImF1dGhvcml6YXRpb25fZXZhbHVhdGVkX2F0X3V0YyI6IjIwMjYtMTItMTJUMDg6MDA6MDBaIiwiYXV0aG9yaXphdGlvbl92YWxpZF91bnRpbF91dGMiOiIyMDI2LTEyLTEyVDA4OjEwOjAwWiIsImNvbnRyYWN0X3ZlcnNpb24iOiJzcGluZS5hcHBsaWNhdGlvbi1jYWxlbmRhci1jdXJzb3IudjEiLCJldmFsdWF0ZWRfYXRfdXRjIjoiMjAyNi0xMi0xMlQwODowMDowMFoiLCJleHBpcmVzX2F0X3V0YyI6IjIwMjYtMTItMTJUMDg6MTU6MDFaIiwiaXNzdWVkX2F0X3V0YyI6IjIwMjYtMTItMTJUMDg6MDA6MDFaIiwibGFzdF9rZXkiOlsicGlja3VwIl0sImxlZGdlcl9pZCI6ImxlZGdlci1leGFtcGxlIiwicXVlcnlfaGFzaCI6IjY5MjQzOGUzMTc1NGE3NTgwYTNlNDQxNmU4Y2EzOTE3OGExMmI2Y2MwMTJiZDk4NmNkYTMzYzcwY2M2Njk0YjAiLCJyZWFsbV9pZCI6InJlYWxtLWV4YW1wbGUiLCJyZWNvdmVyeV9lcG9jaCI6IjEiLCJyb3V0ZSI6ImNhbGVuZGFyLnJhbmdlIiwic2VsZWN0aW9uX2lkIjoic2VsZWN0aW9uLTEiLCJzb3VyY2Vfc25hcHNob3RfaGFzaCI6ImFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWEiLCJzdHJlYW0iOiJ1bnBsYWNlZCIsInN1YmplY3RfaWQiOiJzdWJqZWN0LW9wZXJhdG9yIiwic3ViamVjdF9yZXZpc2lvbiI6IjE2MzYzMTUwOTM2NDU3ODUxNDE0MDI5OTExMjQyODU4NjAwNDI3NDgzOTYzNDgwNjY0MTc3ODE3MTk1NzAwMDMxNTQwNjI1ODM0NTgzIn0.UrpUQYtdJUQlwKovPWXJUM8q3gSmGfnw4N8nc6DLJzo"
+    }
+  ]
+}

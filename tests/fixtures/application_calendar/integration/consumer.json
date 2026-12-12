@@ -1,0 +1,35 @@
+{
+  "purpose": "Render-ready acceptance oracle, not a Kinflow trace. One-based positions; rows disjoint except the class and its preparation link.",
+  "count": 40,
+  "date": "2026-12-12",
+  "zone": "Etc/UTC",
+  "evaluated_at_utc": "2026-12-12T08:00:00Z",
+  "include": ["linked_items", "people"],
+  "seed": {"prep": "wire/page_1.json", "class": "wire/page_2.json", "unassigned": "wire/page_3.json"},
+  "positions": {"prep": 10, "class": 11, "unassigned": 12},
+  "appointments": {"before": "02:00:00", "after": "16:00:00", "spacing_minutes": 10},
+  "unassigned_due": "15:00:00",
+  "queries": [{"limit":"50","page_sizes":[40]}, {"limit":"10","page_sizes":[10,10,10,10]}],
+  "render_ready": [
+    {
+      "unavailable": null,
+      "prep": "assigned",
+      "unassigned": "unassigned",
+      "edges": [["prep","part_of","class"]]
+    },
+    {
+      "unavailable": "people",
+      "prep": null,
+      "unassigned": null,
+      "edges": [["prep","part_of","class"]]
+    },
+    {"unavailable": "linked_items", "prep": "assigned", "unassigned": "unassigned", "edges": null}
+  ],
+  "invariants": {
+    "prep_defer": "deferred",
+    "prep_actionable": false,
+    "first_occupied_date": "2026-12-12",
+    "last_occupied_date_exclusive": "2026-12-13",
+    "extra_lookups": 0
+  }
+}

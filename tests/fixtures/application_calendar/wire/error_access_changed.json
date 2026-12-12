@@ -1,0 +1,7 @@
+{
+  "contract_version": "spine.application-calendar-api.v1",
+  "ok": false,
+  "error": {"code": "access_changed", "message": "Read unavailable."},
+  "correlation_id": "example-1",
+  "selection_id": "selection-1"
+}

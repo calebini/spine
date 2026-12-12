@@ -1,7 +1,8 @@
 # 0008 — Put application queries and commands in Spine, presentation in clients
 
-Status: Direction selected 2026-12-12 · draft for review (SPINE-111).
-This records the architectural choice, not approval of a wire contract or release.
+Status: Accepted — application API boundary v1.0.0, ratified 2026-12-12 (SPINE-111).
+This decision governs queries and commands. The first accepted use case is a
+read; ratifying the architecture does not activate a route or authorize writes.
 
 ## Context
 

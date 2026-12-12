@@ -1,0 +1,15 @@
+{
+  "actions": {"availability": "not_requested", "scope": "authorized_only"},
+  "attempts": {"availability": "not_requested", "scope": "authorized_only"},
+  "linked_items": {
+    "availability": "available", "scope": "authorized_only", "coverage": "complete",
+    "value": {"relation_ids": ["pickup-class"]}
+  },
+  "people": {
+    "availability": "unavailable", "scope": "authorized_only", "coverage": "incomplete",
+    "reason_code": "context_unavailable"
+  },
+  "policies": {"availability": "not_requested", "scope": "authorized_only"},
+  "primary_location": {"availability": "not_requested", "scope": "authorized_only"},
+  "work": {"availability": "not_requested", "scope": "authorized_only"}
+}

@@ -4,7 +4,7 @@ This directory contains Spine's normative design and compatibility promises.
 
 Current spec surface:
 
-- [Decision 0008: application API boundary](decisions/0008-application-api-boundary.md) — selected architectural direction for client-neutral queries and mutations. [Calendar range](application-calendar-view.md) is the first draft read, not an active API (SPINE-111).
+- [Decision 0008: application API boundary](decisions/0008-application-api-boundary.md) and [calendar range](application-calendar-view.md) — ratified logical v1.0.0. [Candidate wire contracts and fixtures](application-calendar-contracts.md) are source only, not an active API (SPINE-111).
 
 - [Subject timezones](subject-timezones.md) — ratified logical v1.0.0: home and temporary travel preferences for new requests and optional display; no rescheduling. [Ratified wire contracts and fixtures](subject-timezone-contracts.md); source only, not active.
 - [timezone-compatibility.md](timezone-compatibility.md): implemented automatic per-zone byte identity, trusted baseline schema/provisioning and coherent provider capture; no ledger migration
@@ -15,7 +15,7 @@ Current spec surface:
 
 - [facet-schema-revision-readback.md](facet-schema-revision-readback.md): ratified trusted-local exact revision-to-root lookup and immutable definition readback; implemented in runtime 0.10.0/schema 19, no HTTP exposure
 
-- [Independent activity reads](independent-activity-reads.md) — implemented v2 authorized schedule, occurrence and agenda reads in Spine 0.6.0 (SPINE-015). The application calendar proposal does not change this contract.
+- [Independent activity reads](independent-activity-reads.md) — implemented v2 authorized schedule, occurrence and agenda reads in Spine 0.6.0 (SPINE-015). The application calendar design does not change this contract.
 
 - `ledger-instance-identity.md`: implemented schema-14 immutable ledger identity, deterministic migration, bounded validation, system.info v3 and restore semantics
 

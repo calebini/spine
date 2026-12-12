@@ -1,0 +1,110 @@
+{
+  "links": [
+    {
+      "standalone_bytes": {"a": 40960, "b": 40960, "c": 66560},
+      "stream": ["a", "b", "b", "c"],
+      "unavailable": ["c"],
+      "pages": {
+        "1": [["a"], ["b"], ["b"], ["c"]],
+        "50": [["a"], ["b", "b", "c"]]
+      }
+    },
+    {
+      "standalone_bytes": {"d": 65536},
+      "stream": ["d", "d"],
+      "unavailable": [],
+      "pages": {"50": [["d"], ["d"]]}
+    }
+  ],
+  "sizes": [
+    {
+      "case": "final_prefix_fits_without_cursor",
+      "limit": 2,
+      "final_envelope_bytes": 1024,
+      "entry_increments": [4192256, 1024],
+      "continuation_increment": 1025,
+      "prefix_bytes": [4194305, 4194304],
+      "expect": 2
+    },
+    {
+      "case": "no_nonempty_prefix",
+      "limit": 2,
+      "final_envelope_bytes": 1024,
+      "entry_increments": [4192256, 1025],
+      "continuation_increment": 1025,
+      "prefix_bytes": [4194305, 4194305],
+      "expect": "capacity_exceeded"
+    },
+    {
+      "case": "row_limit_still_needs_cursor",
+      "limit": 1,
+      "final_envelope_bytes": 1024,
+      "entry_increments": [4192256, 1024],
+      "continuation_increment": 1025,
+      "prefix_bytes": [4194305],
+      "expect": "capacity_exceeded"
+    }
+  ],
+  "mandatory": [
+    {
+      "case": "one_match_among_101_resources",
+      "assembly": {"authorized_candidate_rows": 101, "resolved_resources": 101},
+      "release": {},
+      "expect": "capacity_exceeded"
+    },
+    {
+      "case": "one_day_query_plus_3660_days_inherited_duration",
+      "assembly": {"regular_window_days": 3661},
+      "release": {},
+      "expect": "capacity_exceeded"
+    },
+    {
+      "case": "exact_limits",
+      "assembly": {"regular_window_days": 3660, "access_proof_rows": 50, "authorized_core_vm_steps": 37500, "operation_milliseconds": 3000},
+      "release": {"access_proof_rows": 50, "authorized_core_vm_steps": 37500, "operation_milliseconds": 2000},
+      "expect": ["only-match"]
+    },
+    {
+      "case": "exception_proofs_exceed_core_at_release",
+      "assembly": {"authorized_core_vm_steps": 37501},
+      "release": {"authorized_core_vm_steps": 37500},
+      "expect": "capacity_exceeded"
+    },
+    {
+      "case": "proof_rows_over_at_release",
+      "assembly": {"access_proof_rows": 51},
+      "release": {"access_proof_rows": 50},
+      "expect": "capacity_exceeded"
+    },
+    {
+      "case": "definition_scan_shared_across_roots_and_release",
+      "assembly": {"recurrence_definition_rows": 501},
+      "release": {"recurrence_definition_rows": 500},
+      "expect": "capacity_exceeded"
+    },
+    {
+      "case": "rank_seek_and_exception_work_at_limit",
+      "assembly": {"recurrence_work_units": 50000, "recurrence_definition_rows": 500},
+      "release": {"recurrence_work_units": 50000, "recurrence_definition_rows": 500},
+      "expect": ["only-match"]
+    },
+    {
+      "case": "selector_proof_one_over_shared_limit",
+      "assembly": {"recurrence_work_units": 50000},
+      "release": {"recurrence_work_units": 50001},
+      "expect": "capacity_exceeded"
+    },
+    {
+      "case": "expanded_logical_rows_over_limit_before_paging",
+      "assembly": {"logical_rows": 1001},
+      "release": {},
+      "expect": "capacity_exceeded"
+    },
+    {
+      "case": "wall_clock_deadline_exhausted_during_release",
+      "assembly": {"operation_milliseconds": 3001},
+      "release": {"operation_milliseconds": 2000},
+      "expect": "capacity_exceeded"
+    }
+  ]
+}

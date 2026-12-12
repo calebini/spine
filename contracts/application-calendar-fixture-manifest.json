@@ -1,0 +1,133 @@
+{
+  "contract_version": "spine.application-calendar-fixture-manifest.v1",
+  "status": "candidate_source_only",
+  "registry": "contracts/application-calendar.v1.json",
+  "companion": "specs/application-calendar-contracts.md",
+  "fixture_directory": "tests/fixtures/application_calendar",
+  "schema_directory": "contracts/schemas/application-calendar",
+  "suites": [
+    {
+      "test": "tests/test_application_calendar_contracts.py",
+      "cases": [
+        {"path": "wire/capabilities.json", "expect": "accept", "schema": "capabilities.schema.json"},
+        {"path": "wire/request.json", "expect": "accept", "schema": "request.schema.json"},
+        {"path": "wire/request_minimal.json", "expect": "accept", "schema": "request.schema.json"},
+        {
+          "path": "wire/request_continuation.json",
+          "expect": "accept",
+          "schema": "request.schema.json"
+        },
+        {"path": "wire/page_1.json", "expect": "accept", "schema": "response.schema.json"},
+        {"path": "wire/page_2.json", "expect": "accept", "schema": "response.schema.json"},
+        {"path": "wire/page_3.json", "expect": "accept", "schema": "response.schema.json"},
+        {"path": "wire/single_page.json", "expect": "accept", "schema": "response.schema.json"},
+        {"path": "wire/empty.json", "expect": "accept", "schema": "response.schema.json"},
+        {"path": "wire/error_access_changed.json", "expect": "accept", "schema": "error.schema.json"},
+        {
+          "path": "wire/invalid_actor.json",
+          "expect": "schema_reject",
+          "schema": "request.schema.json"
+        },
+        {
+          "path": "wire/invalid_client_clock.json",
+          "expect": "schema_reject",
+          "schema": "request.schema.json"
+        },
+        {
+          "path": "wire/invalid_stale_due.json",
+          "expect": "schema_reject",
+          "schema": "response.schema.json"
+        }
+      ]
+    },
+    {
+      "test": "tests/test_application_calendar_placement.py",
+      "cases": [
+        {
+          "path": "placements/event_overlap.json",
+          "expect": "accept",
+          "schema": "placement.schema.json"
+        },
+        {
+          "path": "placements/task_deferred.json",
+          "expect": "accept",
+          "schema": "placement.schema.json"
+        },
+        {"path": "placements/all_day.json", "expect": "accept", "schema": "placement.schema.json"},
+        {
+          "path": "placements/local_window.json",
+          "expect": "accept",
+          "schema": "placement.schema.json"
+        },
+        {"path": "placements/moved_dst.json", "expect": "accept", "schema": "placement.schema.json"},
+        {
+          "path": "placements/invalid_event_window.json",
+          "expect": "schema_reject",
+          "schema": "placement.schema.json"
+        },
+        {
+          "path": "placements/invalid_equal_due_window.json",
+          "expect": "semantic_reject",
+          "schema": "placement.schema.json"
+        },
+        {"path": "placements/selection_vectors.json", "expect": "semantic_vectors"}
+      ]
+    },
+    {
+      "test": "tests/test_application_calendar_sections.py",
+      "cases": [
+        {
+          "path": "sections/all_available_task.json",
+          "expect": "accept",
+          "schema": "sections.schema.json"
+        },
+        {
+          "path": "sections/people_unavailable.json",
+          "expect": "accept",
+          "schema": "sections.schema.json"
+        },
+        {
+          "path": "sections/link_map.json",
+          "expect": "accept",
+          "schema": "sections.schema.json#/$defs/link_map"
+        },
+        {
+          "path": "sections/invalid_assigned_as_unassigned.json",
+          "expect": "schema_reject",
+          "schema": "sections.schema.json"
+        },
+        {"path": "sections/action_cases.json", "expect": "semantic_vectors"},
+        {"path": "sections/edge_cases.json", "expect": "semantic_vectors"}
+      ]
+    },
+    {
+      "test": "tests/test_application_calendar_cursor.py",
+      "cases": [
+        {"path": "cursors/vectors.json", "expect": "semantic_vectors"},
+        {"path": "cursors/rejections.json", "expect": "semantic_vectors"}
+      ]
+    },
+    {
+      "test": "tests/test_application_calendar_budgets.py",
+      "cases": [{"path":"budgets/vectors.json","expect":"semantic_vectors"}]
+    },
+    {
+      "test": "tests/test_application_calendar_integration.py",
+      "cases": [
+        {"path": "integration/consumer.json", "expect": "semantic_vectors"},
+        {"path": "integration/release.json", "expect": "semantic_vectors"}
+      ]
+    }
+  ],
+  "wire_examples": {
+    "guarded_chain": ["wire/page_1.json", "wire/page_2.json", "wire/page_3.json"],
+    "same_facts_limit_100": "wire/single_page.json",
+    "separate_empty_catalog_default_query": "wire/empty.json",
+    "public_codec_key": "cursors/vectors.json#/test_key_hex"
+  },
+  "pending_evidence": [
+    "ratified_machine_contracts",
+    "backend_release_and_query_budget_tests",
+    "live_consumer_request_and_output_trace"
+  ]
+}

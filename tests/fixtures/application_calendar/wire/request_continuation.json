@@ -1,0 +1,14 @@
+{
+  "contract_version": "spine.application-calendar-api.v1",
+  "request": {
+    "start_date": "2026-12-12",
+    "end_date_exclusive": "2026-12-13",
+    "timezone": "Etc/UTC",
+    "timezone_database_version": "2026e",
+    "include_terminal": false,
+    "include": ["linked_items", "people"],
+    "limit": "1",
+    "cursor": "cal1.eyJhY2Nlc3NfZXBvY2giOiI0IiwiYWNjb3VudF9pZCI6ImFjY291bnQtb3BlcmF0b3IiLCJhY2NvdW50X3JldmlzaW9uIjoiMSIsImFjY291bnRfc3ViamVjdF9iaW5kaW5nX3JldmlzaW9uIjoiMSIsImF1dGhvcml6YXRpb25fZXZhbHVhdGVkX2F0X3V0YyI6IjIwMjYtMTItMTJUMDg6MDA6MDBaIiwiYXV0aG9yaXphdGlvbl92YWxpZF91bnRpbF91dGMiOiIyMDI2LTEyLTEyVDA4OjEwOjAwWiIsImNvbnRyYWN0X3ZlcnNpb24iOiJzcGluZS5hcHBsaWNhdGlvbi1jYWxlbmRhci1jdXJzb3IudjEiLCJldmFsdWF0ZWRfYXRfdXRjIjoiMjAyNi0xMi0xMlQwODowMDowMFoiLCJleHBpcmVzX2F0X3V0YyI6IjIwMjYtMTItMTJUMDg6MTU6MDFaIiwiaXNzdWVkX2F0X3V0YyI6IjIwMjYtMTItMTJUMDg6MDA6MDFaIiwibGFzdF9rZXkiOlsiMjAyNi0xMi0xMiIsIjEiLCIyMDI2LTEyLTEyVDEyOjAwOjAwWiIsInRhc2tfZHVlIiwicHJlcCIsIiJdLCJsZWRnZXJfaWQiOiJsZWRnZXItZXhhbXBsZSIsInF1ZXJ5X2hhc2giOiJkMTE2Y2Q4NjVhMmJiMTNhMzc3Y2E3M2QwNzMyYTJjMWQ3NTEzOWI1NWU0NzhkYjJhMTllODliNDM5OTNiM2YyIiwicmVhbG1faWQiOiJyZWFsbS1leGFtcGxlIiwicmVjb3ZlcnlfZXBvY2giOiIxIiwicm91dGUiOiJjYWxlbmRhci5yYW5nZSIsInNlbGVjdGlvbl9pZCI6InNlbGVjdGlvbi0xIiwic291cmNlX3NuYXBzaG90X2hhc2giOiIyOGNlYWMwZDRlYzRkYWViNmYzZjZhZjQyNTkwNzk5MTliY2Y2NDJmYWU1MDk1ZDEwYjFlNmQxNDFhZDM3NGRiIiwic3RyZWFtIjoicmVzb2x2ZWQiLCJzdWJqZWN0X2lkIjoic3ViamVjdC1vcGVyYXRvciIsInN1YmplY3RfcmV2aXNpb24iOiIxNjM2MzE1MDkzNjQ1Nzg1MTQxNDAyOTkxMTI0Mjg1ODYwMDQyNzQ4Mzk2MzQ4MDY2NDE3NzgxNzE5NTcwMDAzMTU0MDYyNTgzNDU4MyJ9.AETpeX7qncH8s6jhXXbR6RbkutaFwqwPKmKee7UvL9w"
+  },
+  "expected_access_epoch": "4"
+}

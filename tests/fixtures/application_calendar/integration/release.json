@@ -1,0 +1,68 @@
+{
+  "purpose": "Change one fact with page-one entries fixed. Repeat each case both before initial release and on continuation. Synthetic proof names stand for authorized observations, not wire fields.",
+  "phases": ["before_first_release", "between_pages"],
+  "baseline": {
+    "selected": true,
+    "epoch": "4",
+    "authorized_roots": ["class", "elsewhere", "pickup", "prep"],
+    "temporal_proofs": ["event-ok", "outside", "unknown", "due-ok"],
+    "role_rows": ["role-a"],
+    "authorized_support": ["edge-prep-class", "work-1"],
+    "next_transition_reached": false
+  },
+  "cases": [
+    {
+      "change": "invalid_identity",
+      "delta": {"selected": false},
+      "expect": "identity_unavailable"
+    },
+    {
+      "change": "epoch",
+      "delta": {"epoch": "5"},
+      "expect": "access_changed"
+    },
+    {
+      "change": "new_authorized_match",
+      "delta": {
+        "authorized_roots": ["class", "elsewhere", "meeting", "pickup", "prep"]
+      },
+      "expect": "access_changed"
+    },
+    {
+      "change": "out_of_range_becomes_unplaced",
+      "delta": {
+        "temporal_proofs": ["event-ok", "unknown", "unknown", "due-ok"]
+      },
+      "expect": "access_changed"
+    },
+    {
+      "change": "new_support_same_visible_aggregates",
+      "delta": {
+        "authorized_support": ["edge-prep-class", "work-2"]
+      },
+      "expect": "access_changed"
+    },
+    {
+      "change": "assignment_changed",
+      "delta": {
+        "role_rows": []
+      },
+      "expect": "access_changed"
+    },
+    {
+      "change": "grant_expiry",
+      "delta": {"next_transition_reached": true},
+      "expect": "access_changed"
+    },
+    {
+      "change": "private_follower_only",
+      "delta": {},
+      "expect": "unchanged"
+    },
+    {
+      "change": "opaque_relationship_only",
+      "delta": {},
+      "expect": "unchanged"
+    }
+  ]
+}

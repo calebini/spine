@@ -1,0 +1,9 @@
+{
+  "relations": [
+    {"relation_id": "pickup-class", "source_item_id": "pickup", "target_item_id": "class", "relation_type": "part_of", "relation_status": "active"}
+  ],
+  "endpoints": [
+    {"item_id": "class", "current_version": "2", "item_type": "event", "title": "Science class", "status": "active", "detail_status": "scheduled"},
+    {"item_id": "pickup", "current_version": "3", "item_type": "task", "title": "Pick up", "status": "active", "detail_status": "open"}
+  ]
+}
