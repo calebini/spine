@@ -41,6 +41,12 @@ refactor. This document retains outer transaction, persistence and migration aut
 The leaf preserves existing allocator/finalizer obligations and feature-owned evidence;
 it proposes no new tables, durable witness, public contract or migration.
 
+The draft [subject timezone storage leaf](subject-timezone-storage.md) proposes
+preference history, bounded interval reads, grant constraint changes, restricted
+resolution evidence and migration checks. [Subject timezones](subject-timezones.md)
+retains policy authority. This delegation neither reserves a schema nor activates
+preference or scheduling behavior.
+
 ## 2. Shared persistence boundary
 
 - One canonical SQLite ledger owns coordination truth. Derived indexes and external
