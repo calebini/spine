@@ -9,7 +9,7 @@ see [validation](TZDB_COMPATIBILITY_VALIDATION.md) and [operations](TZDB_COMPATI
 
 
 Role: Roadmap rationale and delivery history; current task status lives in [BACKLOG.md](BACKLOG.md)
-Last updated: 2026-12-12 (calendar range backend implementation plan)
+Last updated: 2026-12-13 (calendar range recurring overlap and identity)
 
 This is a non-normative delivery plan. The specifications and machine-readable contracts remain authoritative.
 
@@ -33,7 +33,7 @@ the existing API or requiring a matching write endpoint for every view.
    [fixture oracles](../contracts/application-calendar-fixture-manifest.json).
    The recurrence and logical-result limits are contract ceilings, not measured
    backend performance. Shipped registrations and pins remain unchanged.
-3. **Backend in progress; CAL1 private.** Baseline `e98b4cf`: 86 tests and 549
+3. **Backend in progress; CAL1–2 private.** Baseline `e98b4cf`: 86 tests and 549
    subtests passed including the runtime declaration checks. Deliver CAL1
    through CAL5 in order. Keep the query private through CAL4; no route,
    discovery advertisement, runtime declaration or released pin changes.
@@ -107,6 +107,14 @@ and 1,000 logical rows together across both streams at the limit and one
 over. Charge seek, zone proofs, exceptions and repeated work through release;
 count result rows per snapshot. Fail excess work with `capacity_exceeded`,
 never a partial expansion or a scan from inception.
+
+**CAL2 measurement (2026-12-13):** Two private reads of the
+[distant-exception case](../tests/test_application_calendar_series.py)
+used 27,300 core VM steps, 14 definition rows and 108 recurrence work units
+in total. Each read used indexed definition queries, one regular window
+and two one-second probes. The 40-activity CAL1 case now used 34,772 core
+VM steps and 82 access-proof rows across two snapshots. These are separate
+fixture measurements, not guarantees for mixed calendars or public pages.
 
 **CAL3 — Authorized context and query cost.** Compute requested sections
 in contract order once per root/version per snapshot before pagination. Adapt

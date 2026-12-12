@@ -357,7 +357,7 @@ deployment occurred.
 ### SPINE-111 — Define the application API boundary and calendar range query
 
 **Status:** Logical design and [machine contracts](../specs/application-calendar-contracts.md)
-ratified v1.0.0 on 2026-12-12. CAL1 implemented privately; no public
+ratified v1.0.0 on 2026-12-12. CAL1 and CAL2 implemented privately. No public
 registration or runtime activation.
 [Decision 0008](../specs/decisions/0008-application-api-boundary.md) covers
 queries and mutations. The [first view](../specs/application-calendar-view.md)
@@ -478,8 +478,17 @@ calendar, web, independent and people read checks passed (287 tests, 653
 subtests); final calendar and declaration checks after cursor-input and
 interruption handling changes passed (52 tests, 220 subtests). Ruff passed.
 
-**Next:** CAL2 — replace the private stop on an eligible series with bounded
-recurring overlap and occurrence identity. No public page or consumer change.
+**CAL2 (2026-12-13):** After CAL1 `9531e1c`, added [recurring overlap
+selection](../src/spine/web/calendar_series.py), batched active revision reads
+and opt-in recurrence proof accounting. [Disposable-ledger cases](../tests/test_application_calendar_series.py)
+cover all four frequencies, distant moves and end changes, canonical keys and
+revision IDs, DST, COUNT, lifecycle, defer, whole-series suppression and
+shared bounds. Calendar and declaration tests passed (63 tests, 220 subtests);
+recurrence, scheduler, web, independent and people regressions passed
+(297 tests, 462 subtests). No route, migration or consumer change.
+
+**Next:** CAL3 — add authorized context once per root/version before paging.
+Measure section costs and leave capacity for fresh authorization at release.
 
 ### SPINE-110 — Specify subject home and temporary travel timezones
 

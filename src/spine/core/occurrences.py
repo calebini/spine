@@ -37,6 +37,7 @@ def expand_recurrence_set(
     range_basis: str = "original_schedule",
     include_diagnostics: bool = False,
     spend_work: Callable[[], None] | None = None,
+    spend_proof: Callable[[], None] | None = None,
 ) -> ExpandedRecurrenceSet:
     """Expand one normalized recurrence revision before item-detail decoration."""
 
@@ -83,6 +84,7 @@ def expand_recurrence_set(
                 segment_start=_required_text(segment, "active_start"),
                 segment_end=_optional_text(segment.get("active_end")),
                 spend_work=spend_work,
+                spend_proof=spend_proof,
             )
             for candidate in expanded.candidates:
                 bucket = _bucket(buckets, segment_ref, candidate.scheduled_fact, segment)
@@ -125,6 +127,8 @@ def expand_recurrence_set(
         resolution = None
         if time_basis == "local_instant":
             assert timezone is not None and timezone_version is not None
+            if spend_proof is not None:
+                spend_proof()
             resolution = resolve_local_instant(
                 scheduled_fact,
                 timezone=timezone,
@@ -158,6 +162,8 @@ def expand_recurrence_set(
 
     occurrences: list[dict[str, object]] = []
     for (segment_ref, scheduled_fact), bucket in buckets.items():
+        if spend_proof is not None:
+            spend_proof()
         rule_sources = sorted(bucket["rule_sources"], key=lambda value: canonical_json_bytes(value[0]))
         rdate_sources = sorted(bucket["rdate_sources"], key=lambda value: canonical_json_bytes(value[0]))
         if len(rule_sources) == 1 and not rdate_sources:
@@ -187,6 +193,8 @@ def expand_recurrence_set(
         lifecycle = "active"
         override_id: str | None = None
         if override is not None:
+            if spend_proof is not None:
+                spend_proof()
             override_id = _required_text(override, "override_id")
             expressed = _optional_text(override.get("expressed_scheduled_fact")) or scheduled_fact
             lifecycle = _optional_text(override.get("lifecycle")) or "active"

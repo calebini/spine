@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from collections.abc import Callable
 from typing import Any
 
 from spine.core.canonical_json import canonical_json_bytes
@@ -297,6 +298,91 @@ def load_recurrence_revision(
     return None if row is None else (header_snapshot(dict(row)), _decode_recurrence_set(connection, dict(row)))
 
 
+def _rule_row(row: sqlite3.Row) -> dict[str, object]:
+    end: dict[str, str] = {"kind": row["end_kind"]}
+    if row["end_count"] is not None:
+        end["count"] = str(row["end_count"])
+    if row["end_until"] is not None:
+        end["until"] = row["end_until"]
+    rule: dict[str, object] = {
+        "rule_id": row["rule_id"],
+        "segment_id": row["segment_id"],
+        "frequency": row["frequency"],
+        "interval": str(row["interval_value"]),
+        "seed": row["seed"],
+        "start_bound": row["start_bound"],
+        "end_condition": end,
+        "status": row["status"],
+    }
+    if row["week_start"] is not None:
+        rule["week_start"] = row["week_start"]
+    if row["rule_duplicate_index"] is not None:
+        rule["rule_duplicate_index"] = str(row["rule_duplicate_index"])
+    return rule
+
+
+def load_expansion_inputs(
+    connection: sqlite3.Connection, revision_ids: list[str], *, remaining_rows: int,
+    spend_row: Callable[[], None], spend_work: Callable[[], None],
+) -> dict[str, dict[str, Any]]:
+    """Batch active expansion facts, not full revision history or export objects.
+
+    The caller has admitted the roots in this snapshot. Only the original
+    selector fact is needed to seek an override; the engine regenerates
+    the complete selector and matches its key. Never persist this projection.
+    """
+    if not revision_ids:
+        return {}
+    marks = ",".join("?" for _ in revision_ids)
+    roots: dict[str, dict[str, Any]] = {}
+    for header in connection.execute(
+        f"""SELECT rr.recurrence_revision_id,rr.recurrence_set_id,rr.normalized_recurrence_set_hash,
+            CAST(rr.source_item_version AS TEXT) AS source_item_version,
+            rs.time_basis,rs.timezone,rs.timezone_database_version
+        FROM recurrence_revisions rr JOIN recurrence_sets rs USING(recurrence_set_id)
+        WHERE rr.recurrence_revision_id IN ({marks})""", revision_ids,
+    ):
+        roots[header["recurrence_revision_id"]] = dict(header, segments=[], rules=[], rdates=[], exdates=[], overrides=[])
+    rules: dict[str, dict[str, object]] = {}
+    for name in ("segments", "rules", "rdates", "exdates", "overrides"):
+        columns, join = "c.*", ""
+        if name == "overrides":
+            columns += ",s.scheduled_fact AS original_fact"
+            join = "JOIN recurrence_target_occurrence_selectors s USING(target_occurrence_selector_ref)"
+        for row in connection.execute(
+            f"""SELECT {columns} FROM recurrence_{name} c {join}
+                WHERE c.recurrence_revision_id IN ({marks}) AND c.status='active' LIMIT ?""",
+            (*revision_ids, remaining_rows + 1),
+        ):
+            spend_row()
+            remaining_rows -= 1
+            revision = roots[row["recurrence_revision_id"]]
+            value: dict[str, object]
+            if name == "rules":
+                value = _rule_row(row)
+                rules[row["rule_id"]] = value
+            elif name == "segments":
+                value = dict(row, segment_index=str(row["segment_index"]))
+            elif name == "rdates":
+                value = _rdate_row(row)
+            elif name == "overrides":
+                value = _override_patches(_omit_none(dict(row)), dict(row))
+            else:
+                value = dict(row)
+            revision[name].append(value)
+    if rules:
+        for selector in connection.execute(
+            f"""SELECT rule_id,selector_kind,selector_value FROM recurrence_rule_selectors
+                WHERE rule_id IN ({','.join('?' for _ in rules)}) ORDER BY rule_id,selector_kind,selector_index""",
+            tuple(rules),
+        ):
+            spend_work()
+            values = rules[selector["rule_id"]].setdefault(selector["selector_kind"], [])
+            assert isinstance(values, list)
+            values.append(str(selector["selector_value"]))
+    return roots
+
+
 def _decode_recurrence_set(connection: sqlite3.Connection, header: dict[str, Any]) -> dict[str, object]:
     revision_id = header["recurrence_revision_id"]
     segments = [
@@ -322,25 +408,7 @@ def _decode_recurrence_set(connection: sqlite3.Connection, header: dict[str, Any
         """,
         (revision_id,),
     ):
-        end: dict[str, str] = {"kind": row["end_kind"]}
-        if row["end_count"] is not None:
-            end["count"] = str(row["end_count"])
-        if row["end_until"] is not None:
-            end["until"] = row["end_until"]
-        rule: dict[str, object] = {
-            "rule_id": row["rule_id"],
-            "segment_id": row["segment_id"],
-            "frequency": row["frequency"],
-            "interval": str(row["interval_value"]),
-            "seed": row["seed"],
-            "start_bound": row["start_bound"],
-            "end_condition": end,
-            "status": row["status"],
-        }
-        if row["week_start"] is not None:
-            rule["week_start"] = row["week_start"]
-        if row["rule_duplicate_index"] is not None:
-            rule["rule_duplicate_index"] = str(row["rule_duplicate_index"])
+        rule = _rule_row(row)
         for selector in connection.execute(
             """
             SELECT selector_kind, selector_value
@@ -600,6 +668,10 @@ def _stored_override(connection: sqlite3.Connection, row: dict[str, Any]) -> dic
         }
     )
     value["target_occurrence_selector"] = load_target_occurrence_selector(connection, selector_ref=row["target_occurrence_selector_ref"])
+    return _override_patches(value, row)
+
+
+def _override_patches(value: dict[str, object], row: dict[str, Any]) -> dict[str, object]:
     for stored, public in (
         ("common_detail_patch_json", "common_detail_patch"),
         ("event_detail_patch_json", "event_detail_patch"),

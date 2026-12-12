@@ -138,7 +138,7 @@ def _span(view: CalendarRange, primary, end):
     return start, finish, start.astimezone(view.zone).date(), last.astimezone(view.zone).date() + DAY
 
 
-def singleton_placement(view: CalendarRange, anchors, detail_status, evaluated_at):
+def calendar_placement(view: CalendarRange, anchors, detail_status, evaluated_at, *, occurrence=None):
     primary = anchors.get("event_start") or anchors["task_due"]
     end = anchors.get("event_end")
     defer = _defer(anchors.get("task_defer_until"), evaluated_at) if primary["anchor_role"] == "task_due" else None
@@ -150,8 +150,12 @@ def singleton_placement(view: CalendarRange, anchors, detail_status, evaluated_a
     bounds = {"primary": primary, "end": end}
     return {
         "anchor_role": primary["anchor_role"],
-        "occurrence": None,
-        "actionable": detail_status in {"open", "scheduled"} and (defer is None or defer["state"] != "deferred"),
+        "occurrence": occurrence,
+        "actionable": (
+            detail_status in {"open", "scheduled"}
+            and (occurrence is None or occurrence["actionable"])
+            and (defer is None or defer["state"] != "deferred")
+        ),
         "original": bounds,
         "expressed": bounds,
         "all_day": primary["anchor_kind"] == "local_date",

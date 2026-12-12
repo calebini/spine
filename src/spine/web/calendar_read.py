@@ -8,8 +8,10 @@ from dataclasses import dataclass
 from typing import Any
 
 from spine.core.errors import SpineValidationError
+from spine.ledger.recurrence import load_expansion_inputs
 from spine.ledger.temporal_bindings import binding_state, load_temporal_binding
-from spine.web.calendar_placement import CalendarRange, CalendarSchemas, entry_key, singleton_placement
+from spine.web.calendar_placement import CalendarRange, CalendarSchemas, calendar_placement, entry_key
+from spine.web.calendar_series import HEADER, series_entries
 from spine.web.people_read_service import PeopleReadBudget, PeopleReadPermissions
 from spine.web.read_context import OptionalReadUnavailable, ReadSnapshot, read_snapshot
 from spine.web.read_contracts import read_error
@@ -25,6 +27,19 @@ class CalendarBudget(PeopleReadBudget):
         self.quantum = 1
         self.proof_rows = 0
         self.candidates = 0
+        self.definition_rows = 0
+        self.recurrence_work = 0
+
+    def spend_definition(self):
+        self.definition_rows += 1
+        if self.definition_rows > 1000:
+            raise read_error("capacity_exceeded")
+
+    def spend_work(self, count=1):
+        self.check()
+        self.recurrence_work += count
+        if self.recurrence_work > 100_000:
+            raise read_error("capacity_exceeded")
 
     def progress(self):
         # A mandatory interrupt unwinds the read transaction. SQLite can call
@@ -60,6 +75,13 @@ class CalendarCores:
     @property
     def coverage(self):
         return "incomplete" if self.unplaced_items else "complete"
+
+    def append(self, core):
+        # A fresh comparison is another snapshot, not another 1,000-row
+        # allowance for the same streams. Both streams share this ceiling.
+        if len(self.entries) + len(self.unplaced_items) >= 1000:
+            raise read_error("capacity_exceeded")
+        (self.entries if "placement" in core else self.unplaced_items).append(core)
 
 
 def _discover(snapshot: ReadSnapshot, budget: CalendarBudget) -> tuple[str, ...]:
@@ -109,10 +131,11 @@ def _discover(snapshot: ReadSnapshot, budget: CalendarBudget) -> tuple[str, ...]
 def _recurring(table, column):
     # Same historical seed lookup as current_recurrence_header_sql. A seed
     # can survive a version change that replaced the current anchor.
-    return f"""EXISTS (SELECT 1 FROM {table} d
+    return f"""(SELECT rr.recurrence_revision_id FROM {table} d
         CROSS JOIN recurrence_sets rs ON rs.seed_anchor_id=d.{column}
         CROSS JOIN recurrence_revisions rr ON rr.recurrence_set_id=rs.recurrence_set_id
-        WHERE d.item_id=i.item_id AND rs.source_item_id=d.item_id AND rr.source_item_version<=i.current_version)"""
+        WHERE d.item_id=i.item_id AND rs.source_item_id=d.item_id AND rr.source_item_version<=i.current_version
+        ORDER BY rr.source_item_version DESC,rr.revision_number DESC LIMIT 1)"""
 
 
 def _roots(snapshot, ids, view):
@@ -143,9 +166,6 @@ def _roots(snapshot, ids, view):
             raise read_error("admission_unavailable")
         if not view.query["include_terminal"] and status in {"done", "cancelled"}:
             continue
-        if row["recurring"]:
-            # CAL2 must prove the whole series; never substitute its seed.
-            raise read_error("admission_unavailable")
         result.append(row)
     return result
 
@@ -170,7 +190,7 @@ def _anchors(snapshot, roots):
     }
 
 
-def _place(snapshot, row, anchors, view, evaluated_at):
+def _facts(snapshot, row, anchors):
     # A required source must be in the admitted set before consulting its
     # binding state. No reverse traversal; snapshot bindings are independent.
     if row["temporal_binding_id"] is not None:
@@ -190,7 +210,17 @@ def _place(snapshot, row, anchors, view, evaluated_at):
             if value.get("timezone_database_version") == "system_current":
                 raise ValueError("unpinned anchor")
             facts[role] = value
-    return singleton_placement(view, facts, row[row["item_type"] + "_status"], evaluated_at)
+    return facts
+
+
+def _entries(snapshot, row, anchors, view, evaluated_at, core, series):
+    facts = _facts(snapshot, row, anchors)
+    if series is not None:
+        yield from series_entries(view, series, facts, core, evaluated_at, snapshot.budget)
+    elif facts is not None:
+        placement = calendar_placement(view, facts, core["detail_status"], evaluated_at)
+        if placement is not None:
+            yield {**core, "placement": placement}
 
 
 def assemble_cores(snapshot, schemas, view, selection_id, evaluated_at) -> CalendarCores:
@@ -199,25 +229,35 @@ def assemble_cores(snapshot, schemas, view, selection_id, evaluated_at) -> Calen
     if view.expected_epoch is not None and view.expected_epoch != str(p.identity["access_epoch"]):
         raise read_error("access_changed")
     roots = _roots(snapshot, _discover(snapshot, budget), view)
+    series = load_expansion_inputs(
+        snapshot.db,
+        [row["recurring"] for row in roots if row["recurring"] is not None],
+        remaining_rows=1000 - budget.definition_rows,
+        spend_row=budget.spend_definition,
+        spend_work=budget.spend_work,
+    )
     anchors = _anchors(snapshot, roots)
     result = CalendarCores(selection_id, view, evaluated_at, [], [])
     for row in roots:
         budget.check()
         core = {k: row[k] for k in ("item_id", "item_type", "status", "title")}
         core.update(current_version=str(row["current_version"]), detail_status=row[row["item_type"] + "_status"])
+        recurrence = series[row["recurring"]] if row["recurring"] is not None else None
+        header = {k: recurrence[k] for k in HEADER} if recurrence else None
+        first = len(result.entries)
         try:
-            placement = _place(snapshot, row, anchors, view, evaluated_at)
+            for entry in _entries(snapshot, row, anchors, view, evaluated_at, core, recurrence):
+                if not schemas.placement.is_valid(entry["placement"]):
+                    raise read_error("admission_unavailable")
+                budget.charge(entry)
+                result.append(entry)
         except (SpineValidationError, ValueError, KeyError, TypeError, OverflowError):
-            core.update(time=dict(UNAVAILABLE_TIME), recurrence=None)
-            result.unplaced_items.append(core)
-        else:
-            if placement is None:
-                continue
-            if not schemas.placement.is_valid(placement):
-                raise read_error("admission_unavailable")
-            core["placement"] = placement
-            result.entries.append(core)
-        budget.charge(core)
+            # Unavailable time anywhere suppresses this entire series. Work
+            # already spent is not refunded. Capacity errors are not caught.
+            del result.entries[first:]
+            core.update(time=dict(UNAVAILABLE_TIME), recurrence=header)
+            budget.charge(core)
+            result.append(core)
     result.entries.sort(key=entry_key)
     return result
 

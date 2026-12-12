@@ -228,6 +228,7 @@ def expand_rule(
     segment_start: str | None = None,
     segment_end: str | None = None,
     spend_work: Callable[[], None] | None = None,
+    spend_proof: Callable[[], None] | None = None,
 ) -> ExpandedRule:
     """Expand one normalized rule into a bounded original candidate stream."""
 
@@ -264,6 +265,7 @@ def expand_rule(
         time_basis=time_basis,
         timezone=timezone,
         timezone_database_version=timezone_database_version,
+        spend_proof=spend_proof,
     )
     if normalized.count is not None and local_index >= normalized.count:
         return ExpandedRule(candidates=(), omitted_local_candidates=())
@@ -295,6 +297,8 @@ def expand_rule(
             if time_basis == "local_instant":
                 assert timezone is not None
                 assert timezone_database_version is not None
+                if spend_proof is not None:
+                    spend_proof()
                 resolution = resolve_local_instant(
                     scheduled_fact,
                     timezone=timezone,
@@ -359,22 +363,29 @@ def _valid_candidate_count_between(
     time_basis: str,
     timezone: str | None,
     timezone_database_version: str | None,
+    spend_proof: Callable[[], None] | None = None,
 ) -> int:
     """Count prior rule candidates without walking prior recurrence periods."""
 
     if end <= start:
         return 0
-    nominal = _raw_nominal_count_before(rule, end, time_basis) - _raw_nominal_count_before(rule, start, time_basis)
+    def rank(bound: str) -> int:
+        # A Gregorian cycle or an arithmetic prefix is one rank block.
+        # Keep this separate from existing callers' period/selector meter.
+        if spend_proof is not None:
+            spend_proof()
+        return _raw_nominal_count_before(rule, bound, time_basis)
+
+    nominal = rank(end) - rank(start)
     if time_basis != "local_instant":
         return nominal
     assert timezone is not None and timezone_database_version is not None
     omitted = 0
-    for gap_start, gap_end in _nonexistent_local_ranges(timezone, timezone_database_version, start=start, end=end):
+    for gap_start, gap_end in _nonexistent_local_ranges(timezone, timezone_database_version, start=start, end=end, spend_proof=spend_proof):
         overlap_start = max(start, gap_start)
         overlap_end = min(end, gap_end)
         if overlap_start < overlap_end:
-            omitted += _raw_nominal_count_before(rule, overlap_end, time_basis)
-            omitted -= _raw_nominal_count_before(rule, overlap_start, time_basis)
+            omitted += rank(overlap_end) - rank(overlap_start)
     return nominal - omitted
 
 
@@ -484,7 +495,9 @@ def _rule_time_basis(seed: str) -> str:
     return "local_instant" if "T" in seed else "local_date"
 
 
-def _nonexistent_local_ranges(timezone: str, timezone_database_version: str, *, start: str, end: str) -> tuple[tuple[str, str], ...]:
+def _nonexistent_local_ranges(
+    timezone: str, timezone_database_version: str, *, start: str, end: str, spend_proof: Callable[[], None] | None = None,
+) -> tuple[tuple[str, str], ...]:
     captured = resolve_timezone(timezone, timezone_database_version)
     zone = captured.zone
     explicit, has_future_rules = _parse_tzif_transition_data(captured.data)
@@ -505,11 +518,13 @@ def _nonexistent_local_ranges(timezone: str, timezone_database_version: str, *, 
         scan_start = probe_start
         if explicit:
             scan_start = max(scan_start, epoch + timedelta(seconds=explicit[-1]) + timedelta(seconds=1))
-        transitions.extend(_discover_offset_transitions(zone, start=scan_start, end=probe_end))
+        transitions.extend(_discover_offset_transitions(zone, start=scan_start, end=probe_end, spend_proof=spend_proof))
     transitions = sorted(set(transitions))
 
     gaps: list[tuple[str, str]] = []
     for transition in transitions:
+        if spend_proof is not None:
+            spend_proof()
         before = (transition - timedelta(seconds=1)).astimezone(zone).utcoffset()
         after = transition.astimezone(zone).utcoffset()
         if before is None or after is None or after <= before:
@@ -550,11 +565,15 @@ def _parse_tzif_transition_data(data: bytes) -> tuple[tuple[int, ...], bool]:
     return tuple(int(value) for value in transitions), b"," in tail
 
 
-def _discover_offset_transitions(zone: ZoneInfo, *, start: datetime, end: datetime) -> list[datetime]:
+def _discover_offset_transitions(
+    zone: ZoneInfo, *, start: datetime, end: datetime, spend_proof: Callable[[], None] | None = None,
+) -> list[datetime]:
     transitions: list[datetime] = []
     current = start
     current_offset = current.astimezone(zone).utcoffset()
     while current < end:
+        if spend_proof is not None:
+            spend_proof()
         probe = min(current + timedelta(days=7), end)
         probe_offset = probe.astimezone(zone).utcoffset()
         if probe_offset == current_offset:

@@ -38,7 +38,7 @@ class MeasuredBudget(CalendarBudget):
             yield
 
 
-class CalendarReadTests(unittest.TestCase):
+class CalendarReadCase(unittest.TestCase):
     base = helpers.ReadCoreFoundationTests
     setUp, ok, provision = base.setUp, base.ok, base.provision
     related, adopt, event, run_command = base.related, base.adopt, base.event, base.run_command
@@ -89,6 +89,8 @@ class CalendarReadTests(unittest.TestCase):
             ]
         )
 
+
+class CalendarReadTests(CalendarReadCase):
     def test_normalization_and_admission(self):
         view = self.read().view
         self.assertEqual((view.query["include"], view.query["limit"]), ([], "50"))
@@ -220,9 +222,11 @@ class CalendarReadTests(unittest.TestCase):
             "item_access_owners_group",
             "access_grants_subject",
             "access_grants_group",
-            "recurrence_revisions_current_idx",
         ):
             self.assertTrue(any(index in line for line in plans), plans)
+        # Fetching the actual revision ID can favor the unique set/version
+        # index over the former covering index used by the EXISTS probe.
+        self.assertTrue(any("SEARCH rr " in p and "recurrence_set_id=? AND source_item_version" in p for p in plans), plans)
         self.assertFalse(any(line.startswith("SCAN ") for line in plans), plans)
         self.assertLessEqual(budget.steps["core"], 75000)
         self.assertEqual(len(budget.resources), 40)
@@ -345,7 +349,7 @@ class CalendarReadTests(unittest.TestCase):
             self.assertEqual(row["current_version"], "2")
             self.assertFalse(row["placement"]["actionable"])
 
-    def test_series_cannot_masquerade_as_singleton(self):
+    def test_series_projects_occurrences_not_a_singleton(self):
         request = self.event()
         request["request"]["scheduled_time"]["recurrence"] = {
             "rules": [
@@ -359,9 +363,10 @@ class CalendarReadTests(unittest.TestCase):
             ]
         }
         self.run_command("schedule.create", request)
-        with self.assertRaises(WebError) as err:
-            self.read()
-        self.assertEqual(err.exception.code, "admission_unavailable")
+        self.assertEqual(self.read().entries, [])
+        rows = self.read(start_date="2026-08-14", end_date_exclusive="2026-08-18").entries
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(len({r["placement"]["occurrence"]["occurrence_id"] for r in rows}), 3)
         self.assertEqual(self.read("other").coverage, "complete")
 
     def test_exact_budget_and_overflow(self):
