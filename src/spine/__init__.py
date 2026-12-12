@@ -4,7 +4,7 @@ from spine.core.task_completion_contracts import VERSIONS as _TASK_COMPLETION_VE
 
 __all__ = ["IMPLEMENTED_CONTRACT_VERSIONS", "IMPLEMENTED_LEDGER_SCHEMA_VERSION", "__version__"]
 
-__version__ = "0.15.0"
+__version__ = "0.16.0"
 
 IMPLEMENTED_LEDGER_SCHEMA_VERSION = 24
 IMPLEMENTED_CONTRACT_VERSIONS = frozenset(
