@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/subject-timezones/provisioning-plan-request.v4.schema.json",
+  "type": "object",
+  "properties": {
+    "contract_version": {
+      "const": "spine.trusted-web-provisioning.v4"
+    },
+    "ledger_id": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/local-ownership-bootstrap/provisioning-plan-request.v3.schema.json#/properties/ledger_id"
+    },
+    "realm_id": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/local-ownership-bootstrap/provisioning-plan-request.v3.schema.json#/properties/realm_id"
+    },
+    "expected_access_epoch": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/local-ownership-bootstrap/provisioning-plan-request.v3.schema.json#/properties/expected_access_epoch"
+    },
+    "operators": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/local-ownership-bootstrap/provisioning-plan-request.v3.schema.json#/properties/operators"
+    },
+    "memberships": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/local-ownership-bootstrap/provisioning-plan-request.v3.schema.json#/properties/memberships"
+    },
+    "item_adoptions": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/local-ownership-bootstrap/provisioning-plan-request.v3.schema.json#/properties/item_adoptions"
+    },
+    "grants": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-provisioning-plan-request.v2.schema.json#/properties/grants/items"
+          },
+          {
+            "$ref": "commands.v1.schema.json#/$defs/grant"
+          }
+        ]
+      },
+      "maxItems": 100
+    },
+    "route_approvals": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/local-ownership-bootstrap/provisioning-plan-request.v3.schema.json#/properties/route_approvals"
+    }
+  },
+  "required": [
+    "contract_version",
+    "ledger_id",
+    "realm_id",
+    "expected_access_epoch"
+  ],
+  "additionalProperties": false
+}

@@ -42,18 +42,19 @@ class ManagementAccess:
     def authority(self) -> str:
         return "trusted_operator" if self.trusted_operator else "self"
 
-    def check(self, db: sqlite3.Connection, subject: str) -> None:
-        if not self.trusted_operator and self.actor_subject_id != subject:
-            raise _denied()
-        if (
+    def eligible(self, db: sqlite3.Connection, subject: str) -> bool:
+        return (
             db.execute(
                 """SELECT 1 FROM subjects AS target, subjects AS actor
                WHERE target.subject_id=? AND target.subject_kind='person' AND target.status='active'
                AND actor.subject_id=? AND actor.status='active'""",
                 (subject, self.actor_subject_id),
             ).fetchone()
-            is None
-        ):
+            is not None
+        )
+
+    def check(self, db: sqlite3.Connection, subject: str) -> None:
+        if (not self.trusted_operator and self.actor_subject_id != subject) or not self.eligible(db, subject):
             raise _denied()
 
 

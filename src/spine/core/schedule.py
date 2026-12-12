@@ -646,6 +646,17 @@ def parse_scheduled_fact(value: object, *, time_basis: str, field: str) -> date 
         ) from exc
 
 
+def local_instant_candidates(parsed: datetime, zone: ZoneInfo) -> dict[datetime, datetime]:
+    """All round-tripping UTC mappings of a wall time, before choosing a fold policy."""
+    valid: dict[datetime, datetime] = {}
+    for fold in (0, 1):
+        aware = parsed.replace(tzinfo=zone, fold=fold)
+        utc_value = aware.astimezone(UTC)
+        if utc_value.astimezone(zone).replace(tzinfo=None) == parsed:
+            valid[utc_value] = aware
+    return valid
+
+
 def resolve_local_instant(
     local_datetime: str,
     *,
@@ -658,13 +669,7 @@ def resolve_local_instant(
     assert isinstance(parsed, datetime)
     zone = timezone_for_version(timezone, timezone_database_version)
 
-    valid: dict[datetime, datetime] = {}
-    for fold in (0, 1):
-        aware = parsed.replace(tzinfo=zone, fold=fold)
-        utc_value = aware.astimezone(UTC)
-        round_trip = utc_value.astimezone(zone).replace(tzinfo=None)
-        if round_trip == parsed:
-            valid[utc_value] = aware
+    valid = local_instant_candidates(parsed, zone)
     if not valid:
         return None
 

@@ -45,7 +45,7 @@ there is no new runtime, consumer trace or acceptance result yet.
 
 ## Subject timezones (SPINE-110)
 
-**TZ1 complete locally; no public activation.** The [logical design](../specs/subject-timezones.md)
+**TZ1 and TZ2 complete locally; no public activation.** The [logical design](../specs/subject-timezones.md)
 and [machine contracts](../specs/subject-timezone-contracts.md) are ratified.
 Use the [fixture inventory](../contracts/subject-timezones-fixture-manifest.json)
 as the acceptance baseline. Deliver TZ1 → TZ2 → TZ3; keep new commands out of
@@ -69,26 +69,26 @@ scheduled items, work and attempts; covered competing writers, adjacent
 periods, corrections, withdrawal, no-op/replay, stale cursors and bounded
 indexed reads; and denied management to a use-only grantee.
 
-**TZ2 — Authorize use, resolve and display.** Build on TZ1 and the existing
-trusted-local provisioning path in `src/spine/web/provisioning.py`. Add v4
-plan/apply for named-subject use only; reuse epoch, references, hash and revoke
-rules without changing v3. Use the existing timezone provider in
-`src/spine/timezones.py` for one coherent selection per resolution. Implement
-the bounded resolver and selected-anchor display; check use and independent
-item/scope rights at admission and release. A guard or cursor must be opaque,
-integrity-protected and scoped as ratified; settle key provisioning, rotation
-and invalidation before exposing either.
+**TZ2 — Authorize use, resolve and display (2026-12-12).** Internal v4
+operator provisioning extends the existing plan/apply, reference, epoch,
+hash, replay and revoke path with named-subject use only. The bounded resolver
+uses one timezone-data selection for both legs and retains the exact source
+keys in memory only. Resolution and selected-anchor display check current
+use and independent scope, people or item rights again in a fresh snapshot
+before disclosure. Display preserves the authored pin and converts only a
+known instant using the current release.
 
-*Exit:* Operator grant/revoke works, ordinary roster membership grants nothing,
-and delegated use cannot inspect or edit trips. Run the resolution vectors
-against the implementation: definite-date clarification, gaps/folds, full
-override coverage versus unavailable competitors, and 100 versus 101 periods.
-Prove display uses the current release's offset while the authored pin stays
-intact. Test revocation before release, canonical-only fallback for a still
-readable item, denial for an unreadable item, and no fabricated instant for
-date-only or undated items.
+*Exit verified:* [SPINE-110](BACKLOG.md#spine-110--specify-subject-home-and-temporary-travel-timezones)
+records source and installed-wheel checks. All 15 resolution vectors passed,
+including definite-date clarification, gaps, folds and unavailable competitors.
+Additional cases covered 100/101 periods, adjacent full coverage, roster
+versus grant, use versus management, cross-scope assignment, revocation,
+concurrent rescheduling, canonical-only fallback, item denial and no invented
+instant for date-only or undated items.
 
-**TZ3 — Integrate scheduling and activate.** Connect the resolver to the
+**TZ3 — Integrate scheduling and activate.** Settle key provisioning, rotation
+and invalidation before exposing opaque, integrity-protected, scoped guards
+or cursors. Connect the resolver to the
 existing `schedule.create` transaction and protected receipt lookup. Implement
 `subject_timezone.resolve` and the v6 create lane: guard only a create relying
 on a resolve result; after a dry run, resolve afresh and recheck permissions.

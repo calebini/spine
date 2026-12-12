@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/subject-timezones/provisioning-plan-response.v4.schema.json",
+  "type": "object",
+  "properties": {
+    "contract_version": {
+      "const": "spine.trusted-web-provisioning.v4"
+    },
+    "ok": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/local-ownership-bootstrap/provisioning-plan-response.v3.schema.json#/properties/ok"
+    },
+    "command": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/local-ownership-bootstrap/provisioning-plan-response.v3.schema.json#/properties/command"
+    },
+    "normalized_plan": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "spine.trusted-web-provisioning.v4"
+        },
+        "ledger_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/local-ownership-bootstrap/provisioning-plan-response.v3.schema.json#/$defs/normalizedPlan/properties/ledger_id"
+        },
+        "realm_id": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/local-ownership-bootstrap/provisioning-plan-response.v3.schema.json#/$defs/normalizedPlan/properties/realm_id"
+        },
+        "expected_access_epoch": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/local-ownership-bootstrap/provisioning-plan-response.v3.schema.json#/$defs/normalizedPlan/properties/expected_access_epoch"
+        },
+        "operators": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/local-ownership-bootstrap/provisioning-plan-response.v3.schema.json#/$defs/normalizedPlan/properties/operators"
+        },
+        "memberships": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/local-ownership-bootstrap/provisioning-plan-response.v3.schema.json#/$defs/normalizedPlan/properties/memberships"
+        },
+        "item_adoptions": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/local-ownership-bootstrap/provisioning-plan-response.v3.schema.json#/$defs/normalizedPlan/properties/item_adoptions"
+        },
+        "grants": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-provisioning-plan-request.v2.schema.json#/properties/grants/items"
+              },
+              {
+                "$ref": "commands.v1.schema.json#/$defs/grant"
+              }
+            ]
+          },
+          "maxItems": 100
+        },
+        "route_approvals": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/local-ownership-bootstrap/provisioning-plan-response.v3.schema.json#/$defs/normalizedPlan/properties/route_approvals"
+        }
+      },
+      "required": [
+        "contract_version",
+        "ledger_id",
+        "realm_id",
+        "expected_access_epoch",
+        "operators",
+        "memberships",
+        "item_adoptions",
+        "grants",
+        "route_approvals"
+      ],
+      "additionalProperties": false
+    },
+    "access_state_before": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/local-ownership-bootstrap/provisioning-plan-response.v3.schema.json#/properties/access_state_before"
+    },
+    "references": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/local-ownership-bootstrap/provisioning-plan-response.v3.schema.json#/properties/references"
+    },
+    "plan_hash": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/local-ownership-bootstrap/provisioning-plan-response.v3.schema.json#/properties/plan_hash"
+    },
+    "can_apply": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/local-ownership-bootstrap/provisioning-plan-response.v3.schema.json#/properties/can_apply"
+    },
+    "warnings": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/local-ownership-bootstrap/provisioning-plan-response.v3.schema.json#/properties/warnings"
+    },
+    "conflicts": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/local-ownership-bootstrap/provisioning-plan-response.v3.schema.json#/properties/conflicts"
+    }
+  },
+  "required": [
+    "contract_version",
+    "ok",
+    "command",
+    "normalized_plan",
+    "access_state_before",
+    "references",
+    "plan_hash",
+    "can_apply",
+    "warnings",
+    "conflicts"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "$ref": "https://cortext.local/spine/contracts/schemas/local-ownership-bootstrap/provisioning-plan-response.v3.schema.json#/allOf/0"
+    }
+  ]
+}

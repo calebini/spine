@@ -373,7 +373,7 @@ No implementation, new write route or client cutover is selected here.
 
 **Status:** TZ1 storage design v1.0.0 ratified 2026-12-12. Logical design v1.0.0 ratified 2026-12-08;
 [machine contracts and fixtures](../specs/subject-timezone-contracts.md) ratified
-2026-12-11 as source only. TZ1 implemented and verified locally 2026-12-12;
+2026-12-11. TZ1 and TZ2 implemented and verified locally 2026-12-12;
 no public timezone commands or scheduling behavior are activated.
 The [subject timezone design](../specs/subject-timezones.md) covers effective-time
 resolution for new requests and optional display. Existing items, recurrence,
@@ -432,8 +432,27 @@ alongside the preserved predecessor rows and passed on rerun. 53 tests skipped.
 Focused Ruff and strict typing passed. Whole-project mypy still reports 53
 pre-existing errors (59 on the predecessor); no new diagnostics.
 
-**Next:** TZ2 — authorize use, resolve and display under the
+**TZ2 implementation (2026-12-12):** Built on TZ1 checkpoint `484e972`.
+Internal v4 operator provisioning grants and revokes named-subject use;
+neither shared membership nor use grants management. Resolution and selected
+anchor display recheck live authority before release. Both keep preference
+history private. No schedule mutation, public dispatch, schema change or
+persisted resolution evidence in this slice.
+
+All 84 timezone tests and 166 subtests passed from source and again from
+an isolated non-editable wheel built from the checkpoint plus TZ2. The
+15 ratified resolution cases and additional boundary, grant and race tests
+passed. Related provisioning, web, scheduling, recurrence, timezone compatibility
+and preflight regressions: 175 tests and 334 subtests passed. Focused Ruff
+passed; strict typing reported only the six pre-existing diagnostics in
+`web/provisioning.py`, reproduced on the checkpoint.
+
+**Next:** TZ3 — integrate scheduling and activate under the
 [TZ1 → TZ2 → TZ3 implementation](IMPLEMENTATION_PLAN.md#subject-timezones-spine-110).
+Check runtime timezone labels before activation: v1 instant evidence cannot
+encode a suffixed label such as `2026f-rearguard`. Affected current-release
+conversions are unavailable, never relabelled; an explicit representable pin
+still requires the exact release or an admitted byte-identical substitute.
 
 ### SPINE-105 — Specify reminders that repeat until task completion
 
