@@ -9,7 +9,7 @@ see [validation](TZDB_COMPATIBILITY_VALIDATION.md) and [operations](TZDB_COMPATI
 
 
 Role: Roadmap rationale and delivery history; current task status lives in [BACKLOG.md](BACKLOG.md)
-Last updated: 2026-12-12 (application API boundary and calendar contract ratification)
+Last updated: 2026-12-12 (calendar range backend implementation plan)
 
 This is a non-normative delivery plan. The specifications and machine-readable contracts remain authoritative.
 
@@ -33,11 +33,10 @@ the existing API or requiring a matching write endpoint for every view.
    [fixture oracles](../contracts/application-calendar-fixture-manifest.json).
    The recurrence and logical-result limits are contract ceilings, not measured
    backend performance. Shipped registrations and pins remain unchanged.
-3. If separately authorized, implement the query and verify the
-   [acceptance examples](../specs/application-calendar-view.md#6-acceptance-examples).
-   Compare consumer requests and backend work on the same fixtures. Confirm
-   which client joins and fallback paths can actually be removed before
-   selecting any further views, write composites or Kinflow migration.
+3. **Backend planned, not started.** Baseline `e98b4cf`: 86 tests and 549
+   subtests passed including the runtime declaration checks. Deliver CAL1
+   through CAL5 in order. Keep the query private through CAL4; no route,
+   discovery advertisement, runtime declaration or released pin changes.
 
 Original draft evidence (2026-12-12; historical SHA-256, not release pins):
 architecture `ebbc63eb255f845eeb24bf9dcf419d4d326548352100b701285ff975a47e7b18`,
@@ -52,6 +51,112 @@ Candidate evidence (2026-12-12): calendar and predecessor contract suites,
 with four for identical placement, defer, assignment and relationship facts
 under complete and unavailable context. This is not a measured Kinflow trace
 or a backend capacity result. No runtime or consumer behavior changed.
+
+### Calendar backend slices
+
+Use the [acceptance examples](../specs/application-calendar-view.md#6-acceptance-examples)
+and ratified fixtures as independent oracles. Exercise the real read path on
+disposable ledgers. Reuse trusted-web admission, permissions and time semantics;
+do not call existing HTTP endpoints in a loop. No migration, CLI, worker,
+timezone preference, application write or client change is planned here.
+
+**CAL1 — Private range read for non-recurring items.** Start with a single
+snapshot and an internal result, not a releasable page. Normalize the request,
+fix evaluation time and reuse [read snapshots and accounting](../src/spine/web/read_context.py).
+Discover authorized roots in bounded batches by owner and direct grant before
+range filtering. Share resource and access-proof counters with supporting
+reads. Apply archive and terminal rules; authorize required upstream facts
+before projecting time. Do not traverse downstream followers.
+
+Implement interval overlap separately: the [agenda assembler](../src/spine/web/read_assembly.py)
+filters by start and can miss events already underway. Clip civil spans by
+expressed dates; resolve instant boundaries with the pinned zone. Distinguish
+no primary anchor from unavailable time. Return one generic unplaced core
+per unresolved root and compute coverage across the whole result.
+
+**Exit:** Test midnight overlaps, points, exclusive ends, skipped civil dates,
+task due windows and defer, terminal inclusion and stale out-of-range bindings.
+Prove a smaller page cannot admit a 101st distinct resource. Seed the
+[40-activity case](../tests/fixtures/application_calendar/integration/consumer.json)
+and measure query plans, statements and SQLite VM steps for two reads. Check
+exact limits and one over without changing existing read limits. Resolve any
+index or budget shortfall before building on this path.
+
+**CAL2 — Recurring overlap and occurrence identity.** Extend CAL1 with
+bounded regular-start lookback by duration basis, using proven zone-offset
+bounds for wall time. Independently inspect active exceptions, including
+distant moves and end-only extensions. Reuse [canonical expansion](../src/spine/core/occurrences.py)
+and occurrence overlays without changing the existing start-based API.
+Prove rule-local rank before exclusions, deduplicate by canonical occurrence
+identity and apply occurrence lifecycle before deriving actionability.
+
+**Exit:** Cover inherited, replaced and cleared ends, additions, exclusions,
+moves in/out, DST gaps and folds, COUNT and terminal overrides. Unavailable
+required time suppresses the entire series into one unplaced core. Test each
+unsplit 3,660-day window, 1,000 definition rows, 100,000 recurrence work units
+and 1,000 logical rows together across both streams at the limit and one
+over. Charge seek, zone proofs, exceptions and repeated work through release;
+count result rows per snapshot. Fail excess work with `capacity_exceeded`,
+never a partial expansion or a scan from inception.
+
+**CAL3 — Authorized context and query cost.** Compute requested sections
+in contract order once per root/version per snapshot before pagination. Adapt
+[section evidence](../src/spine/web/read_sections.py) for primary location,
+people, policies, work, attempts, actions and linked items. Respect independent
+role/label visibility and historical work evidence. Actions describe root
+eligibility, not permission to execute a future write. Reuse the authorized
+set for indexed one-hop reads in both directions. Return only eligible bare
+edges with authorized endpoints; never widen range membership.
+
+**Exit:** Exercise hidden versus absent links, assigned without a visible
+label versus unassigned, unavailable scopes, repeated occurrences and
+standalone link-map overflow. Mandatory proof failures release nothing.
+Repeat the CAL1 measurements with people and links. Verify bounded batch
+queries, no per-item fan-out and room for release: 75,000 core and 25,000
+optional VM steps, five seconds total including busy wait, plus the contract's
+row and byte ceilings. Record measured costs separately from those limits.
+
+**CAL4 — Pagination and fresh authorization before release.** Buffer each
+page and repeat CAL1–3 in a fresh read snapshot against one request budget,
+following the [release pattern](../src/spine/web/read_release.py). Freeze
+evaluation time, not permissions. Hash the complete public streams and union
+map separately from private evidence for all authorized candidates, including
+off-page and out-of-range facts. Compare both reads and, on continuation,
+the original proof and resume position. Use a distinct `cal1` codec and share
+the [pager's](../src/spine/web/read_pages.py) service-wide 128-family/8 MiB
+ceiling with independent reads. No renewal, live eviction or ledger writes.
+
+**Exit:** Test first-page and continuation races, unchanged counts with
+changed evidence, selection switches, missing identity, guard removal,
+tampering, restart, proof exhaustion and expiry at 900 seconds or an earlier
+permission transition. Verify exact error precedence. Find the longest
+consecutive prefix that fits with real tokens, repeated sections and the
+page map, including a longer final prefix that fits without a token.
+Check 64 KiB per section name, 1 MiB optional and 4 MiB response limits;
+verify no gaps or duplicate identities through the unplaced-only final page.
+
+**CAL5 — Package, qualify and expose the two routes together.** Extend
+[contract packaging](../scripts/sync_web_contracts.py) to include the nested
+schemas, registry, cursor and transitive references with deterministic pins.
+Verify installed resources and fail closed on missing or altered pins. Wire
+`GET /api/v1/application/calendar/capabilities` and
+`POST /api/v1/application/calendar/range` into the [existing web service](../src/spine/web/http.py).
+Only declare and advertise support with the complete verified family.
+
+**Exit:** Exercise both routes from the installed wheel, including admission,
+Host/Origin checks, forbidden GET bodies, early 403/413 responses, correct
+error envelopes and no-store headers. Repeat the acceptance cases with live
+permission changes on disposable data, measured SQL and response costs,
+negative privacy pairs and no ledger writes. Run predecessor web, people,
+independent-read and release checks; preserve their pins and behavior.
+
+**Separate Kinflow adoption gate.** Before switching clients, measure both
+requests and render-ready output for the 40-activity case with people and
+links. After selection and discovery, expect one call at limit 50 versus
+four at limit 10, with identical placement, order, defer, responsibility
+and authorized edges across the task/class split. Repeat with each section
+unavailable; make no unsupported claims and issue zero follow-up reads.
+Use that evidence to identify which client joins can be removed.
 
 ## Subject timezones (SPINE-110)
 

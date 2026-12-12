@@ -357,7 +357,8 @@ deployment occurred.
 ### SPINE-111 — Define the application API boundary and calendar range query
 
 **Status:** Logical design and [machine contracts](../specs/application-calendar-contracts.md)
-ratified v1.0.0 on 2026-12-12. Source only; no runtime activation.
+ratified v1.0.0 on 2026-12-12. Backend planned, not started. Source only;
+no runtime activation.
 [Decision 0008](../specs/decisions/0008-application-api-boundary.md) covers
 queries and mutations. The [first view](../specs/application-calendar-view.md)
 is read-only. Build on SPINE-015 and protected people reads; preserve current
@@ -462,8 +463,15 @@ The registry, cursor and fixture manifest agree on source-only status.
 All seven schemas retain their validation rules. The 84 contract tests
 (549 subtests) and two runtime declaration tests passed after the status change.
 
-**Next:** Backend implementation is a separate decision. Release and query
-budget evidence and a live consumer request/output trace remain outstanding.
+**Backend preparation (2026-12-12):** [Five slices](IMPLEMENTATION_PLAN.md#calendar-backend-slices)
+from `e98b4cf`: CAL1 private range read → CAL2 recurring overlaps → CAL3
+authorized context → CAL4 pagination and fresh release checks → CAL5 packaged
+HTTP activation. Keep CAL1–4 private. Kinflow adoption requires a separate
+measured request and output trace.
+
+**Next:** CAL1 — prove authorized singleton placement and whole-range coverage
+on disposable ledgers. Measure two reads of the 40-activity case against
+the shared budget before extending the query.
 
 ### SPINE-110 — Specify subject home and temporary travel timezones
 
