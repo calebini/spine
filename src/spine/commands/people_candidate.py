@@ -83,7 +83,7 @@ def _people(value: object, field: str) -> dict[str, list[str]]:
     return {key: list(ids)}
 
 
-def normalize_request(command: str, request: Any, *, completion: bool = False) -> dict[str, Any]:
+def normalize_request(command: str, request: Any, *, completion: bool = False, subject_local: bool = False) -> dict[str, Any]:
     if not isinstance(request, dict):
         fail('invalid_request', 'request')
     value = copy.deepcopy(request)
@@ -139,7 +139,7 @@ def normalize_request(command: str, request: Any, *, completion: bool = False) -
         return value
     if command not in {'schedule.create', 'schedule.update'}:
         fail('invalid_request', 'command')
-    suffix = 'v5' if completion else 'v4'
+    suffix = 'v6' if subject_local and command == 'schedule.create' else 'v5' if completion else 'v4'
     expected = f'spine.{command.replace(".", "-")}.{suffix}'
     if value.get('contract_version') != expected:
         fail('unsupported_contract_version', 'contract_version')

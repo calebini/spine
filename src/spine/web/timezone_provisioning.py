@@ -1,4 +1,4 @@
-"""Internal operator-only v4 plan/apply; no HTTP, chat or CLI admission."""
+"""Trusted-local operator-only v4 plan/apply; no HTTP or chat admission."""
 
 import hashlib
 import json

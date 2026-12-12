@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 from dataclasses import replace
+from typing import Any
 
 from spine.commands import core, people_candidate
 from spine.commands.context import CommandContext
@@ -29,7 +30,8 @@ from spine.web.service import _id
 class PeopleSchedulePermissions(RenderingPermissions, ReadPermissions):
     """Rendering predicates plus the independent owner's tracked item predicates."""
 
-    def __init__(self, db, account, now, budget, *, prospective=None):
+    def __init__(self, db: sqlite3.Connection, account: str, now: str, budget: PeopleBudget, *,
+                 prospective: dict[str, Any] | None = None) -> None:
         super().__init__(db, account, now, budget)
         self.prospective = prospective
 
@@ -64,7 +66,9 @@ class PeopleSchedulePermissions(RenderingPermissions, ReadPermissions):
 
 
 class ProtectedScheduleRendering(RenderingAuthoring):
-    def __init__(self, db, command, request, permissions, budget, *, create_scope=None):
+    def __init__(self, db: sqlite3.Connection, command: str, request: dict[str, Any],
+                 permissions: PeopleSchedulePermissions, budget: PeopleBudget, *,
+                 create_scope: dict[str, str] | None = None) -> None:
         super().__init__(db, command, request, permissions, budget)
         self.create_scope, self.owner_created = create_scope, False
 
@@ -86,7 +90,8 @@ class ProtectedScheduleRendering(RenderingAuthoring):
         super().persist(item_id, version)
 
 
-def _recheck(db, original, account, now, budget):
+def _recheck(db: sqlite3.Connection, original: PeopleSchedulePermissions, account: str, now: str,
+             budget: PeopleBudget) -> PeopleSchedulePermissions:
     fresh = PeopleSchedulePermissions(db, account, now, budget)
     for kind, identity, operation in sorted(original.checked):
         if kind == 'item':

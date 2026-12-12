@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/subject-timezones/schedule-create-request.v6.schema.json",
+  "type": "object",
+  "properties": {
+    "contract_version": {
+      "const": "spine.schedule-create.v6"
+    },
+    "command_id": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-request-v4.schema.json#/properties/command_id"
+    },
+    "actor_subject_id": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-request-v4.schema.json#/properties/actor_subject_id"
+    },
+    "created_at_utc": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-request-v4.schema.json#/properties/created_at_utc"
+    },
+    "item": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-request-v4.schema.json#/properties/item"
+    },
+    "scheduled_time": {
+      "$ref": "commands.v1.schema.json#/$defs/basis"
+    },
+    "delivery": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-request-v4.schema.json#/properties/delivery"
+    },
+    "notification_plan": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-request-v4.schema.json#/properties/notification_plan"
+    },
+    "materialization": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-request-v4.schema.json#/properties/materialization"
+    },
+    "people": {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-request-v4.schema.json#/properties/people"
+    },
+    "preview_guard": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048
+    }
+  },
+  "required": [
+    "contract_version",
+    "command_id",
+    "actor_subject_id",
+    "created_at_utc",
+    "item",
+    "scheduled_time",
+    "delivery",
+    "notification_plan",
+    "materialization"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-request-v4.schema.json#/allOf/0"
+    },
+    {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-request-v4.schema.json#/allOf/1"
+    },
+    {
+      "$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-request-v4.schema.json#/allOf/2"
+    }
+  ]
+}

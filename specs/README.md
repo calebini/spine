@@ -6,7 +6,7 @@ Current spec surface:
 
 - [Decision 0008: application API boundary](decisions/0008-application-api-boundary.md) — selected architectural direction for client-neutral queries and mutations. [Calendar range](application-calendar-view.md) is the first draft read, not an active API (SPINE-111).
 
-- [Subject timezones](subject-timezones.md) — ratified logical v1.0.0: home and temporary travel preferences for new requests and optional display; no rescheduling. [Ratified wire contracts and fixtures](subject-timezone-contracts.md); [ratified TZ1 storage design](subject-timezone-storage.md). No public activation.
+- [Subject timezones](subject-timezones.md) — trusted-local home and travel preferences for new requests and optional display; no rescheduling. [Wire contracts and fixtures](subject-timezone-contracts.md); [schema 24 storage](subject-timezone-storage.md).
 - [timezone-compatibility.md](timezone-compatibility.md): implemented automatic per-zone byte identity, trusted baseline schema/provisioning and coherent provider capture; no ledger migration
 
 - [decisions/0006-evidence-bound-timezone-compatibility.md](decisions/0006-evidence-bound-timezone-compatibility.md): accepted logical v1.0.0 automatic per-zone byte-identity admission against trusted authored-release references; no release-pair allowlist or per-upgrade approval; SPINE-062 implemented by the timezone runtime contract

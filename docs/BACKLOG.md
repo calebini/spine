@@ -373,8 +373,8 @@ No implementation, new write route or client cutover is selected here.
 
 **Status:** TZ1 storage design v1.0.0 ratified 2026-12-12. Logical design v1.0.0 ratified 2026-12-08;
 [machine contracts and fixtures](../specs/subject-timezone-contracts.md) ratified
-2026-12-11. TZ1 and TZ2 implemented and verified locally 2026-12-12;
-no public timezone commands or scheduling behavior are activated.
+2026-12-11. TZ1–TZ3 implemented and verified locally 2026-12-12;
+trusted-local schema-24 commands only. No release or deployment.
 The [subject timezone design](../specs/subject-timezones.md) covers effective-time
 resolution for new requests and optional display. Existing items, recurrence,
 reminder work and historical evidence never follow preference changes. V1 reuses
@@ -447,9 +447,22 @@ and preflight regressions: 175 tests and 334 subtests passed. Focused Ruff
 passed; strict typing reported only the six pre-existing diagnostics in
 `web/provisioning.py`, reproduced on the checkpoint.
 
-**Next:** TZ3 — integrate scheduling and activate under the
-[TZ1 → TZ2 → TZ3 implementation](IMPLEMENTATION_PLAN.md#subject-timezones-spine-110).
-Check runtime timezone labels before activation: v1 instant evidence cannot
+**TZ3 implementation (2026-12-12):** Built on TZ2 checkpoint `5adc64e`.
+The [local command surface](SUBJECT_TIMEZONES.md) covers management,
+operator-only grant plan/apply, resolve, v6 create and authorized display.
+Tests cover key rotation, revoked access, dry runs, historical replay, two-leg
+travel resolution, restricted evidence and rollback. Worker delivery and
+the HTTP allowlist are unchanged. See the [slice exits](IMPLEMENTATION_PLAN.md#subject-timezones-spine-110).
+
+Final source timezone, agent documentation and declaration checks: 153 tests
+and 557 subtests passed. The isolated non-editable wheel, built from TZ2
+plus the selected TZ3 changes, passed 150 tests and 334 subtests including
+timezone commands, preflight and predecessor CLI paths. The broader regression
+run passed 316 tests and 799 subtests. These suites overlap; counts are not
+additive. Focused Ruff and strict typing of the seven new/updated boundary
+modules passed.
+
+Check runtime timezone labels before rollout: v1 instant evidence cannot
 encode a suffixed label such as `2026f-rearguard`. Affected current-release
 conversions are unavailable, never relabelled; an explicit representable pin
 still requires the exact release or an admitted byte-identical substitute.

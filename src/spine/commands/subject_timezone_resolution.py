@@ -1,4 +1,4 @@
-"""Internal TZ2 scope checks. No request dispatch, preview guard or schedule authoring."""
+"""Shared admission and release checks for subject-local scheduling."""
 
 from collections.abc import Callable
 from typing import Any
@@ -18,6 +18,31 @@ def _denied() -> SpineValidationError:
     return SpineValidationError("access_denied", "Subject timezone access denied.")
 
 
+def authorize_scope(
+    db: LedgerConnection,
+    subject: str,
+    access: ManagementAccess,
+    account_id: str | None,
+    owner: dict[str, str] | None,
+    associated_subjects: tuple[str, ...],
+    budget: PeopleBudget,
+    at: str,
+) -> None:
+    selected = selected_permissions(db, access, account_id, at)
+    if selected is not None and (not owner or not selected.scope(owner)):
+        raise _denied()
+    if not can_use(db, access, subject, at):
+        raise _denied()
+    # The subject chosen as time basis need not be, or become, a participant.
+    directory = PeopleDirectory(db, budget, observed_at_utc=at, subject=selected.subject if selected else None)
+    try:
+        if owner is not None and selected is None:
+            directory.scope(owner)
+        directory.admit(associated_subjects, owner=owner)
+    except SpineValidationError:
+        raise _denied() from None
+
+
 def resolve_for_scope(
     db: LedgerConnection,
     basis: dict[str, Any],
@@ -34,20 +59,7 @@ def resolve_for_scope(
     budget = PeopleBudget()
 
     def authorize() -> None:
-        at = now()
-        selected = selected_permissions(db, access, account_id, at)
-        if selected is not None and (not owner or not selected.scope(owner)):
-            raise _denied()
-        if not can_use(db, access, subject, at):
-            raise _denied()
-        # The subject chosen as time basis need not be, or become, a participant.
-        directory = PeopleDirectory(db, budget, observed_at_utc=at, subject=selected.subject if selected else None)
-        try:
-            if owner is not None and selected is None:
-                directory.scope(owner)
-            directory.admit(associated_subjects, owner=owner)
-        except SpineValidationError:
-            raise _denied() from None
+        authorize_scope(db, subject, access, account_id, owner, associated_subjects, budget, now())
 
     with db.atomic_command(write=False):
         authorize()

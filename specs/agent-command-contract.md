@@ -119,7 +119,7 @@ additive selector on `schedule.create`/`schedule.update`, not a rename. The thre
 people read successors are separately protected HTTP operations, not extensions
 to frozen local schedule/agenda/occurrence read shapes.
 
-The stable command core lives behind the importable Python handler signature `spine.commands.handle(command: str, request: Mapping, context: CommandContext) -> Mapping`. The canonical command identifier is the dotted `resource.verb` value. Currently implemented contract command identifiers are `system.info`, `subject.upsert`, `subject_group.upsert`, `delivery_target.upsert`, `item.show`, `item.list`, `item.occurrences`, `item.archive`, `event.create`, `event.update`, `event.reschedule`, `event.cancel`, `task.create`, `schedule.build`, `schedule.create`, `schedule.show`, `agenda.show`, `schedule.update`, `schedule.cancel`, `schedule.related_task.create`, `schedule.binding.list`, `schedule.binding.reconcile`, `task.update`, `task.complete`, `task.cancel`, `relation.create`, `relation.list`, `reminder.create`, `reminder.edit`, `reminder.disable`, `notification.opportunities`, `notification_work.materialize`, `recurrence.instance.add`, `recurrence.instance.remove`, `recurrence.instance.override`, `recurrence.series.edit`, `occurrence_provenance.regenerate`, `owner_scope.list`, `web_access.plan`, `web_access.apply`, `schedule.related_task_rule.create`, `schedule.related_task_rule.update`, `schedule.related_task_rule.retire`, `schedule.related_task_rule.assignment.suppress`, `schedule.related_task_rule.reconcile`, `schedule.related_task_rule.list`, and `schedule.related_task_rule.show`.
+The stable command core lives behind the importable Python handler signature `spine.commands.handle(command: str, request: Mapping, context: CommandContext) -> Mapping`. The canonical command identifier is the dotted `resource.verb` value. Currently implemented contract command identifiers are `system.info`, `subject.upsert`, `subject_timezone.update`, `subject_timezone.show`, `subject_timezone.resolve`, `subject_timezone.display`, `subject_group.upsert`, `delivery_target.upsert`, `item.show`, `item.list`, `item.occurrences`, `item.archive`, `event.create`, `event.update`, `event.reschedule`, `event.cancel`, `task.create`, `schedule.build`, `schedule.create`, `schedule.show`, `agenda.show`, `schedule.update`, `schedule.cancel`, `schedule.related_task.create`, `schedule.binding.list`, `schedule.binding.reconcile`, `task.update`, `task.complete`, `task.cancel`, `relation.create`, `relation.list`, `reminder.create`, `reminder.edit`, `reminder.disable`, `notification.opportunities`, `notification_work.materialize`, `recurrence.instance.add`, `recurrence.instance.remove`, `recurrence.instance.override`, `recurrence.series.edit`, `occurrence_provenance.regenerate`, `owner_scope.list`, `web_access.plan`, `web_access.apply`, `schedule.related_task_rule.create`, `schedule.related_task_rule.update`, `schedule.related_task_rule.retire`, `schedule.related_task_rule.assignment.suppress`, `schedule.related_task_rule.reconcile`, `schedule.related_task_rule.list`, and `schedule.related_task_rule.show`.
 
 CLI invocations such as `spine event create` are transport aliases. MCP tools and localhost HTTP routes may use local names, but each request and response maps to exactly one canonical command and returns that command in the `command` field.
 
@@ -337,8 +337,28 @@ The schema-19 registry retains the prior family requirements and adds:
 Every compiled command row additionally requires `spine.notification-rendering-integration.v1`.
 The registry's dependency union does not change an omitted selector or authorize a
 new HTTP payload. Frozen web registries retain their exact pre-existing family pins;
-only the enumerated local rendering additions are excluded when comparing those pins,
+the enumerated local-only additions are excluded when comparing those pins,
 and runtime admission still requires the complete compiled union to be implemented.
+
+The [subject-timezone selectors](subject-timezone-contracts.md) add the following
+requirements to that union. Every command in this table also requires
+`spine.subject-timezones.v1` and `spine.subject-timezone-access.v1`. Requiring the
+key *contract* does not require provisioning secrets for predecessor selectors.
+
+| Commands | Further requirements |
+|---|---|
+| `subject_timezone.update` | `spine.timezone-compatibility.v1` |
+| `subject_timezone.show` | `spine.subject-timezone-keys.v1`, `spine.ledger-instance.v1` |
+| `subject_timezone.display` | `spine.timezone-compatibility.v1`, `spine.ownership-access-state.v1` |
+| `web_access.plan`, `web_access.apply` | `spine.trusted-web-provisioning.v4` |
+| `schedule.create` | `spine.schedule-create.v6`, `spine.schedule-create-response.v6`, `spine.schedule-create-receipt.v6`, `spine.subject-timezone-resolution-evidence.v1`, `spine.subject-timezone-keys.v1`, `spine.timezone-compatibility.v1`, `spine.ledger-instance.v1`, `spine.ownership-access-state.v1` |
+| `subject_timezone.resolve` | Complete `schedule.create` union; read-only despite sharing its contract requirements |
+
+Only the explicit trusted-local successors use the host's subject-timezone
+admission. Update, create and apply write; show, display, resolve and plan read.
+No new HTTP or chat selector. V6 uses a supplied command ID and full responses,
+not CLI command-ID generation or compact projection. Only v6 create supports
+dry-run writes in this family; use plan before applying v4 grants.
 
 ### 5.3 Schema-Object Manifest
 

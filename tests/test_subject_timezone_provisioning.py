@@ -207,8 +207,8 @@ class TimezoneProvisioningTests(unittest.TestCase):
         with self.assertRaisesRegex(WebError, "identity_unavailable"):
             v4.apply(self.db, request, access=ADMIN)
 
-    def test_no_public_v4_or_legacy_grant_backdoor(self):
-        self.assertNotIn(v4.CONTRACT, IMPLEMENTED_CONTRACT_VERSIONS)
+    def test_v4_requires_operator_admission_and_rejects_legacy_grant_backdoor(self):
+        self.assertIn(v4.CONTRACT, IMPLEMENTED_CONTRACT_VERSIONS)
         context = CommandContext(ledger=self.db, transport_metadata={"adapter": "cli"})
         request = self.mutation(self.proposed())
         for command, candidate in (("web_access.plan", self.request), ("web_access.apply", request)):

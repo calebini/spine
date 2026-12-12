@@ -44,6 +44,18 @@ EXIT_BY_ERROR = {
     "rendering_disclosure_scope_mismatch": 6,
 }
 
+_TIMEZONE_EXITS = {
+    **EXIT_BY_ERROR,
+    "access_denied": 4,
+    "version_conflict": 5,
+    "command_id_conflict": 6,
+    "period_conflict": 6,
+    "stale_preview": 6,
+    "resource_limit": 7,
+    "date_required": 2,
+    "time_unresolved": 2,
+}
+
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
@@ -123,16 +135,31 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         direct_schedule_show = command == "schedule.show" and (args.item_id is not None or args.include is not None)
         from spine.commands.facets import CONTRACTS as FACET_COMMANDS
+        from spine.commands.registry import timezone_request
         from spine.commands.rendering_catalog import COMMANDS as RENDERING_COMMANDS
 
         request = (
             {}
             if args.input == "-" and (command == "system.info" or direct_schedule_show)
-            else _load_request(args.input, facet=command in FACET_COMMANDS or command.startswith("schedule.related_task_rule."),
-                               rendering=command in RENDERING_COMMANDS,
-                               people=command in {"people.list", "item.people.show", "item.people.update",
-                                                  "schedule.create", "schedule.update"})
+            else _load_request(
+                args.input,
+                facet=command in FACET_COMMANDS or command.startswith("schedule.related_task_rule."),
+                rendering=command in RENDERING_COMMANDS,
+                timezone=command.startswith("subject_timezone.") or command in {"web_access.plan", "web_access.apply"},
+                people=command in {"people.list", "item.people.show", "item.people.update", "schedule.create", "schedule.update"},
+            )
         )
+        timezone = timezone_request(command, request)
+        if timezone:
+            if args.openclaw_whatsapp:
+                return _timezone_denied(command, args.pretty)
+            if args.compact or args.generate_command_id or (args.dry_run and command in {"subject_timezone.update", "web_access.apply"}):
+                _dump(
+                    {"ok": False, "command": command, "error": {"code": "invalid_request", "message": "Unsupported timezone option."}},
+                    pretty=args.pretty,
+                )
+                return 2
+            _check_timezone_json(request)
         if args.item_id is not None:
             if "item_id" in request:
                 raise CliPreflightError("invalid_request", "--item-id conflicts with input item_id", "item_id")
@@ -188,9 +215,16 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         connection = _open_ledger(
             args.db,
-            writable=command in WRITE_COMMANDS and (
-                not args.dry_run or recurring or command in FACET_WRITES or rendering_request(command, request)
-                or people_request(command, request) or task_completion_request(command, request)),
+            writable=command in WRITE_COMMANDS
+            and (
+                not args.dry_run
+                or timezone
+                or recurring
+                or command in FACET_WRITES
+                or rendering_request(command, request)
+                or people_request(command, request)
+                or task_completion_request(command, request)
+            ),
         )
     except SpineValidationError as exc:
         code, _, field = exc.code.partition(":")
@@ -216,6 +250,19 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         return 3
     try:
+        admission = None
+        if timezone:
+            from spine.commands.subject_timezone_admission import load_admission
+            from spine.ledger.identity import read_ledger_instance_id
+
+            try:
+                admission = load_admission(
+                    os.environ.get("SPINE_SUBJECT_TIMEZONE_ACCESS_CONFIG", ""),
+                    read_ledger_instance_id(connection),
+                    os.environ.get("SPINE_SUBJECT_TIMEZONE_KEY_CONFIG"),
+                )
+            except SpineValidationError:
+                return _timezone_denied(command, args.pretty)
         context = CommandContext(
             ledger=connection,
             ledger_path=str(Path(args.db).expanduser()),
@@ -226,12 +273,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             facet_cursor_config=cursor_config,
             rendering_cursor_config=rendering_cursor_config,
             people_cursor_config=people_cursor_config,
+            subject_timezone_admission=admission,
         )
         response = handle(command, request, context)
         if args.compact and response.get("ok") is True:
             response = compact_schedule_response(response)
     except Exception as exc:  # pragma: no cover - final transport fallback
-        response = {"ok": False, "command": command, "error": {"code": "runtime_failure", "message": str(exc)}}
+        message = "Timezone command unavailable." if timezone else str(exc)
+        response = {"ok": False, "command": command, "error": {"code": "runtime_failure", "message": message}}
     finally:
         connection.close()
     _dump(response, pretty=args.pretty)
@@ -239,7 +288,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     error = response.get("error")
     code = error.get("code") if isinstance(error, Mapping) else "runtime_failure"
-    return EXIT_BY_ERROR.get(str(code), 1)
+    return (_TIMEZONE_EXITS if timezone else EXIT_BY_ERROR).get(str(code), 1)
+
+
+def _timezone_denied(command: str, pretty: bool) -> int:
+    _dump(
+        {"ok": False, "command": command, "error": {"code": "access_denied", "message": "Subject timezone access denied."}},
+        pretty=pretty,
+    )
+    return _TIMEZONE_EXITS["access_denied"]
 
 
 class CliPreflightError(Exception):
@@ -261,7 +318,10 @@ def _parser() -> argparse.ArgumentParser:
             "Catalog list commands require protected SPINE_RENDERING_CURSOR_CONFIG."
             " People: people list, item people show/update; scheduling people use spine.schedule-create.v4 or "
             "spine.schedule-update.v4. People listing requires protected SPINE_PEOPLE_CURSOR_CONFIG. "
-            "Existing local schedule/agenda/occurrence reads and compact projections are unchanged."
+            "Existing local schedule/agenda/occurrence reads and compact projections are unchanged. "
+            "Trusted-local subject_timezone update/show/resolve/display, spine.schedule-create.v6 and operator "
+            "web_access plan/apply v4 require private SPINE_SUBJECT_TIMEZONE_ACCESS_CONFIG. "
+            "Set SPINE_SUBJECT_TIMEZONE_KEY_CONFIG for timezone cursors and preview guards."
         ),
     )
     parser.add_argument("command_words", nargs="*")
@@ -336,11 +396,28 @@ def _schedule_show_include(value: str) -> list[str]:
     return values
 
 
-def _load_request(input_ref: str, *, facet: bool = False, rendering: bool = False, people: bool = False) -> dict[str, Any]:
+def _check_timezone_json(request: dict[str, Any]) -> None:
+    # json.loads accepts non-JSON NaN/Infinity and escaped lone surrogates.
+    # The timezone family has no floating-point fields.
+    pending: list[Any] = [request]
+    while pending:
+        value = pending.pop()
+        if isinstance(value, dict):
+            pending.extend(value.keys())
+            pending.extend(value.values())
+        elif isinstance(value, list):
+            pending.extend(value)
+        elif isinstance(value, float) or (isinstance(value, str) and any(0xD800 <= ord(c) <= 0xDFFF for c in value)):
+            raise CliPreflightError("invalid_request", "Invalid timezone JSON value.", "input")
+
+
+def _load_request(
+    input_ref: str, *, facet: bool = False, rendering: bool = False, people: bool = False, timezone: bool = False
+) -> dict[str, Any]:
     try:
-        if facet or rendering or people:
+        if facet or rendering or people or timezone:
             maximum = 32768 if rendering else 1024 * 1024
-            family = "rendering" if rendering else "people" if people else "facet"
+            family = "rendering" if rendering else "people" if people else "timezone/provisioning" if timezone else "facet"
             if input_ref == "-":
                 text = sys.stdin.read(maximum + 1)
             else:
@@ -353,8 +430,12 @@ def _load_request(input_ref: str, *, facet: bool = False, rendering: bool = Fals
             try:
                 return parse_object(text or "{}", maximum=maximum)
             except SpineValidationError as exc:
+                if timezone:
+                    raise CliPreflightError("invalid_request", "Invalid JSON input.", "input") from exc
                 raise SpineValidationError("invalid_request:request", f"invalid {family} request JSON") from exc
         text = sys.stdin.read() if input_ref == "-" else Path(input_ref).read_text(encoding="utf-8")
+    except UnicodeError as exc:
+        raise CliPreflightError("invalid_request", "Invalid UTF-8 input.", "input") from exc
     except OSError as exc:
         raise CliPreflightError("invalid_request", str(exc), "input") from exc
     try:

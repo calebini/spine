@@ -40,6 +40,9 @@ _READ_COMMANDS = frozenset(
         "schedule.binding.list",
         "schedule.build",
         "schedule.show",
+        "subject_timezone.show",
+        "subject_timezone.resolve",
+        "subject_timezone.display",
         "system.info",
         "notification_rendering_definition.show",
         "notification_rendering_definition.list",
@@ -403,6 +406,51 @@ _requirements({"item.people.update"}, "spine.people-and-responsibility.v1", "spi
 
 _requirements(set(RECURRING_TASK_COMMANDS), *RECURRING_TASK_REQUIRED_CONTRACTS)
 
+# Local v6 and v4 extend existing entries without changing the prerequisites
+# published by the predecessor web registries. A required key *contract* does
+# not require an installed key for requests that use no cursor or guard.
+_TIMEZONES = "spine.subject-timezones.v1"
+_TIMEZONE_ACCESS = "spine.subject-timezone-access.v1"
+_TIMEZONE_KEYS = "spine.subject-timezone-keys.v1"
+_TIMEZONE_PROVIDER = "spine.timezone-compatibility.v1"
+_TIMEZONE_PROVISIONING = (_TIMEZONES, _TIMEZONE_ACCESS, "spine.trusted-web-provisioning.v4")
+SUBJECT_TIMEZONE_SUCCESSOR_REQUIREMENTS = MappingProxyType({
+    "schedule.create": (
+        _TIMEZONES,
+        _TIMEZONE_ACCESS,
+        _TIMEZONE_KEYS,
+        _TIMEZONE_PROVIDER,
+        "spine.ledger-instance.v1",
+        "spine.ownership-access-state.v1",
+        "spine.subject-timezone-resolution-evidence.v1",
+        "spine.schedule-create.v6",
+        "spine.schedule-create-response.v6",
+        "spine.schedule-create-receipt.v6",
+    ),
+    "web_access.plan": _TIMEZONE_PROVISIONING,
+    "web_access.apply": _TIMEZONE_PROVISIONING,
+})
+for _command, _versions in SUBJECT_TIMEZONE_SUCCESSOR_REQUIREMENTS.items():
+    _ADDITIONAL_REQUIREMENTS[_command] += _versions
+
+SUBJECT_TIMEZONE_COMMANDS = frozenset({
+    "subject_timezone.update", "subject_timezone.show", "subject_timezone.resolve", "subject_timezone.display",
+})
+_requirements({"subject_timezone.update"}, _TIMEZONES, _TIMEZONE_ACCESS, _TIMEZONE_PROVIDER)
+_requirements({"subject_timezone.show"}, _TIMEZONES, _TIMEZONE_ACCESS, _TIMEZONE_KEYS, "spine.ledger-instance.v1")
+_requirements({"subject_timezone.display"}, _TIMEZONES, _TIMEZONE_ACCESS, _TIMEZONE_PROVIDER, "spine.ownership-access-state.v1")
+_requirements({"subject_timezone.resolve"}, *_ADDITIONAL_REQUIREMENTS["schedule.create"])
+
+
+def timezone_request(command: str, request: Mapping[str, object]) -> bool:
+    """Select only the local successors without loading their runtime for predecessor lanes."""
+    selector = request.get("contract_version")
+    return (
+        command in SUBJECT_TIMEZONE_COMMANDS
+        or command == "schedule.create" and selector == "spine.schedule-create.v6"
+        or command in {"web_access.plan", "web_access.apply"} and selector == "spine.trusted-web-provisioning.v4"
+    )
+
 
 def _entry(command: str, additional: tuple[str, ...]) -> CommandContractEntry:
     return CommandContractEntry(
@@ -419,7 +467,8 @@ def frozen_web_required_contract_versions(command: str) -> tuple[str, ...]:
     prerequisite outside that closed set still invalidates the frozen registry.
     """
     local = {"spine.notification-rendering-integration.v1", *_SUCCESSOR_REQUIREMENTS.get(command, ()),
-             *_PEOPLE_SUCCESSOR_REQUIREMENTS.get(command, ()), *_TASK_COMPLETION_REQUIREMENTS.get(command, ())}
+             *_PEOPLE_SUCCESSOR_REQUIREMENTS.get(command, ()), *_TASK_COMPLETION_REQUIREMENTS.get(command, ()),
+             *SUBJECT_TIMEZONE_SUCCESSOR_REQUIREMENTS.get(command, ())}
     return tuple(v for v in COMMAND_RUNTIME_CONTRACT_REGISTRY[command].required_contract_versions if v not in local)
 
 

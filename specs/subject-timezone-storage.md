@@ -1,7 +1,7 @@
 # Subject timezone storage and atomicity
 
 Status: **Ratified storage design v1.0.0**, 2026-12-12 · SPINE-110 / TZ1.
-Ratification does not allocate a schema version or activate commands.
+Implemented in schema 24. Command admission is separate from migration.
 
 ## 1. Scope and authority
 
@@ -198,7 +198,7 @@ read to prove absence.
   in an opaque integrity-protected cursor; never expose trip facts in clear
   text. Check management before access and again at release. Reject stale or
   mismatched continuations with `stale_cursor`, never silently restart.
-  Cursor key provisioning/rotation remains an activation prerequisite.
+  Cursor key provisioning/rotation follows the [local contract](subject-timezone-contracts.md#trusted-local-admission).
 - **TZ2 resolver interface:** for nominal wall datetime as UTC ±24 hours,
   stop at the 101st intersecting period with `resource_limit` **before**
   deduplicating zones. At most 100 periods and 101 distinct candidate zones.

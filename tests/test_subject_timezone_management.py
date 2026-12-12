@@ -100,14 +100,14 @@ class TimezoneManagementTests(unittest.TestCase):
     def error(self, code):
         return self.assertRaisesRegex(SpineValidationError, "^" + code + ":")
 
-    def test_internal_schemas_match_source_without_activation(self):
+    def test_installed_schemas_match_source_and_runtime_declarations(self):
         source = Path(__file__).parents[1] / "contracts" / "schemas" / "subject-timezones"
         for name in ("commands.v1.schema.json", "resolution-evidence.v1.schema.json"):
             packaged = resources.files("spine.contracts").joinpath("subject-timezone-" + name)
             self.assertEqual(packaged.read_bytes(), (source / name).read_bytes())
-        self.assertNotIn(VERSION, IMPLEMENTED_CONTRACT_VERSIONS)
-        self.assertNotIn("spine.schedule-create.v6", IMPLEMENTED_CONTRACT_VERSIONS)
-        self.assertFalse(any(c.startswith("subject_timezone.") for c in COMMAND_RUNTIME_CONTRACT_REGISTRY))
+        self.assertIn(VERSION, IMPLEMENTED_CONTRACT_VERSIONS)
+        self.assertIn("spine.schedule-create.v6", IMPLEMENTED_CONTRACT_VERSIONS)
+        self.assertIn(VERSION, COMMAND_RUNTIME_CONTRACT_REGISTRY["subject_timezone.update"].required_contract_versions)
 
     def test_existing_schedule_grants_work_and_attempts_never_follow_preferences(self):
         with closing(connect()) as db:

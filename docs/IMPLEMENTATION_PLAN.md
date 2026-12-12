@@ -45,11 +45,10 @@ there is no new runtime, consumer trace or acceptance result yet.
 
 ## Subject timezones (SPINE-110)
 
-**TZ1 and TZ2 complete locally; no public activation.** The [logical design](../specs/subject-timezones.md)
+**TZ1–TZ3 complete locally; trusted-local commands only.** The [logical design](../specs/subject-timezones.md)
 and [machine contracts](../specs/subject-timezone-contracts.md) are ratified.
 Use the [fixture inventory](../contracts/subject-timezones-fixture-manifest.json)
-as the acceptance baseline. Deliver TZ1 → TZ2 → TZ3; keep new commands out of
-runtime declarations until their authorization and transactional checks pass.
+as the acceptance baseline. See [operator setup](SUBJECT_TIMEZONES.md) before use.
 No preference read belongs in worker delivery or an ordinary item read.
 
 **TZ1 — Store and manage preferences (2026-12-12).** Schema 24 implements the
@@ -86,26 +85,22 @@ versus grant, use versus management, cross-scope assignment, revocation,
 concurrent rescheduling, canonical-only fallback, item denial and no invented
 instant for date-only or undated items.
 
-**TZ3 — Integrate scheduling and activate.** Settle key provisioning, rotation
-and invalidation before exposing opaque, integrity-protected, scoped guards
-or cursors. Connect the resolver to the
-existing `schedule.create` transaction and protected receipt lookup. Implement
-`subject_timezone.resolve` and the v6 create lane: guard only a create relying
-on a resolve result; after a dry run, resolve afresh and recheck permissions.
-Commit restricted provenance with the concrete seed and ordinary receipt, never
-as public receipt content. Check replay authority before intent comparison or
-fresh conversion. Keep recurrence fixed to its accepted seed zone.
+**TZ3 — Integrate scheduling and activate (2026-12-12).** The host supplies
+ledger-bound admission and rotatable, domain-separated cursor and preview
+keys. Only creates relying on a resolve result echo its guard. A fresh v6
+create resolves and rechecks permissions under the scheduling transaction.
+Restricted evidence commits with the seed and receipt; recurrence keeps its
+accepted seed zone. Replay checks current disclosure rights before comparing
+intent and never re-resolves against current preferences.
 
-*Exit:* Exercise resolve → guarded create, stale guard, revoked use, dry run →
-unguarded real create, compatible replay after a trip change or grant expiry,
-conflicting intent and denial after receipt-access loss. Inject a failure
-between evidence and item writes; neither may survive. Confirm nested evidence
-cannot leak. On an existing schedule, change preferences and compare versions,
-recurrence/bindings, reminder cadence, queued/leased work and attempts: none
-may change. Then wire only the intended command surfaces, version declarations,
-packaged contracts and operator guidance. Verify installed-package readback,
-preflight and predecessor lanes; no implicit defaults, new web allowlist,
-WhatsApp grant administration or deployment as part of ratification.
+*Exit verified:* [SPINE-110](BACKLOG.md#spine-110--specify-subject-home-and-temporary-travel-timezones)
+records the source and installed-wheel checks. [Scheduling](../tests/test_subject_timezone_schedule.py)
+and [permission tests](../tests/test_subject_timezone_protected.py) cover
+guard invalidation, dry-run rollback, independent fresh create, revoke and
+expiry, conflicts, protected replay, interrupted queries, nested evidence and
+rollback after evidence insertion. The existing-schedule tests check that
+preference changes preserve versions, work, attempts and recurrence. No new
+HTTP allowlist entry, WhatsApp administration, implicit default or deployment.
 
 ## Task-completion reminders — implementation sequence (SPINE-105)
 
