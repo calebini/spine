@@ -356,7 +356,7 @@ deployment occurred.
 
 ### SPINE-111 — Define the application API boundary and calendar range query
 
-**Status:** In progress — revised calendar design v0.2 awaiting recheck.
+**Status:** In progress — calendar draft v0.3 patched; recheck pending.
 [Decision 0008](../specs/decisions/0008-application-api-boundary.md) covers
 queries and mutations. The [first view](../specs/application-calendar-view.md)
 is read-only. Build on SPINE-015 and protected people reads; preserve current
@@ -380,7 +380,24 @@ authorized candidate set and existing capacity limits, overlap and exception
 selection, recurring end and identity rules, disclosure and action checks,
 and page-independent optional context. The acceptance cases now include the
 minimum class/preparation flow and its no-follow-up-read requirement.
-**Next:** Recheck both lenses before ratification and machine contracts.
+
+**Focused rechecks (2026-12-12):** On `06b2bc0`,
+[structural integrity](../whetstone_runs/application-calendar-contract-audit-002/structural_integrity/change_audit/change_audit_report.md)
+returned `needs_revision` (1 major, boundary not preserved):
+F02 still needs an affirmative disclosure rule for a bare relationship
+that also supports a separately governed temporal binding.
+[Buildability](../whetstone_runs/application-calendar-contract-audit-002/buildability/change_audit/change_audit_report.md)
+returned `pass_with_minor_clarification` (2 minors, boundary preserved):
+06 concerns the longest fitting page when the final page needs no cursor;
+07 requires assertions on the consumer's use of responsibility, defer and
+link facts, including unavailable-section fallbacks. Neither pass found blockers.
+
+**Manual follow-up (2026-12-12):** [Calendar draft v0.3](../specs/application-calendar-view.md)
+separates bare relationship disclosure from temporal binding evidence (F02),
+measures each prefix with its actual continuation state (06) and checks the
+consumer's assignment, deferral and link output across page splits and
+unavailable sections (07). Section 6 includes examples for all three.
+**Next:** Recheck these changes before ratification and machine contracts.
 No implementation, new write route or client cutover is selected here.
 
 ### SPINE-110 — Specify subject home and temporary travel timezones

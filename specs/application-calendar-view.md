@@ -1,6 +1,6 @@
 # Application API: calendar range
 
-Status: Draft v0.2 · 2026-12-12 · SPINE-111. Proposed semantics only.
+Status: Draft v0.3 · 2026-12-12 · SPINE-111. Proposed semantics only.
 No new route, registry entry, schema version or client migration is active.
 
 ## 1. What one query must answer
@@ -240,16 +240,30 @@ today's class without being moved to today.
 
 Use the [stored direction](ontology.md#45-coordination_item_relations) and
 the independent [relation projection](../contracts/trusted-web-read-projection.v1.json).
-In **either** incident direction, admit only an active ordinary `part_of` or
-`depends_on` row with SQL NULL or exactly `{}` as stored metadata, independent
-current item-read authority for both endpoints and permission for every
-returned field. Different owners are allowed under that rule. Opaque metadata
-cannot be stripped to qualify. Omit an independently protected relation
-without an affirmative mapping, even if both endpoints are readable.
+In **either** incident direction include a row in the authorized set if and
+only if both checks pass:
+
+1. **Disclose the relation.** The affirmative mapping for a bare edge covers
+   an active stored `part_of` or `depends_on` row with SQL NULL or exactly
+   `{}` as stored metadata and no separate restriction on the relation itself.
+   This rule supplies `disclose relation` for the projection's relation ID,
+   source and target IDs, type and status only. Omit opaque, separately
+   protected or unmapped rows; never strip metadata to qualify.
+2. **Read the endpoints.** Require independent current item-read authority
+   for both endpoints and permission for every returned field. Different
+   owners are allowed. Reading both items cannot substitute for check 1.
+
+A [temporal binding](ontology.md#46-relative_temporal_bindings-and-revisions)
+referencing the row does not itself protect or authorize the edge. Return the
+same qualifying bare edge whether binding detail is disclosable or not.
+Do not consult binding detail to decide edge visibility or reveal that a
+binding exists. Section 3 still governs proof of the task's own time.
+
 Drive indexed endpoint probes from the authorized set, including readable
-out-of-range context, not a scan of all followers. Filter before accounting,
-including selection of endpoint summaries. No inverse aliases, metadata,
-binding facts or new access grants. V1 and write restrictions are unchanged.
+out-of-range context, not a scan of all followers. Apply both checks before
+selecting endpoint summaries, charging section budgets or paging.
+No inverse aliases, metadata, binding facts or new access grants. V1 and
+write restrictions are unchanged.
 
 A task pointing to a recurring class is linked to the item;
 only separately authorized exact occurrence evidence may associate it with
@@ -284,12 +298,14 @@ each available root's set when sharing rows on the page. A root over 64 KiB
 alone is unavailable even if another root supplies common endpoints. Do not
 reconstruct an unavailable set from another root's links.
 
-Pack the longest consecutive prefix fitting the requested row limit and
-page byte ceilings, including the deduplicated section maps and continuation.
-End the page **before** the next entry would overflow, even below the row
-limit. Resume at the next entry with the same facts. Never downgrade a
-section just to fit a neighbor. If no entry fits after applying the individual
-section rules, fail capacity rather than return an empty nonfinal page.
+Return the **longest consecutive prefix** of the remaining entries that
+fits the row limit and all byte ceilings. Measure each candidate up to that
+limit with its deduplicated section maps and actual continuation state:
+include a token exactly when entries would remain. A nonfinal prefix may
+overflow while a longer final page fits. Stop early only if no longer prefix can fit.
+Resume at the next entry with the same facts. Never skip an entry or downgrade
+a section to make a page fit. If entries remain but no nonempty prefix fits,
+fail `capacity_exceeded` rather than return an empty nonfinal page.
 
 ## 5. Consistency, cost and compatibility
 
@@ -349,9 +365,11 @@ section rules, fail capacity rather than return an empty nonfinal page.
 |---|---|
 | An authorized class, and a private pickup following it | Class and occurrence facts match the no-pickup case. No extra lookup, hidden count, changed hint or explanation. |
 | Readable pickup with an inaccessible or stale required class, stored due outside the range, plus one in-range appointment; page sizes 1 and 100 | Appointment first, one unplaced pickup last. Both queries report incomplete coverage from page one. No due value, source evidence, invented occurrence or overdue claim. |
-| Both endpoints readable across owners; active ordinary edge viewed from either end. Repeat with opaque metadata or missing required relation authority | First returns one canonical directed edge and its endpoints. Other cases match no edge, including counts, hints and page boundaries. |
+| Active group member reads the group's class and has a current direct read grant on another owner's pickup. Active pickup → class `part_of`, stored `{}`, no relation restriction. Repeat with a binding using this row whose detail cannot be disclosed; keep core time proofs valid. | From either end return the same directed edge and endpoint summaries once per page. No binding indicator, ID or timing rule. |
+| Same readable items and core facts, but the row stores `{"private":true}` or the relation itself is separately protected outside the bare mapping. | Both variants match no edge: no summary contributed by that row, no change to section availability, counts, hints or page boundaries. Independently selected items remain visible. |
 | One task is part of a series, another depends on it; endpoints cross pages | Each page's links are usable alone. Direction survives; no guessed occurrence, extra calendar member or inferred binding. |
 | Two disjoint root link sets measuring 40 KiB each, repeat one root on another occurrence; compare limits 1 and 50 | Never combine the disjoint sets in a 64 KiB section. Close the page early; both sets remain available, repeated membership agrees. One 65 KiB set alone is unavailable at both limits; core order and coverage are unchanged. |
+| Page-packing size fixture: two entries remain, limit 2, all section limits met. One entry with its continuation measures one byte over the response ceiling; both together without a token measure exactly the ceiling. | Return both in order on one final page, no continuation and no capacity failure. |
 | No active assignees; active assignee without label access; unavailable role section | Respectively unassigned, assigned without a name, and no determination. No directory lookup by the consumer. |
 | Editor of an all-day event or window-due task; separately, a qualifying local-instant target with a prohibited connected write | No positive `schedule.update` for the first two even for title edits. For the last, the same root hint with or without the private blocker; execution still denies the prohibited write atomically. |
 | Between assembly and release or between pages: selection changes, grant expires, a new match appears or an out-of-range task becomes unplaced | Discard the stale result in every case, even if the current page would look identical. No merging, partial release or disclosure of the cause. |
@@ -387,15 +405,26 @@ add two elapsed hours to the moved start.
 ### First-consumer trace
 
 At a fixed evaluation instant, use 40 dated activities fitting all budgets,
-including a class, an assigned deferred preparation task linked to the class,
-and an unassigned due task. Request both §1 sections at limits 50 and 10
+including a class, an assigned deferred preparation task `part_of` the class,
+and an unassigned due task. Put the preparation task and class at positions
+10 and 11 in calendar order. Request both §1 sections at limits 50 and 10
 in separate queries. After selection/discovery expect one call versus four,
 with identical ordered identities, occupied dates, lifecycle, defer and
-responsibility facts, and identical per-root authorized edges. Split class
-and preparation task across pages; neither needs a detail lookup. Repeat with
-each section unavailable in turn: preserve placement and the other facts,
-applying the §1 fallback. In every case expect zero catalog, schedule,
-occurrence, directory or relationship follow-ups beyond page requests.
+responsibility facts, and identical per-root authorized edges.
+
+At **both** page sizes assert the consumer's rendered or render-ready result,
+not just its responses or request count. No particular layout or wording is
+required. Preserve placement and the preparation task's deferred state in
+every run:
+
+| Available context | Required consumer result |
+|---|---|
+| Both sections | Identify the preparation task as assigned, the other task as unassigned, and the preparation task as `part_of` the class even across the page split. |
+| People unavailable | Make neither assignment claim. Preserve the task-to-class connection. |
+| Links unavailable | Keep both assignment states. Present the items independently, with no connection or relationship count. |
+
+In every case expect zero catalog, schedule, occurrence, directory or
+relationship follow-ups beyond page requests.
 
 Before ratification review these selection bounds and first-consumer cases.
 Before coding, publish field allowlists, action/target and evidence predicates,
