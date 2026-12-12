@@ -1,13 +1,13 @@
 # Subject timezone storage and atomicity
 
-Status: **Revised draft awaiting focused buildability recheck**, 2026-12-12 · SPINE-110 / TZ1.
-No schema version reserved, migration supplied or command activated.
+Status: **Ratified storage design v1.0.0**, 2026-12-12 · SPINE-110 / TZ1.
+Ratification does not allocate a schema version or activate commands.
 
 ## 1. Scope and authority
 
 [Subject timezones](subject-timezones.md) owns policy; the [ratified wire
 contracts](subject-timezone-contracts.md) own requests, outcomes and disclosure.
-This leaf proposes their SQLite representation under [Spine storage and
+This leaf defines their SQLite representation under [Spine storage and
 atomicity](STORAGE_ATOMICITY_SPEC.md). The [descriptor](../contracts/subject-timezones.v1.json)
 and [slice plan](../docs/IMPLEMENTATION_PLAN.md#subject-timezones-spine-110)
 remain unchanged in authority.
@@ -401,7 +401,11 @@ These are exit tests, not evidence that they have run.
   leave the live projection pointing to 2 with matching old bounds and a
   valid FK. Both a show covering the old interval and a point lookup at
   21:00 must fail closed, even with a home configured. Verify the bounded
-  latest-row seek. Separately omit a required projection: test writer
+  latest-row seek. Also include a valid live period at `[08:00,09:00)`
+  and request `[08:00,13:00)` with limit 1. P is solely the lookahead.
+  Require a bounded latest-history seek for P and failure of the first call
+  without returning the valid row, a page or a cursor.
+  Separately omit a required projection: test writer
   rollback for the affected ID and deep detection of a persisted omission.
 - **Grant sealing and retention:** use synthetic rows with a resource person
   distinct from grantor and grantee, no preference history and no other FK

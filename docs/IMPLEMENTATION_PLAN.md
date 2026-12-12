@@ -52,9 +52,9 @@ as the acceptance baseline. Deliver TZ1 → TZ2 → TZ3; keep new commands out o
 runtime declarations until their authorization and transactional checks pass.
 No preference read belongs in worker delivery or an ordinary item read.
 
-**TZ1 — Store and manage preferences.** Review and ratify the
-[draft storage amendment](../specs/subject-timezone-storage.md) before writing
-the migration: one aggregate revision per person, current and historical
+**TZ1 — Store and manage preferences.** Implement the
+[storage design](../specs/subject-timezone-storage.md) ratified 2026-12-12:
+one aggregate revision per person, current and historical
 home/period facts, restricted resolution evidence, and indexes for subject-local
 point, overlap and keyset-page reads. Schema 23 cannot store the new grant kind
 or operation: extend the existing grant constraints (migrations 0013 and 0017),

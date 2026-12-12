@@ -371,7 +371,7 @@ No implementation, new write route or client cutover is selected here.
 
 ### SPINE-110 — Specify subject home and temporary travel timezones
 
-**Status:** TZ1 storage draft revised; focused recheck pending. Logical design v1.0.0 ratified 2026-12-08;
+**Status:** TZ1 storage design v1.0.0 ratified 2026-12-12. Logical design v1.0.0 ratified 2026-12-08;
 [machine contracts and fixtures](../specs/subject-timezone-contracts.md) ratified
 2026-12-11 as source only. Runtime work has not started.
 The [subject timezone design](../specs/subject-timezones.md) covers effective-time
@@ -402,10 +402,14 @@ returned `needs_revision` (boundary preserved: false; 0 blockers, 4 majors,
 1 minor). The revised draft and §8 acceptance cases address original-family
 disclosure before conflict (01), latest-period checks before fallback (02),
 grant operation sealing (03), resource subject ID retention (04), and packaged
-migration discovery and rollback with `verify=False` (05). No recheck yet;
-no schema version allocated.
-**Next:** Recheck findings 01–05 before
-ratifying the storage design and starting the
+migration discovery and rollback with `verify=False` (05).
+[Focused buildability recheck 002](../whetstone_runs/subject-timezones-storage-buildability-audit-002/change_audit/change_audit_report.md)
+on `5a99ec1` returned `pass_with_minor_clarification` (boundary preserved;
+0 blockers, 0 majors, 1 minor). F01 and F03–F05 closed. The remaining F02
+clarification was applied manually before ratification: §8 now requires
+checking a stale lookahead on a one-row page and failing before returning
+any row or cursor. No further review claimed.
+**Next:** Implement internal preference storage and management only under the
 [TZ1 → TZ2 → TZ3 implementation](IMPLEMENTATION_PLAN.md#subject-timezones-spine-110).
 
 ### SPINE-105 — Specify reminders that repeat until task completion
