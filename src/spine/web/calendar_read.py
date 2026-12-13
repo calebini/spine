@@ -1,16 +1,18 @@
-"""Private, unpaged calendar cores. No section disclosure or public release fence."""
+"""Private, unpaged calendar assembly. No public release fence."""
 
 from __future__ import annotations
 
 import re
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from spine.core.errors import SpineValidationError
+from spine.ledger.calendar_index_migration import verify_calendar_index
 from spine.ledger.recurrence import load_expansion_inputs
 from spine.ledger.temporal_bindings import binding_state, load_temporal_binding
 from spine.web.calendar_placement import CalendarRange, CalendarSchemas, calendar_placement, entry_key
+from spine.web.calendar_sections import ActionTarget, assemble_context
 from spine.web.calendar_series import HEADER, series_entries
 from spine.web.people_read_service import PeopleReadBudget, PeopleReadPermissions
 from spine.web.read_context import OptionalReadUnavailable, ReadSnapshot, read_snapshot
@@ -29,6 +31,7 @@ class CalendarBudget(PeopleReadBudget):
         self.candidates = 0
         self.definition_rows = 0
         self.recurrence_work = 0
+        self.optional_stop = self.bounds["optional_sql_vm_steps"]
 
     def spend_definition(self):
         self.definition_rows += 1
@@ -44,7 +47,7 @@ class CalendarBudget(PeopleReadBudget):
     def progress(self):
         # A mandatory interrupt unwinds the read transaction. SQLite can call
         # us again for ROLLBACK; preserve the first failure and allow cleanup.
-        if self.interrupted and self.phase == "core":
+        if self.interrupted:
             return 0
         return super().progress()
 
@@ -55,7 +58,7 @@ class CalendarBudget(PeopleReadBudget):
             or self.steps["core"] > self.bounds["core_sql_vm_steps"]
         ):
             raise read_error("capacity_exceeded")
-        if self.phase == "optional" and self.steps["optional"] > self.bounds["optional_sql_vm_steps"]:
+        if self.phase == "optional" and self.steps["optional"] >= self.optional_stop:
             raise OptionalReadUnavailable
 
     def charge_proof(self, count):
@@ -71,6 +74,7 @@ class CalendarCores:
     evaluated_at_utc: str
     entries: list[dict[str, Any]]
     unplaced_items: list[dict[str, Any]]
+    link_map: dict = field(default_factory=lambda: {"relations": [], "endpoints": []})
 
     @property
     def coverage(self):
@@ -84,7 +88,7 @@ class CalendarCores:
         (self.entries if "placement" in core else self.unplaced_items).append(core)
 
 
-def _discover(snapshot: ReadSnapshot, budget: CalendarBudget) -> tuple[str, ...]:
+def _discover(snapshot: ReadSnapshot, budget: CalendarBudget, editable: set[str]) -> tuple[str, ...]:
     """Resolve the whole authorized set once, including out-of-range support.
 
     Keep grant rows distinct for accounting, but count a candidate only once.
@@ -101,21 +105,28 @@ def _discover(snapshot: ReadSnapshot, budget: CalendarBudget) -> tuple[str, ...]
           AND EXISTS (SELECT 1 FROM access_grant_operations o
               WHERE o.grant_id=g.grant_id AND o.revision=g.current_revision AND o.operation IN ('item.read','item.edit'))
     """
+    edit = """EXISTS (SELECT 1 FROM access_grant_operations o
+        WHERE o.grant_id=g.grant_id AND o.revision=g.current_revision AND o.operation='item.edit')"""
     rows = snapshot.db.execute(
-        f"""SELECT item_id,NULL FROM item_access_owners WHERE owner_subject_id=?
-        UNION ALL SELECT item_id,NULL FROM item_access_owners WHERE owner_group_id IN ({marks})
-        UNION ALL SELECT g.resource_id,g.grant_id FROM access_grants g INDEXED BY access_grants_subject
+        f"""SELECT item_id,NULL,NULL,NULL,1 FROM item_access_owners WHERE owner_subject_id=?
+        UNION ALL SELECT item_id,NULL,owner_group_id,creator_entitlement_subject_id,0
+            FROM item_access_owners WHERE owner_group_id IN ({marks})
+        UNION ALL SELECT g.resource_id,g.grant_id,NULL,NULL,{edit} FROM access_grants g INDEXED BY access_grants_subject
           {grant} AND g.grantee_subject_id=?
-        UNION ALL SELECT g.resource_id,g.grant_id FROM access_grants g INDEXED BY access_grants_group
+        UNION ALL SELECT g.resource_id,g.grant_id,NULL,NULL,{edit} FROM access_grants g INDEXED BY access_grants_group
           {grant} AND g.grantee_group_id IN ({marks})
         LIMIT ?""",
         (p.subject, *groups, p.now, p.now, p.subject, p.now, p.now, *groups, 101 - budget.proof_rows),
     )
     ids = set()
-    for item_id, grant_id in rows:
+    for item_id, grant_id, group_id, creator, can_edit in rows:
         budget.charge_proof(1)
         if grant_id is not None:
             p.matched_grants.add(grant_id)
+        if can_edit or (
+            group_id is not None and p.scope({"owner_kind": "subject_group", "owner_group_id": group_id}, edit=True, creator=creator)
+        ):
+            editable.add(item_id)
         if item_id not in ids:
             budget.candidates += 1
             if budget.candidates > 1000:
@@ -204,9 +215,9 @@ def _facts(snapshot, row, anchors):
     if row["item_type"] == "task" and row["due_anchor_id"] is None:
         return None
     facts = {}
-    for role, field in _ANCHORS[row["item_type"]]:
-        if row[field] is not None:
-            value = project_anchor(anchors[row[field]], role)
+    for role, column in _ANCHORS[row["item_type"]]:
+        if row[column] is not None:
+            value = project_anchor(anchors[row[column]], role)
             if value.get("timezone_database_version") == "system_current":
                 raise ValueError("unpinned anchor")
             facts[role] = value
@@ -228,7 +239,12 @@ def assemble_cores(snapshot, schemas, view, selection_id, evaluated_at) -> Calen
     p = snapshot.permissions
     if view.expected_epoch is not None and view.expected_epoch != str(p.identity["access_epoch"]):
         raise read_error("access_changed")
-    roots = _roots(snapshot, _discover(snapshot, budget), view)
+    if "linked_items" in view.query["include"]:
+        # A missing or drifted access path is an admission failure, never a
+        # reason to fall back to traversing protected relationships.
+        verify_calendar_index(snapshot.db)
+    editable = set()
+    roots = _roots(snapshot, _discover(snapshot, budget, editable), view)
     series = load_expansion_inputs(
         snapshot.db,
         [row["recurring"] for row in roots if row["recurring"] is not None],
@@ -238,6 +254,7 @@ def assemble_cores(snapshot, schemas, view, selection_id, evaluated_at) -> Calen
     )
     anchors = _anchors(snapshot, roots)
     result = CalendarCores(selection_id, view, evaluated_at, [], [])
+    parents, targets = {}, {}
     for row in roots:
         budget.check()
         core = {k: row[k] for k in ("item_id", "item_type", "status", "title")}
@@ -258,7 +275,14 @@ def assemble_cores(snapshot, schemas, view, selection_id, evaluated_at) -> Calen
             core.update(time=dict(UNAVAILABLE_TIME), recurrence=header)
             budget.charge(core)
             result.append(core)
+        if first < len(result.entries) or "time" in core:
+            identity = row["item_id"]
+            parents[identity] = {k: v for k, v in core.items() if k not in ("time", "recurrence")}
+            primary = row["start_anchor_id"] if row["item_type"] == "event" else row["due_anchor_id"]
+            kind = None if "time" in core else anchors[primary]["anchor_kind"]
+            targets[identity] = ActionTarget(editable=identity in editable, series=recurrence is not None, anchor_kind=kind)
     result.entries.sort(key=entry_key)
+    assemble_context(snapshot, schemas, result, parents, targets)
     return result
 
 

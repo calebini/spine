@@ -373,6 +373,15 @@ assert resources.files('spine.ledger.migrations').joinpath('0022_task_completion
 assert resources.files('spine.ledger.migrations').joinpath('0023_task_completion_renderings.sql').is_file()
 assert resources.files('spine.ledger').joinpath('schema_object_manifest.schema21.json').is_file()
 assert resources.files('spine.ledger').joinpath('schema_object_manifest.schema22.json').is_file()
+from spine.ledger import connect, initialize_schema
+from spine.ledger.calendar_index_migration import install_calendar_index_candidate, verify_calendar_index
+db = connect()
+try:
+    initialize_schema(db)
+    install_calendar_index_candidate(db)
+    verify_calendar_index(db)
+finally:
+    db.close()
 entry = COMMAND_RUNTIME_CONTRACT_REGISTRY['facet_schema.revision.show']
 print(json.dumps({'version': __version__, 'schema': IMPLEMENTED_LEDGER_SCHEMA_VERSION,
                  'requirements': entry.required_contract_versions, 'files': sorted(pins['files'])}))

@@ -357,7 +357,7 @@ deployment occurred.
 ### SPINE-111 — Define the application API boundary and calendar range query
 
 **Status:** Logical design and [machine contracts](../specs/application-calendar-contracts.md)
-ratified v1.0.0 on 2026-12-12. CAL1 and CAL2 implemented privately. No public
+ratified v1.0.0 on 2026-12-12. CAL1–3 complete privately. No public
 registration or runtime activation.
 [Decision 0008](../specs/decisions/0008-application-api-boundary.md) covers
 queries and mutations. The [first view](../specs/application-calendar-view.md)
@@ -487,8 +487,32 @@ shared bounds. Calendar and declaration tests passed (63 tests, 220 subtests);
 recurrence, scheduler, web, independent and people regressions passed
 (297 tests, 462 subtests). No route, migration or consumer change.
 
-**Next:** CAL3 — add authorized context once per root/version before paging.
-Measure section costs and leave capacity for fresh authorization at release.
+**CAL3 (2026-12-13, private):** After CAL2 `06ecf5c`, added [per-parent
+context](../src/spine/web/calendar_sections.py) for all seven requested
+sections. [People](../src/spine/web/calendar_people.py) distinguish assignment
+from label visibility; [evidence](../src/spine/web/calendar_evidence.py)
+separates current policies from historical work and attempts.
+[One-hop links](../src/spine/web/calendar_links.py) preserve direction,
+independent endpoint authorization and canonical titles. Two reads with
+people and links fit the normal 40-activity fixture. Calendar, trusted-web,
+independent and people reads, and declaration checks passed (323 tests,
+654 subtests). The two cost checks also passed after adding the unreadable
+endpoint to the disposable index experiment. Scoped Ruff checks passed.
+
+**CAL3 closure (2026-12-13):** Approved the [partial index](../specs/STORAGE_ATOMICITY_SPEC.md#calendar-relationship-index-spine-111)
+and completed [cost and disclosure regressions](../tests/test_calendar_context.py).
+The query requires the exact index and reserves work from readable
+endpoint counts; adding 1,560 opaque edges no longer changes the visible
+link or its section availability. [Storage tests](../tests/test_calendar_index_migration.py)
+cover a populated predecessor, unchanged identity and rows, rollback,
+retry and definition drift. Broader calendar, web, contract, preflight and
+migration checks: 381 tests and 683 subtests passed. The one skipped wheel
+test passed separately with a prepared offline build interpreter. The
+global schema remains 23. Promote the index through the ordered migration
+and packaged manifest before CAL5 activation.
+
+**Next:** [CAL4](IMPLEMENTATION_PLAN.md#calendar-backend-slices) — pagination
+and fresh authorization checks. Keep the read private.
 
 ### SPINE-110 — Specify subject home and temporary travel timezones
 

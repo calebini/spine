@@ -41,6 +41,24 @@ class DirectoryBudget(Protocol):
     def resolve(self, kind: str, identity: str) -> None: ...
 
 
+def validated_subject(row: sqlite3.Row | None) -> dict[str, Any]:
+    """Validate an authorized exact subject, whether fetched singly or in a batch."""
+    if row is None:
+        # An existing role's missing FK is not label nondisclosure.
+        unavailable('environment_failure', 'people')
+    value = dict(row)
+    if (value['status'] not in {'active', 'inactive'} or value['subject_kind'] not in {'person', 'agent'}
+            or not isinstance(value['display_name'], str) or not 1 <= len(value['display_name']) <= 512):
+        unavailable('environment_failure', 'people')
+    people_id(value['subject_id'])
+    return value
+
+
+def label_visible(subject: str | None, identity: str, shared_memberships: list[dict[str, Any]]) -> bool:
+    """D-02: trusted local, self or a currently active shared group."""
+    return subject is None or identity == subject or bool(shared_memberships)
+
+
 class PeopleDirectory:
     def __init__(self, db: sqlite3.Connection, budget: DirectoryBudget, *, observed_at_utc: str,
                  subject: str | None = None) -> None:
@@ -60,15 +78,7 @@ class PeopleDirectory:
         self.budget.resolve('subject', identity)
         row = self.db.execute('SELECT subject_id,subject_kind,display_name,status,updated_at_utc '
                               'FROM subjects WHERE subject_id=?', (identity,)).fetchone()
-        if row is None:
-            # An existing role's missing FK is not label nondisclosure.
-            unavailable('environment_failure', 'people')
-        value = dict(row)
-        if (value['status'] not in {'active', 'inactive'} or value['subject_kind'] not in {'person', 'agent'}
-                or not isinstance(value['display_name'], str) or not 1 <= len(value['display_name']) <= 512):
-            unavailable('environment_failure', 'people')
-        people_id(value['subject_id'])
-        return value
+        return validated_subject(row)
 
     def _group(self, identity: str) -> dict[str, Any] | None:
         self.budget.resolve('subject_group', identity)
@@ -178,8 +188,8 @@ class PeopleDirectory:
         # Check the FK without loading protected label metadata first.
         if self.db.execute('SELECT 1 FROM subjects WHERE subject_id=?', (identity,)).fetchone() is None:
             unavailable('environment_failure', 'people')
-        allowed = self.subject is None or identity == self.subject
-        if not allowed:
+        evidence = []
+        if self.subject is not None and identity != self.subject:
             groups = self.db.execute(
                 "SELECT m.group_id FROM subject_memberships m JOIN subject_groups g USING(group_id) "
                 "WHERE m.subject_id=? AND m.status='active' AND g.status='active' AND m.starts_at_utc<=? "
@@ -189,14 +199,11 @@ class PeopleDirectory:
                 unavailable('environment_failure', 'capacity')
             if len({row[0] for row in groups}) != len(groups):
                 unavailable('environment_failure', 'people')
-            evidence = []
             for group in groups:
-                assert self.subject is not None
                 caller = self._membership(group[0], self.subject)
                 target = self._membership(group[0], identity)
                 if target:
                     evidence.append({'group': self._group(group[0]), 'caller': caller, 'target': target})
-            allowed = bool(evidence)
             # Only used directory evidence is retained, never hidden subject metadata.
             self.remember('label', identity, evidence)
             future = self.db.execute(
@@ -206,7 +213,7 @@ class PeopleDirectory:
             ).fetchone()[0]
             if future is not None:
                 self.transitions.add(future)
-        if not allowed:
+        if not label_visible(self.subject, identity, evidence):
             return {'availability': 'not_disclosed'}
         row = self._subject(identity)
         self.metadata[identity] = row

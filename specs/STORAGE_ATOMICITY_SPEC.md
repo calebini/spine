@@ -81,3 +81,24 @@ The [operational-resilience specification](operational-resilience.md) retains it
 resource and failure-containment authority and existing implementation/deferment
 status. This consolidation does not reopen the deferred storage-retention or general
 qualification initiatives. Feature-local budgets and verification still apply.
+
+### Calendar relationship index (SPINE-111)
+
+The [calendar's two disclosure checks](application-calendar-view.md#edge-scope-and-disclosure)
+require a bounded access path, not a scan of all active relations. The
+[partial index](../src/spine/ledger/calendar_bare_links.candidate.sql)
+`calendar_bare_relation_endpoints_idx` keys stored source, target, relation
+ID and type, in that order. Include only active rows with SQL NULL or
+exactly `{}` metadata. This non-unique index neither replaces the existing
+active uniqueness constraint nor grants access. SQLite maintains it with
+the canonical row. Never rewrite a relation to make it qualify.
+
+For private CAL3–4 rehearsals only, the [offline installer](../src/spine/ledger/calendar_index_migration.py)
+checks an idle schema-23 predecessor, the exact index DDL and deep integrity
+in one exclusive transaction on a disposable ledger. It changes no version
+or domain row. Reapplication accepts only the exact definition. Conflicts
+or verification failures roll back; a reader never installs or repairs it.
+Before public activation, promote this object into the next ordered migration,
+fresh initialization and matching schema manifest, and retest upgrade,
+rollback and installed-package preflight. The private rehearsal neither
+claims a global version nor authorizes upgrading an operator ledger.

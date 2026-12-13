@@ -263,6 +263,12 @@ binding exists. Section 3 still governs proof of the task's own time.
 Drive indexed endpoint probes from the authorized set, including readable
 out-of-range context, not a scan of all followers. Apply both checks before
 selecting endpoint summaries, charging section budgets or paging.
+Use the [bare relationship index](STORAGE_ATOMICITY_SPEC.md#calendar-relationship-index-spine-111)
+with no fallback to an unrestricted index. Reserve the cost of checking
+authorized endpoint pairs even when SQLite could short-circuit an empty
+index. Only visible relations add row-dependent charges. Keep the actual
+SQL guard as well; neither private links nor an empty-index shortcut may
+decide whether the section fits.
 No inverse aliases, metadata, binding facts or new access grants. V1 and
 write restrictions are unchanged.
 

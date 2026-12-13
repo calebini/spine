@@ -8,6 +8,8 @@ from unittest.mock import patch
 
 from spine.commands import handle
 from spine.core.schedule import system_timezone_database_version
+from spine.ledger.calendar_index_migration import INDEX_NAME, install_calendar_index_candidate
+from spine.ledger.relations import create_item_relation
 from spine.web.calendar_placement import CalendarSchemas
 from spine.web.calendar_read import CalendarBudget, read_calendar_cores
 from spine.web.errors import WebError
@@ -40,8 +42,12 @@ class MeasuredBudget(CalendarBudget):
 
 class CalendarReadCase(unittest.TestCase):
     base = helpers.ReadCoreFoundationTests
-    setUp, ok, provision = base.setUp, base.ok, base.provision
+    ok, provision = base.ok, base.provision
     related, adopt, event, run_command = base.related, base.adopt, base.event, base.run_command
+
+    def setUp(self):
+        self.base.setUp(self)
+        install_calendar_index_candidate(self.db)
 
     @classmethod
     def setUpClass(cls):
@@ -87,6 +93,17 @@ class CalendarReadCase(unittest.TestCase):
                 )
                 for item in items
             ]
+        )
+
+    def connect(self, source, target, kind="part_of", **kwargs):
+        return create_item_relation(
+            self.db,
+            source_item_id=source,
+            target_item_id=target,
+            relation_type=kind,
+            created_at_utc=AT,
+            created_by_subject_id="owner",
+            **kwargs,
         )
 
 
@@ -154,11 +171,16 @@ class CalendarReadTests(CalendarReadCase):
             ]
         )
         for subject in ("owner", "other"):
-            self.assertCountEqual([row["item_id"] for row in self.read(subject).entries], [shared, granted])
+            rows = self.read(subject, include=["actions"]).entries
+            self.assertCountEqual([row["item_id"] for row in rows], [shared, granted])
+            for row in rows:
+                actions = row["sections"]["actions"]["value"]["eligibility"]
+                self.assertEqual(actions["schedule.cancel"], "eligible" if subject == "owner" else "unmet")
+                self.assertEqual(actions["task.complete"], "unsupported")
 
     def test_no_reverse_binding_lookup_or_hidden_follower_effect(self):
         source = self.run_command("schedule.create", self.event())["result"]["item_id"]
-        filters = dict(start_date="2026-08-14", end_date_exclusive="2026-08-15")
+        filters = dict(start_date="2026-08-14", end_date_exclusive="2026-08-15", include=["actions", "linked_items"])
         before = self.read(**filters)
         self.assertEqual([r["item_id"] for r in before.entries], [source])
         self.adopt(self.related(source), "other")
@@ -209,11 +231,26 @@ class CalendarReadTests(CalendarReadCase):
                 extra = {"defer_until_anchor": instant(p["defer"]["until_utc"])} if p["defer"]["until_utc"] else {}
                 ids.append(self.create(name, "task", due_anchor=primary, **extra))
         self.own(*ids)
+        positions = case["positions"]
+        prep, lesson, unassigned = (ids[positions[name] - 1] for name in ("prep", "class", "unassigned"))
+        with self.db:
+            self.db.execute("INSERT INTO item_subject_roles VALUES('role',?,1,'other','assignee','active',?)", (prep, AT))
+        edge = self.connect(prep, lesson)
         budget = MeasuredBudget(self.reads, self.service.config)
         for query in case["queries"]:
             data = self.read(budget=budget, at=case["evaluated_at_utc"], include=case["include"], limit=query["limit"])
             self.assertEqual([r["item_id"] for r in data.entries], ids)
             self.assertEqual([r["placement"] for r in data.entries], [r["placement"] for r in expected])
+            for row in data.entries:
+                sections, item = row["sections"], row["item_id"]
+                expected_role = {prep: "assigned", unassigned: "unassigned"}.get(item)
+                self.assertEqual(sections["people"]["value"]["responsibility_state"], expected_role)
+                self.assertEqual(sections["linked_items"]["value"]["relation_ids"], [edge] if item in (prep, lesson) else [])
+            self.assertEqual(
+                data.link_map["relations"],
+                [dict(relation_id=edge, relation_type="part_of", relation_status="active", source_item_id=prep, target_item_id=lesson)],
+            )
+            self.assertEqual([r["item_id"] for r in data.link_map["endpoints"]], sorted([prep, lesson]))
         queries = [s for s in budget.sql if "UNION ALL" in s or "AS recurring" in s or "temporal_anchors WHERE" in s]
         self.assertEqual(len(queries), 6)
         plans = [row[3] for sql in queries for row in self.db.execute("EXPLAIN QUERY PLAN " + sql)]
@@ -229,7 +266,16 @@ class CalendarReadTests(CalendarReadCase):
         self.assertTrue(any("SEARCH rr " in p and "recurrence_set_id=? AND source_item_version" in p for p in plans), plans)
         self.assertFalse(any(line.startswith("SCAN ") for line in plans), plans)
         self.assertLessEqual(budget.steps["core"], 75000)
-        self.assertEqual(len(budget.resources), 40)
+        optional = [s for s in budget.sql if "WITH roots(id)" in s or "WITH requested(item_id, version)" in s]
+        self.assertEqual(len(optional), 4)
+        plans = [row[3] for sql in optional for row in self.db.execute("EXPLAIN QUERY PLAN " + sql)]
+        self.assertTrue(any("SEARCH" in line and INDEX_NAME in line for line in plans), plans)
+        for pair in ("source_item_id=? AND target_item_id=?", "item_id=? AND version=?"):
+            self.assertTrue(any("SEARCH" in line and pair in line for line in plans), plans)
+        self.assertLessEqual(budget.steps["optional"], 25000)
+        self.assertLessEqual(budget.bytes["optional"], 1048576)
+        self.assertEqual(len(budget.resources), 41)
+        self.assertEqual(budget.proof_rows, 84)
         self.assertFalse(any(s.startswith(("INSERT", "UPDATE", "DELETE")) for s in budget.sql))
 
     def test_windows_untimed_defer_and_order(self):

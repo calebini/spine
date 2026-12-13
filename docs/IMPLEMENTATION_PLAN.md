@@ -9,7 +9,7 @@ see [validation](TZDB_COMPATIBILITY_VALIDATION.md) and [operations](TZDB_COMPATI
 
 
 Role: Roadmap rationale and delivery history; current task status lives in [BACKLOG.md](BACKLOG.md)
-Last updated: 2026-12-13 (calendar range recurring overlap and identity)
+Last updated: 2026-12-13 (CAL3 private calendar context and relationship index)
 
 This is a non-normative delivery plan. The specifications and machine-readable contracts remain authoritative.
 
@@ -33,7 +33,7 @@ the existing API or requiring a matching write endpoint for every view.
    [fixture oracles](../contracts/application-calendar-fixture-manifest.json).
    The recurrence and logical-result limits are contract ceilings, not measured
    backend performance. Shipped registrations and pins remain unchanged.
-3. **Backend in progress; CAL1–2 private.** Baseline `e98b4cf`: 86 tests and 549
+3. **Backend in progress; CAL1–3 complete privately.** Baseline `e98b4cf`: 86 tests and 549
    subtests passed including the runtime declaration checks. Deliver CAL1
    through CAL5 in order. Keep the query private through CAL4; no route,
    discovery advertisement, runtime declaration or released pin changes.
@@ -57,8 +57,10 @@ or a backend capacity result. No runtime or consumer behavior changed.
 Use the [acceptance examples](../specs/application-calendar-view.md#6-acceptance-examples)
 and ratified fixtures as independent oracles. Exercise the real read path on
 disposable ledgers. Reuse trusted-web admission, permissions and time semantics;
-do not call existing HTTP endpoints in a loop. No migration, CLI, worker,
-timezone preference, application write or client change is planned here.
+do not call existing HTTP endpoints in a loop. The approved [relationship
+index](../specs/STORAGE_ATOMICITY_SPEC.md#calendar-relationship-index-spine-111)
+is the only calendar storage addition. No CLI, worker, timezone preference,
+application write or client change is planned here.
 
 **CAL1 — Private range read for non-recurring items.** Start with a single
 snapshot and an internal result, not a releasable page. Normalize the request,
@@ -133,6 +135,36 @@ queries, no per-item fan-out and room for release: 75,000 core and 25,000
 optional VM steps, five seconds total including busy wait, plus the contract's
 row and byte ceilings. Record measured costs separately from those limits.
 
+**CAL3 measurement (2026-12-13):** Two private snapshots on the
+[40-activity fixture](../tests/test_application_calendar_read.py), requesting
+people and links at limits 50 and 10 before page packing, used 38,332 core
+and 14,796 optional SQL VM steps, 61,928 core and 36,490 optional bytes,
+84 access-proof rows, 41 distinct resources and 36 traced statements.
+One local run with SQLite 3.53.2 took 978 ms for both snapshots.
+The preparation task at position 10 remained assigned with its label
+withheld and linked to the class at 11. The task at 12 remained unassigned.
+These are local measurements, not public release or consumer results.
+
+**CAL3 storage decision (2026-12-13).** Explicitly probing the
+authorized endpoint pairs avoids traversing private followers, but the
+active-pair index must still examine opaque metadata between readable
+endpoints. In a separate synthetic 40-item case, one visible link plus
+40 edges to an unreadable endpoint used 7,306 optional steps in one snapshot. Adding
+1,560 opaque rows alone reached the 12,500-step reservation and made
+links unavailable. That difference violates the [disclosure rule](../specs/application-calendar-view.md#edge-scope-and-disclosure).
+The [approved index](../src/spine/ledger/calendar_bare_links.candidate.sql)
+includes only active edges with SQL NULL or exactly `{}` metadata.
+The [private query](../src/spine/web/calendar_links.py) requires its exact
+definition, reserves pair-probe cost from the authorized sets, and meters
+actual work. [Regressions](../tests/test_calendar_context.py) preserve the
+visible link at 7,303 steps before and after the opaque additions, and
+match empty and private-only graphs on either side of the reservation.
+Local probes on SQLite 3.51.0 and 3.53.2 covered 109 root/support sizes
+per graph shape (empty, private-only, visible). No limit was increased.
+The [offline rehearsal](../tests/test_calendar_index_migration.py) uses a
+disposable schema-23 predecessor; no global number is claimed while
+SPINE-105 independently tests its provisional successor.
+
 **CAL4 — Pagination and fresh authorization before release.** Buffer each
 page and repeat CAL1–3 in a fresh read snapshot against one request budget,
 following the [release pattern](../src/spine/web/read_release.py). Freeze
@@ -152,7 +184,12 @@ page map, including a longer final prefix that fits without a token.
 Check 64 KiB per section name, 1 MiB optional and 4 MiB response limits;
 verify no gaps or duplicate identities through the unplaced-only final page.
 
-**CAL5 — Package, qualify and expose the two routes together.** Extend
+**CAL5 — Package, qualify and expose the two routes together.** First
+promote the index into the next free ordered migration, coordinating with
+other storage work. Require the exact definition in the new runtime
+manifest and fresh initializer, retire the private installer, and verify
+the populated upgrade, rollback and installed wheel. Do not expose the
+routes on a ledger lacking the approved access path. Extend
 [contract packaging](../scripts/sync_web_contracts.py) to include the nested
 schemas, registry, cursor and transitive references with deterministic pins.
 Verify installed resources and fail closed on missing or altered pins. Wire

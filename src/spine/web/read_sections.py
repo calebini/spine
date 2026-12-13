@@ -64,6 +64,67 @@ def _allowed(operation, *args, **kwargs):
         raise
 
 
+def proves_inline_location(receipt, item_id, location_id):
+    """Only this item's own create-mode authoring can disclose the location."""
+    from spine.commands.receipts import command_derived_id
+
+    command = receipt["command"]
+    path = {
+        "schedule.create": "/item/primary_location/location",
+        "schedule.update": "/patch/primary_location/location",
+    }[command]
+    identity = command_derived_id(
+        prefix="location", command=command, command_id=receipt["command_id"], row_role="location", request_path=path
+    )
+    if identity != location_id:
+        return False
+    semantic, facts = json.loads(receipt["semantic_facts_json"]), json.loads(receipt["result_identity_facts_json"])
+    if command == "schedule.create":
+        authored = semantic.get("item", {}).get("primary_location", {})
+        location = facts.get("primary_location", {})
+    else:
+        authored = semantic.get("normalized_primary_location") or {}
+        location = facts.get("primary_location_change", {}).get("current") or {}
+    return facts.get("item_id") == item_id and authored.get("mode") == "create" and location.get("location_id") == location_id
+
+
+APPLICATION_PROOF = """
+    SELECT a.notification_profile_application_id,a.item_id,a.item_version,a.notification_profile_id,
+           a.notification_profile_revision_id,a.scope_chain_json,a.item_archetype_assignment_id,
+           a.notification_profile_binding_id,x.item_archetype_id,b.owner_kind,b.owner_subject_id,b.owner_group_id,
+           r.notification_profile_revision_id AS proven_revision
+    FROM notification_profile_applications a
+    LEFT JOIN item_archetype_assignments x USING(item_archetype_assignment_id)
+    LEFT JOIN notification_profile_bindings b USING(notification_profile_binding_id)
+    LEFT JOIN notification_profile_revisions r
+      ON r.notification_profile_revision_id=a.notification_profile_revision_id AND r.notification_profile_id=a.notification_profile_id
+"""
+
+
+def discloses_application(permissions, row, *, catalog_cache=None):
+    """Keep assignment, binding scope and pinned revision checks indivisible."""
+
+    def catalog(kind, identity):
+        if catalog_cache is None:
+            return _allowed(permissions.catalog, kind, identity)
+        key = kind, identity
+        if key not in catalog_cache:
+            catalog_cache[key] = _allowed(permissions.catalog, kind, identity)
+        return catalog_cache[key]
+
+    if not catalog("notification_profile", row["notification_profile_id"]):
+        return False
+    if any(not permissions.scope(scope) for scope in json.loads(row["scope_chain_json"])):
+        return False
+    if row["item_archetype_assignment_id"] and (
+        row["item_archetype_id"] is None or not catalog("item_archetype", row["item_archetype_id"])
+    ):
+        return False
+    if row["notification_profile_binding_id"] and not permissions.scope(dict(row)):
+        return False
+    return row["proven_revision"] is not None
+
+
 class Evidence:
     def __init__(self, snapshot, activity):
         self.s, self.db, self.p, self.activity = snapshot, snapshot.db, snapshot.permissions, activity
@@ -135,35 +196,10 @@ class Evidence:
                     yield row
 
     def application(self, version):
-        row = self.db.execute(
-            "SELECT * FROM notification_profile_applications WHERE item_id=? AND item_version=?", (self.item_id, version)
-        ).fetchone()
+        row = self.db.execute(APPLICATION_PROOF + " WHERE a.item_id=? AND a.item_version=?", (self.item_id, version)).fetchone()
         if row is None:
             return None
-        row = dict(row)
-        if not _allowed(self.p.catalog, "notification_profile", row["notification_profile_id"]):
-            return False
-        if any(not self.p.scope(scope) for scope in json.loads(row["scope_chain_json"])):
-            return False
-        if row["item_archetype_assignment_id"]:
-            assignment = self.db.execute(
-                "SELECT * FROM item_archetype_assignments WHERE item_archetype_assignment_id=?", (row["item_archetype_assignment_id"],)
-            ).fetchone()
-            if assignment is None or not _allowed(self.p.catalog, "item_archetype", assignment["item_archetype_id"]):
-                return False
-        if row["notification_profile_binding_id"]:
-            binding = self.db.execute(
-                "SELECT * FROM notification_profile_bindings WHERE notification_profile_binding_id=?",
-                (row["notification_profile_binding_id"],),
-            ).fetchone()
-            if binding is None or not self.p.scope(dict(binding)):
-                return False
-        revision = self.db.execute(
-            """SELECT 1 FROM notification_profile_revisions
-            WHERE notification_profile_revision_id=? AND notification_profile_id=?""",
-            (row["notification_profile_revision_id"], row["notification_profile_id"]),
-        ).fetchone()
-        return row if revision else False
+        return dict(row) if discloses_application(self.p, row) else False
 
     def notification_profiles(self):
         application = self.application(self.version)
@@ -434,35 +470,14 @@ class Evidence:
             return
         # Sharing authority for reference-mode locations is undefined. Only inline
         # authoring evidence for this item permits a location projection.
-        from spine.commands.receipts import command_derived_id
-
-        for command, path in (
-            ("schedule.create", "/item/primary_location/location"),
-            ("schedule.update", "/patch/primary_location/location"),
-        ):
+        for command in ("schedule.create", "schedule.update"):
             for receipt in self.rows(
-                """SELECT command_id,result_identity_facts_json,semantic_facts_json
+                """SELECT command,command_id,result_identity_facts_json,semantic_facts_json
                 FROM command_receipts INDEXED BY independent_read_creation_receipt_idx
                 WHERE item_id=? AND command=?""",
                 (self.item_id, command),
             ):
-                identity = command_derived_id(
-                    prefix="location", command=command, command_id=receipt["command_id"], row_role="location", request_path=path
-                )
-                if identity != row["location_id"]:
-                    continue
-                semantic, facts = json.loads(receipt["semantic_facts_json"]), json.loads(receipt["result_identity_facts_json"])
-                if command == "schedule.create":
-                    authored = semantic.get("item", {}).get("primary_location", {})
-                    location = facts.get("primary_location", {})
-                else:
-                    authored = semantic.get("normalized_primary_location") or {}
-                    location = facts.get("primary_location_change", {}).get("current") or {}
-                if (
-                    facts.get("item_id") == self.item_id
-                    and authored.get("mode") == "create"
-                    and location.get("location_id") == row["location_id"]
-                ):
+                if proves_inline_location(receipt, self.item_id, row["location_id"]):
                     yield dict(row)
                     return
 

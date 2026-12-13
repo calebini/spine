@@ -45,16 +45,23 @@ class CalendarSchemas:
     def __init__(self, directory: Path, reads: ReadContracts):
         registry = reads.references
         docs = {}
-        for name in ("people/types", "application-calendar/cursor", "application-calendar/request", "application-calendar/placement"):
+        for name in (
+            "people/types",
+            "application-calendar/cursor",
+            "application-calendar/request",
+            "application-calendar/placement",
+            "application-calendar/sections",
+        ):
             doc = json.loads((directory / f"{name}.schema.json").read_bytes())
             Draft202012Validator.check_schema(doc)
             ReadContracts._check_formats(doc)
             registry = registry.with_resource(doc["$id"], Resource.from_contents(doc))
             docs[name] = doc
-        self.request, self.placement = (
+        self.request, self.placement, self.sections = (
             Draft202012Validator(docs["application-calendar/" + name], registry=registry, format_checker=FORMATS)
-            for name in ("request", "placement")
+            for name in ("request", "placement", "sections")
         )
+        self.link_map = self.sections.evolve(schema={"$ref": docs["application-calendar/sections"]["$id"] + "#/$defs/link_map"})
 
     def normalize(self, body: dict[str, Any]) -> CalendarRange:
         try:
