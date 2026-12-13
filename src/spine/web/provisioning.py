@@ -41,12 +41,23 @@ def epoch(db: sqlite3.Connection) -> int:
     return int(row[0]) if row else 0
 
 
+def _successor(request: dict[str, Any], bootstrap: Any) -> str | None:
+    if bootstrap is None:
+        return None
+    # v4 requires an explicitly admitted internal operator. The public v3
+    # handler never supplies this bootstrap, even for an otherwise valid plan.
+    version = getattr(bootstrap, "provisioning_version", "v3")
+    if request.get("contract_version") == f"spine.trusted-web-provisioning.{version}":
+        return version
+    return None
+
+
 def plan(db: sqlite3.Connection, request: dict[str, Any], *, realm: str = "local", bootstrap: Any = None) -> dict[str, Any]:
-    successor = request.get("contract_version") == "spine.trusted-web-provisioning.v3" and bootstrap is not None
+    successor = _successor(request, bootstrap)
     version = ".v2" if request.get("contract_version") == "spine.trusted-web-provisioning.v2" else ""
     if successor:
         bootstrap.admit(db)
-        bootstrap.validate("provisioning-plan-request.v3", request)
+        bootstrap.validate(f"provisioning-plan-request.{successor}", request)
         ledger = cast(LedgerConnection, db)  # admit() proved the candidate connection type.
         if not ledger.in_transaction:
             with ledger.atomic_command(write=False):
@@ -81,7 +92,7 @@ def plan(db: sqlite3.Connection, request: dict[str, Any], *, realm: str = "local
     def reference(kind: str, identity: str, path: str) -> dict[str, Any] | None:
         table, key = TABLES[kind]
         row = db.execute(f"SELECT * FROM {table} WHERE {key}=?", (identity,)).fetchone()
-        if row is None:
+        if row is None or (kind == "grant" and row["resource_kind"] == "subject_timezone_preferences" and successor != "v4"):
             conflict("missing_reference", path)
             return None
         value = dict(row)
@@ -181,7 +192,13 @@ def plan(db: sqlite3.Connection, request: dict[str, Any], *, realm: str = "local
                 warnings.append({"code": "creator_entitlement_not_adopted", "operation_path": path})
             elif key == "grants":
                 if action == "create":
-                    resource = reference(operation["resource_kind"], operation["resource_id"], path)
+                    if successor == "v4" and operation["resource_kind"] == "subject_timezone_preferences":
+                        # Bind the person row, not their current trip or preference revision.
+                        resource = reference("subject", operation["resource_id"], path)
+                        if resource and (resource["subject_kind"] != "person" or resource["status"] != "active"):
+                            conflict("invalid_state", path)
+                    else:
+                        resource = reference(operation["resource_kind"], operation["resource_id"], path)
                     scope(operation["grantee"], path)
                     target = (
                         key,
@@ -264,16 +281,16 @@ def plan(db: sqlite3.Connection, request: dict[str, Any], *, realm: str = "local
     }
     if successor:
         response["access_state_before"] = bootstrap.witness(state)
-        bootstrap.validate("provisioning-plan-response.v3", response)
+        bootstrap.validate(f"provisioning-plan-response.{successor}", response)
     return response
 
 
 def apply(db: sqlite3.Connection, request: dict[str, Any], *, realm: str = "local", bootstrap: Any = None) -> dict[str, Any]:
-    successor = request.get("contract_version") == "spine.trusted-web-provisioning.v3" and bootstrap is not None
+    successor = _successor(request, bootstrap)
     version = ".v2" if request.get("contract_version") == "spine.trusted-web-provisioning.v2" else ""
     if successor:
         bootstrap.admit(db)
-        bootstrap.validate("provisioning-apply-request.v3", request)
+        bootstrap.validate(f"provisioning-apply-request.{successor}", request)
         realm = request["plan"]["normalized_plan"]["realm_id"]
     else:
         validate(f"trusted-web-provisioning-apply-request{version}.schema.json", request)
@@ -290,7 +307,10 @@ def apply(db: sqlite3.Connection, request: dict[str, Any], *, realm: str = "loca
         if replay:
             if replay["command"] != "web_access.apply" or replay["semantic_facts_hash"] != hash_canonical_json(semantic):
                 raise WebError("command_id_unavailable")
-            return {**replay["result_identity_facts"]["response"], "replayed": True}
+            response = {**replay["result_identity_facts"]["response"], "replayed": True}
+            if successor == "v4":
+                bootstrap.validate("provisioning-apply-response.v4", response)
+            return response
         proposed = request["plan"]
         if request["expected_access_epoch"] != proposed["normalized_plan"]["expected_access_epoch"]:
             raise WebError("access_changed")
@@ -376,7 +396,7 @@ def apply(db: sqlite3.Connection, request: dict[str, Any], *, realm: str = "loca
         )
         if successor:
             bootstrap.fault("receipt")
-            bootstrap.validate("provisioning-apply-response.v3", response)
+            bootstrap.validate(f"provisioning-apply-response.{successor}", response)
         return response
 
 

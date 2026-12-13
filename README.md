@@ -93,11 +93,17 @@ one pickup, preparation task or follow-up per occurrence, with independent task
 history, follow-source timing and reminders. Public activation and release
 verification are tracked under [SPINE-095](docs/BACKLOG.md#spine-095--r4-recurring-task-activation-and-release-verification).
 
-Spine `0.15.0` is an implemented alpha; its scheduling core is exercised in a staging
-agent environment. The current SQLite ledger schema is version `23`. The trusted multi-operator backend is also running in staging on `cortext1`, with
+Spine `0.16.0` is an implemented alpha; its scheduling core is exercised in a staging
+agent environment. The current SQLite ledger schema is version `24`. The trusted multi-operator backend is also running in staging on `cortext1`, with
 operator testing through the connected [Kinflow frontend](../kinflow-web-ui/README.md).
 Concrete operator-reported work is tracked in the [backlog](docs/BACKLOG.md);
 this checkout version is not a deployment claim.
+
+Version 0.16.0 adds [subject timezones](docs/SUBJECT_TIMEZONES.md) for explicit
+trusted-local scheduling and display. Home zones and temporary travel periods
+do not move existing items or reminders. Stop writers and verify a restorable
+backup before upgrading schema 23 to 24. Migration does not set preferences
+or grant access. Configure the local caller and preview keys separately.
 
 Version 0.15.0 adds [reminders that repeat until task completion](docs/AGENT_OPERATOR_GUIDE.md#repeat-until-a-task-is-complete)
 through the trusted-local commands. A standalone task needs neither a due date nor a time cutoff;

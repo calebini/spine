@@ -158,7 +158,12 @@ def handle(command: str, request: Mapping[str, Any], context: CommandContext) ->
         return _error(command, "invalid_request", f"{command} requires CommandContext.ledger", "ledger")
     try:
         from spine.commands import task_completion_runtime
+        from spine.commands.registry import timezone_request
 
+        if timezone_request(command, request):
+            from spine.commands import subject_timezone_runtime
+
+            return subject_timezone_runtime.execute(command, request, context)
         if task_completion_runtime.accepts(command, request):
             return task_completion_runtime.execute(command, request, context)
         if command.startswith("schedule.related_task_rule."):
@@ -1520,6 +1525,7 @@ def _handle_task_create(request: Mapping[str, Any], context: CommandContext) -> 
 
 def _handle_schedule_create(
     request: Mapping[str, Any], context: CommandContext, *, completion_clock: Callable[[], str] | None = None,
+    subject_local_seed: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
     command = "schedule.create"
     rendering = context.rendering_authoring
@@ -1540,6 +1546,10 @@ def _handle_schedule_create(
     _check_fields(command, request, allowed)
     contract_version = request.get("contract_version")
     expected_contract = "spine.schedule-create.v4" if people else "spine.schedule-create.v3" if rendering else "spine.schedule-create.v2"
+    if subject_local_seed is not None:
+        if not people or not rendering or completion_clock is not None or not context.subject_timezone_admission:
+            raise SpineValidationError("access_denied", "Subject-local scheduling requires admission.")
+        expected_contract = "spine.schedule-create.v6"
     if completion_clock is not None:
         from spine.commands import task_completion_composites as completion
 
@@ -1580,7 +1590,9 @@ def _handle_schedule_create(
         semantic_item = semantic.get("item")
         if isinstance(semantic_item, dict):
             semantic_item["primary_location"] = dict(normalized_primary_location)
-    replay = _compatible_replay(command, command_id, semantic, context)
+    # V6 has already checked the original initiator, receipt permissions and
+    # exact intent under this writer lock, before any preference conversion.
+    replay = None if subject_local_seed is not None else _compatible_replay(command, command_id, semantic, context)
     if replay is not None:
         if not _schedule_create_evidence_matches(context.ledger, replay):
             return _error(command, "runtime_failure", "stored schedule.create evidence is incomplete or inconsistent")
@@ -1623,7 +1635,10 @@ def _handle_schedule_create(
 
     timed = "scheduled_time" in request
     scheduled_request = _schedule_object(request["scheduled_time"], "scheduled_time") if timed else {}
-    scheduled = _schedule_resolve_initial_time(scheduled_request) if timed else {}
+    if subject_local_seed is not None:
+        scheduled = dict(subject_local_seed)
+    else:
+        scheduled = _schedule_resolve_initial_time(scheduled_request) if timed else {}
     anchor_id = _derived_id(command, command_id, "start_anchor" if item_type == "event" else "due_anchor", "/scheduled_time")
     anchor = TemporalAnchorInput(
         anchor_id=anchor_id,
@@ -2067,7 +2082,7 @@ def _handle_schedule_create(
             effect="schedule_created",
             item_id=item_id,
             target_version="0",
-            semantic_facts={
+            semantic_facts=semantic if subject_local_seed is not None else {
                 **semantic,
                 **({"resolved_timezone_database_version": scheduled["timezone_database_version"],
                     "resolved_initial_utc_instant": scheduled["utc_instant"]} if timed else {}),
@@ -7234,6 +7249,8 @@ def _schedule_fail_if_requested(context: CommandContext, phase: str) -> None:
 
 def _schedule_receipt_version(receipt: Mapping[str, Any]) -> str:
     selector = receipt["semantic_facts"].get("contract_version")
+    if selector == "spine.schedule-create.v6":
+        return "v6"
     return {f"spine.{command}.{version}": version for command in ("schedule-create", "schedule-update")
             for version in ("v3", "v4", "v5")}.get(selector, "v2")
 

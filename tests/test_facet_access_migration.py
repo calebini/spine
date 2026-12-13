@@ -80,12 +80,12 @@ class FacetAccessMigrationTests(unittest.TestCase):
         with self.assertRaises(SpineValidationError):
             verify_runtime_schema(self.db)
         result = migrate_schema(self.db)
-        self.assertEqual(result.applied_versions, (17, 18, 19, 20, 21, 22, 23))
+        self.assertEqual(result.applied_versions, (17, 18, 19, 20, 21, 22, 23, 24))
         after = all_rows(self.db)
         for table, rows in before.items():
             if table != "ledger_schema":
                 self.assertEqual(rows, after[table], table)
-        self.assertEqual(verify_schema(self.db).schema_version, 23)
+        self.assertEqual(verify_schema(self.db).schema_version, 24)
         self.assertEqual(self.db.execute("PRAGMA foreign_keys").fetchone()[0], 1)
         self.assertEqual(self.db.execute("SELECT count(*) FROM sqlite_schema WHERE name LIKE 'custom_grant_%'").fetchone()[0], 2)
 

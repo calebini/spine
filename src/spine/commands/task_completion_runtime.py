@@ -2,6 +2,7 @@
 
 from collections.abc import Mapping
 
+from spine import IMPLEMENTED_LEDGER_SCHEMA_VERSION
 from spine.core.command_errors import error, validation_error
 from spine.core.errors import SpineValidationError
 from spine.core.task_completion_contracts import SELECTORS
@@ -21,7 +22,7 @@ def execute(command, request, context):
 
     if context.transport_metadata not in ({}, {"adapter": "cli"}) or context.rendering_authoring or context.people_authoring:
         return error(command, "unsupported_contract_version", "Task-completion selectors are trusted-local only.", "contract_version")
-    if current_schema_version(context.ledger) != 23 or missing_runtime_contract_versions(command):
+    if current_schema_version(context.ledger) != IMPLEMENTED_LEDGER_SCHEMA_VERSION or missing_runtime_contract_versions(command):
         return error(command, "environment_failure", "Task-completion runtime contracts or storage unavailable.", "runtime_contracts")
     try:
         validate_request(command, request)

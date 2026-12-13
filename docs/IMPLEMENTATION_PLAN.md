@@ -228,67 +228,62 @@ Use that evidence to identify which client joins can be removed.
 
 ## Subject timezones (SPINE-110)
 
-**Planned, not implemented.** The [logical design](../specs/subject-timezones.md)
+**TZ1–TZ3 complete locally; trusted-local commands only.** The [logical design](../specs/subject-timezones.md)
 and [machine contracts](../specs/subject-timezone-contracts.md) are ratified.
 Use the [fixture inventory](../contracts/subject-timezones-fixture-manifest.json)
-as the acceptance baseline. Deliver TZ1 → TZ2 → TZ3; keep new commands out of
-runtime declarations until their authorization and transactional checks pass.
+as the acceptance baseline. See [operator setup](SUBJECT_TIMEZONES.md) before use.
 No preference read belongs in worker delivery or an ordinary item read.
 
-**TZ1 — Store and manage preferences.** Design the physical layout before
-writing the migration: one aggregate revision per person, current and historical
+**TZ1 — Store and manage preferences (2026-12-12).** Schema 24 implements the
+[storage design](../specs/subject-timezone-storage.md) ratified 2026-12-12:
+one aggregate revision per person, current and historical
 home/period facts, restricted resolution evidence, and indexes for subject-local
-point, overlap and keyset-page reads. Schema 23 cannot store the new grant kind
-or operation: extend the existing grant constraints (migrations 0013 and 0017),
-not a second ACL. Allocate the next free schema version at implementation time
-and update its expected-object manifest. Implement update/show internally with
+point, overlap and keyset-page reads. Migration 0024 extends the existing
+grant constraints in place and preserves the schema-23 object manifest
+alongside the successor. Update/show remain internal with
 self/operator checks, atomic receipt and audit, non-reusable period IDs, and
 revision-bound opaque cursors. Absence is revision zero, not an inferred home.
 
-*Exit:* Fresh and populated disposable ledgers migrate and verify; injected
-migration failure leaves the prior schema and data intact. Check recovery from
-the pre-upgrade backup. Preserve existing grant history and every scheduled
-item, work row and attempt. Race overlapping writes (at most one succeeds);
-test adjacent periods, correction/withdrawal, no-op/replay, stale cursors,
-bounded indexed reads and denial of management to a use-only grantee.
+*Exit verified:* [SPINE-110](BACKLOG.md#spine-110--specify-subject-home-and-temporary-travel-timezones)
+records the installed-wheel rehearsal on fresh and populated disposable
+ledgers, injected rollback and backup recovery. Tests preserved grant history,
+scheduled items, work and attempts; covered competing writers, adjacent
+periods, corrections, withdrawal, no-op/replay, stale cursors and bounded
+indexed reads; and denied management to a use-only grantee.
 
-**TZ2 — Authorize use, resolve and display.** Build on TZ1 and the existing
-trusted-local provisioning path in `src/spine/web/provisioning.py`. Add v4
-plan/apply for named-subject use only; reuse epoch, references, hash and revoke
-rules without changing v3. Use the existing timezone provider in
-`src/spine/timezones.py` for one coherent selection per resolution. Implement
-the bounded resolver and selected-anchor display; check use and independent
-item/scope rights at admission and release. A guard or cursor must be opaque,
-integrity-protected and scoped as ratified; settle key provisioning, rotation
-and invalidation before exposing either.
+**TZ2 — Authorize use, resolve and display (2026-12-12).** Internal v4
+operator provisioning extends the existing plan/apply, reference, epoch,
+hash, replay and revoke path with named-subject use only. The bounded resolver
+uses one timezone-data selection for both legs and retains the exact source
+keys in memory only. Resolution and selected-anchor display check current
+use and independent scope, people or item rights again in a fresh snapshot
+before disclosure. Display preserves the authored pin and converts only a
+known instant using the current release.
 
-*Exit:* Operator grant/revoke works, ordinary roster membership grants nothing,
-and delegated use cannot inspect or edit trips. Run the resolution vectors
-against the implementation: definite-date clarification, gaps/folds, full
-override coverage versus unavailable competitors, and 100 versus 101 periods.
-Prove display uses the current release's offset while the authored pin stays
-intact. Test revocation before release, canonical-only fallback for a still
-readable item, denial for an unreadable item, and no fabricated instant for
-date-only or undated items.
+*Exit verified:* [SPINE-110](BACKLOG.md#spine-110--specify-subject-home-and-temporary-travel-timezones)
+records source and installed-wheel checks. All 15 resolution vectors passed,
+including definite-date clarification, gaps, folds and unavailable competitors.
+Additional cases covered 100/101 periods, adjacent full coverage, roster
+versus grant, use versus management, cross-scope assignment, revocation,
+concurrent rescheduling, canonical-only fallback, item denial and no invented
+instant for date-only or undated items.
 
-**TZ3 — Integrate scheduling and activate.** Connect the resolver to the
-existing `schedule.create` transaction and protected receipt lookup. Implement
-`subject_timezone.resolve` and the v6 create lane: guard only a create relying
-on a resolve result; after a dry run, resolve afresh and recheck permissions.
-Commit restricted provenance with the concrete seed and ordinary receipt, never
-as public receipt content. Check replay authority before intent comparison or
-fresh conversion. Keep recurrence fixed to its accepted seed zone.
+**TZ3 — Integrate scheduling and activate (2026-12-12).** The host supplies
+ledger-bound admission and rotatable, domain-separated cursor and preview
+keys. Only creates relying on a resolve result echo its guard. A fresh v6
+create resolves and rechecks permissions under the scheduling transaction.
+Restricted evidence commits with the seed and receipt; recurrence keeps its
+accepted seed zone. Replay checks current disclosure rights before comparing
+intent and never re-resolves against current preferences.
 
-*Exit:* Exercise resolve → guarded create, stale guard, revoked use, dry run →
-unguarded real create, compatible replay after a trip change or grant expiry,
-conflicting intent and denial after receipt-access loss. Inject a failure
-between evidence and item writes; neither may survive. Confirm nested evidence
-cannot leak. On an existing schedule, change preferences and compare versions,
-recurrence/bindings, reminder cadence, queued/leased work and attempts: none
-may change. Then wire only the intended command surfaces, version declarations,
-packaged contracts and operator guidance. Verify installed-package readback,
-preflight and predecessor lanes; no implicit defaults, new web allowlist,
-WhatsApp grant administration or deployment as part of ratification.
+*Exit verified:* [SPINE-110](BACKLOG.md#spine-110--specify-subject-home-and-temporary-travel-timezones)
+records the source and installed-wheel checks. [Scheduling](../tests/test_subject_timezone_schedule.py)
+and [permission tests](../tests/test_subject_timezone_protected.py) cover
+guard invalidation, dry-run rollback, independent fresh create, revoke and
+expiry, conflicts, protected replay, interrupted queries, nested evidence and
+rollback after evidence insertion. The existing-schedule tests check that
+preference changes preserve versions, work, attempts and recurrence. No new
+HTTP allowlist entry, WhatsApp administration, implicit default or deployment.
 
 ## Task-completion reminders — implementation sequence (SPINE-105)
 

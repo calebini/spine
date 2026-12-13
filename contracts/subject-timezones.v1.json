@@ -1,7 +1,7 @@
 {
-  "status": "ratified_source_only",
+  "status": "implemented_trusted_local",
   "ratified": "2026-12-11",
-  "runtime_verified": false,
+  "runtime_verified": true,
   "logical_design_version": "1.0.0",
   "schema_directory": "contracts/schemas/subject-timezones/",
   "commands": {

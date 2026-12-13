@@ -325,7 +325,8 @@ class WebService:
             )
         return result, entry["response_contract_version"]
 
-    def request_references(self, p: Permissions, request: dict[str, Any], scope: dict[str, Any] | None) -> None:
+    @classmethod
+    def request_references(cls, p: Permissions, request: dict[str, Any], scope: dict[str, Any] | None) -> None:
         for key in ("owner",):
             if key in request and not p.scope(request[key]):
                 raise WebError("resource_unavailable")
@@ -337,20 +338,21 @@ class WebService:
             if target.get("resolution") != "explicit" or not target.get("delivery_target_id"):
                 raise WebError("operation_unavailable")
             p.route(target["delivery_target_id"], release_owner=scope)
-        self.unsupported_references(request, p)
+        cls.unsupported_references(request, p)
         p.references(request, release_owner=scope, use_catalog=scope is not None)
 
-    def unsupported_references(self, value, p):
+    @classmethod
+    def unsupported_references(cls, value, p):
         if isinstance(value, list):
             for v in value:
-                self.unsupported_references(v, p)
+                cls.unsupported_references(v, p)
         elif isinstance(value, dict):
             if value.get("mode") == "reference" and "location_id" in value:
                 raise WebError("operation_unavailable")
             if "subject_roles" in value and any(r["subject_id"] != p.subject for r in value["subject_roles"]):
                 raise WebError("operation_unavailable")
             for v in value.values():
-                self.unsupported_references(v, p)
+                cls.unsupported_references(v, p)
 
     def bound_items(self, db, p: Permissions, item_id: str, *, edit: bool = False) -> None:
         origin = owner(p.item(item_id))

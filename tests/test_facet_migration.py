@@ -59,8 +59,8 @@ class FacetMigrationTests(unittest.TestCase):
                 before = predecessor(db)
                 db.backup(backup)
                 result = migrate_schema(db)
-                self.assertEqual(result.applied_versions, (16, 17, 18, 19, 20, 21, 22, 23))
-                self.assertEqual(result.after_version, 23)
+                self.assertEqual(result.applied_versions, (16, 17, 18, 19, 20, 21, 22, 23, 24))
+                self.assertEqual(result.after_version, 24)
                 after = all_rows(db)
                 for table, rows in before.items():
                     if table != "ledger_schema":

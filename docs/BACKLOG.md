@@ -531,9 +531,10 @@ No public activation or ledger upgrade in CAL4.
 
 ### SPINE-110 — Specify subject home and temporary travel timezones
 
-**Status:** Specification complete. Logical design v1.0.0 ratified 2026-12-08;
+**Status:** TZ1 storage design v1.0.0 ratified 2026-12-12. Logical design v1.0.0 ratified 2026-12-08;
 [machine contracts and fixtures](../specs/subject-timezone-contracts.md) ratified
-2026-12-11 as source only. Runtime work has not started.
+2026-12-11. TZ1–TZ3 implemented and verified locally 2026-12-12;
+trusted-local schema-24 commands only. No release or deployment.
 The [subject timezone design](../specs/subject-timezones.md) covers effective-time
 resolution for new requests and optional display. Existing items, recurrence,
 reminder work and historical evidence never follow preference changes. V1 reuses
@@ -556,8 +557,75 @@ on `d922c8c` closed F01 and F03–F06; F02 retained one minor wording ambiguity.
 [F02-only machine recheck 003](../whetstone_runs/subject-timezones-machine-contract-audit-003/change_audit/change_audit_report.md)
 on `f27ccbf` passed with zero findings and the boundary preserved. This closes
 the last residual: only a create relying on a resolve result must echo its guard.
-**Next:** [TZ1 → TZ2 → TZ3](IMPLEMENTATION_PLAN.md#subject-timezones-spine-110);
-begin with preference storage and management when implementation is authorized.
+**TZ1 (2026-12-12):** [Storage amendment](../specs/subject-timezone-storage.md)
+[bounded buildability pass 001](../whetstone_runs/subject-timezones-storage-buildability-audit-001/change_audit/change_audit_report.md)
+returned `needs_revision` (boundary preserved: false; 0 blockers, 4 majors,
+1 minor). The revised draft and §8 acceptance cases address original-family
+disclosure before conflict (01), latest-period checks before fallback (02),
+grant operation sealing (03), resource subject ID retention (04), and packaged
+migration discovery and rollback with `verify=False` (05).
+[Focused buildability recheck 002](../whetstone_runs/subject-timezones-storage-buildability-audit-002/change_audit/change_audit_report.md)
+on `5a99ec1` returned `pass_with_minor_clarification` (boundary preserved;
+0 blockers, 0 majors, 1 minor). F01 and F03–F05 closed. The remaining F02
+clarification was applied manually before ratification: §8 now requires
+checking a stale lookahead on a one-row page and failing before returning
+any row or cursor. No further review claimed.
+
+**TZ1 implementation (2026-12-12):** Following ratification in `ba0a0cd`,
+schema 24 extends the existing grant vocabulary and installs immutable
+preference history, indexed current periods and restricted evidence storage.
+Internal management checks active person and self/operator authority, protects
+global receipt conflicts, and validates every consulted period against its
+latest history, including a discarded predecessor and pagination lookahead.
+The [migration rehearsal](../tests/test_subject_timezone_migration.py),
+[grant guards](../tests/test_subject_timezone_grants.py),
+[history verification](../tests/test_subject_timezone_storage.py) and
+[management tests](../tests/test_subject_timezone_management.py) use disposable
+ledgers only. An offline, non-editable wheel passed all 54 focused timezone
+tests and 118 subtests, including populated 23 → 24, failure rollback, backup
+restore, concurrent writes and unchanged scheduling and delivery history.
+The wider regression run used a clean snapshot plus TZ1. Seven historical
+byte checks reproduced the predecessor's host-tzdb drift and passed with the
+isolated checkpoint label `2026e-rearguard`; no frozen evidence was changed.
+The schema-20 rendering upgrade check now requires five empty timezone tables
+alongside the preserved predecessor rows and passed on rerun. 53 tests skipped.
+Focused Ruff and strict typing passed. Whole-project mypy still reports 53
+pre-existing errors (59 on the predecessor); no new diagnostics.
+
+**TZ2 implementation (2026-12-12):** Built on TZ1 checkpoint `484e972`.
+Internal v4 operator provisioning grants and revokes named-subject use;
+neither shared membership nor use grants management. Resolution and selected
+anchor display recheck live authority before release. Both keep preference
+history private. No schedule mutation, public dispatch, schema change or
+persisted resolution evidence in this slice.
+
+All 84 timezone tests and 166 subtests passed from source and again from
+an isolated non-editable wheel built from the checkpoint plus TZ2. The
+15 ratified resolution cases and additional boundary, grant and race tests
+passed. Related provisioning, web, scheduling, recurrence, timezone compatibility
+and preflight regressions: 175 tests and 334 subtests passed. Focused Ruff
+passed; strict typing reported only the six pre-existing diagnostics in
+`web/provisioning.py`, reproduced on the checkpoint.
+
+**TZ3 implementation (2026-12-12):** Built on TZ2 checkpoint `5adc64e`.
+The [local command surface](SUBJECT_TIMEZONES.md) covers management,
+operator-only grant plan/apply, resolve, v6 create and authorized display.
+Tests cover key rotation, revoked access, dry runs, historical replay, two-leg
+travel resolution, restricted evidence and rollback. Worker delivery and
+the HTTP allowlist are unchanged. See the [slice exits](IMPLEMENTATION_PLAN.md#subject-timezones-spine-110).
+
+Final source timezone, agent documentation and declaration checks: 153 tests
+and 557 subtests passed. The isolated non-editable wheel, built from TZ2
+plus the selected TZ3 changes, passed 150 tests and 334 subtests including
+timezone commands, preflight and predecessor CLI paths. The broader regression
+run passed 316 tests and 799 subtests. These suites overlap; counts are not
+additive. Focused Ruff and strict typing of the seven new/updated boundary
+modules passed.
+
+Check runtime timezone labels before rollout: v1 instant evidence cannot
+encode a suffixed label such as `2026f-rearguard`. Affected current-release
+conversions are unavailable, never relabelled; an explicit representable pin
+still requires the exact release or an admitted byte-identical substitute.
 
 ### SPINE-105 — Specify reminders that repeat until task completion
 

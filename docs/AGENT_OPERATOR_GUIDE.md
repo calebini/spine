@@ -1,5 +1,10 @@
 # Agent Operator Guide
 
+“09:00 Lynn's time” uses [subject timezones](SUBJECT_TIMEZONES.md) only on a
+configured trusted-local schema-24 runtime. Use the named person's preference
+for a new request or optional display, never to move an existing reminder.
+Do not infer timezone, authority or participation from chat membership.
+
 “Remind me every ten minutes until I finish” is a [task-completion reminder](#repeat-until-a-task-is-complete)
 on one task, not a recurring task or an event countdown. Use the trusted-local
 schema-23 selectors below when the installed runtime advertises them.

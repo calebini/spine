@@ -213,7 +213,7 @@ def parse_catalog(data: bytes) -> dict[tuple[str, str], dict[str, Any]]:
         _fail(f"malformed timezone baseline catalog: {type(exc).__name__}")
 
 
-def resolve_timezone(timezone: str, requested_version: str) -> CapturedZone:
+def resolve_timezone(timezone: str, requested_version: str, *, private_candidate: bool = False) -> CapturedZone:
     captured = capture_zone(timezone)
     if captured.version == requested_version:
         return captured
@@ -231,6 +231,10 @@ def resolve_timezone(timezone: str, requested_version: str) -> CapturedZone:
     reference = parse_catalog(data).get((requested_version, timezone))
     if reference is None or reference["tzif_sha256"] != captured.sha256 or reference["tzif_size"] != len(captured.data):
         _fail(failure + "; complete TZif bytes do not match a trusted authored-zone baseline")
+    # A speculative preference lookup may test private, ultimately unselected
+    # zones. Never expose them (or their identifying hashes) on CLI stderr.
+    if private_candidate:
+        return captured
     identity = (
         captured.provider,
         captured.metadata_sha256,

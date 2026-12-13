@@ -5,6 +5,11 @@ Timezone policy amendment: Decision 0006 v1.0.0 accepted 2026-10-22; automatic b
 Scope: One atomic operator-facing command for creating a scheduled event or task with notification policies and optional bounded work materialization
 Created: 2026-08-12
 
+The explicit trusted-local `spine.schedule-create.v6` selector uses the
+[subject-local seed, guard and receipt contract](subject-timezone-contracts.md#preview-create-and-retry).
+It inherits ordinary scheduling from the people-enabled v4 lane, not the
+repeat-until-complete extension. Earlier selectors retain their own time rules.
+
 ## 1. Purpose
 
 `schedule.create` is Spine's high-level authoring command for the common operator intent “create this event or task and remind this recipient.” It accepts one normalized request, creates the item and its initial notification-policy set, optionally establishes recurrence provenance, optionally materializes a bounded notification horizon, and returns one deterministic composite receipt.

@@ -1,7 +1,7 @@
 {
   "manifest_version": "spine.sqlite-schema-object-manifest.v1",
   "schemas": {
-    "23": {
+    "24": {
       "objects": [
         {
           "object_type": "index",
@@ -610,6 +610,21 @@
         },
         {
           "object_type": "index",
+          "name": "subject_timezone_audit_subject",
+          "definition_sha256": "da9db288464afe0e25c9faf1fed82c1a1832c59f174472a3f1a7bf7e8c94162e"
+        },
+        {
+          "object_type": "index",
+          "name": "subject_timezone_live_start",
+          "definition_sha256": "8b9b1c44ffc74329ff8a5387def12d3452bf46ba551951dd4a33097c7b0c5ad2"
+        },
+        {
+          "object_type": "index",
+          "name": "subject_timezone_resolution_source",
+          "definition_sha256": "791ac5a6fb09e6b9ca3e449cb309de28991c5308dc59e8a66a4168dee57959da"
+        },
+        {
+          "object_type": "index",
           "name": "subjects_owner_scope_list_idx",
           "definition_sha256": "abef3acd1b2966e13708cf4c486446d55ebba3a6f4005f347cc8c066591ff410"
         },
@@ -671,7 +686,7 @@
         {
           "object_type": "table",
           "name": "access_grant_operations",
-          "definition_sha256": "e440ecc94af63ab5644ec1a9bb8623e0c6613bf5ef96f05fa1eb06b2b5832ee1"
+          "definition_sha256": "952251057ecb8ee53b61182026ab237c6b86eb861bf1f2aaaec6c24177c676aa"
         },
         {
           "object_type": "table",
@@ -681,7 +696,7 @@
         {
           "object_type": "table",
           "name": "access_grants",
-          "definition_sha256": "fd5abc90d3d3d14a4c3e255cee574b84142707ccd884c5e0b28806ea48a07a99"
+          "definition_sha256": "b638522c24715bcdcf66972e26e31d8b913b27a42a50c9208bf4944c5f677c5c"
         },
         {
           "object_type": "table",
@@ -1187,6 +1202,31 @@
           "object_type": "table",
           "name": "subject_memberships",
           "definition_sha256": "ec9fdc707af160b5e474ab22d154652a97a3d9c8b1a1abf81f58476a2e4a2d6f"
+        },
+        {
+          "object_type": "table",
+          "name": "subject_timezone_audit",
+          "definition_sha256": "ad5406746dc7d4b81993f8afb6ad6df11628709fefcb054bea7418205ffea18a"
+        },
+        {
+          "object_type": "table",
+          "name": "subject_timezone_period_revisions",
+          "definition_sha256": "7e966eace3877267f4340d00d04cd953d63697f35b10cc1952af5d98989c591a"
+        },
+        {
+          "object_type": "table",
+          "name": "subject_timezone_periods",
+          "definition_sha256": "2654ab6459621e7293dbab08ab47b562bd3514bb44617a8c1263cd8a7b5ec733"
+        },
+        {
+          "object_type": "table",
+          "name": "subject_timezone_resolutions",
+          "definition_sha256": "3f639d27b6b48c6c9fff48780177f46db1df8dd7a48f156007ee6827a7ff2f59"
+        },
+        {
+          "object_type": "table",
+          "name": "subject_timezone_revisions",
+          "definition_sha256": "d6d841d46c50ced2f49d62ca9fb5a9cf5e5cda8b95e594a21deb22264b76415d"
         },
         {
           "object_type": "table",
@@ -1750,6 +1790,86 @@
         },
         {
           "object_type": "trigger",
+          "name": "subject_timezone_audit_delete",
+          "definition_sha256": "09062736129b4970f9dd7a7f0e755aca926c767073596833efab979d880e10df"
+        },
+        {
+          "object_type": "trigger",
+          "name": "subject_timezone_audit_insert",
+          "definition_sha256": "6ebd4c8632c82fd5a94e21687730c0ba0ea9fd64c5e49081ad9662de1bd6a30e"
+        },
+        {
+          "object_type": "trigger",
+          "name": "subject_timezone_audit_update",
+          "definition_sha256": "3f3bf81dca60388d4ef47f1e41ecc222bd654fc5a7b9bbae8156cc6bbfac1b7e"
+        },
+        {
+          "object_type": "trigger",
+          "name": "subject_timezone_period_revisions_delete",
+          "definition_sha256": "94fd89941cfd6402a88513e8d99be0d03428cdee56c7e1b7cbe69d3b93b6a3af"
+        },
+        {
+          "object_type": "trigger",
+          "name": "subject_timezone_period_revisions_insert",
+          "definition_sha256": "c1131596c0b01a20631f9b5eb91f4e5e68f6c8ec0cbf247e5fe2d290b2fb67a2"
+        },
+        {
+          "object_type": "trigger",
+          "name": "subject_timezone_period_revisions_update",
+          "definition_sha256": "b872e05068ef9f9c83aea023f8a01ece0d67e78653ac20cdb6be3f41096ea9d0"
+        },
+        {
+          "object_type": "trigger",
+          "name": "subject_timezone_periods_delete",
+          "definition_sha256": "58d195f9789d4c68cd2c00e22b75dd7db151d22132aa0af4c2375d37c1b7c509"
+        },
+        {
+          "object_type": "trigger",
+          "name": "subject_timezone_periods_insert",
+          "definition_sha256": "65348445de6ad24960fe081150dec95554513c8bec8f873ae717bbaaa596ecdf"
+        },
+        {
+          "object_type": "trigger",
+          "name": "subject_timezone_periods_update",
+          "definition_sha256": "342238bcc968151e110ff238c576628f6c97f1364176556bc863b8ba006742a8"
+        },
+        {
+          "object_type": "trigger",
+          "name": "subject_timezone_resolutions_delete",
+          "definition_sha256": "7704176f64ac9323fe2bff7ac73438ca622ae53f6328c512e0ebd58281448b6a"
+        },
+        {
+          "object_type": "trigger",
+          "name": "subject_timezone_resolutions_insert",
+          "definition_sha256": "005e767e971ea8f0ba35dfbaa62d97c42a95baa185a3caf6bb2c62e35a4c55e8"
+        },
+        {
+          "object_type": "trigger",
+          "name": "subject_timezone_resolutions_update",
+          "definition_sha256": "b72c7625aee133e0e313180c01b112eaa8188d205850031ee88ac3cbce4a3d08"
+        },
+        {
+          "object_type": "trigger",
+          "name": "subject_timezone_revision_sequence",
+          "definition_sha256": "2d87c00c2d889b7dc33182771e1a074a235ad57370dd91a17a0b798da91aea73"
+        },
+        {
+          "object_type": "trigger",
+          "name": "subject_timezone_revisions_delete",
+          "definition_sha256": "d9a3bc17aa0b47f9cbaaa4e1757aa2fc4ae5a7cd79f0b03c4adc15e3f27e4b48"
+        },
+        {
+          "object_type": "trigger",
+          "name": "subject_timezone_revisions_insert",
+          "definition_sha256": "ce046b16080d03531d336712784406148881b3f8f3434cef11849793b8ead946"
+        },
+        {
+          "object_type": "trigger",
+          "name": "subject_timezone_revisions_update",
+          "definition_sha256": "b98b072c544078fee1183edcec4162b7c1f3a5d65d9a3b7d69f312898c88799d"
+        },
+        {
+          "object_type": "trigger",
           "name": "subjects_owner_scope_insert",
           "definition_sha256": "180cee8fd20ad4fc3ccb67b0fa98e7dd6feb577781506468d1ab1a01f002939c"
         },
@@ -1792,6 +1912,51 @@
           "object_type": "trigger",
           "name": "temporal_binding_catalog_related_item_audit",
           "definition_sha256": "63ee6d3eb7f246bd3aeed92eaa76a09745f38166a51cf1d3a4f211239248eb30"
+        },
+        {
+          "object_type": "trigger",
+          "name": "timezone_grant_delete",
+          "definition_sha256": "c066d04f8d271f026fca2781bad7fa8d0775f42b105e1937c4ac7019cf8951e6"
+        },
+        {
+          "object_type": "trigger",
+          "name": "timezone_grant_insert",
+          "definition_sha256": "01a529d9b28d9e5aa05c5162f9ffea2c5ceab02a67fa624d13b305b36168252d"
+        },
+        {
+          "object_type": "trigger",
+          "name": "timezone_grant_revision_insert",
+          "definition_sha256": "f9cf75fe5fdfe5ce4816bc27f62e0361b28c9edf2ef74a287b6c4d85e3d10f5d"
+        },
+        {
+          "object_type": "trigger",
+          "name": "timezone_grant_update",
+          "definition_sha256": "23d60bfef9aaaeebb27a8b93cfbf0f3e8ad0c165aa05343a8bf0d800cbf8f078"
+        },
+        {
+          "object_type": "trigger",
+          "name": "timezone_operation_delete",
+          "definition_sha256": "ceeb0e5b211f9028a7b6519c793eae926c716e88aa2c3f0e3fceb51be5aefa72"
+        },
+        {
+          "object_type": "trigger",
+          "name": "timezone_operation_insert",
+          "definition_sha256": "1c02fc12683f336e217ccf479686cd6f30ffe62fe5d91e2bb3eada47b5699c54"
+        },
+        {
+          "object_type": "trigger",
+          "name": "timezone_operation_update",
+          "definition_sha256": "1b0b4fd2576eaa1437ef40d66ed2618db7d8637bf2077d139d5a3d54ba9cbfa2"
+        },
+        {
+          "object_type": "trigger",
+          "name": "timezone_resource_delete",
+          "definition_sha256": "c679e794a7cc52efa9f7b719c6790e6bb92a4889f475710cc20f6f0c6ac2af1f"
+        },
+        {
+          "object_type": "trigger",
+          "name": "timezone_resource_rekey",
+          "definition_sha256": "1e5a85762ef29817d713685a7542eec78ffe849822080d94e6df4b70d4d39500"
         },
         {
           "object_type": "trigger",

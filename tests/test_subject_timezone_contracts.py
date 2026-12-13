@@ -103,9 +103,9 @@ class SubjectTimezoneContracts(unittest.TestCase):
     def test_ratified_schemas_and_all_wire_surfaces(self):
         manifest = load(ROOT / "contracts/subject-timezones-fixture-manifest.json")
         for declaration in (self.contract, manifest):
-            self.assertEqual(declaration["status"], "ratified_source_only")
+            self.assertEqual(declaration["status"], "implemented_trusted_local")
             self.assertEqual(declaration["ratified"], "2026-12-11")
-            self.assertIs(declaration["runtime_verified"], False)
+            self.assertIs(declaration["runtime_verified"], True)
         for path in (ROOT / self.contract["schema_directory"]).glob("*.schema.json"):
             Draft202012Validator.check_schema(load(path))
         covered = set()

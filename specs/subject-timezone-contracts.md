@@ -1,10 +1,10 @@
 # Subject timezone wire contracts
 
-Status: **ratified source contracts and fixtures, not activated**, 2026-12-11. The authoritative policy is
+Status: **ratified 2026-12-11; implemented trusted-local on schema 24**. The authoritative policy is
 [Subject timezones v1.0.0](subject-timezones.md). The [descriptor](../contracts/subject-timezones.v1.json)
 maps command names to exact [request and response schemas](../contracts/schemas/subject-timezones/).
-These are source contracts, not entries in a deployed registry, package or web
-allowlist. No chat, HTTP or CLI route, migration or worker change is implied.
+The [command registry](agent-command-contract.md#52-command-runtime-contract-registry)
+declares local admission. No new HTTP route, WhatsApp admission or worker lookup.
 
 | Ratified surface | Meaning |
 |---|---|
@@ -14,6 +14,25 @@ allowlist. No chat, HTTP or CLI route, migration or worker change is implied.
 | `subject_timezone.resolve` | Non-mutating preview of one proposed v6 create. Same scope, subject-use and people checks as that create, including at release. |
 | `schedule.create` v6 | Subject-local dated seed lane; existing explicit/UTC, undated and repeat-while-open lanes retain their contracts. Does not extend those policies or add a new recurrence mode. |
 | `subject_timezone.display` | Read one authorized item's selected current anchor; optional conversion, not an agenda or a trip query. |
+
+### Trusted-local admission
+
+The host supplies a ledger-bound `CommandContext.subject_timezone_admission`,
+or the CLI loads its equivalent `spine.subject-timezone-access.v1` from private
+configuration. Never derive that binding from request content. The actor must
+match it. Management uses self or trusted-operator authority; v4 provisioning
+requires the trusted operator. A selected account needs a current binding and
+the ordinary independent permissions for its proposed owner and references;
+its use grant cannot authorize management. This trusted-local interface is not
+an authentication boundary against the process controlling its own environment.
+
+`spine.subject-timezone-keys.v1` binds a private secret, key ID and generation
+to exactly one ledger. Use domain-separated HMAC-SHA256 keys for management
+cursors and preview guards. Accept only the current generation. Rotation
+invalidates outstanding tokens, not committed receipts. Missing or unusable
+keys fail closed where required; an unguarded direct create and a committed
+retry do not need a preview key. See the [operator procedure](../docs/SUBJECT_TIMEZONES.md)
+for the exact file formats and rotation procedure.
 
 ### Resource and management
 
@@ -136,7 +155,7 @@ fresh confirmation; `stale_cursor` requires starting the list again.
 Existing non-timezone schedule/provisioning failures remain applicable.
 Nothing in this package introduces a new authentication mechanism.
 
-### Evidence and remaining work
+### Evidence
 
 The [fixture inventory](../contracts/subject-timezones-fixture-manifest.json)
 distinguishes public wire evidence from the private authoring record.
@@ -153,5 +172,5 @@ for two release selections, not the host timezone database as proof of
 historical release behavior.
 The [offline checks](../tests/test_subject_timezone_contracts.py) do not call
 Spine or prove transactional enforcement. The [three-slice implementation
-plan](../docs/IMPLEMENTATION_PLAN.md#subject-timezones-spine-110) orders the
-remaining storage, migration, authorization and activation work.
+plan](../docs/IMPLEMENTATION_PLAN.md#subject-timezones-spine-110) records the
+separate storage, permission and scheduling tests.

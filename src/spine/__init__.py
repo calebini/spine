@@ -4,12 +4,20 @@ from spine.core.task_completion_contracts import VERSIONS as _TASK_COMPLETION_VE
 
 __all__ = ["IMPLEMENTED_CONTRACT_VERSIONS", "IMPLEMENTED_LEDGER_SCHEMA_VERSION", "__version__"]
 
-__version__ = "0.15.0"
+__version__ = "0.16.0"
 
-IMPLEMENTED_LEDGER_SCHEMA_VERSION = 23
+IMPLEMENTED_LEDGER_SCHEMA_VERSION = 24
 IMPLEMENTED_CONTRACT_VERSIONS = frozenset(
     {
         *_TASK_COMPLETION_VERSIONS,
+        "spine.subject-timezones.v1",
+        "spine.subject-timezone-access.v1",
+        "spine.subject-timezone-keys.v1",
+        "spine.subject-timezone-resolution-evidence.v1",
+        "spine.schedule-create.v6",
+        "spine.schedule-create-response.v6",
+        "spine.schedule-create-receipt.v6",
+        "spine.trusted-web-provisioning.v4",
         "spine.recurring-related-tasks.v1",
         "spine.recurring-related-tasks.normalization.v1",
         "spine.recurring-related-tasks-response.v1",
