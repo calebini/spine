@@ -51,34 +51,36 @@ class CalendarSchemas:
             "application-calendar/request",
             "application-calendar/placement",
             "application-calendar/sections",
+            "application-calendar/response",
         ):
             doc = json.loads((directory / f"{name}.schema.json").read_bytes())
             Draft202012Validator.check_schema(doc)
             ReadContracts._check_formats(doc)
             registry = registry.with_resource(doc["$id"], Resource.from_contents(doc))
             docs[name] = doc
-        self.request, self.placement, self.sections = (
+        self.request, self.placement, self.sections, self.cursor, self.response = (
             Draft202012Validator(docs["application-calendar/" + name], registry=registry, format_checker=FORMATS)
-            for name in ("request", "placement", "sections")
+            for name in ("request", "placement", "sections", "cursor", "response")
         )
         self.link_map = self.sections.evolve(schema={"$ref": docs["application-calendar/sections"]["$id"] + "#/$defs/link_map"})
 
     def normalize(self, body: dict[str, Any]) -> CalendarRange:
+        view, _ = self.bind_query(body)
+        return view
+
+    def bind_query(self, body: dict[str, Any], *, codec=None):
+        """Bind the normalized request before consulting live timezone or permission state."""
         try:
             if len(canonical_json_bytes(body)) > 1048576 or not self.request.is_valid(body):
                 raise read_error("invalid_request")
             query = dict(body["request"])
-            # This private first-snapshot path cannot consume a continuation.
-            if "cursor" in query:
+            if "cursor" in query and codec is None:
                 raise read_error("invalid_request")
+            token = query.pop("cursor", None)
             query.setdefault("limit", "50")
             query["include"] = sorted(query.get("include", []))
             first, last = query["start_date"], query["end_date_exclusive"]
             if not 1 <= (date.fromisoformat(last) - date.fromisoformat(first)).days <= 31:
-                raise read_error("invalid_request")
-            zone = timezone_for_version(query["timezone"], query["timezone_database_version"])
-            start, stop = _midnight(first, query), _midnight(last, query)
-            if start >= stop:
                 raise read_error("invalid_request")
             guard = body.get("expected_access_epoch")
             digest = hash_canonical_json(
@@ -89,7 +91,14 @@ class CalendarSchemas:
                     "expected_access_epoch": guard,
                 }
             )
-            return CalendarRange(query, guard, digest, zone, start, stop)
+            previous = codec.decode(token) if token is not None else None
+            if previous is not None and previous["query_hash"] != digest:
+                raise read_error("invalid_request")
+            zone = timezone_for_version(query["timezone"], query["timezone_database_version"])
+            start, stop = _midnight(first, query), _midnight(last, query)
+            if start >= stop:
+                raise read_error("invalid_request")
+            return CalendarRange(query, guard, digest, zone, start, stop), previous
         except SpineValidationError as exc:
             if exc.code == "environment_failure:timezone_database_version":
                 raise read_error("domain_failure") from exc

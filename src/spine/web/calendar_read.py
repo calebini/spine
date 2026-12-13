@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 import time
 from dataclasses import dataclass, field
@@ -32,6 +34,21 @@ class CalendarBudget(PeopleReadBudget):
         self.definition_rows = 0
         self.recurrence_work = 0
         self.optional_stop = self.bounds["optional_sql_vm_steps"]
+        self._witness = None
+
+    def begin_proof(self):
+        self._witness = hashlib.sha256()
+
+    def witness(self, kind: str, *facts):
+        """Only private, authorized support; never part of a public source hash."""
+        if self._witness is not None:
+            record = json.dumps([kind, *facts], sort_keys=True, separators=(",", ":"), allow_nan=False)
+            self._witness.update(record.encode("ascii") + b"\n")
+
+    def finish_proof(self):
+        digest = self._witness.hexdigest()
+        self._witness = None
+        return digest
 
     def spend_definition(self):
         self.definition_rows += 1
@@ -171,6 +188,9 @@ def _roots(snapshot, ids, view):
     )
     result = []
     for row in rows:
+        # A protected follow-source reference is not private proof material
+        # either. Witness that support only after its own admission in _facts.
+        snapshot.budget.witness("root", {k: v for k, v in dict(row).items() if k not in ("temporal_binding_id", "source_item_id")})
         status = row[row["item_type"] + "_status"]
         valid = {"scheduled", "cancelled"} if row["item_type"] == "event" else {"open", "done", "cancelled"}
         if status not in valid or not 1 <= len(row["title"]) <= 4096 or not re.fullmatch(r"[^\x00-\x1f\x7f]{1,256}", row["item_id"]):
@@ -210,7 +230,9 @@ def _facts(snapshot, row, anchors):
         if source not in snapshot.permissions.discovered:
             raise ValueError("unavailable binding")
         binding = load_temporal_binding(snapshot.db, row["temporal_binding_id"])
-        if binding_state(snapshot.db, binding)[0] != "current":
+        state, resolved = binding_state(snapshot.db, binding)
+        snapshot.budget.witness("binding", binding, state, resolved)
+        if state != "current":
             raise ValueError("stale binding")
     if row["item_type"] == "task" and row["due_anchor_id"] is None:
         return None
@@ -253,6 +275,7 @@ def assemble_cores(snapshot, schemas, view, selection_id, evaluated_at) -> Calen
         spend_work=budget.spend_work,
     )
     anchors = _anchors(snapshot, roots)
+    budget.witness("temporal", anchors, series)
     result = CalendarCores(selection_id, view, evaluated_at, [], [])
     parents, targets = {}, {}
     for row in roots:

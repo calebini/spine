@@ -99,4 +99,5 @@ def load_links(snapshot, roots):
         links.endpoints.update((r["item_id"], dict(r)) for r in rows)
     if participating != links.endpoints.keys() or planned + (budget.steps["optional"] - endpoint_start) >= room:
         raise OptionalReadUnavailable
+    budget.witness("links", links.relations, links.endpoints)
     return links

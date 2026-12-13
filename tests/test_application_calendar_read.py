@@ -95,6 +95,26 @@ class CalendarReadCase(unittest.TestCase):
             ]
         )
 
+    def seed_example(self):
+        case = load(CASES / "integration/consumer.json")
+        expected, _ = example_rows(case)
+        ids = []
+        for row in expected:
+            name, p = row["item_id"], row["placement"]
+            primary = instant(p["sort_at_utc"])
+            if row["item_type"] == "event":
+                ids.append(self.appointment(name, primary))
+            else:
+                extra = {"defer_until_anchor": instant(p["defer"]["until_utc"])} if p["defer"]["until_utc"] else {}
+                ids.append(self.create(name, "task", due_anchor=primary, **extra))
+        self.own(*ids)
+        positions = case["positions"]
+        prep, lesson, unassigned = (ids[positions[name] - 1] for name in ("prep", "class", "unassigned"))
+        with self.db:
+            self.db.execute("INSERT INTO item_subject_roles VALUES('role',?,1,'other','assignee','active',?)", (prep, AT))
+        edge = self.connect(prep, lesson)
+        return case, expected, ids, prep, lesson, unassigned, edge
+
     def connect(self, source, target, kind="part_of", **kwargs):
         return create_item_relation(
             self.db,
@@ -219,23 +239,7 @@ class CalendarReadTests(CalendarReadCase):
         self.assertEqual(p["view_local_time"], "01:30:00")
 
     def test_cost_of_two_complete_reads(self):
-        case = load(CASES / "integration/consumer.json")
-        expected, _ = example_rows(case)
-        ids = []
-        for row in expected:
-            name, p = row["item_id"], row["placement"]
-            primary = instant(p["sort_at_utc"])
-            if row["item_type"] == "event":
-                ids.append(self.appointment(name, primary))
-            else:
-                extra = {"defer_until_anchor": instant(p["defer"]["until_utc"])} if p["defer"]["until_utc"] else {}
-                ids.append(self.create(name, "task", due_anchor=primary, **extra))
-        self.own(*ids)
-        positions = case["positions"]
-        prep, lesson, unassigned = (ids[positions[name] - 1] for name in ("prep", "class", "unassigned"))
-        with self.db:
-            self.db.execute("INSERT INTO item_subject_roles VALUES('role',?,1,'other','assignee','active',?)", (prep, AT))
-        edge = self.connect(prep, lesson)
+        case, expected, ids, prep, lesson, unassigned, edge = self.seed_example()
         budget = MeasuredBudget(self.reads, self.service.config)
         for query in case["queries"]:
             data = self.read(budget=budget, at=case["evaluated_at_utc"], include=case["include"], limit=query["limit"])

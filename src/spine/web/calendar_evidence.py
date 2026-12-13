@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from operator import itemgetter
 
 from spine.web.errors import WebError
 from spine.web.read_sections import APPLICATION_PROOF, PROJECTION, TYPES, discloses_application, proves_inline_location
@@ -16,10 +17,11 @@ def _locations(snapshot, roots):
     # proof as v2, including locations retained through a version change.
     rule = snapshot.contracts.artifacts[PROJECTION]["sections"]["primary_location"]
     result = dict.fromkeys(roots, (None, 0))
+    proofs = {}
     marks = ",".join("?" for _ in roots)
     rows = snapshot.db.execute(
-        f"""SELECT il.item_id,il.item_location_id,il.role,l.location_id,l.label,l.kind,l.address_text,
-                   cr.command,cr.command_id,cr.semantic_facts_json,cr.result_identity_facts_json
+        f"""SELECT il.item_id,il.item_location_id,il.role,il.version,il.created_at_utc,l.location_id,l.label,l.kind,l.address_text,
+                   cr.command_receipt_id,cr.command,cr.command_id,cr.semantic_facts_json,cr.result_identity_facts_json
             FROM coordination_items i
             CROSS JOIN item_locations il ON il.item_id=i.item_id AND il.version=i.current_version AND il.role='primary'
             CROSS JOIN locations l ON l.location_id=il.location_id
@@ -34,6 +36,9 @@ def _locations(snapshot, roots):
         if result[item] != (None, 0) or not proves_inline_location(row, item, row["location_id"]):
             continue
         value = {k: row[k] for k in rule["fields"] if row[k] is not None}
+        # Bind just this author's successful create proof. The raw receipt
+        # may contain unrelated, undisclosed facts about other resources.
+        proofs[item] = (row["version"], row["created_at_utc"], row["command_receipt_id"], row["command_id"], value)
         try:
             snapshot.contracts.validate(TYPES, value, definition=rule["definition"])
         except WebError as exc:
@@ -42,6 +47,8 @@ def _locations(snapshot, roots):
             result[item] = None
         else:
             result[item] = value, 1
+    for item in sorted(proofs):
+        snapshot.budget.witness("primary_location", item, *proofs[item])
     return result
 
 
@@ -64,14 +71,18 @@ def _policies(snapshot, roots, history):
             continue
         allowed = ",".join("?" for _ in recipients)
         rows = snapshot.db.execute(
-            f"""SELECT n.item_id,n.version,n.policy_id,n.delivery_target_id,n.status,
-                     d.owner_kind,d.owner_group_id,d.owner_subject_id,
+            f"""SELECT n.item_id,n.version,n.policy_id,n.delivery_target_id,n.status,n.notification_intent_id,
+                     n.recipient_kind,n.{field} AS recipient_id,n.schedule_id,n.normalized_notification_schedule_hash,
+                     n.created_at_utc,n.disabled_at_utc,
+                     d.owner_kind,d.owner_group_id,d.owner_subject_id,d.status AS route_status,d.updated_at_utc,
+                     s.revision AS route_revision,
                      (SELECT pp.notification_profile_application_id FROM notification_profile_application_policies pp
                       WHERE pp.notification_policy_id=n.policy_id) AS origin
                 FROM {versions}
                 CROSS JOIN notification_policies n INDEXED BY {index}
                   ON n.item_id=v.item_id AND n.version={version}
                 CROSS JOIN delivery_targets d ON d.delivery_target_id=n.delivery_target_id
+                LEFT JOIN route_security_revisions s ON s.delivery_target_id=d.delivery_target_id
                 WHERE v.item_id IN ({marks}) AND n.recipient_kind='{kind}' AND n.{field} IN ({allowed})""",
             (*roots, *recipients),
         )
@@ -95,14 +106,19 @@ def _policies(snapshot, roots, history):
     # Many roots can pin the same profile or archetype. Check every
     # application, but probe each catalog resource only once per snapshot.
     catalog = {}
-    for marks, batch in _batches(list(applications)):
-        sql = APPLICATION_PROOF + f" WHERE a.notification_profile_application_id IN ({marks})"
-        for application in snapshot.db.execute(sql, batch):
+    for marks, batch in _batches(sorted(applications)):
+        sql = f"""WITH candidates AS ({APPLICATION_PROOF} WHERE a.notification_profile_application_id IN ({marks}))
+                  SELECT a.*,p.owner_kind AS profile_owner,p.owner_subject_id AS profile_subject,p.owner_group_id AS profile_group,
+                         x.owner_kind AS archetype_owner,x.owner_subject_id AS archetype_subject,x.owner_group_id AS archetype_group
+                  FROM candidates a JOIN notification_profiles p USING(notification_profile_id)
+                  LEFT JOIN item_archetypes x USING(item_archetype_id)"""
+        for application in sorted(snapshot.db.execute(sql, batch), key=itemgetter("notification_profile_application_id")):
             snapshot.budget.check()
-            if discloses_application(p, application, catalog_cache=catalog):
-                for row in applications[application["notification_profile_application_id"]]:
-                    if row["item_id"] == application["item_id"]:
-                        yield row
+            linked = applications[application["notification_profile_application_id"]]
+            matched = [row for row in linked if row["item_id"] == application["item_id"]]
+            if matched and discloses_application(p, application, catalog_cache=catalog):
+                snapshot.budget.witness("notification_application", dict(application))
+                yield from matched
 
 
 def _batches(ids):
@@ -115,7 +131,8 @@ def _batches(ids):
 def _work(snapshot, policy_ids):
     for marks, batch in _batches(policy_ids):
         yield from snapshot.db.execute(
-            f"""SELECT w.item_id,w.work_instance_id,w.status
+            f"""SELECT w.item_id,w.item_version,w.work_instance_id,w.notification_policy_id,w.notification_opportunity_id,
+                       w.eligible_at_utc,w.status,w.attempt_count,w.next_attempt_at_utc,w.updated_at_utc
                 FROM notification_policies n
                 CROSS JOIN work_instances w INDEXED BY independent_read_work_policy_idx
                   ON w.notification_policy_id=n.policy_id AND w.item_id=n.item_id AND w.delivery_target_id=n.delivery_target_id
@@ -127,13 +144,16 @@ def _work(snapshot, policy_ids):
 
 def _attempts(snapshot, work):
     for marks, batch in _batches(list(work)):
-        for row in snapshot.db.execute(
-            f"""SELECT item_id,work_instance_id,attempt_status FROM side_effect_attempts INDEXED BY side_effect_attempts_work_instance_idx
+        rows = snapshot.db.execute(
+            f"""SELECT item_id,work_instance_id,attempt_id,attempt_status,attempted_at_utc,completed_at_utc
+                FROM side_effect_attempts INDEXED BY side_effect_attempts_work_instance_idx
                 WHERE work_instance_id IN ({marks}) AND candidate_action_id IS NULL AND projection_id IS NULL""",
             batch,
-        ):
+        )
+        for row in sorted(rows, key=itemgetter("attempt_id")):
             item = work[row["work_instance_id"]]
             if row["item_id"] in (None, item):
+                snapshot.budget.witness("attempt", dict(row))
                 yield item, row["attempt_status"]
 
 
@@ -164,15 +184,19 @@ def load_evidence(snapshot, roots, include):
 
     history = "work" in counters or "attempts" in counters
     policy_ids = []
-    for row in _policies(snapshot, roots, history):
+    # Compare authorized inputs, not just totals (e.g. swapping two work
+    # statuses leaves all counts unchanged). Do not rely on SQLite row order.
+    for row in sorted(_policies(snapshot, roots, history), key=itemgetter("policy_id")):
+        snapshot.budget.witness("policy", dict(row))
         item = row["item_id"]
         if "policies" in counters and row["version"] == int(roots[item]["current_version"]):
             counters["policies"][item][row["status"]] += 1
         if history:
             policy_ids.append(row["policy_id"])
     work = {}
-    for row in _work(snapshot, policy_ids):
+    for row in sorted(_work(snapshot, policy_ids), key=itemgetter("work_instance_id")):
         snapshot.budget.check()
+        snapshot.budget.witness("work", dict(row))
         if "work" in counters:
             counters["work"][row["item_id"]][row["status"]] += 1
         if "attempts" in counters:

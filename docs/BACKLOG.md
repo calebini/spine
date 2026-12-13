@@ -357,7 +357,7 @@ deployment occurred.
 ### SPINE-111 — Define the application API boundary and calendar range query
 
 **Status:** Logical design and [machine contracts](../specs/application-calendar-contracts.md)
-ratified v1.0.0 on 2026-12-12. CAL1–3 complete privately. No public
+ratified v1.0.0 on 2026-12-12. CAL1–4 complete privately. No public
 registration or runtime activation.
 [Decision 0008](../specs/decisions/0008-application-api-boundary.md) covers
 queries and mutations. The [first view](../specs/application-calendar-view.md)
@@ -511,8 +511,23 @@ test passed separately with a prepared offline build interpreter. The
 global schema remains 23. Promote the index through the ordered migration
 and packaged manifest before CAL5 activation.
 
-**Next:** [CAL4](IMPLEMENTATION_PLAN.md#calendar-backend-slices) — pagination
-and fresh authorization checks. Keep the read private.
+**CAL4 (2026-12-13, private):** After CAL3 `8ca7e3b`, added a separate
+[`cal1` codec](../src/spine/web/calendar_cursor.py), [page sizing](../src/spine/web/calendar_packing.py)
+and [fresh release checks](../src/spine/web/calendar_pages.py). The
+public hash covers both complete streams and their authorized link map.
+The [private comparison](../src/spine/web/calendar_proof.py) also checks
+off-page and out-of-range candidates, time, permissions and supporting
+facts. Retain only bounded proofs in the existing shared pager, never a
+response cache. [Pager regressions](../tests/test_calendar_pages.py) cover
+both streams, changing permissions, equal-count races, expiry and quota
+sharing. Broader calendar, web, people, independent-read and declaration
+checks passed 363 tests and 693 subtests. Final focused rerun including two
+additional cases passed 128 tests and 259 subtests (overlapping suites).
+See [measurements](IMPLEMENTATION_PLAN.md#calendar-backend-slices).
+
+**Next:** CAL5 — coordinate the ordered index migration, package and pin
+the calendar contracts, then qualify and expose discovery and range together.
+No public activation or ledger upgrade in CAL4.
 
 ### SPINE-110 — Specify subject home and temporary travel timezones
 

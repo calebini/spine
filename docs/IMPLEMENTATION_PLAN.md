@@ -9,7 +9,7 @@ see [validation](TZDB_COMPATIBILITY_VALIDATION.md) and [operations](TZDB_COMPATI
 
 
 Role: Roadmap rationale and delivery history; current task status lives in [BACKLOG.md](BACKLOG.md)
-Last updated: 2026-12-13 (CAL3 private calendar context and relationship index)
+Last updated: 2026-12-13 (CAL4 private calendar pagination and release checks)
 
 This is a non-normative delivery plan. The specifications and machine-readable contracts remain authoritative.
 
@@ -33,7 +33,7 @@ the existing API or requiring a matching write endpoint for every view.
    [fixture oracles](../contracts/application-calendar-fixture-manifest.json).
    The recurrence and logical-result limits are contract ceilings, not measured
    backend performance. Shipped registrations and pins remain unchanged.
-3. **Backend in progress; CAL1–3 complete privately.** Baseline `e98b4cf`: 86 tests and 549
+3. **Backend in progress; CAL1–4 complete privately.** Baseline `e98b4cf`: 86 tests and 549
    subtests passed including the runtime declaration checks. Deliver CAL1
    through CAL5 in order. Keep the query private through CAL4; no route,
    discovery advertisement, runtime declaration or released pin changes.
@@ -183,6 +183,20 @@ consecutive prefix that fits with real tokens, repeated sections and the
 page map, including a longer final prefix that fits without a token.
 Check 64 KiB per section name, 1 MiB optional and 4 MiB response limits;
 verify no gaps or duplicate identities through the unplaced-only final page.
+
+**CAL4 measurement (2026-12-13):** The [private pager](../src/spine/web/calendar_pages.py)
+ran the [40-activity case](../tests/test_calendar_pages.py) with people
+and links. Limit 50 returned one 64,150-byte page. Limit 10 returned four
+pages of 18,920, 18,757, 18,036 and 16,639 bytes with identical combined
+entries and the appropriate page-local links. Each request, including
+fresh authorization, used 40,658 core and 14,800 optional SQL VM steps,
+46 traced statements, 84 proof rows and 41 resources. Projected work was
+61,928 core and 36,490 optional bytes per request. A local SQLite 3.53.2
+run took 934–1,037 ms per page. The four-page chain retained one 193-byte
+serialized private proof against the existing shared quota; the one-page
+read needed none. Smaller pages reduce response size, **not** the cost of
+revalidating the calendar. No HTTP, release packaging or Kinflow trace is
+implied by those measurements.
 
 **CAL5 — Package, qualify and expose the two routes together.** First
 promote the index into the next free ordered migration, coordinating with

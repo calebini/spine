@@ -17,7 +17,7 @@ def _role_rows(db, roots):
     marks = ",".join("(?,?)" for _ in roots)
     rows = db.execute(
         f"""WITH requested(item_id, version) AS (VALUES {marks})
-        SELECT r.item_id,r.item_subject_role_id,r.subject_id,r.role,r.status
+        SELECT r.item_id,r.version,r.item_subject_role_id,r.subject_id,r.role,r.status,r.created_at_utc
         FROM requested AS q CROSS JOIN item_subject_roles AS r
         WHERE r.rowid IN (
             SELECT s.rowid FROM item_subject_roles AS s
@@ -174,9 +174,14 @@ def load_people(snapshot, roots):
         if len(rows[identity]) <= MAX_ROLE_ROWS:
             role = managed_role(root["item_type"])
             for row in sorted(rows[identity], key=lambda r: r["subject_id"]):
-                if len(identities) < 100 and row["role"] == role:
-                    identities[row["subject_id"]] = None
+                if row["role"] == role:
+                    snapshot.budget.witness("managed_role", dict(row))
+                    if len(identities) < 100:
+                        identities[row["subject_id"]] = None
     directory.prepare(identities)
+    # A label can look identical after a membership or its next transition
+    # changes. Retain the D-02 proof, never metadata for a denied label.
+    snapshot.budget.witness("directory", directory.proof(), directory.metadata, sorted(directory.transitions))
     results = {}
     for identity, root in roots.items():
         try:
