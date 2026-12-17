@@ -1,6 +1,6 @@
 # Spine Backlog
 
-Last updated: 2026-12-12
+Last updated: 2026-12-16
 
 This is the single work queue for Spine development. The
 [implementation plan](IMPLEMENTATION_PLAN.md) explains roadmap direction and delivery
@@ -32,6 +32,30 @@ outcomes; leave later horizons coarse. Before promoting a horizon, define its sc
 dependencies, acceptance criteria, and required decisions. When finishing a task,
 record evidence and move it to Completed. Update affected orientation and contract
 status labels in the same change. Routine task updates do not change spec authority.
+
+## Release blockers
+
+### SPINE-112 — Calendar reads fail as accessible history grows
+
+**Status:** Blocks Spine 0.17.0 rollout and Kinflow calendar adoption
+(2026-12-16). Reproduction complete; corrective design and implementation
+pending. Applies to the SPINE-111 calendar read path only.
+
+**Evidence:** With the same 30 visible group activities and one link,
+16 older items made links unavailable when people were also requested.
+At 19 older items even the basic month returned HTTP 503. See the
+[assessment and measurements](design-notes/calendar-read-scalability.md).
+
+**Next:** Specify bounded calendar discovery, incident relationship lookup
+and proof accounting together. Reconcile any contract changes explicitly.
+Do not treat a higher ceiling or smaller client pages as the fix.
+
+**Clear when:** Permanent personal and group regressions pass with the same
+30 visible items, assignment and link through 1,000 accessible items.
+Demonstrate bounded work as unrelated history grows, including the private
+history control. Verify overlap, recurrence, unplaced items, fresh access
+checks, privacy and pagination against the
+[release criteria](design-notes/calendar-read-scalability.md#release-criteria).
 
 ## Selected internal architecture work
 
@@ -359,6 +383,8 @@ deployment occurred.
 **Status:** Logical design and [machine contracts](../specs/application-calendar-contracts.md)
 ratified v1.0.0 on 2026-12-12. CAL1–4 complete privately. No public
 registration or runtime activation.
+The original local checks passed, but the subsequent catalog-growth test
+[blocks rollout](#spine-112--calendar-reads-fail-as-accessible-history-grows).
 [Decision 0008](../specs/decisions/0008-application-api-boundary.md) covers
 queries and mutations. The [first view](../specs/application-calendar-view.md)
 is read-only. Build on SPINE-015 and protected people reads; preserve current

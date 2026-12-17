@@ -1,0 +1,103 @@
+import sys, time, sqlite3, statistics, json, datetime, platform
+from unittest.mock import patch
+from spine import __version__, IMPLEMENTED_LEDGER_SCHEMA_VERSION
+from spine.commands import handle
+from spine.web import calendar_pages, calendar_links
+from tests.test_calendar_http import CalendarHTTPTests, instant, AT
+group = sys.argv[1]=="group"
+print(platform.python_version(),sqlite3.sqlite_version,__version__, IMPLEMENTED_LEDGER_SCHEMA_VERSION,sys.argv[1])
+CalendarHTTPTests.setUpClass()
+x=CalendarHTTPTests()
+ids=[]
+def adopt(items):
+    if not group:
+        x.own(*items)
+    else:
+        x.provision(item_adoptions=[dict(operation="create",item_id=i,expected_item_version="1",
+            owner_scope=dict(owner_kind="subject_group",owner_group_id="group")) for i in items])
+def state(resp,lim):
+    v=resp.get_json()
+    if not v["ok"]:
+        assert "result" not in v
+        return str(resp.status_code)+":"+v["error"]["code"]
+    r=v["result"]
+    entries=r["entries"]
+    assert len(entries)==min(30,lim) and not r["unplaced_items"]
+    assert set(e["item_id"] for e in entries)==set(ids[:min(lim,30)])
+    avail={e["sections"]["linked_items"]["availability"] for e in entries}
+    assert len(avail)==1
+    flag=next(iter(avail))
+    edges=r["link_map"]["relations"]
+    if flag=="available":
+        assert len(edges)==1 and (edges[0]["source_item_id"],edges[0]["target_item_id"])==(ids[0],ids[1])
+    else: assert len(edges)==0
+    return str(resp.status_code)+":"+flag
+def sample(include,lim=50,start="2026-12-01",end="2027-01-01",n=3):
+    body=x.body(start_date=start,end_date_exclusive=end,include=include,limit=str(lim))
+    obs=[]
+    for i in range(n):
+        t=time.perf_counter()
+        resp=x.post(body)
+        obs.append((time.perf_counter()-t)*1000)
+        code=state(resp,lim)
+    met=[]; raw=calendar_pages.CalendarBudget
+    def capture(*args,**kw):
+        b=raw(*args,**kw)
+        met.append(b)
+        return b
+    with patch.object(calendar_pages,"CalendarBudget",capture):
+        assert state(x.post(body),lim)==code
+    b,=met
+    return [code,round(statistics.median(obs),2),b.proof_rows,b.candidates,b.steps["core"],b.steps["optional"]]
+def sql():
+    roots=sorted(ids[:30]); support=sorted(ids[30:])
+    steps=0
+    def vm():
+        nonlocal steps
+        steps+=1
+        return 0
+    x.db.set_progress_handler(vm,1)
+    try: rows=list(calendar_links._incident_rows(x.db,roots,support))
+    finally: x.db.set_progress_handler(None,0)
+    assert len(rows)==1
+    return steps
+try:
+    x.setUp()
+    if group:
+        x.ok(handle("subject_group.upsert",dict(command_id="group",actor_subject_id="owner",group_id="group",display_name="Family",updated_at_utc=AT),x.ctx))
+        x.provision(memberships=[dict(operation="create",group_id="group",subject_id=s,role=r,starts_at_utc=AT)
+            for s,r in (("owner","owner"),("other","member"))])
+    for i in range(30):
+        pin=instant("2026-12-%02dT12:00:00Z"%(i+1))
+        ids.append(x.appointment("event-%s"%i,pin) if i else x.create("prep","task",due_anchor=pin))
+    adopt(ids)
+    with x.db:
+        x.connect(ids[0],ids[1])
+        x.db.execute("INSERT INTO item_subject_roles VALUES('role',?,1,'other','assignee','active',?)",(ids[0],AT))
+    x.success(x.get(),discovery=True)
+    for count in [30,40,41,42,43,44,45,46,47,48,49,50,51,60,98,99,100,300,500,1000]:
+        while len(ids)<count:
+            add=[]
+            for j in range(len(ids),min(count,len(ids)+40)):
+                stamp=datetime.date(2026,11,30)-datetime.timedelta(days=(j-30)%365)
+                add.append(x.appointment("past-%04d"%j,instant(str(stamp)+"T12:00:00Z")))
+            adopt(add)
+            ids.extend(add)
+        assert not x.db.in_transaction
+        changes=x.db.total_changes; rev=x.db.execute("pragma data_version").fetchone()[0]
+        result=dict(N=count,reserve=calendar_links._pair_reserve(30,count-30),sql_vm=sql())
+        for key,sel in [("core",[]),("links",["linked_items"]),("both",["people","linked_items"])]:
+            result[key]=sample(sel)
+        if count in [40,48,49,50,100,300,500,1000]:
+            result["limit1"]=sample(["linked_items"],lim=1,n=1)
+            result["limit100"]=sample(["linked_items"],lim=100,n=1)
+            probe=x.post(x.body(include=["linked_items"],start_date="2026-12-01",end_date_exclusive="2026-12-02"))
+            v=probe.get_json()
+            result["singleDay"]=v["result"]["entries"][0]["sections"]["linked_items"]["availability"] if v["ok"] else v["error"]["code"]
+            control=x.post(x.body(include=["linked_items"]),headers=x.headers("other"))
+            v=control.get_json()
+            result["other"]=len(v["result"]["entries"]) if v["ok"] else v["error"]["code"]
+        assert rev==x.db.execute("pragma data_version").fetchone()[0] and x.db.total_changes==changes
+        print(json.dumps(result))
+finally:
+    x.doCleanups()

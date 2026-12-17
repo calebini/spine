@@ -9,7 +9,7 @@ see [validation](TZDB_COMPATIBILITY_VALIDATION.md) and [operations](TZDB_COMPATI
 
 
 Role: Roadmap rationale and delivery history; current task status lives in [BACKLOG.md](BACKLOG.md)
-Last updated: 2026-12-13 (CAL4 private calendar pagination and release checks)
+Last updated: 2026-12-16 (calendar read release blocker)
 
 This is a non-normative delivery plan. The specifications and machine-readable contracts remain authoritative.
 
@@ -217,6 +217,13 @@ error envelopes and no-store headers. Repeat the acceptance cases with live
 permission changes on disposable data, measured SQL and response costs,
 negative privacy pairs and no ledger writes. Run predecessor web, people,
 independent-read and release checks; preserve their pins and behavior.
+
+**Post-CAL5 finding (2026-12-16).** The original 40-activity checks did
+not hold the visible month constant while accessible history grew. The
+[follow-up measurements](design-notes/calendar-read-scalability.md) reproduced
+both missing relationship context and failure of the entire range request.
+[SPINE-112](BACKLOG.md#spine-112--calendar-reads-fail-as-accessible-history-grows)
+blocks 0.17.0 rollout before the separate client adoption check below.
 
 **Separate Kinflow adoption gate.** Before switching clients, measure both
 requests and render-ready output for the 40-activity case with people and
