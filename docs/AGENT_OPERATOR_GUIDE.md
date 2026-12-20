@@ -595,9 +595,9 @@ Run one fake active cycle:
   --max-cycles 1
 ```
 
-## One-Patch Migration and Verification
+## Historical example: canonical scheduling migration to schema 7
 
-Apply this delivery while the worker is stopped. Take a recoverable copy of the ledger first; a committed schema migration is rolled back operationally by restoring that copy together with the prior application build.
+These steps apply only to the release that introduced canonical scheduling on schema 7. Stop the worker and take a recoverable copy of the ledger before applying that release. To roll back a committed migration, restore the copy together with the prior application build.
 
 ```bash
 cp "$SPINE_DB" "$SPINE_DB.pre-canonical-scheduling"
@@ -615,7 +615,7 @@ sqlite3 "$SPINE_DB" "SELECT name FROM sqlite_master WHERE type='table' AND name 
 sqlite3 "$SPINE_DB" "PRAGMA foreign_key_check;"
 ```
 
-Expected schema version is `7`, all five named tables are present, and `foreign_key_check` returns no rows. Then run `"$SPINE_SEED_CANARY"`, one observe-only worker cycle, and one active cycle with the fake sender. Do not enable the gateway sender during migration verification.
+For that release, the schema query should return `7`, all five named tables should be present, and `foreign_key_check` should return no rows. Then run `"$SPINE_SEED_CANARY"`, one observe-only worker cycle, and one active cycle with the fake sender. Do not enable the gateway sender during migration verification.
 
 ## Repeat until a task is complete
 
