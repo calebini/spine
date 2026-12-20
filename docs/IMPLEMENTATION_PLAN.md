@@ -315,6 +315,16 @@ rollback after evidence insertion. The existing-schedule tests check that
 preference changes preserve versions, work, attempts and recurrence. No new
 HTTP allowlist entry, WhatsApp administration, implicit default or deployment.
 
+## Google Calendar first working slice (SPINE-108)
+
+Start with one group, one dedicated Google calendar, a one-off class and a timed pickup. The [projection design](../specs/google-calendar-projection.md) and [adapter contract](../specs/google-calendar-projection-adapter.md) describe the broader feature.
+
+1. Connect the group calendar through an authorized owner or admin. Bind the exact destination and apply the existing group and item export rules.
+2. Publish the class and pickup. Move the pickup in Spine and update the same Google entry. Cancel the class in Spine and show the agreed cancellation label at its original time, marked Free.
+3. Exercise restart after a lost create reply. Recover the known event by its preassigned ID and retain durable attempt evidence. Verify one correctly timed pickup, one labeled class, and no export of restricted details. This is the demonstration for the slice.
+
+Use the [bounded buildability report](../whetstone_runs/google-calendar-projection-buildability-audit-002/change_audit/change_audit_report.md) to check for material gaps in this path, especially wrong destinations, disclosure, stale times and duplicate writes. Revisit personal Tasks, recurring series, destination replacement and WhatsApp outage messages with their own delivery slices. Their findings remain tracked in the full design.
+
 ## Task-completion reminders — implementation sequence (SPINE-105)
 
 **Status:** TC1 and [TC2](BACKLOG.md#spine-107--tc2-rolling-task-completion-reminder-planning-and-readback)

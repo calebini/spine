@@ -485,6 +485,8 @@ Draft work is not advertised as an implemented compatibility promise. See
 
 ## Documentation
 
+The [Family Loop pilot](docs/GOOGLE_CALENDAR_PILOT.md) publishes a one-off class and a timed pickup to one dedicated Google calendar with `spine-google-calendar`. The [Google Calendar and Tasks projection design](specs/google-calendar-projection.md) describes the proposed one-way group calendar and personal task lists.
+
 - **People and responsibility:** [People contracts](specs/people-and-responsibility.md) —
   event participation, task assignment and person-based reads over existing subject roles;
   access ownership and notification routing stay separate. Implemented local and
