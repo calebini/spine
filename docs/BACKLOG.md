@@ -5073,6 +5073,44 @@ and [manifest](../whetstone_runs/archetype-facet-diagnostic-amendment-audit-001/
 These entries preserve roadmap intent. Their acceptance criteria describe the next
 planning outcome; each needs decomposition before executable work is selected.
 
+### SPINE-102 — Recurring-task event-end anchoring and operator ergonomics
+
+**Status:** Deferred (2026-11-14, operator direction). Retain post-deployment
+feedback only; other priorities take precedence. No specification, review,
+implementation or deployment is selected by this entry.
+
+**Observed friction:** Creating a pickup per class occurrence required translating
+a 90-minute class into `offset_seconds=5400`, then a reminder 80 minutes after
+class start into a ten-minute lead relative to task due (`-600`). Source discovery
+needed multiple reads, and command-specific `create --help` exposed generic help.
+
+**Candidates for later evaluation:**
+
+- Native per-occurrence **event-end** anchoring, preserving end-relative intent
+  through source moves, duration changes and occurrence overrides rather than
+  permanently encoding start plus a fixed duration.
+- A read-only builder accepting readable task/reminder offsets and an exact
+  source-item selector, resolving pinned item/recurrence facts and returning a
+  canonical request with an understandable preview. Natural-language interpretation
+  stays with the agent; the builder performs deterministic normalization/discovery.
+- Command-specific CLI help with required fields, examples and lifecycle semantics.
+- Lower priority: an explicitly requested rule-commit plus initial bounded reconcile
+  workflow. If pursued, distinguish one atomic initial page from all future task
+  generation, work materialization or delivery; current authoring/generation
+  separation remains intact.
+
+**Before promotion:** Specify missing-end, all-day and per-occurrence end semantics,
+duration-change freshness and compatibility/versioning. Preserve existing
+start-relative rules, replay, bounded generation, independent task lifecycle,
+notification routing/disclosure and durable attempt history. No inferred end time,
+automatic enrollment, general workflow engine or maintenance fork is implied.
+
+**Sources:** Operator feedback after recurring-task deployment;
+[current recurring-task guide](RECURRING_RELATED_TASKS.md),
+[logical contract](../specs/recurring-related-tasks.md), and
+[completed R4 evidence](design-notes/recurring-related-task-r4-release.md).
+**Reactivation:** Explicit operator selection only; this is not the next scheduled slice.
+
 ### SPINE-011 — Prepare notification-activated contextual advisories
 
 The separately selected direct experiment is documented by completed SPINE-066 and

@@ -7,11 +7,17 @@ The [command specification](../specs/recurring-related-task-commands.md) and
 
 ## Pick the right operation
 
-For “Pick up Joe 90 minutes after every science class,” enroll a
-`schedule.related_task_rule.create` rule. Each source occurrence gets a normal
-task, a `part_of` relation, its own follow-source binding and optional reminders.
-The rule is not another event and is not an instruction to clone the event.
-Use `schedule.related_task.create` when only one selected occurrence needs a task.
+- “Pick up Joe 90 minutes after science class **just this Tuesday**.” Use
+  `schedule.related_task.create` when only one selected occurrence needs a task.
+  Select Tuesday’s class and create the pickup once.
+
+- “Pick up Joe 90 minutes after **every occurrence** of science class.” Use
+  `schedule.related_task_rule.create` to enroll the series. Each source occurrence
+  gets a separate pickup task with a `part_of` relation, its own follow-source
+  binding and optional reminders. The class itself is never cloned.
+  The same rule applies to “each time rehearsal is held”: create a separate
+  task for every rehearsal.
+
 Existing item, schedule, relation, facet, profile and people commands remain valid.
 
 ## Local workflow
