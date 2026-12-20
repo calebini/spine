@@ -9,11 +9,18 @@ see [validation](TZDB_COMPATIBILITY_VALIDATION.md) and [operations](TZDB_COMPATI
 
 
 Role: Roadmap rationale and delivery history; current task status lives in [BACKLOG.md](BACKLOG.md)
-Last updated: 2026-12-17 (calendar read corrective draft)
+Last updated: 2026-12-20 (application calendar contract supersession)
 
 This is a non-normative delivery plan. The specifications and machine-readable contracts remain authoritative.
 
 ## Application API and calendar range (SPINE-111)
+
+**Successor selected 2026-12-20 (SPINE-112).** [Calendar v2](../specs/application-calendar-scalability.md)
+supersedes the unreleased calendar v1 family. The CAL1–5 record below
+describes the local predecessor, not rollout instructions. Keep one
+calendar implementation at cutover and leave independent reads unchanged.
+Next define storage, indexing and write bounds, then review and ratify the
+design before producing the successor machine contracts and fixtures.
 
 The [architecture](../specs/architecture.md#application-facing-queries-and-commands)
 and [Decision 0008](../specs/decisions/0008-application-api-boundary.md) put
@@ -242,11 +249,11 @@ both missing relationship context and failure of the entire range request.
 [SPINE-112](BACKLOG.md#spine-112--calendar-reads-fail-as-accessible-history-grows)
 blocks 0.17.0 rollout before the separate client adoption check below.
 
-**SPINE-112 draft (2026-12-17).** The [proposed correction](../specs/application-calendar-scalability.md)
+**SPINE-112 draft (2026-12-17).** The [corrective design](../specs/application-calendar-scalability.md)
 separates indexed range selection from catalog change detection and
 looks up authorized neighbors without pairing roots with all owned
-history. V1 explicitly requires catalog-first overflow; review the
-successor contract and storage costs before implementation.
+history. V1 explicitly requires catalog-first overflow, so this change
+requires the [successor contract](../specs/application-calendar-scalability.md#8-contract-transition-and-release-evidence).
 
 **Separate Kinflow adoption gate.** Before switching clients, measure both
 requests and render-ready output for the 40-activity case with people and

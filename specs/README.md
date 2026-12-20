@@ -4,8 +4,8 @@ This directory contains Spine's normative design and compatibility promises.
 
 Current spec surface:
 
-- [Decision 0008: application API boundary](decisions/0008-application-api-boundary.md) and [calendar range](application-calendar-view.md) — ratified logical v1.0.0. [Discovery and range reads](application-calendar-contracts.md) implemented together in 0.17.0/schema 25 (SPINE-111); deployment and Kinflow adoption are separate.
-- [Calendar reads as history grows](application-calendar-scalability.md) — draft correction for the SPINE-112 rollout blocker. Does not supersede v1 yet.
+- [Decision 0008: application API boundary](decisions/0008-application-api-boundary.md) remains accepted. [Application calendar v2](application-calendar-scalability.md) is the sole rollout target (SPINE-112); detailed design under review, not implemented.
+- [Calendar v1 design](application-calendar-view.md) and [wire contracts](application-calendar-contracts.md) — implemented locally in 0.17.0/schema 25 (SPINE-111), superseded before rollout. Retained as the baseline for v2.
 
 - [Subject timezones](subject-timezones.md) — trusted-local home and travel preferences for new requests and optional display; no rescheduling. [Wire contracts and fixtures](subject-timezone-contracts.md); [schema 24 storage](subject-timezone-storage.md).
 - [Group schedule projection to Google Calendar and Tasks](google-calendar-projection.md) — draft high-level design and [adapter contract](google-calendar-projection-adapter.md).

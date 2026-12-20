@@ -1,10 +1,31 @@
-# Calendar range: bounded reads as history grows
+# Application calendar v2: bounded reads as history grows
 
-Status: **Draft for review · SPINE-112 · 2026-12-17.** Proposed correction
-to [calendar range](application-calendar-view.md) §§3–5 and its
-[wire companion](application-calendar-contracts.md) §§4–5. Neither the
-ratified v1 rules nor the release gate change by publishing this draft.
-No runtime, storage revision, API activation or client switch is authorized.
+Status: **SPINE-112 · supersession approved 2026-12-20.** Calendar v2
+replaces unreleased calendar v1 as the sole target for rollout and client
+adoption. The detailed v2 design is still under review. The schema-25
+implementation and machine-readable artifacts describe v1 only. They are
+not a v2 implementation or a release candidate for adoption.
+
+### Which rules govern v2?
+
+Inherit the [calendar range design](application-calendar-view.md) and
+[wire companion](application-calendar-contracts.md) except for the following
+replacements. This document takes precedence for v2. Retain v1 as the
+historical reference for reproducing the failure, not a compatibility mode.
+
+| Superseded v1 requirement | Calendar v2 requirement |
+|---|---|
+| Range §3: enumerate the entire readable catalog before selecting dates | §§2–3: establish authority first, then evaluate possible overlaps and every item without a safe exclusion proof. |
+| Range §4: reserve all authorized item pairs | §5: seek authorized neighbors in both directions; reserve exact pairs only for grant-only endpoints. |
+| Range §5 and wire §4: reread the entire candidate inventory for private comparison | §4: owner change stamps plus exact grant, candidate and support evidence on both reads. Keep out-of-range invalidation. |
+| Range §5, wire §5 and the 101-item case in range §6 | §§7–8: charge actual candidates and proofs, not unrelated inventory. Apply the same numeric ceilings. |
+| Wire §§1, 4 and 6: v1 registration, hashes, cursors and activation | §8: one successor family, version-bound discovery and paging, no v1 fallback. |
+
+Unchanged rules include the selected-identity trust boundary, both streams,
+exact overlap and recurrence semantics, unplaced coverage, independent
+disclosure checks, action scope, page packing, denial precedence and
+read-only behavior. The concrete index layouts below are design proposals,
+not authority to migrate, deploy or change clients.
 
 ## 1. The failure and the intended change
 
@@ -284,21 +305,68 @@ items with one match. See [the v1 examples](application-calendar-view.md#placeme
 [budget vectors](../tests/fixtures/application_calendar/budgets/vectors.json) and
 [catalog regression](../tests/test_application_calendar_read.py).
 
-**Recommendation for approval:** supersede the unreleased calendar family
-before adoption, with an explicit successor capability and separate cursor
-domain. Keep one calendar implementation, the same request choices, result
-fields, ordering and public hash construction with successor tags. Do not
-silently serve changed semantics under v1, accept pre-change cursors or
-require Kinflow to join data. Confirm no dependency on the unreleased
-family before retiring it. If an existing consumer requires v1, decide
-coexistence separately before changing registration. Independent reads,
-people, CLI, writes and workers retain their public contracts.
+### One replacement, not two supported implementations
 
-Before implementation reconcile the logical candidate, edge, private
-comparison and budget clauses with the registry resolver, discovery,
-wire schemas, cursor domain and vectors, budget fixtures and runtime pins.
-Specify storage and reservation bounds against actual query plans. Keep
-the predecessor evidence; no contract is ratified by this note.
+Retire the calendar v1 discovery and range pair together when v2 is
+activated. No dual registration, redirect, cursor conversion or automatic
+retry against agenda, independent reads or the old catalog path. This
+decision concerns only the application calendar. Independent reads v2,
+trusted web v1 commands, people v3, CLI, writes and workers are unchanged.
+An existing non-calendar client can continue using its own contracts.
+
+The local Kinflow web checkout inspected on 2026-12-20 (HEAD `35aebd0`)
+uses independent agenda, schedule and occurrence reads for its v2
+preview. That name does **not** mean it uses application calendar v2.
+No application calendar v1 dependency was found there. This is not a
+claim about all deployments. If a previously unknown v1 dependency
+surfaces, stop the cutover for a migration decision; do not add a shim.
+
+### Successor wire boundary
+
+Preserve the logical route `calendar.range`, the same request choices,
+result fields, sort order and error meanings. Version the entire calendar
+family together. The following identifiers specify the next machine
+package; none are currently advertised:
+
+| Purpose | Successor identity |
+|---|---|
+| Outer request, success and error envelopes; query hash tag | `spine.application-calendar-api.v2` |
+| Discovery result and registry | `spine.application-calendar-registry.v2` |
+| Range result | `spine.application-calendar-range.v2` |
+| Snapshot hash tag | `spine.application-calendar-snapshot.v2` |
+| Cursor payload and MAC domain | `spine.application-calendar-cursor.v2`, prefix `cal2` |
+
+Proposed transport: `GET /api/application/calendar/v2/capabilities` and
+`POST /api/application/calendar/v2/range`. Version within the calendar
+namespace: the [independent read registry](independent-activity-read-contracts.md#1-transport-and-exact-registration)
+already owns the closed `/api/v2/` route set. Do not widen that set.
+Carry over the exact method, Host, Origin, selection, body and no-store
+protections. Discovery returns only the exact successor capability, with
+the range path, method, result and cursor contracts updated together.
+It must not inspect the calendar to decide what to advertise.
+
+Keep the v1 canonical query and public snapshot preimage **fields** but
+use the v2 tags above. Include the new query hash in the snapshot.
+Use the v2 cursor domain with the existing canonical encoding, expiry,
+identity binding and proof quotas. Never reuse a v1 proof family.
+After normal admission, a v1 request tag or `cal1` token on the v2
+range route is `invalid_request`, not a continuation or a fresh request.
+A valid v2 continuation with stale authority or missing private evidence
+is still `access_changed`. Clients reject mixed versions and discard
+stale chains; never append a v2 page to predecessor results.
+
+### Gates before activation
+
+1. Complete storage and indexing design, bounded write maintenance and
+   the reservation proof. Ratify the detailed design separately.
+2. Before implementation, define a distinct source registry, schemas,
+   cursor rules and computed vectors, budget and privacy fixtures, and
+   package pins. Encode §§2–7 in the resolver, private comparison and
+   meter definitions. Preserve v1 evidence; do not relabel old fixtures.
+3. Before release, verify migration, runtime declarations, packaged
+   artifacts and both routes together. Reject incomplete or mixed
+   packages. Test rejection of v1 envelopes, cursors and aliases, and
+   prove independent read registration and defaults unchanged.
 
 **Exit checks for the correction:**
 

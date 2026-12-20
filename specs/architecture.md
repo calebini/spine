@@ -394,7 +394,9 @@ network. See `docs/TRUSTED_WEB_OPERATIONS.md`; verified admission is still defer
 [Decision 0008](decisions/0008-application-api-boundary.md) places use-case
 assembly in this backend. Spine supplies authorized facts, scoped action
 eligibility and typed relationships; clients own presentation and interaction.
-Use existing command semantics and transaction boundaries for writes. The
-[calendar range](application-calendar-view.md) is the first application-level read.
-Spine 0.17.0 exposes its [discovery and range routes](application-calendar-contracts.md)
-together on schema 25. Existing callers need not switch.
+Use existing command semantics and transaction boundaries for writes.
+The first application-level read is calendar range. The local 0.17.0
+backend implements the [v1 route pair](application-calendar-contracts.md)
+on schema 25. [Calendar v2](application-calendar-scalability.md) supersedes
+it before rollout, not as a second supported calendar. This does not change
+the independent-read API or require existing callers to switch.

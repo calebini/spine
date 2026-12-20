@@ -1,6 +1,10 @@
 # Calendar range: wire contracts and acceptance vectors
 
-Status: Ratified machine contracts v1.0.0 · 2026-12-12 · SPINE-111 · implemented in Spine 0.17.0/schema 25.
+Status: **Superseded before rollout** on 2026-12-20 (SPINE-112).
+Ratified machine contracts v1.0.0 · 2026-12-12 · SPINE-111 · implemented
+in the local Spine 0.17.0/schema-25 backend. This is the v1 reference,
+not the integration target. See the [v2 wire boundary](application-calendar-scalability.md#successor-wire-boundary).
+The v1 schemas, pins and fixtures stay intact as predecessor evidence.
 
 [Decision 0008](decisions/0008-application-api-boundary.md) and the
 [calendar range design](application-calendar-view.md) are ratified at v1.0.0.

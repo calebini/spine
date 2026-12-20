@@ -1,6 +1,6 @@
 # Spine Backlog
 
-Last updated: 2026-12-17
+Last updated: 2026-12-20
 
 This is the single work queue for Spine development. The
 [implementation plan](IMPLEMENTATION_PLAN.md) explains roadmap direction and delivery
@@ -38,19 +38,21 @@ status labels in the same change. Routine task updates do not change spec author
 ### SPINE-112 — Calendar reads fail as accessible history grows
 
 **Status:** Blocks Spine 0.17.0 rollout and Kinflow calendar adoption.
-Reproduced; [corrective design](../specs/application-calendar-scalability.md)
-drafted for review 2026-12-17. No implementation or ratification.
-Applies to the SPINE-111 calendar read path only.
+Supersession approved 2026-12-20. [Application calendar v2](../specs/application-calendar-scalability.md)
+replaces unreleased SPINE-111 calendar v1 as the sole adoption target.
+Detailed design under review; no v2 implementation or activation. The
+independent-read API used by Kinflow is unaffected.
 
 **Evidence:** With the same 30 visible group activities and one link,
 16 older items made links unavailable when people were also requested.
 At 19 older items even the basic month returned HTTP 503. See the
 [assessment and measurements](design-notes/calendar-read-scalability.md).
 
-**Next:** Review the proposed replacement for catalog-wide admission and
-confirm the [contract transition](../specs/application-calendar-scalability.md#8-contract-transition-and-release-evidence).
-Close storage maintenance, owner-change costs and probe reservations before
-implementation. Do not treat a higher ceiling or smaller client pages as the fix.
+**Next:** Specify storage and indexing, including transactional maintenance,
+bounded owner changes, probe cost reservations, migration and rollback.
+Review the design before preparing the [successor machine contracts and
+fixtures](../specs/application-calendar-scalability.md#8-contract-transition-and-release-evidence).
+Do not treat a higher ceiling or smaller client pages as the fix.
 
 **Clear when:** Permanent personal and group regressions pass with the same
 30 visible items, assignment and link through 1,000 accessible items.
@@ -386,6 +388,7 @@ deployment occurred.
 ratified v1.0.0 on 2026-12-12. CAL1–5 implemented in Spine 0.17.0/schema 25.
 The original local checks passed, but the subsequent catalog-growth test
 [blocks rollout](#spine-112--calendar-reads-fail-as-accessible-history-grows).
+Calendar v1 is now predecessor evidence only; Decision 0008 remains accepted.
 [Decision 0008](../specs/decisions/0008-application-api-boundary.md) covers
 queries and mutations. The [first view](../specs/application-calendar-view.md)
 is read-only. Build on SPINE-015 and protected people reads; preserve current

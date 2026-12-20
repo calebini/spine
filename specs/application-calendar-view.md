@@ -1,8 +1,11 @@
 # Application API: calendar range
 
-Status: Ratified logical design v1.0.0 · 2026-12-12 · SPINE-111.
-Spine 0.17.0/schema 25 implements the [ratified discovery and range contracts](application-calendar-contracts.md)
-in the trusted web backend. Deployment and client migration are separate steps.
+Status: **Superseded before rollout** by [application calendar v2](application-calendar-scalability.md)
+on 2026-12-20 (SPINE-112). Ratified v1.0.0 on 2026-12-12 (SPINE-111);
+the [v1 routes](application-calendar-contracts.md) exist in the local
+0.17.0/schema-25 backend. This document preserves the predecessor rules.
+For new work, apply the [v2 replacements](application-calendar-scalability.md#which-rules-govern-v2)
+before using any inherited rule or acceptance case below.
 
 ## 1. What one query must answer
 

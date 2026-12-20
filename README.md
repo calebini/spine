@@ -99,12 +99,12 @@ operator testing through the connected [Kinflow frontend](../kinflow-web-ui/READ
 Concrete operator-reported work is tracked in the [backlog](docs/BACKLOG.md);
 this checkout version is not a deployment claim.
 
-Version 0.17.0 adds a read-only [calendar range API](specs/application-calendar-contracts.md)
-to the trusted web backend. It returns authorized events and due tasks that overlap
-a local date range, including recurring occurrences, with optional people and
-relationship details. Stop writers and verify a restorable backup before the
-offline [schema 24 → 25 index migration](specs/STORAGE_ATOMICITY_SPEC.md#calendar-relationship-index-spine-111).
-Deployment and Kinflow adoption are separate steps.
+**0.17.0 rollout is blocked.** The local [calendar v1 backend](specs/application-calendar-contracts.md)
+can [lose links or fail the entire read](docs/design-notes/calendar-read-scalability.md)
+as accessible history grows. [Calendar v2](specs/application-calendar-scalability.md)
+supersedes it for future adoption but is not implemented. The
+[schema 24 → 25 index migration](specs/STORAGE_ATOMICITY_SPEC.md#calendar-relationship-index-spine-111)
+belongs to the v1 baseline and does not resolve this blocker.
 
 Version 0.16.0 adds [subject timezones](docs/SUBJECT_TIMEZONES.md) for explicit
 trusted-local scheduling and display. Home zones and temporary travel periods
@@ -191,12 +191,9 @@ verified sign-in and browser write controls remain separate work. Existing local
 and worker privileges are unchanged.
 [Provision and operate the backend](docs/TRUSTED_WEB_OPERATIONS.md).
 
-For a [calendar view](specs/application-calendar-view.md), discover support with
-`GET /api/v1/application/calendar/capabilities`, then use
-`POST /api/v1/application/calendar/range` for 1–31 local days. Both require
-the selected operator. Follow the returned cursor to finish the range; each
-page rechecks access. An incomplete result can include items whose time
-could not be established. A failed page is not an empty calendar.
+For new calendar integrations, follow the [calendar v2 design](specs/application-calendar-scalability.md).
+Do not adopt the unreleased v1 calendar routes. Existing clients can keep
+using independent reads; their v2 version is separate from calendar v2.
 
 Spine 0.6.0 adds independent authorized v2 schedule, occurrence and agenda reads,
 with selected-identity capability discovery, explicit optional-context/time
