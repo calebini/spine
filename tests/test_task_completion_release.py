@@ -69,9 +69,9 @@ class TaskCompletionRenderingMigrationTests(unittest.TestCase):
         self.assertFalse(h.db._lifecycle_renderings_enabled)
         self.assertEqual(list(h.db.iterdump()), before)
         verify_runtime_schema(h.db, expected_version=22)
-        self.assertEqual(migrate_schema(h.db).applied_versions, (23, 24))
+        self.assertEqual(migrate_schema(h.db).applied_versions, (23, 24, 25))
         self.assertTrue(h.db._lifecycle_renderings_enabled)
-        self.assertEqual(verify_schema(h.db).schema_version, 24)
+        self.assertEqual(verify_schema(h.db).schema_version, 25)
         self.assertEqual(h.db.execute("SELECT COUNT(*) FROM side_effect_attempts").fetchone()[0], 0)
         self.assertEqual(h.db.execute("SELECT COUNT(*) FROM task_completion_renderings").fetchone()[0], 0)
         self.assertEqual(
@@ -318,11 +318,11 @@ def verify_installed_tc3_migration(case, runtime, work, env):
         return json.loads(result.stdout)
 
     migration = run("spine-ledger-migrate")
-    case.assertEqual((migration["before_version"], migration["applied_versions"], migration["after_version"]), (21, [22, 23, 24], 24))
+    case.assertEqual((migration["before_version"], migration["applied_versions"], migration["after_version"]), (21, [22, 23, 24, 25], 25))
     case.assertTrue(migration["verified"])
     case.assertFalse(migration["initialized"])
     deep = run("spine-ledger-migrate", "--verify-only")
-    case.assertEqual((deep["schema_version"], deep["integrity_check"], deep["foreign_key_errors"]), (24, "ok", 0))
+    case.assertEqual((deep["schema_version"], deep["integrity_check"], deep["foreign_key_errors"]), (25, "ok", 0))
     case.assertTrue(deep["ledger_invariants_ok"])
     shown = run(
         "spine-command",

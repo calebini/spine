@@ -113,7 +113,7 @@ class RecurringTaskMigrationTests(unittest.TestCase):
             initialize_schema(self.db)
 
     def test_explicit_candidate_fresh_install_idempotency_and_old_writer_refusal(self):
-        self.assertEqual(IMPLEMENTED_LEDGER_SCHEMA_VERSION, 24)
+        self.assertEqual(IMPLEMENTED_LEDGER_SCHEMA_VERSION, 25)
         with patch("spine.ledger.migrate.CURRENT_SCHEMA_VERSION", 19), \
              patch("spine.ledger.migrate.verify_schema"):
             self.assertEqual(migrate_schema(self.db).after_version, 19)
@@ -132,7 +132,7 @@ class RecurringTaskMigrationTests(unittest.TestCase):
         response = handle("system.info", {}, CommandContext(ledger=self.db))
         self.assertFalse(response["ok"], response)
         self.assertEqual(response["error"]["field"], "ledger_schema_version")
-        self.assertEqual(migrate_schema(self.db).applied_versions, (21, 22, 23, 24))
+        self.assertEqual(migrate_schema(self.db).applied_versions, (21, 22, 23, 24, 25))
         response = handle("system.info", {}, CommandContext(ledger=self.db))
         self.assertTrue(response["ok"], response)
 

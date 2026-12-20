@@ -27,16 +27,15 @@ the existing API or requiring a matching write endpoint for every view.
 1. **Ratified 2026-12-12:** Decision 0008 and calendar range v1.0.0.
    The design covers application commands and queries; the first capability
    is read-only. No reduced time coverage, wider disclosure or higher budget.
-2. **Ratified 2026-12-12, source only:** The [wire companion](../specs/application-calendar-contracts.md)
+2. **Ratified 2026-12-12:** The [wire companion](../specs/application-calendar-contracts.md)
    defines discovery, request/page/error schemas, private release checks,
    [cursor rules](../contracts/application-calendar-cursor.v1.json) and
    [fixture oracles](../contracts/application-calendar-fixture-manifest.json).
    The recurrence and logical-result limits are contract ceilings, not measured
-   backend performance. Shipped registrations and pins remain unchanged.
-3. **Backend in progress; CAL1–4 complete privately.** Baseline `e98b4cf`: 86 tests and 549
-   subtests passed including the runtime declaration checks. Deliver CAL1
-   through CAL5 in order. Keep the query private through CAL4; no route,
-   discovery advertisement, runtime declaration or released pin changes.
+   backend performance. Existing API families retain their pins.
+3. **Backend complete locally, 2026-12-13.** Baseline `e98b4cf`: 86 tests
+   and 549 subtests passed including runtime declaration checks. CAL1–4
+   stayed private. CAL5 activates discovery and range together in 0.17.0.
 
 Original draft evidence (2026-12-12; historical SHA-256, not release pins):
 architecture `ebbc63eb255f845eeb24bf9dcf419d4d326548352100b701285ff975a47e7b18`,
@@ -152,7 +151,7 @@ endpoints. In a separate synthetic 40-item case, one visible link plus
 40 edges to an unreadable endpoint used 7,306 optional steps in one snapshot. Adding
 1,560 opaque rows alone reached the 12,500-step reservation and made
 links unavailable. That difference violates the [disclosure rule](../specs/application-calendar-view.md#edge-scope-and-disclosure).
-The [approved index](../src/spine/ledger/calendar_bare_links.candidate.sql)
+The [approved index](../src/spine/ledger/migrations/0025_calendar_bare_links.sql)
 includes only active edges with SQL NULL or exactly `{}` metadata.
 The [private query](../src/spine/web/calendar_links.py) requires its exact
 definition, reserves pair-probe cost from the authorized sets, and meters
@@ -161,9 +160,9 @@ visible link at 7,303 steps before and after the opaque additions, and
 match empty and private-only graphs on either side of the reservation.
 Local probes on SQLite 3.51.0 and 3.53.2 covered 109 root/support sizes
 per graph shape (empty, private-only, visible). No limit was increased.
-The [offline rehearsal](../tests/test_calendar_index_migration.py) uses a
-disposable schema-23 predecessor; no global number is claimed while
-SPINE-105 independently tests its provisional successor.
+The original offline rehearsal used a disposable schema-23 predecessor.
+The [ordered migration tests](../tests/test_calendar_index_migration.py)
+now start from timezone schema 24. SPINE-105 restoration is not part of this release.
 
 **CAL4 — Pagination and fresh authorization before release.** Buffer each
 page and repeat CAL1–3 in a fresh read snapshot against one request budget,
@@ -217,6 +216,24 @@ error envelopes and no-store headers. Repeat the acceptance cases with live
 permission changes on disposable data, measured SQL and response costs,
 negative privacy pairs and no ledger writes. Run predecessor web, people,
 independent-read and release checks; preserve their pins and behavior.
+
+**CAL5 exit evidence (2026-12-13).** The calendar-only rehearsal on CAL4
+`5ec49dc` was superseded, not shipped. The combined build keeps the
+0.16.0 timezone migration and its exact schema-24 manifest. Schema 25
+adds only the partial relationship index. [Migration tests](../tests/test_calendar_index_migration.py)
+cover 23 → 24 → 25, direct populated 24 → 25, fresh initialization,
+drift, retry and rollback preserving home and corrected travel history,
+receipts, audit and ledger identity. No operator ledger was upgraded.
+
+The [installed wheel](../tests/test_facet_schema_revision_readback.py)
+exercised both [HTTP routes](../tests/test_calendar_http.py) and the
+40-activity page comparison. Combined offline suites: calendar, declarations
+and sync 146 tests / 325 subtests; timezones, preflight and prior migrations
+220 / 731; web, independent reads and people 248 / 448; wheel and exact
+revision readback 8 / 26. Ruff and contract sync passed. Strict mypy over
+core and ledger still reports the merged baseline's 1,010 errors in 61 files,
+with identical diagnostics after removing line numbers. No Kinflow switch
+or deployment is included.
 
 **Post-CAL5 finding (2026-12-16).** The original 40-activity checks did
 not hold the visible month constant while accessible history grew. The

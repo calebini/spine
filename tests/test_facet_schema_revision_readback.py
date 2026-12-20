@@ -371,14 +371,18 @@ for name in ('notification-rendering-disclosure-contract-registry.v2.json',
 assert resources.files('spine.ledger.migrations').joinpath('0021_attached_field_disclosures.sql').is_file()
 assert resources.files('spine.ledger.migrations').joinpath('0022_task_completion_reminders.sql').is_file()
 assert resources.files('spine.ledger.migrations').joinpath('0023_task_completion_renderings.sql').is_file()
+assert resources.files('spine.ledger.migrations').joinpath('0024_subject_timezone_storage.sql').is_file()
+assert resources.files('spine.ledger.migrations').joinpath('0025_calendar_bare_links.sql').is_file()
 assert resources.files('spine.ledger').joinpath('schema_object_manifest.schema21.json').is_file()
 assert resources.files('spine.ledger').joinpath('schema_object_manifest.schema22.json').is_file()
+assert resources.files('spine.ledger').joinpath('schema_object_manifest.schema23.json').is_file()
+predecessor = resources.files('spine.ledger').joinpath('schema_object_manifest.schema24.json')
+assert hashlib.sha256(predecessor.read_bytes()).hexdigest() == 'd09e417f8d5c844a353271c92694a28d851c5025e70e10cc93f712c2fa2b86a9'
 from spine.ledger import connect, initialize_schema
-from spine.ledger.calendar_index_migration import install_calendar_index_candidate, verify_calendar_index
+from spine.ledger.calendar_index_migration import verify_calendar_index
 db = connect()
 try:
     initialize_schema(db)
-    install_calendar_index_candidate(db)
     verify_calendar_index(db)
 finally:
     db.close()
@@ -389,7 +393,29 @@ print(json.dumps({'version': __version__, 'schema': IMPLEMENTED_LEDGER_SCHEMA_VE
             # Reuse the isolated offline install, rather than build the release twice.
             from tests.test_task_completion_release import verify_installed_tc3_migration
             verify_installed_tc3_migration(self, environment, work, clean_env)
-            self.assertEqual((facts["version"], facts["schema"]), (__version__, 24))
+            # Use this same wheel for both application routes. Append only the
+            # test interpreter's dependencies (no editable .pth processing)
+            # and test oracles. Never load a Spine module from the checkout.
+            import sysconfig
+
+            run(str(python), "-I", "-B", "-c", """
+import sys, unittest
+from pathlib import Path
+sys.path.extend(sys.argv[1:])
+import spine
+assert Path(spine.__file__).resolve().is_relative_to(Path(sys.prefix))
+suite = unittest.defaultTestLoader.loadTestsFromNames([
+    'tests.test_calendar_http.CalendarHTTPTests',
+    'tests.test_calendar_pages.CalendarPageTests.test_consumer_chain_reassembles_same_result_with_one_request_budget',
+])
+assert suite.countTestCases() > 1
+result = unittest.TextTestRunner().run(suite)
+assert result.wasSuccessful() and not result.skipped
+for name, module in tuple(sys.modules.items()):
+    if name.startswith('spine.') and getattr(module, '__file__', None):
+        assert Path(module.__file__).resolve().is_relative_to(Path(sys.prefix)), name
+""", sysconfig.get_path("purelib"), str(ROOT))
+            self.assertEqual((facts["version"], facts["schema"]), (__version__, 25))
             self.assertEqual(facts["requirements"], list(COMMAND_RUNTIME_CONTRACT_REGISTRY[COMMAND].required_contract_versions))
             self.assertEqual(set(facts["files"]), {
                 "facet-schema-revision-readback.v1.json",

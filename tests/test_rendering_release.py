@@ -219,12 +219,12 @@ class RenderingReleaseTests(unittest.TestCase):
             self.assertEqual(error["error"]["field"], "cursor_config")
 
     def test_registry_and_bounded_preflight_have_no_domain_scan(self):
-        self.assertEqual(__version__, "0.16.0")
+        self.assertEqual(__version__, "0.17.0")
         self.assertIn("spine.notification-rendering-integration.v1", IMPLEMENTED_CONTRACT_VERSIONS)
         traced = []
         self.h.db.set_trace_callback(traced.append)
         try:
-            self.assertEqual(verify_runtime_schema(self.h.db).schema_version, 24)
+            self.assertEqual(verify_runtime_schema(self.h.db).schema_version, 25)
         finally:
             self.h.db.set_trace_callback(None)
         sql = " ".join(traced).lower()
@@ -269,8 +269,8 @@ class RenderingReleaseTests(unittest.TestCase):
             verify_runtime_schema(h.db, expected_version=20)
             self.assertEqual(h.db.execute("PRAGMA foreign_keys").fetchone()[0], 1)
         result = migrate_schema(h.db)
-        self.assertEqual(result.applied_versions, (21, 22, 23, 24))
-        self.assertEqual(verify_schema(h.db).schema_version, 24)
+        self.assertEqual(result.applied_versions, (21, 22, 23, 24, 25))
+        self.assertEqual(verify_schema(h.db).schema_version, 25)
         after = all_rows(h.db)
         self.assertEqual({k: rows for k, rows in after.items() if k != "ledger_schema"},
                          {k: rows for k, rows in expected_finite_rows_at_schema22(before).items() if k != "ledger_schema"}
@@ -313,8 +313,8 @@ class RenderingReleaseTests(unittest.TestCase):
                             )
                             self.assertEqual(h.connection.execute("PRAGMA foreign_keys").fetchone()[0], 1)
                         else:
-                            self.assertEqual(migrate_schema(h.connection).applied_versions, (19, 20, 21, 22, 23, 24))
-                            self.assertEqual(verify_schema(h.connection).schema_version, 24)
+                            self.assertEqual(migrate_schema(h.connection).applied_versions, (19, 20, 21, 22, 23, 24, 25))
+                            self.assertEqual(verify_schema(h.connection).schema_version, 25)
                             for table, rows in expected_finite_rows_at_schema22(before).items():
                                 if table != "ledger_schema":
                                     self.assertEqual(rows, all_rows(h.connection)[table], table)

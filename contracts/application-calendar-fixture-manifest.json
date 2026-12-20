@@ -1,6 +1,6 @@
 {
   "contract_version": "spine.application-calendar-fixture-manifest.v1",
-  "status": "ratified_source_only",
+  "status": "implemented",
   "ratified": "2026-12-12",
   "registry": "contracts/application-calendar.v1.json",
   "companion": "specs/application-calendar-contracts.md",
@@ -127,7 +127,6 @@
     "public_codec_key": "cursors/vectors.json#/test_key_hex"
   },
   "pending_evidence": [
-    "backend_release_and_query_budget_tests",
     "live_consumer_request_and_output_trace"
   ]
 }

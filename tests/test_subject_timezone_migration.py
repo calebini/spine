@@ -134,11 +134,12 @@ class SubjectTimezoneMigrationTests(unittest.TestCase):
             self.db.backup(snapshot)
 
         result = migrate_schema(self.db)
-        self.assertEqual((result.before_version, result.applied_versions, result.after_version), (23, (24,), 24))
+        self.assertEqual((result.before_version, result.applied_versions, result.after_version), (23, (24, 25), 25))
         self.assertTrue(result.verified)
         self.assertEqual(self.db.execute("PRAGMA foreign_keys").fetchone()[0], 1)
         self.assertEqual(migrate_schema(self.db).applied_versions, ())
         after = all_rows(self.db)
+        self.assertEqual(after["ledger_schema"].pop()[0], 25)
         self.assertEqual(after["ledger_schema"].pop()[0], 24)
         for table in after.keys() - self.before.keys():
             self.assertEqual(after.pop(table), [], table)
@@ -148,7 +149,7 @@ class SubjectTimezoneMigrationTests(unittest.TestCase):
         self.assertEqual([row for row in objects(self.db) if row[1].startswith("extra_")], extras)
         with closing(connect()) as fresh:
             initialize_schema(fresh)
-            self.assertEqual(verify_schema(fresh).schema_version, 24)
+            self.assertEqual(verify_schema(fresh).schema_version, 25)
             self.assertEqual([row for row in objects(self.db) if not row[1].startswith("extra_")], objects(fresh))
         with self.assertRaisesRegex(SpineValidationError, "ledger_schema_version_mismatch"):
             verify_runtime_schema(self.db, expected_version=23)
@@ -166,7 +167,7 @@ class SubjectTimezoneMigrationTests(unittest.TestCase):
                 initialize_schema(db)
             people(db)
             db.commit()
-            self.assertEqual(migrate_schema(db).applied_versions, (24,))
+            self.assertEqual(migrate_schema(db).applied_versions, (24, 25))
             for table, rows in all_rows(db).items():
                 if table.startswith("subject_timezone_") or table in ("ledger_access_state", "access_grants", "access_grant_operations"):
                     self.assertFalse(rows, table)

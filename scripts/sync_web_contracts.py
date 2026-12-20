@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 from pathlib import Path
 
 # Local rendering successors and trusted-local facet revision reads are not part of the frozen web release.
@@ -39,6 +41,31 @@ SOURCE_ONLY_SCHEMAS = frozenset({
 })
 
 
+CALENDAR_PINS = "application-calendar-pins.v1.json"
+CALENDAR_FILES = (
+    "application-calendar.v1.json",
+    "application-calendar-cursor.v1.json",
+    "schemas/application-calendar/capabilities.schema.json",
+    "schemas/application-calendar/cursor.schema.json",
+    "schemas/application-calendar/error.schema.json",
+    "schemas/application-calendar/placement.schema.json",
+    "schemas/application-calendar/request.schema.json",
+    "schemas/application-calendar/response.schema.json",
+    "schemas/application-calendar/sections.schema.json",
+)
+# Freeze the exact bytes used across the three families. Do not copy the
+# people contracts into the web bundle or broaden the existing web pins.
+CALENDAR_SHARED = {
+    "web/schemas/trusted-web-types.schema.json": "schemas/trusted-web-types.schema.json",
+    "web/schemas/trusted-web-read-types.schema.json": "schemas/trusted-web-read-types.schema.json",
+    "web/trusted-web-read-normalization.v1.json": "trusted-web-read-normalization.v1.json",
+    "web/trusted-web-read-projection.v1.json": "trusted-web-read-projection.v1.json",
+    "web/trusted-web-read-cursor.v2.json": "trusted-web-read-cursor.v2.json",
+    "people/schemas/types.schema.json": "schemas/people/types.schema.json",
+    "people/people-and-responsibility.v1.json": "people-and-responsibility.v1.json",
+}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
@@ -52,6 +79,19 @@ def main() -> int:
     ]
     files += sorted(p for p in (source / "schemas").glob("*.schema.json") if p.name not in SOURCE_ONLY_SCHEMAS)
     expected = {target / p.relative_to(source): p.read_bytes() for p in files}
+    expected.update({target / name: (source / name).read_bytes() for name in CALENDAR_FILES})
+    calendar = {"web/" + name: expected[target / name] for name in CALENDAR_FILES}
+    for resource, path in CALENDAR_SHARED.items():
+        raw = (source / path).read_bytes()
+        shared = target.parent / resource
+        if shared not in expected and shared.read_bytes() != raw:
+            raise SystemExit(f"stale shared calendar dependency: {resource}")
+        calendar[resource] = raw
+    pins = {
+        "contract_version": "spine.application-calendar-package-pins.v1",
+        "files": {resource: hashlib.sha256(raw).hexdigest() for resource, raw in sorted(calendar.items())},
+    }
+    expected[target / CALENDAR_PINS] = (json.dumps(pins, indent=2) + "\n").encode()
     if args.check:
         mismatched = [str(p.relative_to(root)) for p, value in expected.items() if not p.exists() or p.read_bytes() != value]
         extra = set(target.rglob("*.json")) - set(expected)
@@ -59,8 +99,11 @@ def main() -> int:
             print(p)
         return int(bool(mismatched or extra))
     for path, value in expected.items():
+        if path.is_file() and path.read_bytes() == value:
+            continue
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(value)
+    print(f"Calendar pin manifest SHA-256: {hashlib.sha256(expected[target / CALENDAR_PINS]).hexdigest()}")
     return 0
 
 

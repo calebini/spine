@@ -134,6 +134,10 @@ def initialize_schema(connection: sqlite3.Connection) -> None:
         from spine.ledger.subject_timezone_migration import install_subject_timezone_storage
 
         install_subject_timezone_storage(ledger, applied_at_utc="1970-01-01T00:00:00Z")
+    if IMPLEMENTED_LEDGER_SCHEMA_VERSION >= 25:
+        from spine.ledger.calendar_index_migration import install_calendar_index
+
+        install_calendar_index(ledger, applied_at_utc="1970-01-01T00:00:00Z")
 
 
 def _is_file_backed_database(database: str) -> bool:

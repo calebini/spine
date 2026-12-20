@@ -1,6 +1,6 @@
 # Calendar range: wire contracts and acceptance vectors
 
-Status: Ratified machine contracts v1.0.0 · 2026-12-12 · SPINE-111 · source only.
+Status: Ratified machine contracts v1.0.0 · 2026-12-12 · SPINE-111 · implemented in Spine 0.17.0/schema 25.
 
 [Decision 0008](decisions/0008-application-api-boundary.md) and the
 [calendar range design](application-calendar-view.md) are ratified at v1.0.0.
@@ -8,8 +8,9 @@ The design owns membership, semantics, disclosure and acceptance. This
 companion defines the first wire family. The [registry](../contracts/application-calendar.v1.json)
 owns operation names, paths, versions, budgets and status mapping. Its
 `capability` object is the **only** discovery result, not the whole source
-registry. This package is neither a runtime declaration nor a change to the
-trusted web v1, independent read v2, people v3, CLI or worker contracts.
+registry. The [trusted web backend](../src/spine/web/http.py) implements both
+routes as a separate family without changing the trusted web v1, independent
+read v2, people v3, CLI or worker contracts.
 
 ## 1. Admission and discovery
 
@@ -287,10 +288,12 @@ data. The 40-row fixture prescribes render-ready facts and request counts;
 it is **not** an observed client trace. Symbolic byte increments test the
 prefix algorithm in isolation, not the feasibility of a particular dataset.
 
-Ratification covers the source contracts and offline fixtures only. Before
-advertising this capability, pin the complete family and transitive references
-and prove the [acceptance cases](application-calendar-view.md#6-acceptance-examples)
+The [package loader](../src/spine/web/calendar_contracts.py) must verify the
+[complete family and transitive pins](../src/spine/contracts/web/application-calendar-pins.v1.json)
+before admitting either route. Both require the [schema 25 index](STORAGE_ATOMICITY_SPEC.md#calendar-relationship-index-spine-111).
+Release checks must prove the [acceptance cases](application-calendar-view.md#6-acceptance-examples)
 against actual permissions, SQL plans, recurrence, deadlines, release races,
-full transport and negative privacy pairs. Before consumer adoption require
-a measured request **and output** trace with no follow-up reads. Do not change
-released route pins, defaults or Kinflow behavior through these artifacts.
+full transport and negative privacy pairs. Backend implementation does not
+establish deployment or adoption. Before consumer adoption require a measured
+request **and output** trace with no follow-up reads. Preserve predecessor
+route pins and defaults.

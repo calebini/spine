@@ -1,0 +1,331 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/application-calendar/response.schema.json",
+  "title": "SPINE-111: calendar.range page",
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "properties": {
+        "item_id": {"$ref": "../people/types.schema.json#/$defs/id"},
+        "item_type": {
+          "enum": ["event", "task"]
+        },
+        "current_version": {"$ref": "../people/types.schema.json#/$defs/version"},
+        "title": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "status": {"const": "active"},
+        "detail_status": {
+          "enum": ["open", "done", "scheduled", "cancelled"]
+        },
+        "placement": {"$ref": "placement.schema.json"},
+        "sections": {"$ref": "sections.schema.json"}
+      },
+      "required": [
+        "item_id",
+        "item_type",
+        "current_version",
+        "title",
+        "status",
+        "detail_status",
+        "placement",
+        "sections"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "item_type": {"const": "event"}
+            }
+          },
+          "then": {
+            "properties": {
+              "detail_status": {
+                "enum": ["scheduled", "cancelled"]
+              },
+              "placement": {
+                "properties": {
+                  "anchor_role": {"const": "event_start"}
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "detail_status": {
+                "enum": ["open", "done", "cancelled"]
+              },
+              "placement": {
+                "properties": {
+                  "anchor_role": {"const": "task_due"}
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "detail_status": {
+                "enum": ["done", "cancelled"]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "placement": {
+                "properties": {
+                  "actionable": {"const": false}
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "unplaced": {
+      "type": "object",
+      "properties": {
+        "item_id": {"$ref": "../people/types.schema.json#/$defs/id"},
+        "item_type": {
+          "enum": ["event", "task"]
+        },
+        "current_version": {"$ref": "../people/types.schema.json#/$defs/version"},
+        "title": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "status": {"const": "active"},
+        "detail_status": {
+          "enum": ["open", "done", "scheduled", "cancelled"]
+        },
+        "recurrence": {
+          "oneOf": [{"$ref":"../trusted-web-read-types.schema.json#/$defs/recurrence"}, {"type":"null"}]
+        },
+        "time": {
+          "type": "object",
+          "properties": {
+            "availability": {"const": "unavailable"},
+            "reason_code": {"const": "temporal_facts_unavailable"}
+          },
+          "required": ["availability", "reason_code"],
+          "additionalProperties": false
+        },
+        "sections": {"$ref": "sections.schema.json"}
+      },
+      "required": [
+        "item_id",
+        "item_type",
+        "current_version",
+        "title",
+        "status",
+        "detail_status",
+        "recurrence",
+        "time",
+        "sections"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "item_type": {"const": "event"}
+            }
+          },
+          "then": {
+            "properties": {
+              "detail_status": {
+                "enum": ["scheduled", "cancelled"]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "detail_status": {
+                "enum": ["open", "done", "cancelled"]
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "properties": {
+    "contract_version": {"const": "spine.application-calendar-api.v1"},
+    "ok": {"const": true},
+    "identity_basis": {"const": "self_selected"},
+    "account_id": {"$ref": "../people/types.schema.json#/$defs/id"},
+    "subject_id": {"$ref": "../people/types.schema.json#/$defs/id"},
+    "selection_id": {"$ref": "../people/types.schema.json#/$defs/id"},
+    "account_revision": {"$ref": "../people/types.schema.json#/$defs/version"},
+    "subject_revision": {"$ref": "../people/types.schema.json#/$defs/version"},
+    "account_subject_binding_revision": {"$ref": "../people/types.schema.json#/$defs/version"},
+    "access_epoch": {"$ref": "../people/types.schema.json#/$defs/version"},
+    "result_contract": {"const": "spine.application-calendar-range.v1"},
+    "result": {
+      "type": "object",
+      "properties": {
+        "query": {"$ref": "request.schema.json#/$defs/normalized"},
+        "range_start_utc": {"$ref": "../people/types.schema.json#/$defs/utc"},
+        "range_end_utc": {"$ref": "../people/types.schema.json#/$defs/utc"},
+        "evaluated_at_utc": {"$ref": "../people/types.schema.json#/$defs/utc"},
+        "query_hash": {"$ref": "../people/types.schema.json#/$defs/hash"},
+        "source_snapshot_hash": {"$ref": "../people/types.schema.json#/$defs/hash"},
+        "coverage": {
+          "enum": ["complete", "incomplete"]
+        },
+        "entries": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/entry"},
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "unplaced_items": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/unplaced"},
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "link_map": {"$ref": "sections.schema.json#/$defs/link_map"},
+        "has_more": {"type": "boolean"},
+        "next_cursor": {
+          "oneOf": [{"$ref":"cursor.schema.json#/$defs/token"}, {"type":"null"}]
+        }
+      },
+      "required": [
+        "query",
+        "range_start_utc",
+        "range_end_utc",
+        "evaluated_at_utc",
+        "query_hash",
+        "source_snapshot_hash",
+        "coverage",
+        "entries",
+        "unplaced_items",
+        "link_map",
+        "has_more",
+        "next_cursor"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "has_more": {"const": true}
+            }
+          },
+          "then": {
+            "properties": {
+              "next_cursor": {"$ref": "cursor.schema.json#/$defs/token"}
+            },
+            "anyOf": [
+              {
+                "properties": {
+                  "entries": {"minItems": 1}
+                }
+              },
+              {
+                "properties": {
+                  "unplaced_items": {"minItems": 1}
+                }
+              }
+            ]
+          },
+          "else": {
+            "properties": {
+              "next_cursor": {"type": "null"}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "coverage": {"const": "complete"}
+            }
+          },
+          "then": {
+            "properties": {
+              "unplaced_items": {"maxItems": 0}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "has_more": {"const": false},
+              "coverage": {"const": "incomplete"}
+            }
+          },
+          "then": {
+            "properties": {
+              "unplaced_items": {"minItems": 1}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "query": {
+                "properties": {
+                  "include_terminal": {"const": false}
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "entries": {
+                "items": {
+                  "properties": {
+                    "detail_status": {
+                      "enum": ["scheduled", "open"]
+                    },
+                    "placement": {
+                      "properties": {
+                        "occurrence": {
+                          "properties": {
+                            "lifecycle": {"const": "active"}
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "unplaced_items": {
+                "items": {
+                  "properties": {
+                    "detail_status": {
+                      "enum": ["scheduled", "open"]
+                    },
+                    "placement": {
+                      "properties": {
+                        "occurrence": {
+                          "properties": {
+                            "lifecycle": {"const": "active"}
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "contract_version",
+    "ok",
+    "identity_basis",
+    "account_id",
+    "subject_id",
+    "selection_id",
+    "account_revision",
+    "subject_revision",
+    "account_subject_binding_revision",
+    "access_epoch",
+    "result_contract",
+    "result"
+  ],
+  "additionalProperties": false
+}

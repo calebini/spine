@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/application-calendar/request.schema.json",
+  "title": "SPINE-111: calendar.range request",
+  "$defs": {
+    "filters": {
+      "type": "object",
+      "properties": {
+        "start_date": {"$ref": "../trusted-web-read-types.schema.json#/$defs/date"},
+        "end_date_exclusive": {"$ref": "../trusted-web-read-types.schema.json#/$defs/date"},
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[A-Za-z0-9._+-]+(?:/[A-Za-z0-9._+-]+)*(?![\\s\\S])"
+        },
+        "timezone_database_version": {
+          "$ref": "../trusted-web-read-types.schema.json#/$defs/text",
+          "not": {"const": "system_current"},
+          "pattern": "^[A-Za-z0-9._+-]+(?![\\s\\S])"
+        },
+        "include_terminal": {"type": "boolean"},
+        "include": {
+          "type": "array",
+          "items": {
+            "enum": ["actions", "attempts", "linked_items", "people", "policies", "primary_location", "work"]
+          },
+          "uniqueItems": true,
+          "maxItems": 7
+        },
+        "limit": {"type": "string", "pattern": "^(?:[1-9][0-9]?|100)(?![\\s\\S])"}
+      },
+      "required": [
+        "start_date",
+        "end_date_exclusive",
+        "timezone",
+        "timezone_database_version",
+        "include_terminal"
+      ]
+    },
+    "normalized": {
+      "$ref": "#/$defs/filters",
+      "required": ["include", "limit"],
+      "unevaluatedProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "contract_version": {"const": "spine.application-calendar-api.v1"},
+    "request": {
+      "$ref": "#/$defs/filters",
+      "properties": {
+        "cursor": {"$ref": "cursor.schema.json#/$defs/token"}
+      },
+      "unevaluatedProperties": false
+    },
+    "expected_access_epoch": {"$ref": "../people/types.schema.json#/$defs/version"}
+  },
+  "required": ["contract_version", "request"],
+  "additionalProperties": false
+}

@@ -93,11 +93,18 @@ one pickup, preparation task or follow-up per occurrence, with independent task
 history, follow-source timing and reminders. Public activation and release
 verification are tracked under [SPINE-095](docs/BACKLOG.md#spine-095--r4-recurring-task-activation-and-release-verification).
 
-Spine `0.16.0` is an implemented alpha; its scheduling core is exercised in a staging
-agent environment. The current SQLite ledger schema is version `24`. The trusted multi-operator backend is also running in staging on `cortext1`, with
+Spine `0.17.0` is an implemented alpha; its scheduling core is exercised in a staging
+agent environment. The current SQLite ledger schema is version `25`. The trusted multi-operator backend is also running in staging on `cortext1`, with
 operator testing through the connected [Kinflow frontend](../kinflow-web-ui/README.md).
 Concrete operator-reported work is tracked in the [backlog](docs/BACKLOG.md);
 this checkout version is not a deployment claim.
+
+Version 0.17.0 adds a read-only [calendar range API](specs/application-calendar-contracts.md)
+to the trusted web backend. It returns authorized events and due tasks that overlap
+a local date range, including recurring occurrences, with optional people and
+relationship details. Stop writers and verify a restorable backup before the
+offline [schema 24 → 25 index migration](specs/STORAGE_ATOMICITY_SPEC.md#calendar-relationship-index-spine-111).
+Deployment and Kinflow adoption are separate steps.
 
 Version 0.16.0 adds [subject timezones](docs/SUBJECT_TIMEZONES.md) for explicit
 trusted-local scheduling and display. Home zones and temporary travel periods
@@ -183,6 +190,13 @@ trusted devices. The existing Kinflow frontend provides connected read-only view
 verified sign-in and browser write controls remain separate work. Existing local CLI
 and worker privileges are unchanged.
 [Provision and operate the backend](docs/TRUSTED_WEB_OPERATIONS.md).
+
+For a [calendar view](specs/application-calendar-view.md), discover support with
+`GET /api/v1/application/calendar/capabilities`, then use
+`POST /api/v1/application/calendar/range` for 1–31 local days. Both require
+the selected operator. Follow the returned cursor to finish the range; each
+page rechecks access. An incomplete result can include items whose time
+could not be established. A failed page is not an empty calendar.
 
 Spine 0.6.0 adds independent authorized v2 schedule, occurrence and agenda reads,
 with selected-identity capability discovery, explicit optional-context/time
@@ -442,7 +456,7 @@ design and compatibility promises live in `specs/`.
 
 Spine is substantial, but it is not finished.
 
-Implemented today: the schema-20 coordination ledger, command contracts, recurrence,
+Implemented today: the schema-25 coordination ledger, command contracts, recurrence,
 notifications, atomic scheduling, operational lifecycle, readback, locations, temporal
 bindings, deterministic notification rendering, dynamic item archetypes, reusable
 notification profiles, durable attempt processing, Tickerd integration, and the first

@@ -1,0 +1,114 @@
+{
+  "contract_version": "spine.application-calendar-registry.v1",
+  "status": "implemented",
+  "ratified": "2026-12-12",
+  "logical_specification": "specs/application-calendar-view.md",
+  "logical_spec_version": "1.0.0",
+  "runtime_implemented": true,
+  "api_contract": "spine.application-calendar-api.v1",
+  "schema_directory": "contracts/schemas/application-calendar",
+  "discovery": {
+    "method": "GET",
+    "path": "/api/v1/application/calendar/capabilities",
+    "result_contract": "spine.application-calendar-registry.v1",
+    "response_schema": "capabilities.schema.json"
+  },
+  "capability": {
+    "route": "calendar.range",
+    "method": "POST",
+    "path": "/api/v1/application/calendar/range",
+    "result_contract": "spine.application-calendar-range.v1",
+    "cursor_contract": "spine.application-calendar-cursor.v1",
+    "optional_guards": ["expected_access_epoch"],
+    "sections": ["actions", "attempts", "linked_items", "people", "policies", "primary_location", "work"],
+    "max_civil_days": "31",
+    "limit_default": "50",
+    "limit_max": "100"
+  },
+  "read": {
+    "access_mode": "read",
+    "request_schema": "request.schema.json",
+    "response_schema": "response.schema.json",
+    "cursor_schema": "cursor.schema.json",
+    "cursor_rules": "contracts/application-calendar-cursor.v1.json",
+    "resolver": "authorized_candidates_before_overlap",
+    "projection": "resolved_then_unplaced",
+    "writes": false
+  },
+  "transport": {
+    "selected_identity_required": true,
+    "headers": ["X-Spine-Account-ID", "X-Spine-Selection-ID"],
+    "cache_control": "no-store",
+    "error_schema": "error.schema.json",
+    "http_status": {
+      "invalid_request": 400,
+      "identity_unavailable": 403,
+      "operation_unavailable": 404,
+      "access_changed": 409,
+      "domain_failure": 422,
+      "capacity_exceeded": 503,
+      "admission_unavailable": 503
+    },
+    "invalid_request_overrides": {"foreign_origin_or_host": 403, "oversize_body": 413}
+  },
+  "query": {
+    "required": ["start_date", "end_date_exclusive", "timezone", "timezone_database_version", "include_terminal"],
+    "defaults": {
+      "include": [],
+      "limit": "50"
+    },
+    "set_fields": ["include"],
+    "exclude_from_hash": ["cursor"],
+    "absent_guard_preimage": null,
+    "clock": "server_first_page"
+  },
+  "snapshot": {
+    "contract_version": "spine.application-calendar-snapshot.v1",
+    "fields": [
+      "contract_version",
+      "route",
+      "query_hash",
+      "evaluated_at_utc",
+      "coverage",
+      "entries",
+      "unplaced_items",
+      "link_map"
+    ],
+    "extent": "authorized_logical_result_before_page_split",
+    "private_release_comparison": "all_authorized_candidates_and_supporting_evidence"
+  },
+  "limits": {
+    "request_bytes": 1048576,
+    "response_bytes": 4194304,
+    "core_reserved_bytes": 2097152,
+    "optional_total_bytes": 1048576,
+    "section_bytes": 65536,
+    "optional_authorized_rows_per_section": 1000,
+    "total_role_rows_per_item_version": 100,
+    "max_policy_lineage_hops": 100,
+    "authorized_candidate_rows": 1000,
+    "resolved_resources": 100,
+    "access_proof_rows": 100,
+    "sqlite_vm_steps": 100000,
+    "authorized_core_vm_steps": 75000,
+    "optional_vm_steps": 25000,
+    "operation_milliseconds": 5000,
+    "busy_milliseconds": 2000,
+    "cursor_seconds": 900,
+    "regular_window_days": 3660,
+    "recurrence_definition_rows": 1000,
+    "recurrence_work_units": 100000,
+    "logical_rows": 1000
+  },
+  "sections": {
+    "primary_location": "authorized_item_primary_location",
+    "people": "managed_roles_and_separately_authorized_labels",
+    "policies": "authorized_item_policy_counts",
+    "work": "authorized_item_work_counts",
+    "attempts": "authorized_item_attempt_counts",
+    "actions": "target_only_eligibility",
+    "linked_items": "authorized_one_hop_per_root"
+  },
+  "prerequisites": ["spine.trusted-web-read-normalization.v1", "spine.people-and-responsibility.v1"],
+  "fixture_manifest": "contracts/application-calendar-fixture-manifest.json"
+}

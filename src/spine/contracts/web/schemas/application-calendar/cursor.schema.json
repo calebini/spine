@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/application-calendar/cursor.schema.json",
+  "$comment": "Root validates the authenticated payload, not the transport string. Enforce the separate codec, time and private proof rules.",
+  "$defs": {
+    "token": {
+      "type": "string",
+      "maxLength": 8192,
+      "pattern": "^cal1\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048](?![\\s\\S])"
+    },
+    "id": {"$ref": "../trusted-web-read-types.schema.json#/$defs/id", "not": {"pattern": "\\n"}},
+    "version": {"$ref": "../trusted-web-read-types.schema.json#/$defs/version", "not": {"pattern": "\\n"}},
+    "hash": {"$ref": "../trusted-web-read-types.schema.json#/$defs/hash", "maxLength": 64},
+    "utc": {"$ref": "../trusted-web-read-types.schema.json#/$defs/utc", "maxLength": 20},
+    "resolved_key": {
+      "type": "array",
+      "prefixItems": [
+        {"$ref": "../trusted-web-read-types.schema.json#/$defs/date"},
+        {"enum": ["0", "1"]},
+        {"$ref": "#/$defs/utc"},
+        {"enum": ["event_start", "task_due"]},
+        {"$ref": "#/$defs/id"},
+        {"oneOf": [
+          {"const": ""},
+          {"$ref": "../trusted-web-read-types.schema.json#/$defs/canonical_occurrence_key", "not": {"pattern": "\\n"}}
+        ]}
+      ],
+      "minItems": 6,
+      "items": false
+    },
+    "unplaced_key": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/id"},
+      "minItems": 1,
+      "maxItems": 1
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "contract_version": {"const": "spine.application-calendar-cursor.v1"},
+    "route": {"const": "calendar.range"},
+    "ledger_id": {"$ref": "#/$defs/id"},
+    "realm_id": {"$ref": "#/$defs/id"},
+    "recovery_epoch": {"$ref": "#/$defs/version"},
+    "account_id": {"$ref": "#/$defs/id"},
+    "account_revision": {"$ref": "#/$defs/version"},
+    "subject_id": {"$ref": "#/$defs/id"},
+    "subject_revision": {"$ref": "#/$defs/version"},
+    "account_subject_binding_revision": {"$ref": "#/$defs/version"},
+    "selection_id": {"$ref": "#/$defs/id"},
+    "access_epoch": {"$ref": "#/$defs/version"},
+    "query_hash": {"$ref": "#/$defs/hash"},
+    "source_snapshot_hash": {"$ref": "#/$defs/hash"},
+    "evaluated_at_utc": {"$ref": "#/$defs/utc"},
+    "issued_at_utc": {"$ref": "#/$defs/utc"},
+    "expires_at_utc": {"$ref": "#/$defs/utc"},
+    "authorization_evaluated_at_utc": {"$ref": "#/$defs/utc"},
+    "authorization_valid_until_utc": {"oneOf": [{"$ref": "#/$defs/utc"}, {"type": "null"}]},
+    "stream": {"enum": ["resolved", "unplaced"]},
+    "last_key": {"type": "array"}
+  },
+  "required": [
+    "contract_version", "route", "ledger_id", "realm_id", "recovery_epoch",
+    "account_id", "account_revision", "subject_id", "subject_revision",
+    "account_subject_binding_revision", "selection_id", "access_epoch",
+    "query_hash", "source_snapshot_hash", "evaluated_at_utc",
+    "issued_at_utc", "expires_at_utc", "authorization_evaluated_at_utc",
+    "authorization_valid_until_utc", "stream", "last_key"
+  ],
+  "if": {"properties": {"stream": {"const": "resolved"}}},
+  "then": {"properties": {"last_key": {"$ref": "#/$defs/resolved_key"}}},
+  "else": {"properties": {"last_key": {"$ref": "#/$defs/unplaced_key"}}}
+}

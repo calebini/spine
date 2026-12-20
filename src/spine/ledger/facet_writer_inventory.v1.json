@@ -1,6 +1,6 @@
 {
   "format_version": "spine.facet-writer-inventory.v1",
-  "ledger_schema_version": "24",
+  "ledger_schema_version": "25",
   "item_types": [
     "event",
     "task",

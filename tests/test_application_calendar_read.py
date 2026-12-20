@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from spine.commands import handle
 from spine.core.schedule import system_timezone_database_version
-from spine.ledger.calendar_index_migration import INDEX_NAME, install_calendar_index_candidate
+from spine.ledger.calendar_index_migration import INDEX_NAME
 from spine.ledger.relations import create_item_relation
 from spine.web.calendar_placement import CalendarSchemas
 from spine.web.calendar_read import CalendarBudget, read_calendar_cores
@@ -45,9 +45,7 @@ class CalendarReadCase(unittest.TestCase):
     ok, provision = base.ok, base.provision
     related, adopt, event, run_command = base.related, base.adopt, base.event, base.run_command
 
-    def setUp(self):
-        self.base.setUp(self)
-        install_calendar_index_candidate(self.db)
+    setUp = base.setUp
 
     @classmethod
     def setUpClass(cls):

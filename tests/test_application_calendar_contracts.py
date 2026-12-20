@@ -192,17 +192,18 @@ class CalendarContractTests(unittest.TestCase):
             assert doc["$id"] == "https://cortext.local/spine/" + path.relative_to(ROOT).as_posix()
             cls.validators[path.name.split(".")[0]] = Draft202012Validator(doc, registry=registry, format_checker=FORMATS)
 
-    def test_ratified_source_only_and_predecessor_ceiling(self):
+    def test_ratified_runtime_family_and_predecessor_ceiling(self):
         manifest = load(ROOT / REG["fixture_manifest"])
         for document in (REG, RULES, manifest):
-            self.assertEqual(document["status"], "ratified_source_only")
+            self.assertEqual(document["status"], "implemented")
             self.assertEqual(document["ratified"], REG["ratified"])
         self.assertEqual(RULES["contract_version"], REG["capability"]["cursor_contract"])
         self.assertCountEqual(
             manifest["pending_evidence"],
-            ["backend_release_and_query_budget_tests", "live_consumer_request_and_output_trace"],
+            ["live_consumer_request_and_output_trace"],
         )
-        self.assertFalse(REG["read"]["writes"] or REG["runtime_implemented"])
+        self.assertFalse(REG["read"]["writes"])
+        self.assertTrue(REG["runtime_implemented"])
         for version in (
             REG["contract_version"],
             REG["api_contract"],
@@ -210,7 +211,7 @@ class CalendarContractTests(unittest.TestCase):
             REG["capability"]["cursor_contract"],
             REG["snapshot"]["contract_version"],
         ):
-            self.assertNotIn(version, IMPLEMENTED_CONTRACT_VERSIONS)
+            self.assertIn(version, IMPLEMENTED_CONTRACT_VERSIONS)
         people = load(CONTRACTS / "people-and-responsibility.v1.json")
         reads = load(CONTRACTS / "trusted-web-read-normalization.v1.json")
         self.assertEqual(REG["prerequisites"], [reads["contract_version"], people["contract_version"]])

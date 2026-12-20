@@ -1,4 +1,4 @@
-"""Private CAL3 storage rehearsal; no initialization or public migration hook."""
+"""Install the calendar's authorized-pair lookup on an idle schema-24 ledger."""
 
 from __future__ import annotations
 
@@ -7,13 +7,9 @@ import sqlite3
 from importlib import resources
 
 from spine.core.errors import SpineValidationError
-from spine.ledger.migrate import verify_schema
 from spine.ledger.preflight import SchemaObjectExpectation, verify_runtime_schema
 from spine.ledger.transactions import LedgerConnection
 
-# A named, additive candidate on the released predecessor. Promote this exact
-# object to the next ordered manifest before enabling the calendar routes.
-_PREDECESSOR = 23
 INDEX_NAME = "calendar_bare_relation_endpoints_idx"
 _INDEX = SchemaObjectExpectation("index", INDEX_NAME, "3fba9e550fd9c123e32c979b1038251ec14e7eef6cfa37c8a32e214234aed032")
 
@@ -33,19 +29,22 @@ def verify_calendar_index(db: sqlite3.Connection) -> None:
     _check_definition(row[1])
 
 
-def install_calendar_index_candidate(db: LedgerConnection) -> None:
-    """Rehearse the index on an idle disposable ledger, without claiming a global version."""
+def install_calendar_index(db: LedgerConnection, *, applied_at_utc: str) -> None:
+    """Promote only an exact existing index or create it inside the migration."""
+    from spine.ledger.migrate import verify_schema
+
     if not isinstance(db, LedgerConnection) or db.in_transaction or db.execute("PRAGMA foreign_keys").fetchone()[0] != 1:
         raise SpineValidationError("ledger_migration_invalid_state", "calendar index requires an idle ledger with foreign keys")
-    ddl = resources.files("spine.ledger").joinpath("calendar_bare_links.candidate.sql").read_text(encoding="utf-8")
+    ddl = resources.files("spine.ledger.migrations").joinpath("0025_calendar_bare_links.sql").read_text(encoding="utf-8")
     _check_definition(ddl.strip().removesuffix(";"))
     db.execute("BEGIN EXCLUSIVE")
     try:
-        verify_runtime_schema(db, expected_version=_PREDECESSOR)
+        verify_runtime_schema(db, expected_version=24)
         if db.execute("SELECT 1 FROM main.sqlite_schema WHERE name=? COLLATE NOCASE", (INDEX_NAME,)).fetchone() is None:
             db.execute(ddl)
         verify_calendar_index(db)
-        verify_schema(db, expected_version=_PREDECESSOR)
+        db.execute("INSERT INTO ledger_schema VALUES (25,?)", (applied_at_utc,))
+        verify_schema(db, expected_version=25)
         db.commit()
     except BaseException:
         db.rollback()

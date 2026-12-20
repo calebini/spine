@@ -22,7 +22,9 @@ def owner(value: dict[str, Any]) -> dict[str, str]:
     }
 
 
-class Permissions:
+class SelectedIdentity:
+    """Current operator binding, without membership or resource discovery."""
+
     def __init__(self, db: sqlite3.Connection, account_id: str, now: str) -> None:
         self.db, self.now = db, now
         row = db.execute(
@@ -39,6 +41,11 @@ class Permissions:
             raise WebError("identity_unavailable")
         self.identity = dict(row)
         self.subject = str(row["subject_id"])
+
+
+class Permissions(SelectedIdentity):
+    def __init__(self, db: sqlite3.Connection, account_id: str, now: str) -> None:
+        super().__init__(db, account_id, now)
         groups = db.execute(
             """SELECT m.group_id,m.role FROM subject_memberships m
             JOIN adopted_access_groups a USING(group_id) JOIN subject_groups g USING(group_id)

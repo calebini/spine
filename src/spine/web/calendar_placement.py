@@ -1,4 +1,4 @@
-"""Private calendar range inputs and singleton placement. Never an agenda fallback."""
+"""Calendar range inputs and singleton placement. Never an agenda fallback."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from jsonschema import Draft202012Validator
-from referencing import Resource
+from referencing import Registry, Resource
 
 from spine.commands.core import _agenda_local_midnight
 from spine.core.canonical_json import canonical_json_bytes
@@ -40,29 +40,36 @@ def _midnight(day, query):
 
 
 class CalendarSchemas:
-    """Explicit local source inputs until the full release is packaged and pinned."""
+    """Source fixture loading and the same validators over verified package bytes."""
 
     def __init__(self, directory: Path, reads: ReadContracts):
-        registry = reads.references
+        files = [
+            *sorted((directory / "application-calendar").glob("*.schema.json")),
+            directory / "people/types.schema.json",
+            directory / "trusted-web-types.schema.json",
+        ]
+        self._initialize([*(json.loads(path.read_bytes()) for path in files), reads.schemas["trusted-web-read-types.schema.json"]])
+
+    @classmethod
+    def from_documents(cls, documents):
+        result = cls.__new__(cls)
+        result._initialize(documents)
+        return result
+
+    def _initialize(self, documents):
+        registry = Registry()
         docs = {}
-        for name in (
-            "people/types",
-            "application-calendar/cursor",
-            "application-calendar/request",
-            "application-calendar/placement",
-            "application-calendar/sections",
-            "application-calendar/response",
-        ):
-            doc = json.loads((directory / f"{name}.schema.json").read_bytes())
+        for doc in documents:
             Draft202012Validator.check_schema(doc)
             ReadContracts._check_formats(doc)
             registry = registry.with_resource(doc["$id"], Resource.from_contents(doc))
-            docs[name] = doc
-        self.request, self.placement, self.sections, self.cursor, self.response = (
-            Draft202012Validator(docs["application-calendar/" + name], registry=registry, format_checker=FORMATS)
-            for name in ("request", "placement", "sections", "cursor", "response")
+            docs[doc["$id"]] = doc
+        prefix = "https://cortext.local/spine/contracts/schemas/application-calendar/"
+        self.request, self.placement, self.sections, self.cursor, self.response, self.capabilities, self.error = (
+            Draft202012Validator(docs[prefix + name + ".schema.json"], registry=registry, format_checker=FORMATS)
+            for name in ("request", "placement", "sections", "cursor", "response", "capabilities", "error")
         )
-        self.link_map = self.sections.evolve(schema={"$ref": docs["application-calendar/sections"]["$id"] + "#/$defs/link_map"})
+        self.link_map = self.sections.evolve(schema={"$ref": self.sections.schema["$id"] + "#/$defs/link_map"})
 
     def normalize(self, body: dict[str, Any]) -> CalendarRange:
         view, _ = self.bind_query(body)
@@ -103,7 +110,7 @@ class CalendarSchemas:
             if exc.code == "environment_failure:timezone_database_version":
                 raise read_error("domain_failure") from exc
             raise read_error("invalid_request") from exc
-        except (ValueError, OverflowError, TypeError) as exc:
+        except (ValueError, OverflowError, TypeError, RecursionError) as exc:
             raise read_error("invalid_request") from exc
 
 

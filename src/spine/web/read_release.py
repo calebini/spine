@@ -45,10 +45,13 @@ class FencedRead:
     page: Any = None
 
 
+def valid_selection_id(value: object) -> bool:
+    return isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:@/-]{0,255}", value) is not None
+
+
 def _selected(selection):
     value = selection()
-    if (not isinstance(value, tuple) or len(value) != 2
-            or any(not isinstance(v, str) or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:@/-]{0,255}", v) is None for v in value)):
+    if not isinstance(value, tuple) or len(value) != 2 or not all(map(valid_selection_id, value)):
         raise read_error("identity_unavailable")
     return value
 

@@ -4,7 +4,7 @@ This directory contains Spine's normative design and compatibility promises.
 
 Current spec surface:
 
-- [Decision 0008: application API boundary](decisions/0008-application-api-boundary.md) and [calendar range](application-calendar-view.md) — ratified logical v1.0.0. [Ratified wire contracts and fixtures](application-calendar-contracts.md) are source only, not an active API (SPINE-111).
+- [Decision 0008: application API boundary](decisions/0008-application-api-boundary.md) and [calendar range](application-calendar-view.md) — ratified logical v1.0.0. [Discovery and range reads](application-calendar-contracts.md) implemented together in 0.17.0/schema 25 (SPINE-111); deployment and Kinflow adoption are separate.
 
 - [Subject timezones](subject-timezones.md) — trusted-local home and travel preferences for new requests and optional display; no rescheduling. [Wire contracts and fixtures](subject-timezone-contracts.md); [schema 24 storage](subject-timezone-storage.md).
 - [timezone-compatibility.md](timezone-compatibility.md): implemented automatic per-zone byte identity, trusted baseline schema/provisioning and coherent provider capture; no ledger migration

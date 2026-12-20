@@ -4,12 +4,17 @@ from spine.core.task_completion_contracts import VERSIONS as _TASK_COMPLETION_VE
 
 __all__ = ["IMPLEMENTED_CONTRACT_VERSIONS", "IMPLEMENTED_LEDGER_SCHEMA_VERSION", "__version__"]
 
-__version__ = "0.16.0"
+__version__ = "0.17.0"
 
-IMPLEMENTED_LEDGER_SCHEMA_VERSION = 24
+IMPLEMENTED_LEDGER_SCHEMA_VERSION = 25
 IMPLEMENTED_CONTRACT_VERSIONS = frozenset(
     {
         *_TASK_COMPLETION_VERSIONS,
+        "spine.application-calendar-api.v1",
+        "spine.application-calendar-registry.v1",
+        "spine.application-calendar-range.v1",
+        "spine.application-calendar-cursor.v1",
+        "spine.application-calendar-snapshot.v1",
         "spine.subject-timezones.v1",
         "spine.subject-timezone-access.v1",
         "spine.subject-timezone-keys.v1",

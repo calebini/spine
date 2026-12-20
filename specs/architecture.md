@@ -395,5 +395,6 @@ network. See `docs/TRUSTED_WEB_OPERATIONS.md`; verified admission is still defer
 assembly in this backend. Spine supplies authorized facts, scoped action
 eligibility and typed relationships; clients own presentation and interaction.
 Use existing command semantics and transaction boundaries for writes. The
-[calendar range design](application-calendar-view.md) is the first ratified
-read. Neither document activates an endpoint or changes existing callers.
+[calendar range](application-calendar-view.md) is the first application-level read.
+Spine 0.17.0 exposes its [discovery and range routes](application-calendar-contracts.md)
+together on schema 25. Existing callers need not switch.

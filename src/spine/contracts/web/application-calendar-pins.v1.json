@@ -1,0 +1,21 @@
+{
+  "contract_version": "spine.application-calendar-package-pins.v1",
+  "files": {
+    "people/people-and-responsibility.v1.json": "4ed116a9c8408dd9056beb7c2ae682ab82e45d710133db1596223bdb4b1efbc9",
+    "people/schemas/types.schema.json": "dbe2f894534bf9fea18779d5051e814b133bcad62d30f5e4e751c947fec43dd0",
+    "web/application-calendar-cursor.v1.json": "51c363ba748710796d8dd4e86b995d81f3edccd9f3216a1bd612474a64e4ae4a",
+    "web/application-calendar.v1.json": "f1f0d952cdd7f6f3c858a726a99fbb886a989414eec8b1fc9c1ad411b2cf123f",
+    "web/schemas/application-calendar/capabilities.schema.json": "c906e3fd69b2061089921469ef57c3ad0531a62836b7e97295347f34c2fd4f81",
+    "web/schemas/application-calendar/cursor.schema.json": "5cec0426676826827d8bade5fb30dc73b5c1be95fb9c83051cecf6328423b427",
+    "web/schemas/application-calendar/error.schema.json": "b22f2b2157c900957bb1701ac34d5279ba9248e9a32c43ea30e6326083c63913",
+    "web/schemas/application-calendar/placement.schema.json": "85676f0911a210b1b2d6c93d6de5a7638bb66f5a1ac776fd905c5d76b3ead290",
+    "web/schemas/application-calendar/request.schema.json": "9976efbce001213091acd6dc3eaa4d21ccbb6f0888cac8104ad78fad3ba247a0",
+    "web/schemas/application-calendar/response.schema.json": "8f4bf9b211519fb80c66232738b960c57ac2f57ea7ca586c4de1a6860be8dff8",
+    "web/schemas/application-calendar/sections.schema.json": "2c7ab0680445deea3715de55a84edf4b5f051ec00cfbe1566f35fe377e098b20",
+    "web/schemas/trusted-web-read-types.schema.json": "599c4b17f81ce163cccdcc6b630f67cac22455ecedba7de08e1ea41836646f19",
+    "web/schemas/trusted-web-types.schema.json": "2500d14cc1ed9b01b25bbc71d9c68ac84d2def49ab62fd41ce894d97e2b505f8",
+    "web/trusted-web-read-cursor.v2.json": "a963f831f033ded1e6421af04ee0b5b52644eb2d6bec72e3bf42f90899481e16",
+    "web/trusted-web-read-normalization.v1.json": "a94d7c7b8d2a31d65681f97ae3428c11899c67e2002462369554d5a4b7aeca28",
+    "web/trusted-web-read-projection.v1.json": "a0d08aa5665e71c51cf5f0c1f295c1138c467ba3b23925efdfd41cd3266d2b13"
+  }
+}

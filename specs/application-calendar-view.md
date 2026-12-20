@@ -1,8 +1,8 @@
 # Application API: calendar range
 
 Status: Ratified logical design v1.0.0 · 2026-12-12 · SPINE-111.
-The [wire companion](application-calendar-contracts.md) is separately ratified
-as source only. No new route, registry entry, schema version or client migration is active.
+Spine 0.17.0/schema 25 implements the [ratified discovery and range contracts](application-calendar-contracts.md)
+in the trusted web backend. Deployment and client migration are separate steps.
 
 ## 1. What one query must answer
 

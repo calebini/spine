@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import ipaddress
 import logging
+import re
 import secrets
 import threading
 import time
@@ -16,14 +17,22 @@ from werkzeug.exceptions import HTTPException
 from spine.commands.people_runtime import API as PEOPLE_API
 from spine.commands.people_runtime import PeopleContracts, PeopleCursorConfig
 from spine.core.errors import SpineValidationError
+from spine.web.calendar_contracts import API as CALENDAR_API
+from spine.web.calendar_service import CalendarService
 from spine.web.contracts import API, json_object, validate
 from spine.web.errors import WebError
 from spine.web.facet_service import API as FACET_API
 from spine.web.facet_service import FacetService
 from spine.web.people_service import PeopleService
 from spine.web.read_contracts import READ_API, read_error
+from spine.web.read_release import valid_selection_id
 from spine.web.read_service import ReadService
 from spine.web.service import WebConfig, WebService, _id
+
+CALENDAR_ROOT = "/api/v1/application/calendar"
+CALENDAR_CAPABILITIES = CALENDAR_ROOT + "/capabilities"
+CALENDAR_RANGE = CALENDAR_ROOT + "/range"
+CALENDAR_METHODS = {CALENDAR_CAPABILITIES: "GET", CALENDAR_RANGE: "POST"}
 
 PEOPLE_PATHS = {
     'people.list': '/api/v3/commands/people.list',
@@ -40,6 +49,10 @@ PEOPLE_PATHS = {
 def create_app(config: WebConfig, *, cursor_key: str | None = None, facet_cursor_config=None, people_cursor_config=None) -> Flask:
     service = WebService(config, cursor_key=cursor_key)
     reads = ReadService(config)
+    calendar = CalendarService(reads.pager)
+    calendar_registry = calendar.contracts.registry
+    if {calendar_registry[k]["path"]: calendar_registry[k]["method"] for k in ("discovery", "capability")} != CALENDAR_METHODS:
+        raise WebError("admission_unavailable")
     facets = FacetService(config, cursor_config=facet_cursor_config)
     people_contracts = PeopleContracts.packaged()
     if set(people_contracts.companion['commands']) != set(PEOPLE_PATHS) or any(
@@ -52,12 +65,30 @@ def create_app(config: WebConfig, *, cursor_key: str | None = None, facet_cursor
     app.config.update(MAX_CONTENT_LENGTH=1048576, PROPAGATE_EXCEPTIONS=False)
     app.extensions["spine_service"] = service
     app.extensions["spine_read_service"] = reads
+    app.extensions["spine_calendar_service"] = calendar
     app.extensions["spine_facet_service"] = facets
     app.extensions["spine_people_service"] = people
     slots = threading.BoundedSemaphore(4)
 
+    def calendar_request():
+        # Match slash aliases here only to reject them before a redirect.
+        path = re.sub("/+", "/", request.path)
+        return path == CALENDAR_ROOT or path.startswith(CALENDAR_ROOT + "/")
+
     def failure(error: WebError):
         selection = request.headers.get("X-Spine-Selection-ID")
+        if calendar_request():
+            statuses = calendar_registry["transport"]["http_status"]
+            code = error.code if error.code in statuses else "admission_unavailable"
+            value = {
+                "contract_version": CALENDAR_API, "ok": False,
+                "error": {"code": code, "message": "Read unavailable."},
+                "correlation_id": secrets.token_hex(16),
+                "selection_id": selection if valid_selection_id(selection) else None,
+            }
+            calendar.contracts.validate_error(value)
+            status = error.status if code == "invalid_request" and error.status in {403, 413} else statuses[code]
+            return jsonify(value), status
         if request.path.startswith('/api/v3/'):
             failure_schema = people_contracts.schemas['contracts/schemas/people/failures.schema.json']['$defs']['protected']
             codes = failure_schema['properties']['error']['properties']['code']['enum']
@@ -111,6 +142,23 @@ def create_app(config: WebConfig, *, cursor_key: str | None = None, facet_cursor
             for name, _value in request.headers
         ):
             raise WebError("invalid_request")
+        if calendar_request():
+            if request.headers.get("Host") != config.host or request.headers.get("Origin") not in (None, config.origin):
+                raise WebError("invalid_request", status=403)
+            # Flask implicitly handles HEAD/OPTIONS and can redirect aliases.
+            # Only the two exact registered operations are admitted.
+            target = request.environ.get("RAW_URI", request.path).partition("?")[0]
+            if target != request.path or CALENDAR_METHODS.get(request.path) != request.method:
+                raise WebError("operation_unavailable")
+            if any(
+                k.lower().startswith("x-spine-") and k.lower() not in {"x-spine-account-id", "x-spine-selection-id"}
+                for k, _ in request.headers
+            ):
+                raise WebError("invalid_request")
+            if not all(map(valid_selection_id, selection())):
+                raise WebError("invalid_request")
+            if request.method == "GET" and request.get_data(cache=False):
+                raise WebError("invalid_request")
         if request.method == "POST":
             if any("," in request.headers.get(k, "") for k in ("X-Spine-Account-ID", "X-Spine-Selection-ID")):
                 raise WebError("invalid_request")
@@ -242,6 +290,14 @@ def create_app(config: WebConfig, *, cursor_key: str | None = None, facet_cursor
             return app.response_class(encoded, mimetype="application/json")
         finally:
             slots.release()
+
+    @app.get(CALENDAR_CAPABILITIES)
+    def calendar_capabilities():
+        return run_read(lambda: calendar.capabilities(selection=selection))
+
+    @app.post(CALENDAR_RANGE)
+    def calendar_range():
+        return run_read(lambda: calendar.range(json_object(request.get_data(cache=False)), selection=selection))
 
     @app.get("/api/v2/read-capabilities")
     def read_capabilities():

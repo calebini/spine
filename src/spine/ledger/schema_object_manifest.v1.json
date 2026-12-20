@@ -1,7 +1,7 @@
 {
   "manifest_version": "spine.sqlite-schema-object-manifest.v1",
   "schemas": {
-    "24": {
+    "25": {
       "objects": [
         {
           "object_type": "index",
@@ -67,6 +67,11 @@
           "object_type": "index",
           "name": "audit_log_item_created_idx",
           "definition_sha256": "80cb552d5f61f4537d8ee95f882f93d9bd18b5c45772bf25715f526a18ea5c70"
+        },
+        {
+          "object_type": "index",
+          "name": "calendar_bare_relation_endpoints_idx",
+          "definition_sha256": "3fba9e550fd9c123e32c979b1038251ec14e7eef6cfa37c8a32e214234aed032"
         },
         {
           "object_type": "index",

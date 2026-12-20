@@ -381,8 +381,7 @@ deployment occurred.
 ### SPINE-111 — Define the application API boundary and calendar range query
 
 **Status:** Logical design and [machine contracts](../specs/application-calendar-contracts.md)
-ratified v1.0.0 on 2026-12-12. CAL1–4 complete privately. No public
-registration or runtime activation.
+ratified v1.0.0 on 2026-12-12. CAL1–5 implemented in Spine 0.17.0/schema 25.
 The original local checks passed, but the subsequent catalog-growth test
 [blocks rollout](#spine-112--calendar-reads-fail-as-accessible-history-grows).
 [Decision 0008](../specs/decisions/0008-application-api-boundary.md) covers
@@ -551,16 +550,22 @@ checks passed 363 tests and 693 subtests. Final focused rerun including two
 additional cases passed 128 tests and 259 subtests (overlapping suites).
 See [measurements](IMPLEMENTATION_PLAN.md#calendar-backend-slices).
 
-**Next:** CAL5 — coordinate the ordered index migration, package and pin
-the calendar contracts, then qualify and expose discovery and range together.
-No public activation or ledger upgrade in CAL4.
+**CAL5 (2026-12-13):** Merged timezone release `ded9c0e` with CAL4
+`5ec49dc`. The [migration](../src/spine/ledger/migrations/0025_calendar_bare_links.sql)
+adds only the calendar index after timezone storage at 24. Both selected-identity
+[routes](../src/spine/web/http.py) use the [pinned family](../src/spine/web/calendar_contracts.py).
+Combined qualification passed 622 tests and 1,530 subtests, including
+the installed wheel, populated migrations, rollback, HTTP admission and
+predecessor reads. See [exit evidence](IMPLEMENTATION_PLAN.md#calendar-backend-slices)
+for the separate type-check baseline and client adoption gate.
 
 ### SPINE-110 — Specify subject home and temporary travel timezones
 
 **Status:** TZ1 storage design v1.0.0 ratified 2026-12-12. Logical design v1.0.0 ratified 2026-12-08;
 [machine contracts and fixtures](../specs/subject-timezone-contracts.md) ratified
 2026-12-11. TZ1–TZ3 implemented and verified locally 2026-12-12;
-trusted-local schema-24 commands only. No release or deployment.
+trusted-local commands introduced in 0.16.0/schema 24 and retained in
+0.17.0. No deployment implied.
 The [subject timezone design](../specs/subject-timezones.md) covers effective-time
 resolution for new requests and optional display. Existing items, recurrence,
 reminder work and historical evidence never follow preference changes. V1 reuses

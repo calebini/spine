@@ -191,6 +191,11 @@ def main(argv: Sequence[str] | None = None) -> int:
 def _apply_migration(connection: sqlite3.Connection, *, version: int, migration_name: str) -> None:
     # Each modern installer itself checks the connection before any writes.
     ledger = cast(LedgerConnection, connection)
+    if version == 25:
+        from spine.ledger.calendar_index_migration import install_calendar_index
+
+        install_calendar_index(ledger, applied_at_utc=_utc_now())
+        return
     if version == 24:
         from spine.ledger.subject_timezone_migration import install_subject_timezone_storage
 

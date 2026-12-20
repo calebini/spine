@@ -218,10 +218,14 @@ class CalendarContextTests(CalendarReadCase):
             if drifted:
                 with self.db:
                     self.db.execute(f"CREATE INDEX {INDEX_NAME} ON coordination_item_relations(source_item_id,target_item_id)")
-            with self.assertRaises(WebError) as err:
-                self.read(include=["linked_items"])
-            self.assertEqual(err.exception.code, "admission_unavailable")
-            self.assertEqual(len(self.read(include=["actions"]).entries), 1)
+            # The promoted index is required by runtime preflight, even
+            # when the requested projection would not consult its keys.
+            before = self.db.execute("PRAGMA schema_version").fetchone()[0]
+            for section in ("linked_items", "actions"):
+                with self.assertRaises(WebError) as err:
+                    self.read(include=[section])
+                self.assertEqual(err.exception.code, "admission_unavailable")
+            self.assertEqual(self.db.execute("PRAGMA schema_version").fetchone()[0], before)
 
     def test_empty_and_only_private_at_the_same_pair_budget_boundary(self):
         items = [self.appointment(f"course-{i}", WHEN) for i in range(40)]

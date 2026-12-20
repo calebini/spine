@@ -1,10 +1,10 @@
 {
   "contract_version": "spine.application-calendar-registry.v1",
-  "status": "ratified_source_only",
+  "status": "implemented",
   "ratified": "2026-12-12",
   "logical_specification": "specs/application-calendar-view.md",
   "logical_spec_version": "1.0.0",
-  "runtime_implemented": false,
+  "runtime_implemented": true,
   "api_contract": "spine.application-calendar-api.v1",
   "schema_directory": "contracts/schemas/application-calendar",
   "discovery": {

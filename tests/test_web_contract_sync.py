@@ -1,4 +1,4 @@
-"""Offline package parity includes the complete activated independent-read family."""
+"""Offline package parity includes independent reads and authorized calendar views."""
 
 from __future__ import annotations
 
@@ -8,6 +8,8 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+from scripts.sync_web_contracts import CALENDAR_FILES, CALENDAR_PINS, CALENDAR_SHARED
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts/sync_web_contracts.py"
@@ -39,8 +41,16 @@ class WebContractSyncTests(unittest.TestCase):
             "spine.trusted-web-read-registry.v1.json",
             "schemas/trusted-web-read-types.schema.json",
         )
-        for name in (*self.current, *self.read_assets):
-            (self.source / name).write_text('{"fixture": "' + name + '"}\n')
+        self.calendar = (*CALENDAR_FILES, *(path for resource, path in CALENDAR_SHARED.items() if resource.startswith("web/")))
+        for name in (*self.current, *self.read_assets, *self.calendar, *CALENDAR_SHARED.values()):
+            path = self.source / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text('{"fixture": "' + name + '"}\n')
+        for resource, name in CALENDAR_SHARED.items():
+            if resource.startswith("people/"):
+                shared = self.target.parent / resource
+                shared.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(self.source / name, shared)
 
     def run_sync(self, *args: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run([sys.executable, str(self.script), *args], capture_output=True, text=True, check=False)
@@ -52,8 +62,9 @@ class WebContractSyncTests(unittest.TestCase):
     def test_generation_includes_complete_read_family_and_existing_assets(self) -> None:
         result = self.run_sync()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual({str(path.relative_to(self.target)) for path in self.target.rglob("*.json")}, set(self.current + self.read_assets))
-        for name in self.current + self.read_assets:
+        expected = {*self.current, *self.read_assets, *self.calendar}
+        self.assertEqual({str(path.relative_to(self.target)) for path in self.target.rglob("*.json")}, expected | {CALENDAR_PINS})
+        for name in expected:
             self.assertEqual((self.target / name).read_bytes(), (self.source / name).read_bytes())
         self.assertEqual(self.run_sync("--check").returncode, 0)
 
@@ -71,6 +82,20 @@ class WebContractSyncTests(unittest.TestCase):
         self.assertIn(self.current[0], result.stdout)
         self.assertEqual(changed.read_text(), "stale\n")
 
+    def test_calendar_sync_updates_its_own_pins_and_preserves_people_package(self) -> None:
+        self.assertEqual(self.run_sync().returncode, 0)
+        pins = self.target / CALENDAR_PINS
+        before = pins.read_bytes()
+        (self.source / "schemas/application-calendar/cursor.schema.json").write_text("{}\n")
+        self.assertEqual(self.run_sync("--check").returncode, 1)
+        self.assertEqual(before, pins.read_bytes())
+        self.assertEqual(self.run_sync().returncode, 0)
+        self.assertNotEqual(before, pins.read_bytes())
+        shared = self.target.parent / "people/schemas/types.schema.json"
+        shared.write_text("stale")
+        self.assertNotEqual(self.run_sync().returncode, 0)
+        self.assertEqual(shared.read_text(), "stale")
+
     def test_check_rejects_unexpected_assets(self) -> None:
         self.assertEqual(self.run_sync().returncode, 0)
         for name in ("unexpected.json", "schemas/unexpected-read.schema.json"):
@@ -85,7 +110,12 @@ class WebContractSyncTests(unittest.TestCase):
 
     def test_rendering_definition_drafts_are_not_packaged_or_silently_activated(self) -> None:
         names = (
-            "types", "commands", "responses", "evidence", "vectors", "obligations",
+            "types",
+            "commands",
+            "responses",
+            "evidence",
+            "vectors",
+            "obligations",
         )
         for suffix in names:
             name = f"notification-rendering-definition-{suffix}.schema.json"

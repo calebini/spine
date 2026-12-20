@@ -92,19 +92,20 @@ qualification initiatives. Feature-local budgets and verification still apply.
 
 The [calendar's two disclosure checks](application-calendar-view.md#edge-scope-and-disclosure)
 require a bounded access path, not a scan of all active relations. The
-[partial index](../src/spine/ledger/calendar_bare_links.candidate.sql)
+[partial index](../src/spine/ledger/migrations/0025_calendar_bare_links.sql)
 `calendar_bare_relation_endpoints_idx` keys stored source, target, relation
 ID and type, in that order. Include only active rows with SQL NULL or
 exactly `{}` metadata. This non-unique index neither replaces the existing
 active uniqueness constraint nor grants access. SQLite maintains it with
 the canonical row. Never rewrite a relation to make it qualify.
 
-For private CAL3–4 rehearsals only, the [offline installer](../src/spine/ledger/calendar_index_migration.py)
-checks an idle schema-23 predecessor, the exact index DDL and deep integrity
-in one exclusive transaction on a disposable ledger. It changes no version
-or domain row. Reapplication accepts only the exact definition. Conflicts
-or verification failures roll back; a reader never installs or repairs it.
-Before public activation, promote this object into the next ordered migration,
-fresh initialization and matching schema manifest, and retest upgrade,
-rollback and installed-package preflight. The private rehearsal neither
-claims a global version nor authorizes upgrading an operator ledger.
+Spine 0.17.0 installs this index in fresh schema 25 ledgers and through
+the [ordered migration](../src/spine/ledger/calendar_index_migration.py)
+from schema 24, after [subject timezone storage](subject-timezone-storage.md).
+With writers stopped, verify the predecessor, install or verify the exact
+index, record schema 25 and run deep verification in one exclusive transaction.
+Reject conflicting definitions and roll back the step on failure. No domain
+row changes. The [runtime manifest](../src/spine/ledger/schema_object_manifest.v1.json)
+requires the exact index even when links are not requested. Readers never
+install or repair it. To revert after commit, restore the verified predecessor
+backup with matching code; do not drop the index or edit the version marker.
