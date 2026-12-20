@@ -1,4 +1,4 @@
-"""Private schema-22 reconciliation helpers. The caller owns the write transaction."""
+"""Private task-completion reconciliation helpers. The caller owns the write transaction."""
 
 import sqlite3
 from collections.abc import Mapping
@@ -8,8 +8,8 @@ from typing import Any
 from spine.core.errors import SpineValidationError
 from spine.core.notifications import notification_id
 from spine.core.task_completion_opportunities import utc_order
-from spine.core.task_completion_reminders import lifecycle_work_id
 from spine.ledger.notifications import NotificationPolicyResolver, notification_policy_actionability
+from spine.ledger.task_completion_lineage import resolve_slot_work
 from spine.ledger.work import create_work_instance
 
 
@@ -77,26 +77,20 @@ def select_work(
     opp = opportunity
     identity = opp["notification_opportunity_id"]
     route = opp["delivery_target_id"]
-    origin = None
+    origin = source = None
     if opp["anchor_role"] == "task_lifecycle":
         policy_id = opp["notification_policy_id"]
         row = db.execute("SELECT work_origin_policy_id FROM notification_policies WHERE policy_id=?", (policy_id,)).fetchone()
         if row is None or row[0] is None:
             raise SpineValidationError("environment_failure:notification_policy_id", "lifecycle work origin missing")
         origin = row[0]
-        work_id = lifecycle_work_id(notification_opportunity_id=identity, delivery_target_id=route, work_origin_policy_id=origin)
         logical = (item["item_id"], opp["notification_intent_id"], opp["eligible_at_utc"])
-        witness = db.execute(
-            """SELECT w.work_instance_id,w.notification_policy_id FROM work_instances w
-               WHERE w.work_origin_policy_id IS NOT NULL AND w.item_id=? AND w.notification_intent_id=? AND w.eligible_at_utc=?
-                 AND w.work_instance_id<>? AND (w.status='in_progress' OR w.attempt_count>0 OR EXISTS (
-                    SELECT 1 FROM side_effect_attempts a WHERE a.work_instance_id=w.work_instance_id))
-               ORDER BY w.work_instance_id LIMIT 1""",
-            (*logical, work_id),
-        ).fetchone()
-        if witness:
-            _descendant(resolver, witness, policy_id)
-            return None, witness["work_instance_id"]
+        slot = resolve_slot_work(
+            db, resolver, logical=logical, policy_id=policy_id, opportunity=identity, route=route, origin=origin,
+        )
+        if slot.protected_by is not None:
+            return None, slot.protected_by
+        work_id, source = slot.work_id, slot.source
         obsolete = db.execute(
             """SELECT * FROM work_instances WHERE work_origin_policy_id IS NOT NULL AND item_id=?
                AND notification_intent_id=? AND eligible_at_utc=? AND work_instance_id<>? AND status='eligible' LIMIT 1""",
@@ -109,33 +103,24 @@ def select_work(
                 raise SpineValidationError("environment_failure:notification_policy_id", "conflicting equivalent lifecycle work")
             cancel(db, obsolete["work_instance_id"], reason=reason, at=at)
             cancelled.append(obsolete["work_instance_id"])
+        if slot.existing:
+            retained.append(work_id)
+            return work_id, None
     else:
         work_id, _ = notification_id(
             "work_instance",
             "spine.notification-work-instance-id.v1",
             {"notification_opportunity_id": identity, "delivery_target_id": route},
         )
-    # Keep both lookups indexable by the corresponding schema-22 partial unique
-    # index. An IS ? predicate does not prove the finite IS NULL constraint.
-    if origin is None:
+        # Keep the finite lookup on its original partial unique index.
         existing = db.execute(
             "SELECT work_instance_id,status FROM work_instances WHERE notification_opportunity_id=? AND delivery_target_id=? "
             "AND work_origin_policy_id IS NULL",
             (identity, route),
         ).fetchone()
-    else:
-        existing = db.execute(
-            "SELECT work_instance_id,status FROM work_instances WHERE notification_opportunity_id=? AND delivery_target_id=? "
-            "AND work_origin_policy_id=?",
-            (identity, route, origin),
-        ).fetchone()
-    if existing is not None:
-        if origin is not None and (existing["work_instance_id"] != work_id or existing["status"] == "cancelled"):
-            raise SpineValidationError(
-                "environment_failure:work_instance_id", "cancelled or mismatched lifecycle identity cannot be reused"
-            )
-        retained.append(existing["work_instance_id"])
-        return existing["work_instance_id"], None
+        if existing is not None:
+            retained.append(existing["work_instance_id"])
+            return existing["work_instance_id"], None
     recipient = opp.get("recipient_subject_id") or opp.get("recipient_group_id")
     create_work_instance(
         db,
@@ -155,8 +140,9 @@ def select_work(
         target_at_utc=opp.get("target_at_utc"),
         occurrence_key=opp.get("occurrence_key"),
         delivery_target_id=route,
-        generation_source_kind="schedule_tick",
-        generation_source_ref=identity,
+        source_work_instance_id=source,
+        generation_source_kind="work_instance" if source is not None else "schedule_tick",
+        generation_source_ref=None if source is not None else identity,
         work_subject_ref=f"{opp['recipient_kind']}:{recipient}",
         policy_basis_ref=opp["normalized_notification_schedule_hash"],
         eligible_at_utc=opp["eligible_at_utc"],

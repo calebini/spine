@@ -9,8 +9,10 @@ from typing import Any
 
 from spine.core.errors import SpineValidationError
 from spine.core.task_completion_opportunities import utc_order
-from spine.core.task_completion_reminders import lifecycle_opportunity_id, lifecycle_slot_id, lifecycle_work_id
+from spine.core.task_completion_reminders import lifecycle_opportunity_id, lifecycle_slot_id
 from spine.core.worker_activation import ActiveInterval, selected_interval
+from spine.ledger.notifications import NotificationPolicyResolver
+from spine.ledger.task_completion_lineage import resolve_slot_work
 from spine.ledger.task_completion_policies import require_standalone_open
 
 
@@ -28,7 +30,10 @@ def is_lifecycle_work(db: sqlite3.Connection, work_id: str | None) -> bool:
     )
 
 
-def validate_slot(db: sqlite3.Connection, row: sqlite3.Row, policy: Mapping[str, Any], origin: str, interval: ActiveInterval) -> None:
+def validate_slot(
+    db: sqlite3.Connection, row: sqlite3.Row, policy: Mapping[str, Any], origin: str,
+    interval: ActiveInterval, resolver: NotificationPolicyResolver,
+) -> None:
     try:
         require_standalone_open(db, row["item_id"], row["current_version"])
     except SpineValidationError as exc:
@@ -48,9 +53,15 @@ def validate_slot(db: sqlite3.Connection, row: sqlite3.Row, policy: Mapping[str,
         notification_schedule_slot_key=key,
         eligible_at_utc=slot,
     )
-    if row["notification_opportunity_id"] != opportunity or row["work_instance_id"] != lifecycle_work_id(
-        notification_opportunity_id=opportunity, delivery_target_id=policy["delivery_target_id"], work_origin_policy_id=origin
-    ):
+    try:
+        current = resolve_slot_work(
+            db, resolver, logical=(row["item_id"], policy["notification_intent_id"], slot),
+            policy_id=policy["notification_policy_id"], opportunity=opportunity,
+            route=policy["delivery_target_id"], origin=origin,
+        )
+    except SpineValidationError as exc:
+        raise SpineValidationError("stale_work_instance", "unproved lifecycle slot lineage") from exc
+    if not current.existing or current.protected_by is not None or current.work_id != row["work_instance_id"]:
         _deny("lifecycle reminder opportunity or work identity no longer matches")
     sample = utc_order(interval.sample())
     cutoff = schedule.get("cutoff_at_utc")

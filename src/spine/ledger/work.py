@@ -325,9 +325,10 @@ def assert_work_instance_not_stale(
             _raise_stale_work(work_instance_id, "task is not open")
         from spine.ledger.notifications import NotificationPolicyResolver, load_current_notification_policies
 
-        resolved = NotificationPolicyResolver(
+        resolver = NotificationPolicyResolver(
             connection, load_current_notification_policies(connection, item_id=row["item_id"]),
-        ).resolve(str(row["notification_policy_id"]))
+        )
+        resolved = resolver.resolve(str(row["notification_policy_id"]))
         if resolved is None:
             _raise_stale_work(work_instance_id, "current notification policy is unavailable")
         if resolved["notification_intent_id"] != row["notification_intent_id"]:
@@ -386,7 +387,7 @@ def assert_work_instance_not_stale(
         if lifecycle:
             from spine.ledger.task_completion_admission import validate_slot
             assert activation is not None
-            validate_slot(connection, row, resolved, policy["work_origin_policy_id"], activation)
+            validate_slot(connection, row, resolved, policy["work_origin_policy_id"], activation, resolver)
         elif row["application_scope"] == "item":
             scheduled_fact, target_at_utc = _current_item_target_snapshot(connection, row)
             if (

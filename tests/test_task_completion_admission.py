@@ -12,9 +12,11 @@ from spine.core.errors import SpineValidationError
 from spine.core.worker_activation import WorkerActivation
 from spine.ledger import connect
 from spine.ledger.attempts import create_started_attempt
+from spine.ledger.task_completion_migration import install_restoration_candidate
 from spine.ledger.work import get_work_instance
 from spine.services.attempts import prepare_work_attempt, record_attempt_failure, record_attempt_success
 from spine.services.notification_rendering import resolve_notification_rendering
+from spine.services.task_completion_materialization import materialize
 from spine.services.work import list_eligible_work, retry_work, start_work, succeed_work
 from tests.test_task_completion_policy_storage import FIXTURES
 from tests.test_task_completion_slot_storage import SLOT, SlotLedgerCase
@@ -61,6 +63,43 @@ class LifecycleAdmissionTests(SlotLedgerCase):
             notification_rendering=rendered,
             pre_write_check=before_insert,
         )
+
+    def test_restored_row_alone_can_start_and_protected_slot_cannot_fork(self):
+        old = self.work
+        self.db.execute("UPDATE work_instances SET status='cancelled',reason_code='notification_routing_changed'")
+        self.db.commit()
+        install_restoration_candidate(self.db, applied_at_utc="2030-06-15T18:49:00Z")
+        request = json.loads((FIXTURES / "materialize.json").read_text())["request"]
+        request.update(item_id=self.item, actor_subject_id="owner", materialized_at_utc=SLOT,
+                       range_start_utc=SLOT, range_end_utc="2030-06-15T18:50:01Z")
+
+        def plan(command):
+            req = dict(request, command_id=command, target_version=str(self.p["item_version"]))
+            reply = materialize(CommandContext(ledger=self.db), req, now=lambda: SLOT)
+            self.assertTrue(reply["ok"], reply)
+            return reply
+
+        (restored,) = plan("restore")["created_work_instance_ids"]
+        self.assertEqual(self.listing(), [restored])
+        with self.bound(), self.assertRaises(SpineValidationError):
+            self.lease(self.db)
+        self.work = restored
+        with self.bound():
+            self.lease(self.db)
+            self.assertTrue(self.attempt(self.db).may_start_external_write)
+        self.p = self.policy(self.p, route="route_2")
+        for stage in ("in-progress", "attempted"):
+            result = plan(stage)
+            self.assertEqual(result["effect"], "notification_work_selection_protected")
+            self.assertEqual(result["creation_clock"]["protected_slots"][0]["predecessor_work_instance_id"], restored)
+            if stage == "in-progress":
+                with self.bound():
+                    record_attempt_success(self.db, attempt_id="first", completed_at_utc=SLOT)
+                    succeed_work(self.db, work_instance_id=restored, succeeded_at_utc=SLOT)
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM work_instances").fetchone()[0], 2)
+        self.assertEqual(dict(self.db.execute("SELECT work_instance_id,status FROM work_instances")),
+                         {old: "cancelled", restored: "succeeded"})
+        self.assertEqual([r[0] for r in self.db.execute("SELECT work_instance_id FROM side_effect_attempts")], [restored])
 
     def test_exact_bounds_reactivation_and_no_evidence(self):
         self.now = "2030-06-15T18:50:10.000000001Z"

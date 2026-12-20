@@ -670,9 +670,21 @@ still requires the exact release or an admitted byte-identical substitute.
 
 ### SPINE-105 — Specify reminders that repeat until task completion
 
-**Status:** Specification complete. [Design v1.0.0](../specs/task-completion-reminders.md)
-ratified 2026-11-27; trusted-local machine contracts ratified 2026-12-01.
-Public behavior is not activated. Internal storage implementation is tracked below.
+**Status:** [Second Whetstone Next review](IMPLEMENTATION_PLAN.md#spine-105-route-restoration-review-candidate)
+completed 2026-12-16 with one blocker and four majors across three issues.
+Separate schema-23 behavior from successor acceptance, specify whose worker
+activation can cancel queued work, and cover direct edits reversed before
+reconciliation. The current checkout uses schema 25 and the offline candidate
+uses 26. The reviewed companion still refers to provisional 24.
+The [v1.0.0 design](../specs/task-completion-reminders.md)
+and original machine contracts remain the ratified schema-23 baseline. Expiry,
+mixed readback, successive dispatch and cutoff coverage are corrected. The
+same-policy restoration defect is reproduced on 23 and fixed in an offline
+candidate only. The new identity rule and storage change await review and
+operator ratification before promotion. Offline checks passed with 143 tests
+and 261 subtests. No operator ledger, real send or release was involved.
+
+**Original review history.**
 The [focused buildability recheck](../whetstone_runs/task-completion-reminders-buildability-audit-002/change_audit/change_audit_report.md)
 of v0.1.1 closed eight of nine prior majors. Verdict: `needs_revision`. The
 v0.1.2 draft addresses the two remaining findings: F04 preserves cancelled rows

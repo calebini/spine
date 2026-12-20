@@ -327,6 +327,112 @@ Use the [bounded buildability report](../whetstone_runs/google-calendar-projecti
 
 ## Task-completion reminders — implementation sequence (SPINE-105)
 
+### SPINE-105 route restoration review candidate
+
+**Second review, 2026-12-16.** Run `44e6df24cdc54d2784046f3e42f17290`
+used the four candidate hashes below. Shared Whetstone Next pilot
+`64eb18c6091c136b9dc40c3a19a14337c84857d3` used Codex CLI 0.177.4.
+All three original lenses completed with the same requested model, guidance,
+rubric and timeout. No findings were quarantined. The actual model identity
+was unverified. The offline comparison `2636e4fff75a4a34ba5d3e37eebf4147`
+marks all five original observations unverified because the contract context
+changed. The four earlier clock, readback, successive dispatch and cutoff
+observations did not recur. No decisions were recorded.
+
+The blocker and two majors describe the same storage limitation. Two other
+majors concern recovery authority and direct edit reversals. In-memory checks
+using the working tree at `b88a9298d83c333be165b633f5cc39c0cdaa3866`
+on schema 23 and the current schema 25 gave the following results.
+
+- Same-policy restoration after cancellation returns `environment_failure`
+  on `work_instance_id`. The scheduler reports a materialization failure
+  and leaves the predecessor cancelled. Separate this behavior from the
+  successor-only guarantee in §4 and case 13. Schema 24 has since been used
+  for subject timezones. The offline candidate now targets 25 → 26. Eleven
+  focused restoration, migration and admission tests passed.
+- With two simulated active intervals, the later activation caused cleanup
+  to cancel a slot still eligible for the earlier worker. Tickerd owns the
+  singleton lock per state directory. Clarify the authoritative interval
+  per ledger and test overlapping activations. This rehearsal did not run
+  competing supervised processes.
+- Two direct route edits A → B → A without intervening materialization left
+  the initial row eligible until reconciliation. Reconciliation cancelled it
+  as `notification_schedule_superseded` and created one fresh row. Specify
+  the existing origin rule explicitly and add this case to acceptance.
+
+**Original review and offline candidate history**
+
+**2026-12-13.** Whetstone Next run `8ff90f0124794090a8472fb12d0671ef`
+reviewed the v1.0.0 design and two companions. Reproduced all five observations
+with the supplied independent check on disposable schema-23 ledgers, then
+added permanent regressions. Spine base `ac793b3d925b7e5128e8252061c544c47136e22e`.
+These are working-tree amendments. The earlier ratifications still apply only
+to their original revisions.
+
+| Finding | Disposition and evidence |
+| --- | --- |
+| Route restoration, major | Confirmed runtime failure on `work_instance_id` after target deactivation, cancellation and reactivation. [Case 13](../specs/task-completion-reminders.md#6-acceptance-cases) and the [proposed derivation](../specs/task-completion-reminder-contracts.md#same-policy-route-restoration-proposed-amendment) cover this gap. [Direct tests](../tests/test_task_completion_direct_authoring.py) reproduce the old error and retry the failed request after candidate installation. They cover both controls, a second outage, copies and broken ancestry, immutable history, no forks, replay and automatic repair followed by zero writes. [Admission](../tests/test_task_completion_admission.py) proves only the successor can start and an in-flight or successful predecessor prevents replacement. |
+| Expiry authority, major | Existing runtime correct. Section 4 and case 16 require trusted serialized UTC. [Clock test](../tests/test_task_completion_materialization.py) supplies 18:41:30 and preserves 18:40 work through 18:40:59, cancelling at 18:41. |
+| Mixed readback, major | Section 5 and case 11 separate common and branch-specific fields. [Composite test](../tests/test_task_completion_composites.py) checks the schema-valid read of both branches including 60 seconds of finite grace. No wire schema change required. |
+| Repeated dispatch, major | Case 15 and the [worker integration test](../tests/test_task_completion_release.py) verify one activation, two distinct started and successful attempts with matching rendering evidence, completion, no third selection before cleanup and only two fake sends. Covers timed and undated tasks. |
+| Cutoff, minor | Case 2 and the direct tests verify the earlier of the cutoff and the 60-second deadline at both sides of 18:50:30 and 18:51 for the two cutoffs. The original dispatch rule already gave those results. |
+
+**Storage decision.** Schema 23 inherits a unique index covering even cancelled
+work. A new digest alone would collide. Reopening the row would destroy history,
+and a fabricated policy or opportunity would break ancestry or replay. Keep the
+exact v2 root and bind each v3 child to its immediate cancelled predecessor.
+Use the existing source FK. [Planning and admission](../src/spine/ledger/task_completion_lineage.py)
+share the slot check. The [candidate DDL](../src/spine/ledger/task_completion_restoration.candidate.sql)
+preserves finite constraints and the single runnable logical slot. The
+[offline installer](../src/spine/ledger/task_completion_migration.py) checks the
+predecessor and successor manifests. Rehearsals check full rollback after DDL,
+preservation of existing data, refusal of unexpected source links and rejection
+by the current runtime. Repeated outages add history. Verification cost grows
+with rows for that indexed logical slot.
+
+**Promotion remains pending.** Schema 24 is provisional. No ordered migration,
+default schema bump or release is activated. A normal schema-23 runtime still
+has the reproduced limitation. After design and machine-contract review and
+operator ratification, confirm the next free schema number, register the
+ordered migration and fresh initializer, promote the matching manifest and
+runtime version, and verify an installed wheel before separate operator rollout.
+Use the rollback boundary in the companion. This review cannot authorize deployment.
+
+**Offline verification.** The task-completion suite plus notification commands,
+engine, policy lineage, contract fixtures, rendering and rendering fixtures
+passed (143 tests, 261 subtests). Ruff and `git diff --check` passed.
+Strict mypy on core and ledger reported the same 59 errors across 20 files
+on the starting source and candidate, with identical diagnostics after removing
+line numbers. No live reviewer ran.
+
+**Second review inputs.** The table records SHA-256 for the candidate. Keep the
+original paths and order. The scope and scheduling companion are byte-identical.
+The original review covers the schema-23 design. The proposed storage change
+needs its own ratification and implementation checks even if this review passes.
+
+| Input | SHA-256 |
+| --- | --- |
+| `specs/task-completion-reminders.md` | `b0b4ad3e0fe7d3e5f70ebf9726c46e6570ac2625345ad39c8abfbad689e01c7a` |
+| `specs/task-completion-reminder-contracts.md` | `19b53991f3012178e229364c0f0fba45c125a2943d1803780d1e729ff2418356` |
+| `specs/notifications.md` | `fd1f9e18f8a13fa2cbbb259ff6637a76f681e2326cc161eefd468c2245ab02b0` |
+| `examples/spine-task-completion-scope.md` in Whetstone Next | `b970ecac9791321e1914de1069f1a3a795e8c2893a7197cd5087b1279e5e7e4b` |
+
+The original command below is for a later authorized review from the sibling
+`whetstone-next` repository. Offline argument resolution at Whetstone Next
+`0ce2020f0decb48e3b5e7d917efc7c0e033979f1` matched the original manifest.
+Codex requested `gpt-6.3-astra` under `mvp-v1` with buildability, consistency
+and utility_mvp, 180 seconds, empty guidance and no notes or decision ledger.
+The actual model identity was unverified.
+
+```sh
+.venv/bin/whetstone-next review ../spine/specs/task-completion-reminders.md \
+  --context ../spine/specs/task-completion-reminder-contracts.md \
+  --context ../spine/specs/notifications.md \
+  --scope examples/spine-task-completion-scope.md --json
+```
+
+### Original implementation sequence
+
 **Status:** TC1 and [TC2](BACKLOG.md#spine-107--tc2-rolling-task-completion-reminder-planning-and-readback)
 checkpointed (`86bce45`, `2842256`). TC3 implements worker admission and
 dispatch plus the eight trusted-local selectors. Worker admission and a real

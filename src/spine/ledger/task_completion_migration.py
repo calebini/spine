@@ -1,4 +1,4 @@
-"""Offline 21 → 22 storage migration. No reminder policy or work is generated."""
+"""Lifecycle storage migrations. Restoration remains an offline review candidate."""
 
 import sqlite3
 from importlib import resources
@@ -95,3 +95,32 @@ def install_task_completion_storage(db: LedgerConnection, *, applied_at_utc: str
     finally:
         db.execute("PRAGMA foreign_keys=ON")
         _require(db.execute("PRAGMA foreign_keys").fetchone()[0] == 1, "foreign keys were not restored")
+
+
+# Provisional only. No registration with initialization or the migration CLI.
+RESTORATION_CANDIDATE = 26
+
+
+def install_restoration_candidate(db: LedgerConnection, *, applied_at_utc: str) -> None:
+    """Offline rehearsal of the replacement indexes and provenance constraints."""
+    from spine.ledger.migrate import verify_schema
+
+    _require(isinstance(db, LedgerConnection) and not db.in_transaction, "restoration requires an idle ledger")
+    _require(db.execute("PRAGMA foreign_keys").fetchone()[0] == 1, "foreign keys must be enabled")
+    db.execute("BEGIN EXCLUSIVE")
+    try:
+        verify_runtime_schema(db, expected_version=25)
+        unexpected = db.execute(
+            """SELECT 1 FROM work_instances WHERE work_origin_policy_id IS NOT NULL
+               AND (source_work_instance_id IS NOT NULL OR generation_source_kind='work_instance') LIMIT 1"""
+        ).fetchone()
+        _require(unexpected is None, "unexpected lifecycle work ancestry on schema 25")
+        sql = resources.files("spine.ledger").joinpath("task_completion_restoration.candidate.sql").read_text("utf-8")
+        for statement in statements(sql):
+            db.execute(statement)
+        db.execute("INSERT INTO ledger_schema VALUES (?,?)", (RESTORATION_CANDIDATE, applied_at_utc))
+        verify_schema(db, expected_version=RESTORATION_CANDIDATE)
+        db.commit()
+    except BaseException:
+        db.rollback()
+        raise
