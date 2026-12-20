@@ -1,6 +1,7 @@
 import copy
 import json
 import sqlite3
+import unittest
 from datetime import datetime
 from unittest.mock import patch
 
@@ -8,6 +9,7 @@ from spine.commands import CommandContext, handle
 from spine.commands.task_completion_authoring import execute
 from spine.core.errors import SpineValidationError
 from spine.core.task_completion_reminders import lifecycle_work_id
+from spine.core.worker_activation import WorkerActivation
 from spine.ledger.migrate import migrate_schema, verify_schema
 from spine.ledger.notifications import NotificationPolicyResolver, load_current_notification_policies
 from spine.ledger.preflight import verify_runtime_schema
@@ -15,8 +17,54 @@ from spine.ledger.task_completion_lineage import resolve_slot_work
 from spine.ledger.task_completion_migration import RESTORATION_CANDIDATE, install_restoration_candidate
 from spine.services.task_completion_horizon import TaskCompletionHorizon
 from spine.services.task_completion_materialization import materialize
+from spine.services.work import list_eligible_work
 from tests.test_task_completion_materialization import t
 from tests.test_task_completion_policy_storage import FIXTURES, STAMP, LifecycleLedgerCase
+
+
+class RestorationUpgradeTests(unittest.TestCase):
+    def test_outage_and_uncovered_later_slot_on_the_ordered_upgrade_path(self):
+        case = PrivateDirectAuthoring()
+        self.addCleanup(case.doCleanups)
+        # Pin the current harness to the original catalog for authoring only.
+        with (
+            patch("spine.ledger.sqlite.IMPLEMENTED_LEDGER_SCHEMA_VERSION", 23),
+            patch("spine.commands.core.IMPLEMENTED_LEDGER_SCHEMA_VERSION", 23),
+            patch("spine.commands.task_completion_runtime.IMPLEMENTED_LEDGER_SCHEMA_VERSION", 23),
+            patch("spine.ledger.preflight.CURRENT_SCHEMA_VERSION", 23),
+        ):
+            case.setUp()
+            verify_runtime_schema(case.db, expected_version=23)
+            body, _, queued = case.queue()
+            case.cancel_for_route(body, "18:33:01")
+            case.toggle("active", "18:33:02")
+            restore = dict(body, command_id="restore", materialized_at_utc=t("18:33:03"))
+            error = materialize(CommandContext(ledger=case.db), restore, now=lambda: t("18:33:03"))["error"]
+            self.assertEqual((error["code"], error["field"]), ("environment_failure", "work_instance_id"))
+            with self.assertRaisesRegex(SpineValidationError, "ledger_schema_version_mismatch"):
+                install_restoration_candidate(case.db, applied_at_utc=t("18:33:04"))
+
+        self.assertEqual(migrate_schema(case.db).applied_versions, (24, 25))
+        planner = TaskCompletionHorizon()
+
+        def sweep(at):
+            return planner.reconcile(case.db, evaluated_at_utc=t(at), now=lambda: t(at), horizon_seconds=1050,
+                                     max_items=1, actor_subject_id="owner")
+
+        for at in ("18:33:05", "18:39:59"):
+            (failure,) = sweep(at).failures
+            self.assertEqual(failure["error"], error)
+            self.assertEqual(dict(case.db.execute("SELECT eligible_at_utc,status FROM work_instances")), {t("18:40:00"): "cancelled"})
+        later = sweep("18:40:01")
+        self.assertEqual((later.failures, later.items_repaired), ((), 1))
+        self.assertEqual(dict(case.db.execute("SELECT eligible_at_utc,status FROM work_instances")),
+                         {t("18:40:00"): "cancelled", t("18:50:00"): "eligible"})
+        install_restoration_candidate(case.db, applied_at_utc=t("18:40:02"))
+        self.assertEqual(case.plan(body, "queue", "18:33:00"), queued)
+        # Upgrading after the missed nominal instant cannot authorize catch-up.
+        before = case.db.total_changes
+        self.assertEqual(sweep("18:40:03").failures, ())
+        self.assertEqual(case.db.total_changes, before)
 
 
 class PrivateDirectAuthoring(LifecycleLedgerCase):
@@ -89,6 +137,15 @@ class PrivateDirectAuthoring(LifecycleLedgerCase):
         verify_runtime_schema(self.db, expected_version=25)
         failure = materialize(ctx, restore, now=lambda: t("18:33:02"))["error"]
         self.assertEqual((failure["code"], failure["field"]), ("environment_failure", "work_instance_id"))
+        cycle = TaskCompletionHorizon().reconcile(
+            self.db, evaluated_at_utc=t("18:33:02"), horizon_seconds=480, max_items=1,
+            now=lambda: t("18:33:02"), actor_subject_id="owner",
+        )
+        self.assertEqual(cycle.failures, ({"operation": "materialize", "item_id": self.item, "error": failure},))
+        self.assertEqual(cycle.items_repaired, 0)
+        self.assertEqual(self.plan(body, "queue", "18:33:00"), queued)
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM work_instances").fetchone()[0], 1)
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM command_receipts WHERE command_id='restore'").fetchone()[0], 0)
         original = dict(self.db.execute("SELECT * FROM work_instances").fetchone())
         self.assertEqual((original["status"], original["reason_code"], original["attempt_count"]),
                          ("cancelled", "notification_routing_changed", 0))
@@ -175,7 +232,14 @@ class PrivateDirectAuthoring(LifecycleLedgerCase):
         with self.assertRaisesRegex(sqlite3.IntegrityError, "invalid lifecycle restoration source"):
             self.db.execute(insert, row | {"notification_opportunity_id": "unrelated"})
 
+    def test_candidate_automatic_repair_when_cancelled_tip_is_the_only_slot(self):
+        # No missing later slot can independently trigger this materialization.
+        self.assert_automatic_repair(480, [t("18:40:00")])
+
     def test_candidate_automatic_repair_then_idle_and_trusted_local_overlap(self):
+        self.assert_automatic_repair(1050, [t("18:40:00"), t("18:50:00")])
+
+    def assert_automatic_repair(self, horizon_seconds, expected_slots):
         install_restoration_candidate(self.db, applied_at_utc=STAMP)
         # Rehearse the proposed selector on the candidate without promoting the default runtime.
         with patch("spine.commands.task_completion_runtime.IMPLEMENTED_LEDGER_SCHEMA_VERSION", RESTORATION_CANDIDATE):
@@ -185,12 +249,15 @@ class PrivateDirectAuthoring(LifecycleLedgerCase):
             planner = TaskCompletionHorizon()
 
             def cycle():
-                return planner.reconcile(self.db, evaluated_at_utc=t("18:33:03"), horizon_seconds=480, max_items=1,
+                return planner.reconcile(self.db, evaluated_at_utc=t("18:33:03"), horizon_seconds=horizon_seconds, max_items=1,
                                          now=lambda: t("18:33:03"), actor_subject_id="owner")
 
             result = cycle()
             self.assertFalse(result.failures)
             self.assertEqual(result.items_repaired, 1)
+            self.assertEqual([r[0] for r in self.db.execute(
+                "SELECT eligible_at_utc FROM work_instances WHERE status='eligible' ORDER BY eligible_at_utc"
+            )], expected_slots)
             before = self.db.total_changes
             result = cycle()
             self.assertFalse(result.failures)
@@ -272,6 +339,64 @@ class PrivateDirectAuthoring(LifecycleLedgerCase):
         self.assertEqual(sorted(r[0] for r in rows), ["cancelled", "cancelled", "eligible"])
         self.assertEqual(len({r[1] for r in rows}), 3)
         self.assertTrue(all(r[2] is None for r in rows))
+
+    def test_direct_reversal_before_reconciliation_invalidates_original_work(self):
+        body, prior, queued = self.queue()
+        (original,) = queued["created_work_instance_ids"]
+        for target, at in (("claw2", "18:33:01"), ("claw", "18:33:02")):
+            req = self.request("edit", prior)
+            req.update(command_id="switch-" + target, patch={"delivery_target_id": target}, updated_at_utc=t(at))
+            prior = self.call("reminder.edit", **req)
+        body["target_version"] = prior["current_version"]
+        self.assertEqual(dict(self.db.execute("SELECT work_instance_id,status FROM work_instances")), {original: "eligible"})
+        # A stale A row cannot start even if the worker reaches the slot before cleanup.
+        interval = WorkerActivation(lambda: t("18:40:00")).activate()
+        self.assertEqual(list_eligible_work(self.db, now_utc=t("18:40:00"), activation=interval), [])
+        result = self.plan(body, "after-reversal", "18:40:00")
+        self.assertEqual(result["cancelled_work_instance_ids"], [original])
+        (replacement,) = result["created_work_instance_ids"]
+        self.assertNotEqual(original, replacement)
+        rows = {r["work_instance_id"]: r for r in self.db.execute("SELECT * FROM work_instances")}
+        self.assertEqual(set(rows), {original, replacement})
+        self.assertEqual(rows[original]["reason_code"], "notification_schedule_superseded")
+        self.assertEqual(rows[replacement]["work_origin_policy_id"], prior["notification_policy_id"])
+        self.assertIsNone(rows[replacement]["source_work_instance_id"])
+        self.assertEqual(self.plan(body, "overlap", "18:40:00")["retained_work_instance_ids"], [replacement])
+        (ready,) = list_eligible_work(self.db, now_utc=t("18:40:00"), activation=interval)
+        self.assertEqual(ready["work_instance_id"], replacement)
+
+    def test_clock_before_activation_cannot_commit_a_missed_slot(self):
+        body, _, queued = self.queue()
+        now = t("18:42:00")
+        worker = WorkerActivation(lambda: now)
+        old = worker.activate()
+
+        def cleanup(interval):
+            return materialize(
+                CommandContext(ledger=self.db), dict(body, command_id="cleanup-" + now, materialized_at_utc=now),
+                automatic=True, now=interval.sample, activation_at_utc=interval.activated_at_utc,
+            )
+
+        before = self.db.total_changes
+        # The first sample is at expiry but invalidates the interval. A further
+        # correction inside the dispatch window cannot revive the old owner.
+        for now in (t("18:41:00"), t("18:40:30")):
+            result = cleanup(old)
+            self.assertFalse(result["ok"], now)
+            self.assertEqual((result["error"]["code"], result["error"]["field"]), ("environment_failure", "creation_clock"))
+            self.assertIsNone(worker.current)
+            self.assertFalse(self.db.in_transaction)
+            self.assertEqual(self.db.total_changes, before)
+
+        fresh = worker.activate()
+        self.assertNotEqual(fresh.identity, old.identity)
+        self.assertEqual(self.db.total_changes, before)
+        now = t("18:41:01")
+        result = cleanup(fresh)
+        self.assertTrue(result["ok"], result)
+        self.assertEqual(result["creation_clock"]["trusted_at_utc"], now)
+        self.assertEqual(result["cancelled_work_instance_ids"], queued["created_work_instance_ids"])
+        self.assertEqual(self.db.execute("SELECT reason_code FROM work_instances").fetchone()[0], "notification_slot_missed")
 
     def check_cutoff(self, cutoff, before, end):
         body, _, queued = self.queue(slot="18:50:00", cutoff=cutoff)

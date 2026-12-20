@@ -1,11 +1,22 @@
 """Private composite rehearsal; never dispatch or register scheduling successors."""
 import copy
 import json
+import unittest
+from dataclasses import replace
+from datetime import datetime
+from unittest.mock import Mock, patch
 
+from spine.adapters.tickerd import SpineTickerdWorkAdapter
 from spine.commands import CommandContext, handle
 from spine.commands.task_completion_composites import create, update
+from spine.core.worker_activation import WorkerActivation
+from spine.ledger.task_completion_migration import RESTORATION_CANDIDATE, install_restoration_candidate
+from spine.services.task_completion_horizon import TaskCompletionHorizon
+from spine.services.task_completion_materialization import materialize
 from tests import test_task_completion_reminder_contracts as wire
+from tests.test_task_completion_materialization import t
 from tests.test_task_completion_policy_storage import FIXTURES, LifecycleLedgerCase
+from tests.test_tickerd_adapter import TICKERD_AVAILABLE, cycle_envelope
 
 
 class CompositeAuthoringTests(LifecycleLedgerCase):
@@ -105,6 +116,134 @@ class CompositeAuthoringTests(LifecycleLedgerCase):
         self.assertEqual(result["receipt"]["creation_clock"]["trusted_at_utc"], "2030-06-15T18:48:01Z")
         replay = update(req, ctx, now=lambda: self.fail("replay sampled again"))
         self.assertEqual(replay, result | {"effect": "schedule_update_replay"})
+
+    def restored_route_requests(self, *, finite_due="18:41:00"):
+        ctx = CommandContext(ledger=self.db)
+        req = self.request("create_mixed")
+        req["scheduled_time"]["local_time"] = finite_due
+        req["materialization"]["range"]["range_end_local"] = "2030-06-15T18:41:00"
+        first = create(req, ctx, now=lambda: t("18:39:00"))
+        self.assertTrue(first["ok"], first)
+        item = first["item_id"]
+        (queued,) = first["materialization"]["work_instance_ids"]
+        body = json.loads((FIXTURES / "materialize.json").read_text())["request"]
+        body.update(item_id=item, actor_subject_id="owner", target_version="1", range_start_utc=t("18:40:00"),
+                    range_end_utc=t("18:42:00"), command_id="cleanup", materialized_at_utc=t("18:39:01"))
+        for status, at in (("inactive", "18:39:01"), ("active", "18:39:02")):
+            self.call("delivery_target.upsert", command_id=status, delivery_target_id="route_1", owner_kind="subject",
+                      owner_subject_id="owner", channel="test", adapter_name="test", target_ref="route_1",
+                      status=status, updated_at_utc=t(at))
+            if status == "inactive":
+                cleanup = materialize(ctx, body, now=lambda at=at: t(at))
+                self.assertEqual(cleanup["cancelled_work_instance_ids"], [queued])
+        edit = json.loads((FIXTURES / "update_due_bounded.json").read_text())["request"]
+        edit.update(item_id=item, actor_subject_id="owner", updated_at_utc=t("18:39:03"))
+        edit["patch"]["scheduled_time"]["local_time"] = "18:41:30"
+        edit["materialization"] = copy.deepcopy(req["materialization"])
+        edit["materialization"]["range"]["range_end_local"] = "2030-06-15T18:42:00"
+        edit["materialization"]["limit"] = "2"
+        return body, edit
+
+    def test_outage_conflict_rolls_back_bounded_edit_but_finite_intent_can_be_selected(self):
+        body, edit = self.restored_route_requests()
+        item = body["item_id"]
+        ctx = CommandContext(ledger=self.db)
+        before = list(self.db.iterdump())
+        failure = update(edit, ctx, now=lambda: t("18:39:03"))
+        self.assertEqual((failure["error"]["code"], failure["error"]["field"]), ("environment_failure", "work_instance_id"))
+        self.assertEqual(list(self.db.iterdump()), before)
+        finite = self.db.execute(
+            "SELECT notification_intent_id FROM notification_policies WHERE item_id=? AND target_anchor_role='task_due'", (item,)
+        ).fetchone()[0]
+        body.update(command_id="finite", notification_intent_id=finite, materialized_at_utc=t("18:39:04"))
+        reply = materialize(ctx, body, now=lambda: t("18:39:04"))
+        self.assertTrue(reply["ok"], reply)
+        self.assertEqual(len(reply["created_work_instance_ids"]), 1)
+        self.assertEqual(dict(self.db.execute("SELECT eligible_at_utc,status FROM work_instances")),
+                         {t("18:40:00"): "cancelled", t("18:41:00"): "eligible"})
+
+    def test_candidate_missed_slot_leaves_room_for_finite_sibling_after_clock_correction(self):
+        ctx = CommandContext(ledger=self.db)
+        req = self.request("create_mixed")
+        req["materialization"]["range"]["range_end_local"] = "2030-06-15T18:41:00"
+        first = create(req, ctx, now=lambda: t("18:39:00"))
+        self.assertTrue(first["ok"], first)
+        (queued,) = first["materialization"]["work_instance_ids"]
+        body = json.loads((FIXTURES / "materialize.json").read_text())["request"]
+        body.update(item_id=first["item_id"], actor_subject_id="owner", target_version="1",
+                    range_start_utc=t("18:40:00"), range_end_utc=t("18:41:00"), materialized_at_utc=t("18:41:00"))
+        expiry = materialize(ctx, body, now=lambda: t("18:41:00"))
+        self.assertEqual(expiry["cancelled_work_instance_ids"], [queued])
+        install_restoration_candidate(self.db, applied_at_utc=t("18:41:01"))
+        edit = json.loads((FIXTURES / "update_due_bounded.json").read_text())["request"]
+        edit.update(item_id=first["item_id"], actor_subject_id="owner", updated_at_utc=t("18:39:03"))
+        edit["patch"]["scheduled_time"]["local_time"] = "18:41:30"
+        edit["materialization"] = self.request("create_mixed")["materialization"]
+        self.assertEqual(edit["materialization"]["limit"], "1")
+        with patch("spine.commands.core.IMPLEMENTED_LEDGER_SCHEMA_VERSION", RESTORATION_CANDIDATE):
+            result = update(edit, ctx, now=lambda: t("18:39:03"))
+        self.assertTrue(result["ok"], result)
+        (selected,) = result["materialization"]["opportunity_work"]
+        self.assertEqual((selected["policy_key"], selected["eligible_at_utc"]), ("due", t("18:41:30")))
+        self.assertEqual(dict(self.db.execute("SELECT eligible_at_utc,status FROM work_instances")),
+                         {t("18:40:00"): "cancelled", t("18:41:30"): "eligible"})
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM side_effect_attempts").fetchone()[0], 0)
+
+    def test_candidate_rejects_restoration_with_wrong_work_identity(self):
+        body, edit = self.restored_route_requests(finite_due="18:39:30")
+        with self.db:
+            self.db.execute("UPDATE work_instances SET work_instance_id='work_instance_damaged'")
+        self.assert_restoration_failure(body, edit, "work_instance_id")
+
+    def test_candidate_rejects_restoration_with_unrelated_policy_ancestry(self):
+        body, edit = self.restored_route_requests(finite_due="18:39:30")
+        with self.db:
+            self.db.execute("""UPDATE work_instances SET notification_policy_id=(
+                SELECT policy_id FROM notification_policies WHERE target_anchor_role='task_due')""")
+        self.assert_restoration_failure(body, edit, "notification_policy_id")
+
+    def assert_restoration_failure(self, body, edit, field):
+        # The candidate locks work identity, so each test seeds damage on 25.
+        at = t("18:39:03")
+        install_restoration_candidate(self.db, applied_at_utc=at)
+        ctx = CommandContext(ledger=self.db)
+        before = list(self.db.iterdump())
+        # Put a missing finite sibling first in all three selections. No prefix may survive.
+        request = dict(body, command_id="restore", materialized_at_utc=at, range_start_utc=t("18:39:00"), limit="2")
+        edit["patch"]["scheduled_time"]["local_time"] = "18:39:45"
+        edit["materialization"]["range"]["range_start_local"] = "2030-06-15T18:39:00"
+        direct = materialize(ctx, request, now=lambda: at)
+        self.assertEqual((direct["error"]["code"], direct["error"]["field"]), ("environment_failure", field))
+        self.assertEqual(list(self.db.iterdump()), before)
+        with patch("spine.commands.core.IMPLEMENTED_LEDGER_SCHEMA_VERSION", RESTORATION_CANDIDATE):
+            composite = update(edit, ctx, now=lambda: at)
+        self.assertEqual((composite["error"]["code"], composite["error"]["field"]), ("environment_failure", field))
+        self.assertEqual(list(self.db.iterdump()), before)
+        cycle = TaskCompletionHorizon().reconcile(
+            self.db, evaluated_at_utc=at, horizon_seconds=90, max_items=1, now=lambda: at, actor_subject_id="owner",
+        )
+        self.assertEqual(cycle.failures, ({"operation": "materialize", "item_id": body["item_id"], "error": direct["error"]},))
+        self.assertEqual(cycle.items_repaired, 0)
+        self.assertEqual(list(self.db.iterdump()), before)
+
+    @unittest.skipUnless(TICKERD_AVAILABLE, "tickerd dependency unavailable")
+    def test_candidate_restoration_fault_reaches_worker_reconciliation(self):
+        self.restored_route_requests()
+        with self.db:
+            self.db.execute("UPDATE work_instances SET work_instance_id='work_instance_damaged'")
+        at = t("18:39:03")
+        install_restoration_candidate(self.db, applied_at_utc=at)
+        processor = Mock(side_effect=AssertionError("unexpected dispatch"))
+        adapter = SpineTickerdWorkAdapter(
+            self.db, runtime_mode="active", processor=processor, activation=WorkerActivation(lambda: at),
+            task_completion=TaskCompletionHorizon(), materialization_horizon_seconds=90, scheduler_actor_subject_id="owner",
+        )
+        envelope = replace(cycle_envelope(), actual_start_ts=datetime.fromisoformat(at), runtime_mode=adapter.read_mode())
+        before = list(self.db.iterdump())
+        result = adapter.reconcile(envelope, max_batches=1)
+        self.assertEqual((result.ok, result.items_scanned, result.items_repaired), (False, 1, 0))
+        self.assertEqual(list(self.db.iterdump()), before)
+        processor.assert_not_called()
 
     def test_edit_shares_attempted_nominal_slot_and_materializes_the_uncovered_tail(self):
         create_req = self.request("create_mixed")

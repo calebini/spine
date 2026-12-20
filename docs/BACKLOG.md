@@ -670,19 +670,29 @@ still requires the exact release or an admitted byte-identical substitute.
 
 ### SPINE-105 — Specify reminders that repeat until task completion
 
-**Status:** [Second Whetstone Next review](IMPLEMENTATION_PLAN.md#spine-105-route-restoration-review-candidate)
-completed 2026-12-16 with one blocker and four majors across three issues.
-Separate schema-23 behavior from successor acceptance, specify whose worker
-activation can cancel queued work, and cover direct edits reversed before
-reconciliation. The current checkout uses schema 25 and the offline candidate
-uses 26. The reviewed companion still refers to provisional 24.
-The [v1.0.0 design](../specs/task-completion-reminders.md)
-and original machine contracts remain the ratified schema-23 baseline. Expiry,
-mixed readback, successive dispatch and cutoff coverage are corrected. The
-same-policy restoration defect is reproduced on 23 and fixed in an offline
-candidate only. The new identity rule and storage change await review and
-operator ratification before promotion. Offline checks passed with 143 tests
-and 261 subtests. No operator ledger, real send or release was involved.
+**Status** — The operator ratified the [logical successor](../specs/task-completion-reminders.md)
+after the [focused final review](IMPLEMENTATION_PLAN.md#spine-105-focused-final-review).
+[Implementation is in progress](IMPLEMENTATION_PLAN.md#spine-105-successor-implementation)
+for trusted-local tasks. It covers route restoration, opt-in grace,
+retries after confirmed temporary refusals and ledger-only readback.
+Keep the [successor machine contract](../specs/task-completion-reminder-contracts.md#proposed-grace-contract),
+retry ontology and storage decisions separate. Schema 26 remains provisional.
+The first increment passed 315 offline tests and 456 subtests. The
+released selectors and finite reminders are unchanged.
+
+**Previous review.** Explicit opportunity selection clarified after the
+[third Whetstone Next review](IMPLEMENTATION_PLAN.md#spine-105-route-restoration-review-candidate)
+of 2026-12-20. Section 3, case 7 and the machine companion now cover
+atomic rejection of missing IDs. The live review used a changed scope,
+so its comparison leaves the earlier findings unverified.
+The other three majors concern same-policy restoration on legacy ledgers, including mixed
+updates and scheduler progress. The [design](../specs/task-completion-reminders.md)
+now distinguishes schemas 23–25 from the offline schema-26 candidate and
+specifies worker ownership, reversals and retries. The original v1.0.0
+ratification stands. The replacement identity and storage change still
+require successor review and operator ratification. Offline checks passed
+with 170 tests and 268 subtests. No operator ledger, real send or release
+was involved.
 
 **Original review history.**
 The [focused buildability recheck](../whetstone_runs/task-completion-reminders-buildability-audit-002/change_audit/change_audit_report.md)

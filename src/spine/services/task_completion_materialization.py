@@ -17,6 +17,7 @@ from spine.ledger.item_reads import hydrated_item
 from spine.ledger.notification_targets import current_notification_target_snapshots
 from spine.ledger.notifications import NotificationPolicyResolver, load_current_notification_policies, notification_work_stale_reason
 from spine.ledger.recurrence import load_current_recurrence_set
+from spine.ledger.task_completion_history import SlotHistory
 from spine.ledger.transactions import LedgerConnection
 from spine.services.task_completion_opportunities import read_opportunities
 from spine.services.task_completion_work import cancel, lifecycle_work_stale_reason, select_work
@@ -43,6 +44,7 @@ def trusted_clock() -> str:
 
 
 def _cleanup(db, item, policies, resolver, start, end, *, limit, automatic, after, at, sampled, activation):
+    history = SlotHistory(resolver)
     finite = [p for p in policies if p["target"]["anchor_role"] != "task_lifecycle"]
     finite_targets = None
     cancelled = []
@@ -77,7 +79,7 @@ def _cleanup(db, item, policies, resolver, start, end, *, limit, automatic, afte
         policy = resolver.resolve(row["notification_policy_id"])
         if row["target_anchor_role"] == "task_lifecycle":
             reason = lifecycle_work_stale_reason(
-                db, item=item, work=row, policy=policy, sampled_at_utc=sampled, activation_at_utc=activation
+                db, item=item, work=row, policy=policy, history=history, sampled_at_utc=sampled, activation_at_utc=activation
             )
         elif start <= row["eligible_at_utc"] < end:
             if finite_targets is None:

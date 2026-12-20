@@ -327,7 +327,544 @@ Use the [bounded buildability report](../whetstone_runs/google-calendar-projecti
 
 ## Task-completion reminders — implementation sequence (SPINE-105)
 
+### SPINE-105 successor implementation
+
+**In progress.** The operator authorized implementation of the ratified
+trusted-local design. The first increment builds on the offline schema 26
+restoration candidate. The released runtime stays at 0.17.0 on schema 25.
+
+- [Slot history](../src/spine/ledger/task_completion_history.py) uses the
+  original task, exact policy ancestry and nominal UTC slot. A committed
+  miss closes that instant. A successful attempt closes strictly earlier
+  instants, even before work finalization. Planning filters both before
+  paging and merging finite work. Cleanup, selection, admission and
+  retry settlement recheck the same history. A blocked in-flight `skip`
+  retry finishes failed with its original reason and no new retry time.
+  The existing slot and attempt indexes support both lookups.
+- The [provisional skip claim](../src/spine/ledger/task_completion_admission.py)
+  compares the active interval, work ID, prior count and retry time inside
+  the rendered-attempt transaction. A lost claim or rollback preserves
+  the eligible row. The [admission tests](../tests/test_task_completion_admission.py)
+  exercise this path directly with a separate reader and no transport.
+- [Grace timing](../src/spine/core/task_completion_grace.py) computes the
+  latest eligible slot, future ticks and bounded recovery ranges. The
+  [retry rules](../src/spine/core/task_completion_retries.py) classify
+  normalized replies, schedule from the recorded start second and check
+  the current budget and precise due time at admission. They require
+  verified authority from the caller.
+- The [ledger projection](../src/spine/ledger/task_completion_readback.py)
+  computes counts and policy continuity for visible lifecycle work using
+  the read snapshot. The tests use stored `skip` work to exercise this
+  query before grace storage is available.
+
+**Offline verification.** The task-completion and notification suites
+plus the selected ledger, worker, adapter, recurring-attempt and
+people-work tests passed 315 tests and 456 subtests. The disposable
+ledger checks include a missed slot through route reversal, a mixed
+update at limit one, an unproved ancestry edge, a later success before
+retry settlement, and stale claims. The mixed update uses the candidate
+schema version in the test harness. Ruff passed across the checkout,
+strict mypy passed on the six core and ledger modules and the frozen
+v1 package still matches. No real notification or operator ledger was used.
+
+**Remaining work.** Resolve storage and migration for opt-in grace and
+the trusted policy effective time, ratify the machine package and retry
+ontology, then integrate authoring, recovery, v4 readback including item
+totals, worker admission, outcome persistence and diagnostics. The current
+worker still leases separately. The new rules have no delivery binding.
+Package activation and rollout remain separate.
+
+### SPINE-105 focused final review
+
+**Ratified by the operator.** The reviewed [logical successor](../specs/task-completion-reminders.md)
+at SHA-256 `93e29c0c2ddb31fd8cf583eda53ca4baedd00dc25efcecfaef831170ab372e2b`
+covers §4's shared rules and restoration, case 18 and §§7–8. The
+ratification edit updates status and headings, preserving the reviewed
+rules and links. The [machine companion](../specs/task-completion-reminder-contracts.md) was
+review context. Its [draft JSON package](../contracts/task-completion-grace.draft.json)
+was checked locally. Separate decisions remain for machine contracts,
+retry ontology, storage and migration. Schema 26 remains provisional.
+
+**Evidence.** Whetstone Next run `f9d0fd2bb39c483d942cb37cc834f91b`
+reported zero findings, quarantines or questions. Buildability, consistency,
+utility_mvp, determinism, operability and proportionality all completed on
+the first attempt. Pilot `64eb18c6091c136b9dc40c3a19a14337c84857d3`
+used Codex CLI 0.177.4, requested model `gpt-6.3-astra` (identity
+unverified), rubric `mvp-v1` and a 180-second timeout. The report is
+in Whetstone Next at `.whetstone/runs/f9d0fd2bb39c483d942cb37cc834f91b/report.md`.
+
+At review time the [amended files](#spine-105-ledger-readback-and-retry-safeguards)
+matched their recorded hashes. The notification context was unchanged.
+The focused scope in Whetstone Next at `build/spine-105-final-check/scope.md`
+(SHA-256 `1d2f7a9805724e158019d7ce77cc398dc59ff516f4fc5e296504931c2aa66bc3`)
+covered refusal evidence, timestamp precision, planner clock reversal,
+later-success suppression, limit denials and ledger-only readback.
+Comparison `5cef8549109441bca0407c83b1a15031` marks all nine earlier
+observations **unverified** because the scope changed. The assessment
+below still applies, including the deferred terminal diagnostic. The
+focused offline rerun passed 44 tests and 162 subtests. The frozen v1
+package still matches. No runtime, migration or release was activated.
+
+### SPINE-105 ledger readback and retry safeguards
+
+**Draft amendment.** This revision addresses the [six-lens findings](#spine-105-retry-timing-and-worker-diagnostics)
+from Whetstone Next run `d5b4a9ba2bf349f79c123981f6eae0a7`.
+The operator chose a ledger-only [retry projection](../specs/task-completion-reminder-contracts.md#grace-work-readback).
+The worker retains every delivery check. The following dispositions refer
+to the [successor cases](../specs/task-completion-reminders.md#8-proposed-successor-acceptance-cases).
+
+| Review IDs | Change and offline evidence |
+| --- | --- |
+| `b357754f` | Case 23 requires a complete authoritative temporary refusal tied to the exact binding and attempt. The [adapter examples](../tests/test_task_completion_worker_adapter.py) distinguish a refusal from ambiguous or conflicting evidence. The gateway's generic transient result alone cannot authorize an automatic resend. |
+| `060bc1ba`, `784b0f0f`, `91116941` | Case 36 truncates the admission sample to the stored UTC second and keeps full precision for eligibility. A one-second offset can leave only 100 ms after a start at .900. The [projection tests](../tests/test_task_completion_grace_projection.py) exercise both sides of an exclusive cutoff. |
+| `2c3ff1f2` | Case 32 retains the planner's supplied evaluation and original range during a backwards correction. The future creation floor still applies to a formerly due tick. |
+| `d8ed84ac` | Case 27 shares later-success suppression across changes between skip and grace for the same continuing intent. Both directions cover selection, cleanup, protected work and admission. |
+| `7df88573` | Case 37 uses the existing worker log for limit denials, including on first delivery. A repaired limit permits fresh selection inside the window. No extra ledger record or command field. |
+| `50abca1f` | Cases 28, 30, 35 and 37 replace the live assessment with `retry_policy`. A stored time can outlive dispatch authority. [Contract tests](../tests/test_task_completion_grace_contract.py) reject the live fields. A [disposable ledger](../tests/test_task_completion_admission.py) verifies the shared origin lookup on skip work through a rename, timing edit and reversal without an active worker. |
+| `43ab72fd` | Deferred. The terminal reason `notification_retry_unavailable` still groups several causes. Recovering the exact cause later would require more durable evidence. |
+
+**Verification.** The offline task-completion, notification, Tickerd and
+worker suite passed 208 tests and 420 subtests. Ruff and frozen package
+sync passed. Grace decisions and warnings are draft examples. Existing
+gateway normalization and ledger ancestry were exercised locally. No live
+provider or new Whetstone pass was used. The prior review covers its
+original inputs only. Operator ratification and implementation remain pending.
+
+| Revised file | SHA-256 |
+| --- | --- |
+| `specs/task-completion-reminders.md` | `93e29c0c2ddb31fd8cf583eda53ca4baedd00dc25efcecfaef831170ab372e2b` |
+| `specs/task-completion-reminder-contracts.md` | `b3cda8ccc8be65a24f707291240cc71ff33d985e329f62bed893fa55b45f9244` |
+| `contracts/task-completion-grace.draft.json` | `898885c2e4e0d28e972bd5e5006979241dd30afb719441546ff048ac627c9648` |
+
+### SPINE-105 retry timing and worker diagnostics
+
+**Draft reviewed. Hold successor ratification.** The operator selected
+four clarifications after the [delayed retry recheck](#spine-105-delayed-retry-and-readback-recheck).
+The [acceptance cases](../specs/task-completion-reminders.md#8-proposed-successor-acceptance-cases)
+and [machine companion](../specs/task-completion-reminder-contracts.md#retry-evidence-and-authority)
+now specify the following behavior.
+
+| Prior review IDs | Decision and verification |
+| --- | --- |
+| `6d1f0100`, `e5f518f3` | Case 36 uses the just-failed attempt's persisted start and the delay in force at refusal commit. A 09:00 start with a five-minute delay gives 09:05 even if the refusal arrives at 09:04 or 09:06. Require fresh selection inside the original window. A subsequent refusal uses its own start. |
+| `7024cd44` | Case 37 checks the active worker's adopted binding limit at each decision against all committed starts. A decrease can block a pending retry. An increase can allow fresh selection without moving its due time, resetting its count or reopening terminal work. Readback reports unknown when the limit cannot be verified. |
+| `76f5ddb8` | Case 38 preserves the proven refusal on clock failure, invalidates the admitting interval and fails the work without a retry time. Verified exhaustion takes precedence over unavailable retry. A distinct later tick retains its own eligibility. |
+| `e6aaccff` | Case 39 and the [worker diagnostic](../specs/task-completion-reminder-contracts.md#worker-clock-diagnostic) require a bounded event with phase, clock cause and required reactivation. A handoff or healthy empty queue emits none. |
+
+**Offline evidence.** The task-completion, notification, Tickerd and
+worker suite passed 204 tests and 398 subtests. The [projection tests](../tests/test_task_completion_grace_projection.py)
+exercise synthetic grace decisions. The [contract tests](../tests/test_task_completion_grace_contract.py)
+check readback under changing limits. The [admission tests](../tests/test_task_completion_admission.py)
+validate diagnostic shape and use a test observer with a disposable ledger
+and controlled worker state. These
+checks do not establish production support for grace or diagnostic emission.
+Ruff and frozen package sync passed. The frozen digest remains
+`f768a90642136a74c72dd07487a5ae18dc5921a4dea3812a2fdaf44e797ad16d`.
+
+**Live review.** Whetstone Next run `d5b4a9ba2bf349f79c123981f6eae0a7`
+completed buildability, consistency, utility_mvp, determinism, operability
+and proportionality. Buildability completed on its second attempt after
+`INVALID_ENVELOPE`. The pilot was `64eb18c6091c136b9dc40c3a19a14337c84857d3`,
+Codex CLI 0.177.4, requested model `gpt-6.3-astra` (identity unverified),
+rubric `mvp-v1`, no guidance and a 180-second timeout. The four input
+hashes matched the index. The [review scope](design-notes/spine-105-grace-review-scope.md)
+and [notification context](../specs/notifications.md) were unchanged.
+The report is in Whetstone Next at
+`.whetstone/runs/d5b4a9ba2bf349f79c123981f6eae0a7/report.md`.
+
+| Revision | SHA-256 |
+| --- | --- |
+| Target `specs/task-completion-reminders.md` | `461e802f273b842615b543d9e0408aa163ed7697600fe275d449557d0d6cd653` |
+| Context `specs/task-completion-reminder-contracts.md` | `4dae1a31d506e01e75e7b9ce39795b012e7f4146f0d50fc0d01ab22e2a0d40b0` |
+| Local tests only, `contracts/task-completion-grace.draft.json` | `c882f6ed8ecc36c3c3f054c0731732b6f42fb937c41c87c0dacd25b51f010a39` |
+
+**Assessment.** Seven major observations concern five issues. Two minor
+observations revisit diagnostic tradeoffs. No blockers or quarantines.
+Comparison `6eb2b750525f410aadf747dbd6b6b411` with
+`f52ba2cd75a049b996b91b27a7495fd0` marks all nine observations newly
+observed and all seven prior observations unverified because the companion
+changed. No closure decisions were recorded.
+
+| Review IDs | Independent assessment and recommendation before ratification |
+| --- | --- |
+| `b357754f` | **Major.** The draft rejects generic errors as proof but leaves the adapter evidence unspecified. Offline, the [OpenClaw normalizer](../src/spine/adapters/openclaw.py) mapped a gateway timeout, generic transport error and rate-limit text to the same `openclaw_gateway_transient` result. Require an authoritative temporary rejection tied to the exact request. Missing or contradictory acceptance evidence must remain uncertain. Exercise the boundary with fake transport. |
+| `060bc1ba`, `784b0f0f`, `91116941` | **Major.** A synthetic 09:00:00.900Z input to the adapter's UTC formatter became 09:00:00Z. A one-second delay then gave 09:00:01Z, only 100 ms later. Rounding up instead reaches an exclusive 09:00:02Z cutoff. Specify how the serialized admission sample becomes the stored start. Truncation follows the existing format and recorded-start decision but can shorten the elapsed delay by less than a second. Keep eligibility checks at full precision. |
+| `2c3ff1f2` | **Major.** Clarify existing §3 and §7 rules. The [planner](../src/spine/services/task_completion_horizon.py) already carries the supplied evaluation into the write. Keep it and the original range fixed. With ten-minute ticks, a 12:11 evaluation, a 12:10 lower bound and a valid 12:09 recheck, defer 12:00 outside the range. The now-future 12:10 is below the original evaluation floor. Do not create it or disturb existing queued work. |
+| `d8ed84ac` | **Major.** Section 7 excludes earlier ticks after a later success across revisions, but §4 explicitly shares only the committed-miss rule. Apply the success exclusion to the continuing intent across both grace-to-skip and skip-to-grace changes. Cover selection, cleanup and admission after a 12:10 success and correction to 11:59. Preserve finite behavior. |
+| `7df88573` | **Major.** Missing limits can silently block a first send. A pending-retry assessment cannot explain zero attempts. Emit a bounded binding configuration diagnostic without message content or recipient, consume no attempt and permit fresh admission after repair within the window. |
+| `43ab72fd` | **Minor.** Terminal `notification_retry_unavailable` loses the deciding cause. Weigh retaining the cause at refusal commit against additional durable evidence. Later configuration cannot reconstruct it. |
+| `50abca1f` | **Minor.** Keep stored retry facts visible. Reuse shared checks when evidence is available and return unknown when the active binding cannot be verified. Avoid a new dependency on a live worker query. |
+
+The recommendations above are pending design decisions. Reviewed inputs
+remain at the recorded revisions. Successor ratification requires operator
+acceptance. Runtime, migrations and released contracts are unchanged.
+
+### SPINE-105 delayed retry and readback recheck
+
+**Draft, awaiting ratification.** The revision addresses the three major
+issues from the [admission and clock review](#spine-105-admission-and-clock-review).
+It keeps the existing proposal for explaining visible pending retries.
+Neither runtime behavior nor frozen contracts changed.
+
+| Prior review IDs | Reviewed change and offline evidence |
+| --- | --- |
+| `053c9455`, `33850601`, `91de0a4e`, `a121c717`, `dc278eba` | [Case 22](../specs/task-completion-reminders.md#8-proposed-successor-acceptance-cases) separates scheduling at refusal commit from due checks at selection and admission. [Projection examples](../tests/test_task_completion_grace_projection.py) cover a 09:00 refusal and 09:05 retry, clock reversal, deadline boundaries, changed authority and durable exclusions. The [transaction rehearsal](../tests/test_task_completion_admission.py) preserves the retry time and attempt count when admission runs early. |
+| `08268513` | Case 34 invalidates the interval and aborts cleanup before writing a miss. The [disposable ledger test](../tests/test_task_completion_direct_authoring.py) exercises the installed `skip` path through a second correction, reactivation and successful cleanup. Grace timing uses controlled samples and real worker intervals. |
+| `67de0dbb` | Case 35 checks original policies of historical work before filtering or limits. The [contract tests](../tests/test_task_completion_grace_contract.py) show that a timeout and an exhausted refusal can produce identical zero-detail v3 views. The successor requires v4, including after a switch to `skip`. A finite grace sibling alone still fits v3. This is a semantic check against ledger history. No schema shape changed. |
+
+**Verification.** The focused task-completion, notification, Tickerd
+and worker suite passed 201 tests and 377 subtests. Ruff, whitespace
+and frozen package sync passed. Grace remains a source-only proposal.
+
+**Live review.** Whetstone Next run `f52ba2cd75a049b996b91b27a7495fd0`
+completed all six checks on the first attempt. The [scope](design-notes/spine-105-grace-review-scope.md),
+[notification context](../specs/notifications.md), pilot
+`64eb18c6091c136b9dc40c3a19a14337c84857d3`, Codex CLI 0.177.4, model
+request `gpt-6.3-astra` (identity unverified), rubric `mvp-v1`, empty
+guidance and 180-second timeout matched the prior review. Lenses were
+buildability, consistency, utility_mvp, determinism, operability and
+proportionality. All four input hashes matched the index. The report
+is in Whetstone Next at
+`.whetstone/runs/f52ba2cd75a049b996b91b27a7495fd0/report.md`.
+
+| Revised input | SHA-256 |
+| --- | --- |
+| Target `specs/task-completion-reminders.md` | `d8281c5466cad03e93a3307a2129e2ad892405990224f7fd3c8ae4080fd277a8` |
+| Context `specs/task-completion-reminder-contracts.md` | `c40c1249b501086e83edfa9975697aac0a19ac6fff41b8541378199d751f09be` |
+
+**Assessment.** Five major observations cover four issues. Two minor
+observations address diagnostics. No blockers or quarantines. Comparison
+`896f181663c64d4b804d6d76fa02b355` classifies seven observations as newly
+observed and all eight prior observations as unverified because the
+companion changed. None of the three prior major issues was raised in
+the same form. No closure decisions were recorded.
+
+| Review IDs | Assessment and recommendation for the next revision |
+| --- | --- |
+| `6d1f0100`, `e5f518f3` | **Major.** Define the delay anchor. The [existing adapter](../src/spine/adapters/openclaw.py) adds the delay to the outbound timestamp used as `attempted_at_utc`. With a 09:00 start, 09:04 refusal and five-minute delay, the two interpretations yield 09:05 and 09:09 on opposite sides of a 09:07 cutoff. Use the persisted attempt time and preserve an already due retry for fresh admission if still eligible. Keep the original grace deadline. |
+| `7024cd44` | **Major.** Specify the binding revision for retry limits. Prefer applying the current validated limit to the unchanged count at scheduling, selection, admission and inspection. A reduced limit can block pending work. An increase must never reopen terminal work or reset the count. |
+| `76f5ddb8` | **Major.** Extend the invalid-clock wording to refusal commit. A sample before activation invalidates the interval. Record the outcome of an admitted attempt, omit the retry time and fail with `notification_retry_unavailable` unless exhaustion takes precedence. |
+| `e6aaccff` | **Major.** Require a bounded worker diagnostic on selection or admission clock failure. On a disposable ledger, both missing UTC and a sample one second before activation invalidated the interval, returned an empty selection and wrote nothing. Distinguish these causes and the affected phase without creating work or receipts. |
+| `90954144` | **Minor.** Repeats the cost concern about read-time eligibility. Keep the shared assessment for visible pending retries for now. It lets an operator distinguish waiting from a retry already blocked by a timing edit. |
+| `a435285e` | **Minor.** A terminal `notification_retry_unavailable` hides the failed check. Assess the cost of retaining a more specific cause before expanding the durable contract. A later snapshot cannot reconstruct an earlier clock failure. |
+
+These are recommendations. The reviewed specifications remain at the
+hashes above. No new delivery authority, migration or release is implied.
+
+### SPINE-105 admission and clock review
+
+**Reviewed draft, pending ratification.** The [reminder proposal](../specs/task-completion-reminders.md#7-proposed-delivery-grace)
+and [machine companion](../specs/task-completion-reminder-contracts.md#proposed-grace-contract)
+retain opt-in grace for the latest eligible slot, bounded retries for
+proven temporary refusals, no automatic resend under uncertainty and no
+transfer of retries across timing edits. Cases 29–33 cover the changes
+after the [previous recheck](#spine-105-grace-recheck). The sections below
+that recheck record earlier revisions.
+
+| Previous review IDs | Disposition in the reviewed draft |
+| --- | --- |
+| `005f1ef0`, `12133532` | Case 29 makes a committed miss final for the same task, intent and nominal instant across route and timing edits. Exclude it before fresh paging, explicit selection, limits, discovery and admission. Preserve historical views and replay. |
+| `672ad663`, `ca40ec7b`, `e80693f2` | Case 30 keeps selection provisional for both lifecycle policies. Check interval ownership and commit the claim, count, retry-time clearing, attempt and rendering together. Handoff before commit leaves eligible work intact. A new owner still has to meet the policy's activation rule. |
+| `73e90728`, `b286b239`, `ed423336` | Case 31 tests both commit orders for a later success and an earlier refusal. Recheck durable exclusions when recording the refusal. Exhausted budget takes precedence. The timing check still needs the correction below. |
+| `ae93f66a` | Case 32 freezes the planned range. Recompute under serialization within its exclusive end. Defer a newly due tick outside the range to a fresh sweep, preserving independent cleanup and finite work. |
+| `8d6e5e51` | Case 33 specifies ascending full work IDs for each cancellation array, including replay. Selected pairs retain opportunity order. |
+| `ef12dd06` | Case 30 and the [draft readback](../tests/fixtures/task_completion_reminders/grace/retry_readback.json) distinguish unresolved starts per visible grace work ID at zero attempt detail. A start establishes neither sender liveness nor permission to send again. |
+| `8f608ef1` | Keep restoration of an unattempted routing cancellation. It may be the last slot before cutoff. A further successor requires another committed cancellation and a fresh eligible selection. |
+| `fc147e3a` | Keep explanations for visible pending retries. Require the same read-only checks as dispatch to prevent a stored retry time being mistaken for permission to send. |
+
+**Offline evidence.** The focused task-completion, notification, Tickerd
+and worker suite passed 195 tests and 349 subtests. Ruff and frozen
+contract sync passed. The [admission rehearsal](../tests/test_task_completion_admission.py)
+uses a test-only claim inside the rendered-attempt transaction on the
+schema 26 storage candidate with `skip` work. An independent reader saw
+the pending retry until commit. A forced rollback preserved the count,
+retry time and history. Fresh admission succeeded once. The
+[grace projections](../tests/test_task_completion_grace_projection.py)
+and fixture checks exercise proposed rules. Grace is not installed.
+The released missed-slot and handoff defects still require implementation.
+
+**Live review.** Whetstone Next run `54828d57455049648d7704b2099d3910`
+used pilot `64eb18c6091c136b9dc40c3a19a14337c84857d3`, Codex CLI
+0.177.4, requested model `gpt-6.3-astra` (identity unverified), rubric
+`mvp-v1`, no added guidance and a 180-second timeout. Buildability,
+consistency, utility_mvp, determinism, operability and proportionality all
+completed. The local report in Whetstone Next is
+`.whetstone/runs/54828d57455049648d7704b2099d3910/report.md`.
+All four inputs matched the index. The [notification context](../specs/notifications.md)
+and [scope](design-notes/spine-105-grace-review-scope.md) were unchanged.
+
+| File | SHA-256 |
+| --- | --- |
+| Target `specs/task-completion-reminders.md` | `dbb5c510ce0d3a002c8073ef76d7da211a4af50086a415dd0042c43608b06f37` |
+| Context `specs/task-completion-reminder-contracts.md` | `1781adbc84c6a30bce5917c464621ad2eb8d01f64c7bb572f9ab846900022f4f` |
+| Local only `contracts/task-completion-grace.draft.json` | `5d383f70ee1fcf6c45705acc48ca11ae5eda3a632481ab068fc4da55678f78fb` |
+
+**Open observations.** Seven major observations concern three issues.
+One minor suggestion concerns the cost of readback. No blockers or
+quarantines. Comparison `76b044ebf2094f00a9bca9baef094661` reports eight
+newly observed findings and all thirteen prior findings unverified.
+The companion changed and one observation was a possible match.
+There are no formal closure decisions.
+
+| Review IDs | Assessment and proposed follow-up before ratification |
+| --- | --- |
+| `053c9455`, `33850601`, `91de0a4e`, `a121c717`, `dc278eba` | **Major.** The new instruction to recheck all retry gates conflicts with case 22. At refusal commit, validate proof, positive delay, budget, current authority, durable exclusions and both instants inside the original window. A 09:00 refusal may schedule a 09:05 retry. Require trusted UTC to reach the stored retry time only when selecting and admitting that retry. |
+| `08268513` | **Major.** A sample before activation invalidates the interval. Specify that it cannot authorize irreversible cleanup either. Abort the affected automatic transaction, then require reactivation and a fresh sample. A disposable `skip` check with activation at 18:42 and a sample at 18:41 returned `environment_failure` on `creation_clock`, cleared the interval and left the 18:40 work eligible with zero writes. Cover another correction before reactivation in the proposal. |
+| `67de0dbb` | **Major.** After a change from grace to `skip`, a representable current policy can mask historical delivery evidence. Extend the older `schedule.show` compatibility check to historical work and attempts before filtering and limits. If the read cannot express that evidence, require `unsupported_contract_version` identifying v4. |
+| `5ec879b7` | **Minor.** Reporting only a stored time and unverified eligibility would simplify reads but hide why an old retry is blocked. Recommend keeping the explanation for visible pending rows only, sharing the dispatch checks and returning unknown when evidence is unavailable. |
+
+These are recommendations against the exact reviewed draft. No decision
+ledger, runtime, operator data or frozen contract changes followed the run.
+
+### SPINE-105 grace recheck
+
+Live Whetstone Next run `19e8a629d5c04c278dd57507bf81d3cb` reviewed the
+[staged revision](#spine-105-grace-revision) against the same notification
+context and scope as `78bb47a07ad64760b8e14a962f116bbc`. All four file
+hashes matched the index. The pilot, Codex CLI 0.177.4, model request
+(`gpt-6.3-astra`, identity unverified), six lenses, rubric, guidance and
+180-second timeout were unchanged. All six completed. Buildability and
+utility_mvp each retried once after an invalid response envelope.
+The report is local to the Whetstone Next project at
+`.whetstone/runs/19e8a629d5c04c278dd57507bf81d3cb/report.md`.
+
+**Result.** Nine major and four minor observations, no blockers or
+quarantines. The thirteen observations cover eight topics. Comparison
+`3822e05932b04cb78184e6f7f3baa63f` marks all thirteen newly observed
+and all fourteen earlier observations unverified because the machine
+companion changed. No earlier finding has formal closure. The notes
+below distinguish reproduced behavior from recommendations for the draft.
+
+| Review IDs | Assessment and follow-up |
+| --- | --- |
+| `005f1ef0`, `12133532` | Reproduced on in-memory schema 25 and the offline 26 candidate. After the 18:40 `skip` slot was marked missed at 18:41, a correction to 18:39 made fresh materialization fail on `work_instance_id`. Changing the route then made that same missed instant selectable. Exclude committed misses across origins of the continuing intent before fresh paging, explicit-ID matching, limits, discovery and admission. Preserve historical projection and replay. |
+| `672ad663`, `ca40ec7b`, `e80693f2` | Verified the risk in the existing `skip` path. A lease consumed the retry time and incremented the count. Losing the interval before admission left work in progress with only the first failed attempt. The next interval could not select it. For the proposed grace path, keep selection provisional until one commit records the work transition, attempt and rendering. Preserve protection after that commit. |
+| `73e90728`, `b286b239`, `ed423336` | The draft omits the durable exclusion check when recording a transient refusal. Require it in that transaction and specify exhausted-budget precedence. The concurrent-send example was not reproduced. The current Tickerd processor runs synchronously. |
+| `ae93f66a` | A 30-second automatic range starting at 12:09 ends before the 12:10 tick. If serialization runs past the end, preserve that range and check the new tick on a fresh sweep. Do not lose independent finite work or cleanup. |
+| `8d6e5e51` | Preserve lexical work-ID order already used by direct and automatic materialization and specified for composites in [schedule operations](../specs/schedule-operations.md). Clarify the local wording without changing receipt order. |
+| `ef12dd06` | Existing delivery totals count `started` separately. A start alone cannot establish whether the sender is live or stranded. Clarify that limit at zero attempt detail and preserve the ban on automatic resend. |
+| `8f608ef1` | Keep restoration of unattempted routing cancellations. Making each cancellation final could lose the last reminder before cutoff. The tradeoff is retaining and checking repeated cancellation history. |
+| `fc147e3a` | Keep explanations on visible pending grace retries, using the same read-only checks as dispatch. Avoid an independent implementation of retry eligibility. |
+
+These are review recommendations. The specifications, contracts,
+runtime, decision ledger and ratification status were unchanged by this
+run. Reproductions used disposable ledgers without a transport.
+
+### SPINE-105 grace revision
+
+**Reviewed revision.** The operator selected the simpler retry rule
+after [the six-lens review](#spine-105-grace-review). The earlier grace
+proposal and its review below describe the previous revision. The
+[current design](../specs/task-completion-reminders.md#7-proposed-delivery-grace)
+and [machine contract](../specs/task-completion-reminder-contracts.md#proposed-grace-contract)
+keep late first delivery and bounded retries after proven transient
+refusals. Timing edits end pending retries. A timeout may leave a
+reminder undelivered and warrants inspection. Neither case triggers a
+replacement or an automatic resend. The next eligible tick stays independent.
+
+| Review IDs | Revision and evidence |
+| --- | --- |
+| `03b4d840`, `d243a2d1`, `6254a407`, `98429e75`, `a8606474` | Removed both retry exceptions. Cases 22–24 separate reaching a cutoff from editing it. They cover an unchanged origin, a second refusal, a timing edit before the second or third start and an uncertain result. |
+| `0525f8ac`, `8558281c`, `f32cfdcf`, `7ac158fb` | Cases 23 and 28 and [readback](../specs/task-completion-reminder-contracts.md#grace-work-readback) distinguish failed exchanges per visible grace work ID with zero attempt details. A pending retry has a read-only disposition and reason. Work limits constrain this evidence. |
+| `a698b827` | Case 28 and the [draft readback](../tests/fixtures/task_completion_reminders/grace/retry_readback.json) preserve the first title and use the renamed task for the new attempt on the same work and provider key. |
+| `4791fe25`, `eaf19cd3` | Cases 26–27 and [projection checks](../tests/test_task_completion_grace_projection.py) apply the origin before paging and give committed success and missed-slot history precedence over a regressed clock. Observation alone makes no durable change. |
+| `e0142313`, `c327d1f6` | Case 18 and the restoration contract cover automatic discovery and errors. [Direct tests](../tests/test_task_completion_direct_authoring.py) isolate the only slot in the horizon. [Composite tests](../tests/test_task_completion_composites.py) verify rollback, error fields and worker failure reporting for damaged chains. |
+
+**Verification.** The same offline suite passed with 185 tests and 332
+subtests. Ruff, whitespace and the frozen package sync check passed.
+The [grace tests](../tests/test_task_completion_grace_contract.py) check
+draft schemas and examples. Restoration tests exercise the offline
+storage candidate on disposable ledgers with test-only version selection.
+Grace runtime, operator migration and delivery remain outside this pass.
+
+**Review inputs.** An offline fixture invocation checked the same four
+paths and roles, scope, notification context, model request, guidance,
+timeout and six lenses as run `78bb47a07ad64760b8e14a962f116bbc`.
+Only the target and machine companion changed in the review payload.
+This simulation supplies no live findings or closure decisions.
+
+| Revised file | SHA-256 |
+| --- | --- |
+| Target `specs/task-completion-reminders.md` | `85b2a4cd1e9d6866c4f0d4fcbf7206e535bb99e35a5a4a3c9485223ef558b213` |
+| Context `specs/task-completion-reminder-contracts.md` | `a8df6fbc04f5c8c1e6e4ce37380b9bd49bd581b6abfdf714b67e57d5582e22b2` |
+| Local only `contracts/task-completion-grace.draft.json` | `b887f7ef38739587327df1e942219ed2adaabf18b7c0551471b43276e0484d3e` |
+
+### SPINE-105 grace proposal
+
+**Previously reviewed draft, superseded by the grace revision.** Working tree based on Spine
+`7038cb7093c507bb8151dd20738cf48d7f4e386d`. The operator prefers a
+bounded risk of duplicate delivery to a lost reminder. The
+[design and cases 20–25](../specs/task-completion-reminders.md#7-proposed-delivery-grace)
+use the original nominal time for both late first sends and retries.
+At recovery only the latest tick may run. An earlier cutoff or the next
+tick ends eligibility. The adapter supplies the delay and finite budget.
+Existing lifecycle `skip` and finite policies keep their current behavior.
+
+The [source-only successor contract](../specs/task-completion-reminder-contracts.md#proposed-grace-contract)
+keeps retries on the original work and provider key. A proven transient
+refusal may be retried. After uncertainty the proposal permits at most
+one repeat with verified provider deduplication, including across restart.
+Without that proof automatic retry remains blocked. No provider has been
+qualified here. A timing edit cannot create fresh work for a pre-edit tick.
+Only a previously scheduled retry with confirmed non-acceptance, continuous
+binding and proof under every intervening revision can cross that edit.
+These limits and the proposed historical uncertainty count need review.
+
+The existing offline restoration indexes do not implement grace.
+Review the lifecycle policy constraint, trusted effective time, durable
+retry evidence, composite freshness exception and ambiguity handling
+together before ratification. Schema 26 remains provisional. No runtime
+selector, database migration, release or delivery authority changed.
+
+**Offline evidence.** The [draft contract checks](../tests/test_task_completion_grace_contract.py)
+apply the [JSON Merge Patches](../contracts/task-completion-grace.draft.json)
+in memory. They cover selector isolation, clock boundaries, retry cases,
+readback and replay evidence. These examples do not exercise a grace
+worker. The task-completion, notification, Tickerd adapter and worker
+suite passed with 177 tests and 318 subtests. Ruff and the frozen package
+sync check passed. The package digest remains
+`f768a90642136a74c72dd07487a5ae18dc5921a4dea3812a2fdaf44e797ad16d`.
+
+**Review preparation.** The [new scope](design-notes/spine-105-grace-review-scope.md)
+covers restoration and grace on provisional schema 26. The earlier scope
+covered schema 23. Whetstone Next pilot
+`64eb18c6091c136b9dc40c3a19a14337c84857d3` loaded the four exact inputs
+in a disposable offline fixture run. Simulated responses checked only
+the invocation, file hashes and three original lenses. The operator then
+approved sending the four review inputs below to signed-in Codex.
+
+| Review input or companion artifact | SHA-256 |
+| --- | --- |
+| Target `specs/task-completion-reminders.md` | `d55296fe2b54d2e0369be185b50fc54406648a6a082d20c0049b4fd6d53c10ac` |
+| Context `specs/task-completion-reminder-contracts.md` | `f68210e7da8c02fcd20164bff161aff4166d90c1f5e41216524821558e3e6b3f` |
+| Context `specs/notifications.md` | `fd1f9e18f8a13fa2cbbb259ff6637a76f681e2326cc161eefd468c2245ab02b0` |
+| Scope `docs/design-notes/spine-105-grace-review-scope.md` | `3d2431b715fdccd377a01c561d1b9e04fd94a2d18503aa41c682c50cd4b95d8e` |
+| Local only `contracts/task-completion-grace.draft.json` | `d645521872e5b6845a507501489390f60bcb523bc5c2969839f3a29d351cd937` |
+
+### SPINE-105 grace review
+
+Whetstone Next run `78bb47a07ad64760b8e14a962f116bbc` used the four
+verified inputs above. The pilot ran Codex CLI 0.177.4 with
+`gpt-6.3-astra` requested, model identity unverified, empty guidance,
+180 seconds per check and rubric `mvp-v1`. Buildability, consistency,
+utility_mvp, determinism, operability and proportionality each completed
+in one call. The report is local to the Whetstone Next project at
+`.whetstone/runs/78bb47a07ad64760b8e14a962f116bbc/report.md`.
+
+**Result.** No blockers or quarantines. Thirteen major observations and
+one minor cover eleven topics after combining overlapping claims.
+Comparison `db52131bcd824ba59aa6785811c35727` with run
+`4eb6995a78d74257a2b76ff4bd9a828e` classifies all fourteen as newly
+observed and the previous four as unverified because the scope changed.
+Section 3 and case 7 now specify atomic explicit-ID failure. The three
+old storage consequences still apply to schemas 23–25. The successor
+is a proposal. No issues were marked resolved.
+
+**Local assessment.** IDs below are the first eight hex digits after
+`v1-`. The recommendations await design decisions and a recheck.
+
+| Finding IDs | Assessment and smallest follow-up |
+| --- | --- |
+| `0525f8ac`, `8558281c`, `f32cfdcf` | One readback gap. Two slots each succeed after a failed exchange. Swapping the earlier timeout and refusal allows identical v4 summaries with zero attempt details. The draft schema accepted that example. Show historical uncertainty and refusal counts for each included work row independently of the attempt limit. |
+| `7ac158fb` | A pending retry can remain eligible in storage after losing authority to send. Explain waiting, expiry, lost proof or failed ancestry for visible work as of a trusted sample. This diagnostic grants no delivery authority. |
+| `4791fe25` | Apply the origin floor before ordering and paging every projected grace slot. An 08:00 historical evaluation must exclude a 09:00 slot on a policy effective at noon. |
+| `eaf19cd3` | Later success and recorded misses already suppress obsolete sends. Clarify what survives a 12:10 → 12:09 clock correction when the later tick was merely observed. Test both durable and observation-only cases across restart. |
+| `e0142313` | Clarify automatic discovery under notification §9.1. A replaceable routing cancellation alone must count as missing work. An in-memory candidate 26 check at 18:33:03 with a 480-second horizon restored the sole 18:40 slot once, preserved the cancelled root and made zero changes on repeat. No attempts occurred. The prototype already handles this case. |
+| `c327d1f6` (minor) | Specify the existing failure mapping for broken lineage. Use `environment_failure` on `work_instance_id` for malformed work links and `notification_policy_id` for unproved ancestry. Verify atomic rollback and unsuccessful automatic reconciliation. |
+| `a698b827` | [Rendering](../specs/notification-rendering.md#task-lifecycle-branch-schema-23) already uses the current title for a fresh attempt and stored bytes for replay. Cross-reference that rule, cover v4 readback and test a rename when deduplication proof is limited to identical payloads. |
+| `a8606474` | Case 22 should test a cutoff reached by admission. Case 24 extends a still-open cutoff. The commit alone does not close either window. |
+| `6254a407`, `98429e75` | One ambiguity. If the retry pending at edit time also receives a transient refusal, can a third attempt start? If retaining case 24, bind the exception to the one already scheduled attempt number. Test with spare budget. |
+| `d243a2d1` | Decide whether preserving that pending retry warrants transactional evidence across every timing edit. Keeping uninterrupted origin for all retries simplifies admission but loses the noon recovery in case 24. |
+| `03b4d840` | Decide whether to retain one conditional repeat after a timeout. It can recover a lost reminder. It requires verified deduplication across restarts and payload changes. No provider qualification was supplied. Without proof the proposal already suppresses the repeat. |
+
+This review did not change the proposal, frozen contracts, runtime,
+review decision ledger or ratification status.
+
 ### SPINE-105 route restoration review candidate
+
+**Explicit opportunity selection, 2026-12-20.** After the third review,
+[§3 and case 7](../specs/task-completion-reminders.md#3-rolling-expansion-missed-slots-and-dispatch)
+and the [machine companion](../specs/task-completion-reminder-contracts.md#validation-and-evidence)
+clarify the existing direct v2 behavior. A fresh request must match every
+explicit ID on the first actionable page. Missing IDs fail atomically before
+cleanup. Compatible replay returns the original selection. No runtime, wire
+schema or fixture change was needed. The review below predates this edit.
+
+[Regression tests](../tests/test_task_completion_materialization.py) cover
+mixed and fully excluded selections, unknown and off-page IDs, malformed
+arrays, selection order and replay without a new clock sample. The same
+offline suite passed with 170 tests and 268 subtests. Ruff and
+`git diff --check` passed. The clarification awaits review.
+
+**Third review, 2026-12-20.** Working tree based on Spine
+`7038cb7093c507bb8151dd20738cf48d7f4e386d`. The local worktree, sibling
+project and thread check found no competing use of schema 26. Subject
+timezones and calendar work occupy 24 and 25. Tickerd owns the singleton.
+The [design](../specs/task-completion-reminders.md) and
+[machine companion](../specs/task-completion-reminder-contracts.md) now
+separate the schema 23–25 failure from the proposed 25 → 26 upgrade.
+Cases 9, 13 and 17–19 cover retries, direct reversals, restoration and
+worker takeover. No runtime, selector or migration registration changed.
+
+Whetstone Next run `4eb6995a78d74257a2b76ff4bd9a828e` used the same pilot,
+CLI, schema-23 scope, notification context, model request, guidance and
+timeout as the second review. All three lenses completed under `mvp-v1`
+(buildability, consistency and utility_mvp). Actual model identity was
+unverified. No blockers, four open majors, no quarantines. Comparison
+`59f4af00ce62403ba36befd3594ed3fb` marks the five earlier observations
+unverified. No reviewer decisions or ratification were recorded.
+
+| Revised input | SHA-256 |
+| --- | --- |
+| `specs/task-completion-reminders.md` | `5787411d4bd615e82de0487e15412365eb540eae17a131a4cf791be0fbab07c6` |
+| `specs/task-completion-reminder-contracts.md` | `eba85a91c8931875e9403f1c2099bf2e58bdac01b53af64ed1d048ec5d30e5da` |
+
+**Independent checks of the four majors**
+
+- [Explicit IDs](../tests/test_task_completion_materialization.py).
+  The specification omits an existing rule. Document that every requested
+  ID must be actionable on the bounded page after the serialized creation
+  floor. A single excluded or unknown ID fails the whole request with
+  `semantic_conflict` on `notification_opportunity_ids`. No work or receipt
+  commits. A valid subset succeeds and replays after its slots pass.
+- [Restored target](../tests/test_task_completion_direct_authoring.py).
+  Confirmed on disposable schemas 23–25 using current code with pinned
+  catalogs. On 25 a cancelled final 18:40 slot with an 18:40:30 cutoff
+  leaves no deliverable work. On the offline candidate the same selection
+  preserves history and queues one replacement before the nominal instant.
+  A genuine policy edit starts a new origin. Do not manufacture an edit
+  or revive cancelled work to bypass the legacy uniqueness constraint.
+- [Mixed task](../tests/test_task_completion_composites.py). A bounded
+  update selecting the conflict rolls back every change as required.
+  A separate materialization scoped to the finite intent succeeds against
+  the last committed version. This cannot commit the rolled-back edit.
+- **Automatic progress.** The conflict delays later opportunities on the
+  same page. With a 1,050-second horizon, sweeps failed through 18:39:59.
+  At 18:40:01 the 18:50 slot queued on schemas 23–25. The later slot was
+  recoverable given another timely sweep. With candidate storage both
+  slots queued on the first sweep and the next sweep wrote nothing.
+  The [upgrade test](../tests/test_task_completion_direct_authoring.py)
+  also rejects skipping 24 and 25, preserves replay and prevents catch-up.
+
+The [worker test](../tests/test_task_completion_worker_adapter.py) used
+Tickerd 0.2.0 with a real shared file lock, controlled activation clocks
+and fake transport. A second runner could not acquire ownership. The owner
+delivered once. After handoff, the successor cancelled the next missed slot
+without an attempt. Separate lock directories remain unsupported. The
+[admission tests](../tests/test_task_completion_admission.py) verify that
+an unchanged policy permits a timely retry and a cutoff edit blocks the
+old retry while retaining attempt protection. A separate disposable check
+also covered cutoff extension, shortening and a change of cadence.
+
+**Offline verification.** The task-completion suite, notification commands,
+engine, policy lineage, contract fixtures, rendering and rendering fixtures,
+Tickerd adapter and worker tests passed (169 tests and 264 subtests).
+Ruff on changed tests and `git diff --check` passed.
+
+**Next decision.** Review the restoration amendment against the proposed
+successor before ratification. The original review scope only evaluates
+schema 23. Legacy recovery or a change to automatic traversal would require
+an explicit behavioral decision. Preserve atomicity and the trusted floor.
 
 **Second review, 2026-12-16.** Run `44e6df24cdc54d2784046f3e42f17290`
 used the four candidate hashes below. Shared Whetstone Next pilot

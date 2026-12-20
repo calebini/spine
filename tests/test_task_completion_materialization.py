@@ -13,7 +13,10 @@ from spine.core.errors import SpineValidationError
 from spine.core.notifications import normalize_notification_policy
 from spine.ledger import connect
 from spine.ledger.notifications import insert_notification_schedule_policy
+from spine.ledger.preflight import verify_runtime_schema
+from spine.ledger.task_completion_migration import install_restoration_candidate
 from spine.services.task_completion_materialization import SELECTOR, apply_materialization, materialize
+from spine.services.task_completion_opportunities import read_opportunities
 from tests import test_task_completion_slot_storage as storage
 from tests.test_task_completion_policy_storage import STAMP, LifecycleLedgerCase, authoring, context
 
@@ -82,6 +85,52 @@ class MaterializationTests(LifecycleLedgerCase):
             row = self.db.execute("SELECT status,reason_code FROM work_instances").fetchone()
             self.assertEqual(tuple(row), ("cancelled", "notification_slot_missed") if expired else ("eligible", None))
 
+    def test_explicit_selection_is_atomic_after_the_trusted_floor(self):
+        self.policy()
+        ctx = CommandContext(ledger=self.db)
+        req = self.request()
+        preview = materialize(replace(ctx, dry_run=True), req, now=lambda: t("18:39:00"))
+        self.assertTrue(preview["ok"], preview)
+        first, second = preview["selected_notification_opportunity_ids"]
+        before = self.db.total_changes
+        for ids in ([first, second], [first], ["unknown"]):
+            with self.subTest(ids=ids):
+                reply = materialize(ctx, dict(req, notification_opportunity_ids=ids), now=lambda: t("18:40:30"))
+                self.assertFalse(reply["ok"])
+                self.assertEqual((reply["error"]["code"], reply["error"]["field"]), ("semantic_conflict", "notification_opportunity_ids"))
+                for field in ("selected_notification_opportunity_ids", "creation_clock", "effect", "command_receipt_id", "audit_id"):
+                    self.assertNotIn(field, reply)
+                self.assertEqual(self.db.total_changes, before)
+        valid = dict(req, notification_opportunity_ids=[second])
+        committed = self.apply(valid, "18:40:30")
+        self.assertEqual(committed["effect"], "notification_work_created")
+        self.assertEqual(committed["selected_notification_opportunity_ids"], [second])
+        self.assertEqual(committed["creation_clock"]["selected_notification_opportunity_ids"], [second])
+        self.assertEqual(materialize(ctx, valid, now=lambda: self.fail("replay sampled a clock")), committed)
+        self.assertEqual(self.count("work_instances"), 1)
+
+    def test_explicit_ids_select_within_the_page_in_opportunity_order(self):
+        self.policy()
+        ctx = CommandContext(ledger=self.db)
+        req = self.request()
+        preview = materialize(replace(ctx, dry_run=True), req, now=lambda: t("18:39:30"))
+        first, second = preview["selected_notification_opportunity_ids"]
+        before = self.db.total_changes
+        for ids, limit, code in (
+            ([], "2", "invalid_request"),
+            ([first, first], "2", "invalid_request"),
+            ([first, second], "1", "invalid_request"),
+            ([second], "1", "semantic_conflict"),
+        ):
+            with self.subTest(ids=ids, limit=limit):
+                limited = dict(req, limit=limit, notification_opportunity_ids=ids)
+                reply = materialize(ctx, limited, now=lambda: t("18:39:30"))
+                self.assertEqual((reply["error"]["code"], reply["error"]["field"]), (code, "notification_opportunity_ids"))
+                self.assertEqual(self.db.total_changes, before)
+        result = self.apply(dict(req, notification_opportunity_ids=[second, first]))
+        self.assertEqual(result["selected_notification_opportunity_ids"], [first, second])
+        self.assertEqual(result["creation_clock"]["selected_notification_opportunity_ids"], [first, second])
+
     def test_cancel_only_then_zero_automatic_writes(self):
         self.policy()
         first = self.apply(self.request(end="18:40:10"))
@@ -92,6 +141,118 @@ class MaterializationTests(LifecycleLedgerCase):
         before = self.db.total_changes
         idle = self.apply(self.request("idle", end="18:41:30"), "18:41:00", automatic=True)
         self.assertNotIn("command_receipt_id", idle)
+        self.assertEqual(self.db.total_changes, before)
+
+    def test_schema_25_skip_miss_after_clock_rollback(self):
+        # Reproduce the legacy limitation separately from the proposed schema-26 exclusion.
+        verify_runtime_schema(self.db, expected_version=25)
+        prior = self.policy()
+        ctx = CommandContext(ledger=self.db)
+        original = self.request(end="18:41:00")
+        queued = self.apply(original)
+        (missed,) = queued["selected_notification_opportunity_ids"]
+        expired = self.apply(self.request("expire", at="18:41:00", end="18:41:00"), "18:41:00")
+        self.assertEqual(expired["cancelled_work_instance_ids"], queued["created_work_instance_ids"])
+        self.assertEqual(self.db.execute("SELECT reason_code FROM work_instances").fetchone()[0], "notification_slot_missed")
+
+        before = list(self.db.iterdump())
+        read = read_opportunities(ctx, {
+            "contract_version": "spine.notification-opportunities.v2", "item_id": self.item,
+            "evaluated_at_utc": t("18:39:00"), "range_start_utc": t("18:40:00"), "range_end_utc": t("18:51:00"), "limit": "1",
+        })
+        self.assertEqual([o["notification_opportunity_id"] for o in read["opportunities"]], [missed])
+        self.assertTrue(read["has_more"])
+        for operation in ("range", "explicit", "automatic"):
+            with self.subTest(operation=operation):
+                req = self.request(operation)
+                if operation == "explicit":
+                    req["notification_opportunity_ids"] = [missed]
+                result = materialize(ctx, req, now=lambda: t("18:39:00"), automatic=operation == "automatic")
+                self.assertEqual((result["error"]["code"], result["error"]["field"]), ("environment_failure", "work_instance_id"))
+        self.assertEqual(materialize(ctx, original, now=lambda: self.fail("replay sampled a clock")), queued)
+        self.assertEqual(list(self.db.iterdump()), before)
+        # A new origin bypasses the old uniqueness check despite the same logical slot.
+        self.policy(prior, route="route_2")
+        rerouted = self.apply(self.request("reroute", end="18:41:00"))
+        self.assertEqual(rerouted["selected_notification_opportunity_ids"], [missed])
+        self.assertEqual(dict(self.db.execute("SELECT delivery_target_id,status FROM work_instances")),
+                         {"route_1": "cancelled", "route_2": "eligible"})
+        self.assertEqual(self.count("side_effect_attempts"), 0)
+
+    def test_candidate_committed_miss_survives_rollback_route_edit_and_reversal(self):
+        policy = self.policy()
+        ctx = CommandContext(ledger=self.db)
+        original = self.request(end="18:41:00")
+        queued = self.apply(original)
+        (missed,) = queued["selected_notification_opportunity_ids"]
+        expiry = self.apply(self.request("expire", at="18:41:00", end="18:41:00"), "18:41:00")
+        self.assertEqual(expiry["cancelled_work_instance_ids"], queued["created_work_instance_ids"])
+        install_restoration_candidate(self.db, applied_at_utc=t("18:41:02"))
+        self.assertEqual(materialize(ctx, original, now=lambda: self.fail("replay sampled a clock")), queued)
+
+        for stage, route in (("original", None), ("changed", "route_2"), ("reversed", "route_1")):
+            with self.subTest(stage=stage):
+                if route:
+                    policy = self.policy(policy, route=route)
+                before = list(self.db.iterdump())
+                history = read_opportunities(ctx, {
+                    "contract_version": "spine.notification-opportunities.v2", "item_id": self.item,
+                    "evaluated_at_utc": t("18:39:00"), "range_start_utc": t("18:40:00"),
+                    "range_end_utc": t("18:51:00"), "limit": "2",
+                })
+                first, second = [o["notification_opportunity_id"] for o in history["opportunities"]]
+                self.assertEqual(first, missed)
+                for ids in ([first], [first, second]):
+                    request = dict(self.request(stage), notification_opportunity_ids=ids)
+                    result = materialize(ctx, request, now=lambda: t("18:39:00"))
+                    self.assertEqual((result["error"]["code"], result["error"]["field"]),
+                                     ("semantic_conflict", "notification_opportunity_ids"))
+                idle = self.apply(self.request(stage, end="18:41:00"), automatic=True)
+                self.assertNotIn("command_receipt_id", idle)
+                self.assertEqual(list(self.db.iterdump()), before)
+                direct = materialize(replace(ctx, dry_run=stage != "reversed"), self.request(stage, limit=1), now=lambda: t("18:39:00"))
+                self.assertTrue(direct["ok"], direct)
+                self.assertEqual(direct["selected_notification_opportunity_ids"], [second])
+                self.assertEqual(direct["creation_clock"]["protected_slots"], [])
+        rows = self.db.execute("SELECT status,reason_code FROM work_instances WHERE eligible_at_utc=?", (t("18:40:00"),))
+        self.assertEqual(list(map(tuple, rows)), [("cancelled", "notification_slot_missed")])
+        self.assertEqual(self.count("side_effect_attempts"), 0)
+
+    def test_candidate_miss_requires_exact_ancestry_even_when_the_intent_matches(self):
+        policy = self.policy()
+        self.apply(self.request(end="18:41:00"))
+        self.apply(self.request("expire", at="18:41:00", end="18:41:00"), "18:41:00")
+        current = self.policy(policy, route="route_2")
+        install_restoration_candidate(self.db, applied_at_utc=t("18:41:01"))
+        before = list(self.db.iterdump())
+        with self.assertRaisesRegex(SpineValidationError, "logical slot ancestry not proved"), self.db.atomic_command():
+            # Simulate broken lineage in the writer snapshot. Never commit damaged policy history.
+            self.db.execute("UPDATE notification_policies SET source_notification_policy_id=NULL WHERE policy_id=?",
+                            (current["notification_policy_id"],))
+            apply_materialization(self.db, item_id=self.item, evaluated_at_utc=t("18:39:00"),
+                                  range_start_utc=t("18:40:00"), range_end_utc=t("18:51:00"), limit=2, now=lambda: t("18:39:00"))
+        self.assertEqual(list(self.db.iterdump()), before)
+
+    def test_cancellation_only_orders_work_ids_across_versions_and_replays(self):
+        self.policy()
+        self.apply(self.request(end="19:01:00"))
+        self.advance(2)
+        self.apply(self.request("later", start="19:10:00", end="19:31:00"))
+        rows = self.db.execute("SELECT item_version,work_instance_id FROM work_instances ORDER BY eligible_at_utc").fetchall()
+        lexical = sorted(work for _, work in rows)
+        self.assertEqual(len(lexical), 6)
+        self.assertNotEqual(lexical, [work for _, work in rows])
+        self.assertNotEqual(lexical, [work for _, work in sorted(map(tuple, rows))])
+        cleanup = self.request("expire", at="19:31:00", end="19:31:00", limit=10)
+        ctx = CommandContext(ledger=self.db)
+        preview = materialize(replace(ctx, dry_run=True), cleanup, now=lambda: t("19:31:00"))
+        automatic = self.apply(cleanup, "19:31:00", automatic=True)
+        before = self.db.total_changes
+        replay = materialize(ctx, cleanup, now=lambda: self.fail("replay sampled a clock"))
+        for result in (preview, automatic, replay):
+            self.assertEqual(result["effect"], "notification_work_cancelled_only")
+            self.assertEqual(result["selected_notification_opportunity_ids"], [])
+            self.assertEqual(result["cancelled_work_instance_ids"], lexical)
         self.assertEqual(self.db.total_changes, before)
 
     def test_same_slot_cadence_reversal_and_protection(self):

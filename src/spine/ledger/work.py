@@ -8,9 +8,10 @@ from dataclasses import dataclass
 from typing import NoReturn
 
 from spine.core import SpineValidationError
+from spine.core.request_values import require_non_empty, require_utc_z
 from spine.core.schedule import resolve_local_instant
 from spine.core.worker_activation import ActiveInterval, selected_interval
-from spine.ledger.common import enum_value, new_id, require_non_empty, require_optional_utc_z, require_utc_z
+from spine.ledger.common import enum_value, new_id, require_optional_utc_z
 from spine.models.enums import (
     EventStatus,
     GenerationSourceKind,
@@ -161,7 +162,9 @@ def start_work_instance(
         with worker_write(connection, work_instance_id):
             row = get_work_instance(connection, work_instance_id)
             floor = row["next_attempt_at_utc"]
-            if row["status"] != WorkStatus.ELIGIBLE.value or (floor and selected_interval(work_instance_id).sample()[:19] < floor[:19]):
+            if row["status"] != WorkStatus.ELIGIBLE.value or (
+                floor and (not isinstance(floor, str) or selected_interval(work_instance_id).sample()[:19] < floor[:19])
+            ):
                 _raise_stale_work(work_instance_id, "lifecycle slot is not eligible for this lease")
             assert_work_instance_not_stale(connection, work_instance_id)
             connection.execute(
@@ -253,6 +256,17 @@ def retry_work_instance(
     row = _get_work_for_outcome(connection, work_instance_id)
     if row["status"] != WorkStatus.IN_PROGRESS.value:
         raise SpineValidationError("work_outcome_rejected", f"work is not in progress: {work_instance_id}")
+    if row.get("target_anchor_role") == "task_lifecycle":
+        from spine.ledger.preflight import current_schema_version
+        from spine.ledger.task_completion_history import settle_skip_retry
+        from spine.ledger.task_completion_migration import RESTORATION_CANDIDATE
+
+        if current_schema_version(connection) == RESTORATION_CANDIDATE:
+            settle_skip_retry(
+                connection, work=row, next_attempt_at_utc=next_attempt_at_utc,
+                updated_at_utc=updated_at_utc, reason_code=reason_code,
+            )
+            return _updated_work_result(get_work_instance(connection, work_instance_id))
     return _set_work_outcome(
         connection,
         work_instance_id=work_instance_id,

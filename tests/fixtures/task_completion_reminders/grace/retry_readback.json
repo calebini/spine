@@ -1,0 +1,185 @@
+{
+  "ok": true,
+  "command": "schedule.show",
+  "response_contract": "spine.schedule-show.v4",
+  "uncertain_attempt_count": "0",
+  "item": {
+    "item_id": "task_books",
+    "item_type": "task",
+    "current_version": "2",
+    "status": "active",
+    "created_at_utc": "2030-06-14T08:00:00Z",
+    "updated_at_utc": "2030-06-15T10:00:00Z",
+    "current_common": {
+      "title": "Unpack the library books"
+    },
+    "task_detail": {
+      "task_status": "open"
+    }
+  },
+  "scheduled_times": [],
+  "delivery_targets": [
+    {
+      "delivery_target_id": "route_fixture",
+      "current_snapshot": {
+        "channel": "test",
+        "target_ref": "fixture-sink"
+      }
+    }
+  ],
+  "included": [
+    "policies",
+    "work",
+    "attempts"
+  ],
+  "lifecycle": {
+    "authored": {
+      "state": "committed",
+      "item_version": "2",
+      "policy_count": "1"
+    },
+    "opportunities": {
+      "state": "expanded",
+      "count": "1"
+    },
+    "work": {
+      "state": "materialized",
+      "count": "1",
+      "status_counts": {
+        "eligible": "0",
+        "in_progress": "0",
+        "succeeded": "1",
+        "failed": "0",
+        "cancelled": "0"
+      }
+    },
+    "delivery": {
+      "attempt_state": "attempted",
+      "outcome_state": "mixed",
+      "attempt_count": "2",
+      "status_counts": {
+        "started": "0",
+        "succeeded": "1",
+        "failed": "1",
+        "rejected": "0"
+      }
+    }
+  },
+  "notification_policies": [],
+  "work_instances": [
+    {
+      "work_instance_id": "work_0900",
+      "item_id": "task_books",
+      "item_version": "1",
+      "work_kind": "notification_reminder",
+      "eligible_at_utc": "2030-06-15T09:00:00Z",
+      "status": "succeeded",
+      "attempt_count": "2",
+      "created_at_utc": "2030-06-15T08:30:00Z",
+      "updated_at_utc": "2030-06-15T12:00:00Z",
+      "target_anchor_role": "task_lifecycle",
+      "application_scope": "item",
+      "notification_intent_id": "intent_books",
+      "notification_policy_id": "policy_1",
+      "notification_opportunity_id": "opp_0900",
+      "delivery_target_id": "route_fixture",
+      "reason_code": "openclaw_delivered"
+    }
+  ],
+  "side_effect_attempts": [
+    {
+      "attempt_id": "openclaw-attempt-work_0900-1",
+      "idempotency_key": "openclaw:work_0900:1",
+      "attempted_at_utc": "2030-06-15T09:00:00Z",
+      "attempt_status": "failed",
+      "reason_code": "notification_retryable_nonacceptance",
+      "work_instance_id": "work_0900",
+      "item_id": "task_books",
+      "adapter_name": "openclaw",
+      "completed_at_utc": "2030-06-15T09:00:00Z",
+      "request_payload_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "request_hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "notification_rendering": {
+        "rendering_contract": "spine.notification-rendering.task-lifecycle.v1",
+        "rendering_profile": "spine.notification-rendering.title-only.v1",
+        "input_normalization_version": "spine.notification-rendering.task-lifecycle-input.v1",
+        "canonical_json_version": "spine.canonical-json.v1",
+        "notification_rendering_id": "notification_rendering_08739cb325f18d4859e1da1b7e26a8d37c57af12ca95818b172af5b7c314672b",
+        "rendering_input_hash": "2d3efe3e7c9ce71d3c30b961b9ec83fb5b29a3bf210d264ddbf8006b5b8c0be4",
+        "rendered_content_hash": "75d88ec2258c9708d7be80e4c26d13cdb5eae2f57fe89948f5b19821e117438c",
+        "body_text": "Reminder: Unpack the books",
+        "phrase_kind": "task_title",
+        "source_input": {
+          "work_instance_id": "work_0900",
+          "item_id": "task_books",
+          "notification_opportunity_id": "opp_0900",
+          "notification_intent_id": "intent_books",
+          "eligible_at_utc": "2030-06-15T09:00:00Z",
+          "item_type": "task",
+          "anchor_role": "task_lifecycle",
+          "rendered_item_version": "1",
+          "attempt_id": "openclaw-attempt-work_0900-1",
+          "attempted_at_utc": "2030-06-15T09:00:00Z",
+          "title": "Unpack the books"
+        },
+        "phrase_facts": {}
+      }
+    },
+    {
+      "attempt_id": "openclaw-attempt-work_0900-2",
+      "idempotency_key": "openclaw:work_0900:2",
+      "attempted_at_utc": "2030-06-15T12:00:00Z",
+      "attempt_status": "succeeded",
+      "work_instance_id": "work_0900",
+      "item_id": "task_books",
+      "adapter_name": "openclaw",
+      "completed_at_utc": "2030-06-15T12:00:00Z",
+      "request_payload_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "request_hash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "notification_rendering": {
+        "rendering_contract": "spine.notification-rendering.task-lifecycle.v1",
+        "rendering_profile": "spine.notification-rendering.title-only.v1",
+        "input_normalization_version": "spine.notification-rendering.task-lifecycle-input.v1",
+        "canonical_json_version": "spine.canonical-json.v1",
+        "notification_rendering_id": "notification_rendering_d703e2c84f5007507d26fd6ae8e6bef302bf5abe9a6dc1180870f5b5150a89a8",
+        "rendering_input_hash": "75ba6a53c09e6866fae57f9cd3348ec4e976c3faab32e9c8528db39c1466daa4",
+        "rendered_content_hash": "eba6b0edf281788a37839086afab65ed3e4dcbe820d874214b2ad167f0460cad",
+        "body_text": "Reminder: Unpack the library books",
+        "phrase_kind": "task_title",
+        "source_input": {
+          "work_instance_id": "work_0900",
+          "item_id": "task_books",
+          "notification_opportunity_id": "opp_0900",
+          "notification_intent_id": "intent_books",
+          "eligible_at_utc": "2030-06-15T09:00:00Z",
+          "item_type": "task",
+          "anchor_role": "task_lifecycle",
+          "rendered_item_version": "2",
+          "attempt_id": "openclaw-attempt-work_0900-2",
+          "attempted_at_utc": "2030-06-15T12:00:00Z",
+          "title": "Unpack the library books"
+        },
+        "phrase_facts": {}
+      },
+      "reason_code": "openclaw_delivered",
+      "provider_ref": "fake-receipt"
+    }
+  ],
+  "notification_policies_count": "1",
+  "notification_policies_limit": "0",
+  "notification_policies_truncated": true,
+  "work_instances_count": "1",
+  "work_instances_limit": "10",
+  "work_instances_truncated": false,
+  "side_effect_attempts_count": "2",
+  "side_effect_attempts_limit": "10",
+  "side_effect_attempts_truncated": false,
+  "grace_work": [
+    {
+      "work_instance_id": "work_0900",
+      "started_attempt_count": "0",
+      "uncertain_attempt_count": "0",
+      "transient_refusal_count": "1"
+    }
+  ]
+}

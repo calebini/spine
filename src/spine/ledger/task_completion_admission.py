@@ -4,6 +4,7 @@ import sqlite3
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
@@ -12,7 +13,10 @@ from spine.core.task_completion_opportunities import utc_order
 from spine.core.task_completion_reminders import lifecycle_opportunity_id, lifecycle_slot_id
 from spine.core.worker_activation import ActiveInterval, selected_interval
 from spine.ledger.notifications import NotificationPolicyResolver
+from spine.ledger.preflight import current_schema_version
+from spine.ledger.task_completion_history import SlotHistory
 from spine.ledger.task_completion_lineage import resolve_slot_work
+from spine.ledger.task_completion_migration import RESTORATION_CANDIDATE
 from spine.ledger.task_completion_policies import require_standalone_open
 
 
@@ -54,6 +58,7 @@ def validate_slot(
         eligible_at_utc=slot,
     )
     try:
+        allowed = SlotHistory(resolver).allows(policy, slot)
         current = resolve_slot_work(
             db, resolver, logical=(row["item_id"], policy["notification_intent_id"], slot),
             policy_id=policy["notification_policy_id"], opportunity=opportunity,
@@ -61,6 +66,8 @@ def validate_slot(
         )
     except SpineValidationError as exc:
         raise SpineValidationError("stale_work_instance", "unproved lifecycle slot lineage") from exc
+    if not allowed:
+        _deny("lifecycle slot has a committed miss or a later success")
     if not current.existing or current.protected_by is not None or current.work_id != row["work_instance_id"]:
         _deny("lifecycle reminder opportunity or work identity no longer matches")
     sample = utc_order(interval.sample())
@@ -105,3 +112,36 @@ def worker_write(db: sqlite3.Connection, work_id: str, *, rendered_attempt: bool
 def require_rendered_attempt_scope(db: sqlite3.Connection, work_id: str) -> None:
     if not db.in_transaction or _attempt_scope.get() != (db, work_id):
         _deny("lifecycle dispatch is not active outside the serialized rendered-attempt gate")
+
+
+@dataclass(frozen=True, slots=True)
+class SkipClaim:
+    """Provisional skip selection for the offline successor, consumed only at rendered attempt start."""
+
+    interval: ActiveInterval
+    work_id: str
+    attempt_count: int
+    next_attempt_at_utc: str | None
+
+    def consume(self, db: sqlite3.Connection) -> None:
+        """Run as the pre-write check. The attempt and rendering share this transaction."""
+        require_rendered_attempt_scope(db, self.work_id)
+        if current_schema_version(db) != RESTORATION_CANDIDATE or selected_interval(self.work_id) is not self.interval:
+            _deny("inactive lifecycle claim")
+        sample = utc_order(self.interval.sample())
+        due = self.next_attempt_at_utc
+        if (self.attempt_count > 0) != (due is not None) or (due is not None and sample < utc_order(due)):
+            _deny("retry is not due")
+        changed = db.execute(
+            """UPDATE work_instances SET status='in_progress',attempt_count=attempt_count+1,
+                      next_attempt_at_utc=NULL,reason_code='tickerd_processor_started',updated_at_utc=?
+               WHERE work_instance_id=? AND status='eligible' AND attempt_count=? AND next_attempt_at_utc IS ?
+                 AND target_anchor_role='task_lifecycle'
+                 AND EXISTS (SELECT 1 FROM notification_policies p
+                             WHERE p.policy_id=work_instances.notification_policy_id AND p.late_handling_kind='skip')
+                 AND attempt_count=(SELECT count(*) FROM side_effect_attempts a
+                                    WHERE a.work_instance_id=work_instances.work_instance_id)""",
+            (sample[0], self.work_id, self.attempt_count, due),
+        )
+        if changed.rowcount != 1:
+            _deny("claim no longer matches work")

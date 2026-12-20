@@ -9,6 +9,7 @@ from spine.core.errors import SpineValidationError
 from spine.core.notifications import notification_id
 from spine.core.task_completion_opportunities import utc_order
 from spine.ledger.notifications import NotificationPolicyResolver, notification_policy_actionability
+from spine.ledger.task_completion_history import SlotHistory
 from spine.ledger.task_completion_lineage import resolve_slot_work
 from spine.ledger.work import create_work_instance
 
@@ -19,6 +20,7 @@ def lifecycle_work_stale_reason(
     item: Mapping[str, Any],
     work: sqlite3.Row,
     policy: Mapping[str, Any] | None,
+    history: SlotHistory,
     sampled_at_utc: str,
     activation_at_utc: str | None = None,
 ) -> str | None:
@@ -45,6 +47,7 @@ def lifecycle_work_stale_reason(
         (cutoff and sample >= utc_order(cutoff))
         or (datetime.fromisoformat(sample[0]) - datetime.fromisoformat(slot)).total_seconds() >= 60
         or (activation_at_utc and utc_order(slot) < utc_order(activation_at_utc))
+        or not history.allows(policy, slot)
     ):
         return "notification_slot_missed"
     return None
@@ -98,7 +101,9 @@ def select_work(
         ).fetchone()
         if obsolete:
             descendant = _descendant(resolver, obsolete, policy_id)
-            reason = lifecycle_work_stale_reason(db, item=item, work=obsolete, policy=descendant, sampled_at_utc=sampled)
+            reason = lifecycle_work_stale_reason(
+                db, item=item, work=obsolete, policy=descendant, history=SlotHistory(resolver), sampled_at_utc=sampled
+            )
             if reason is None:
                 raise SpineValidationError("environment_failure:notification_policy_id", "conflicting equivalent lifecycle work")
             cancel(db, obsolete["work_instance_id"], reason=reason, at=at)

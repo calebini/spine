@@ -110,14 +110,20 @@ def actual_policies(db, item_id, desired):
 
 
 def classify_work(db, *, item_id, policies, target_changed, sampled):
+    from spine.ledger.notifications import NotificationPolicyResolver
     from spine.ledger.schedule_work import reconcile_work_plan
+    from spine.ledger.task_completion_history import SlotHistory
     from spine.services.task_completion_opportunities import hydrated_item
     from spine.services.task_completion_work import lifecycle_work_stale_reason
 
     item = hydrated_item(db, item_id)
+    active = [p.value for _, p in policies]
+    history = SlotHistory(NotificationPolicyResolver(db, active))
     return reconcile_work_plan(
-        db, item_id=item_id, active_policies=[p.value for _, p in policies], target_changed=target_changed, recurrence_changed=False,
-        lifecycle_reason=lambda row, policy: lifecycle_work_stale_reason(db, item=item, work=row, policy=policy, sampled_at_utc=sampled()),
+        db, item_id=item_id, active_policies=active, target_changed=target_changed, recurrence_changed=False,
+        lifecycle_reason=lambda row, policy: lifecycle_work_stale_reason(
+            db, item=item, work=row, policy=policy, history=history, sampled_at_utc=sampled()
+        ),
     )
 
 

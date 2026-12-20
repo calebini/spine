@@ -17,8 +17,9 @@ from spine.core.notifications import expand_notification_policy
 from spine.core.task_completion_opportunities import lifecycle_slots, opportunity_order, utc_order
 from spine.core.task_completion_reminders import lifecycle_opportunity_id, lifecycle_slot_id
 from spine.ledger.item_reads import hydrated_item
-from spine.ledger.notifications import load_current_notification_policies, notification_policy_actionability
+from spine.ledger.notifications import NotificationPolicyResolver, load_current_notification_policies, notification_policy_actionability
 from spine.ledger.recurrence import load_current_recurrence_header
+from spine.ledger.task_completion_history import SlotHistory
 
 COMMAND = "notification.opportunities"
 SELECTOR = "spine.notification-opportunities.v2"
@@ -164,6 +165,7 @@ def _read(db, request, lifecycle_floor_utc, actionable_only, after):
     seek = max(start, after[0]) if after else start
     page: list[dict[str, Any]] = []
     diagnostics: list[dict[str, Any]] = []
+    history = SlotHistory(NotificationPolicyResolver(db, policies)) if actionable_only else None
     for policy, (active, reason) in zip(policies, states, strict=True):
         if seek >= end or (actionable_only and not active):
             continue
@@ -174,7 +176,12 @@ def _read(db, request, lifecycle_floor_utc, actionable_only, after):
                 start_at_utc=timing["start_at_utc"], interval_seconds=timing["interval_seconds"], cutoff_at_utc=timing.get("cutoff_at_utc")
             )
             lo = max((seek, evaluated, lifecycle_floor_utc or seek), key=utc_order)
+            if history is not None:
+                # Seek over the entire excluded prefix. A miss consumes no page capacity.
+                lo = history.latest_success(policy, after=utc_order(lo)[0]) or lo
             slots = lifecycle_slots(**bounds, range_start_utc=lo, range_end_utc=end)
+            if history is not None:
+                slots = (t for t in slots if history.allows(policy, t))
             rows = [_lifecycle_row(item, policy, t, active, reason) for t in islice(slots, cap)]
             if diagnostics_enabled and seek < evaluated:
                 skipped = lifecycle_slots(**bounds, range_start_utc=seek, range_end_utc=min(evaluated, end))
