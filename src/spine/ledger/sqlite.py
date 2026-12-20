@@ -324,5 +324,5 @@ def _assert_recurrence_contract(connection: sqlite3.Connection, *, item_id: str 
 
 def _table_exists(connection: sqlite3.Connection, table_name: str) -> bool:
     return connection.execute(
-        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?", (table_name,)
+        "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ? LIMIT 1", (table_name,)
     ).fetchone() is not None

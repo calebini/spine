@@ -115,6 +115,18 @@ class RecurringTaskEdges(unittest.TestCase):
         result = self.reconcile(current, "exact-path-budget", lineage_hops="3")
         self.assertEqual([entry["outcome"] for entry in result["result"]["results"]], ["created"] * 7)
 
+    def test_reconcile_stays_within_sql_budget_as_unrelated_schema_grows(self):
+        # Each new child checks for recurrence_sets. Later catalog entries must
+        # not turn that existence probe into a full scan for every child.
+        root = self.created()["result"]["rule"]
+        for index, date in enumerate(("2026-08-20", "2027-01-01", "2027-02-01")):
+            self.add_date(date + "T18:00:00Z", f"catalog-copy-{index}")
+        for index in range(256):
+            self.db.execute(f"CREATE TABLE unrelated_{index}(id INTEGER PRIMARY KEY)")
+        rule = self.rule(root["related_task_rule_id"])
+        page = self.reconcile(rule, "catalog-growth", lineage_hops="3")
+        self.assertEqual([entry["outcome"] for entry in page["result"]["results"]], ["created"] * 7)
+
     def test_unproved_delayed_rdate_rolls_back_birth_proof_without_cancelling_other_tasks(self):
         root = self.created()["result"]["rule"]
         fact = "2026-08-20T18:00:00Z"
