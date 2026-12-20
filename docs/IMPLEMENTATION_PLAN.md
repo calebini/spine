@@ -9,7 +9,7 @@ see [validation](TZDB_COMPATIBILITY_VALIDATION.md) and [operations](TZDB_COMPATI
 
 
 Role: Roadmap rationale and delivery history; current task status lives in [BACKLOG.md](BACKLOG.md)
-Last updated: 2026-12-16 (calendar read release blocker)
+Last updated: 2026-12-17 (calendar read corrective draft)
 
 This is a non-normative delivery plan. The specifications and machine-readable contracts remain authoritative.
 
@@ -241,6 +241,12 @@ not hold the visible month constant while accessible history grew. The
 both missing relationship context and failure of the entire range request.
 [SPINE-112](BACKLOG.md#spine-112--calendar-reads-fail-as-accessible-history-grows)
 blocks 0.17.0 rollout before the separate client adoption check below.
+
+**SPINE-112 draft (2026-12-17).** The [proposed correction](../specs/application-calendar-scalability.md)
+separates indexed range selection from catalog change detection and
+looks up authorized neighbors without pairing roots with all owned
+history. V1 explicitly requires catalog-first overflow; review the
+successor contract and storage costs before implementation.
 
 **Separate Kinflow adoption gate.** Before switching clients, measure both
 requests and render-ready output for the 40-activity case with people and

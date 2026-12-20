@@ -1,6 +1,6 @@
 # Spine Backlog
 
-Last updated: 2026-12-16
+Last updated: 2026-12-17
 
 This is the single work queue for Spine development. The
 [implementation plan](IMPLEMENTATION_PLAN.md) explains roadmap direction and delivery
@@ -37,18 +37,20 @@ status labels in the same change. Routine task updates do not change spec author
 
 ### SPINE-112 — Calendar reads fail as accessible history grows
 
-**Status:** Blocks Spine 0.17.0 rollout and Kinflow calendar adoption
-(2026-12-16). Reproduction complete; corrective design and implementation
-pending. Applies to the SPINE-111 calendar read path only.
+**Status:** Blocks Spine 0.17.0 rollout and Kinflow calendar adoption.
+Reproduced; [corrective design](../specs/application-calendar-scalability.md)
+drafted for review 2026-12-17. No implementation or ratification.
+Applies to the SPINE-111 calendar read path only.
 
 **Evidence:** With the same 30 visible group activities and one link,
 16 older items made links unavailable when people were also requested.
 At 19 older items even the basic month returned HTTP 503. See the
 [assessment and measurements](design-notes/calendar-read-scalability.md).
 
-**Next:** Specify bounded calendar discovery, incident relationship lookup
-and proof accounting together. Reconcile any contract changes explicitly.
-Do not treat a higher ceiling or smaller client pages as the fix.
+**Next:** Review the proposed replacement for catalog-wide admission and
+confirm the [contract transition](../specs/application-calendar-scalability.md#8-contract-transition-and-release-evidence).
+Close storage maintenance, owner-change costs and probe reservations before
+implementation. Do not treat a higher ceiling or smaller client pages as the fix.
 
 **Clear when:** Permanent personal and group regressions pass with the same
 30 visible items, assignment and link through 1,000 accessible items.
