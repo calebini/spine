@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import sqlite3
 from collections.abc import Mapping, Sequence
-from typing import Any
+from typing import Any, cast
 
+from spine.core import task_completion_contracts as lifecycle_contracts
 from spine.core import task_completion_reminders as lifecycle
 from spine.core.errors import SpineValidationError
 from spine.core.hashing import hash_canonical_json
@@ -17,6 +18,7 @@ from spine.ledger.recurrence import (
     load_target_occurrence_selector,
     persist_target_occurrence_selector,
 )
+from spine.ledger.transactions import LedgerConnection
 
 
 class NotificationPolicyResolver:
@@ -316,7 +318,7 @@ def remove_copied_notification_policy(
     connection.execute("DELETE FROM notification_schedules WHERE schedule_id = ?", (row["schedule_id"],))
     connection.execute("DELETE FROM notification_policies WHERE policy_id = ?", (row["policy_id"],))
     if getattr(connection, "_renderings_enabled", False):
-        connection.mutation_state.renderings.pending.pop(row["policy_id"], None)
+        cast(LedgerConnection, connection).mutation_state.renderings.pending.pop(row["policy_id"], None)
     from spine.ledger.item_effects import discard_copied_policy
 
     discard_copied_policy(connection, row["policy_id"])
@@ -565,8 +567,8 @@ def _load_policy(connection: sqlite3.Connection, row: sqlite3.Row) -> dict[str, 
         late["grace_seconds"] = str(row["late_grace_seconds"])
     is_lifecycle = row["target_anchor_role"] == "task_lifecycle"
     result: dict[str, object] = {
-        "contract_version": lifecycle.CONTRACT if is_lifecycle else "spine.notification-schedule.contract.v1",
-        "normalization_version": lifecycle.NORMALIZATION if is_lifecycle else "spine.notification-schedule.normalization.v1",
+        "contract_version": lifecycle_contracts.CONTRACT if is_lifecycle else "spine.notification-schedule.contract.v1",
+        "normalization_version": lifecycle_contracts.NORMALIZATION if is_lifecycle else "spine.notification-schedule.normalization.v1",
         "canonical_json_version": "spine.canonical-json.v1",
         "notification_intent_id": row["notification_intent_id"],
         "notification_policy_id": row["policy_id"],

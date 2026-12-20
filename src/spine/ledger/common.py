@@ -9,7 +9,9 @@ from enum import StrEnum
 from uuid import uuid4
 
 from spine.core import SpineValidationError
-from spine.core.request_values import UTC_Z_FORMAT, require_non_empty, require_utc_z
+from spine.core.request_values import UTC_Z_FORMAT
+from spine.core.request_values import require_non_empty as require_non_empty
+from spine.core.request_values import require_utc_z as require_utc_z
 from spine.models.enums import TemporalAnchorKind
 
 

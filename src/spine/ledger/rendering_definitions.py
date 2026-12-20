@@ -9,12 +9,13 @@ from __future__ import annotations
 
 import sqlite3
 from collections.abc import Mapping
-from typing import Any
+from typing import Any, cast
 
 from spine.core import rendering_definitions as codec
 from spine.core.canonical_json import canonical_json_text
 from spine.core.errors import SpineValidationError
 from spine.ledger.mutation_state import TransactionMutationState
+from spine.ledger.transactions import LedgerConnection
 
 
 def invariant(condition: bool, message: str = "rendering persistence invariant failed") -> None:
@@ -156,12 +157,13 @@ def stage_policy(db: sqlite3.Connection, policy: Mapping[str, Any]) -> None:
     if not getattr(db, "_renderings_enabled", False):
         return
     identity = str(policy["notification_policy_id"])
+    db = cast(LedgerConnection, db)
     invariant(identity not in db.mutation_state.renderings.pending, "duplicate policy producer")
     source = policy.get("source_notification_policy_id")
     db.mutation_state.renderings.pending[identity] = load_presentation(db, str(source)) if source else {"kind": "ordinary"}
 
 
-def select_presentation(db: sqlite3.Connection, policy_id: str, presentation: object) -> None:
+def select_presentation(db: LedgerConnection, policy_id: str, presentation: object) -> None:
     invariant(getattr(db, "_renderings_enabled", False) and db.in_transaction)
     invariant(policy_id in db.mutation_state.renderings.pending, "presentation can only be selected for a fresh policy")
     db.mutation_state.renderings.pending[policy_id] = codec.normalize_presentation(presentation)
@@ -188,7 +190,7 @@ def insert_presentation(db: sqlite3.Connection, policy: Mapping[str, Any], prese
     )
 
 
-def finalize(db: sqlite3.Connection) -> None:
+def finalize(db: LedgerConnection) -> None:
     """Check only transaction-owned versions and catalog objects, never history."""
     invariant(getattr(db, "_renderings_enabled", False))
     versions = set(db.mutation_state.facets.versions) | set(db.mutation_state.renderings.versions)

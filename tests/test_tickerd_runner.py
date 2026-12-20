@@ -42,15 +42,16 @@ class TickerdRunnerTests(unittest.TestCase):
             connection = connect(db_path)
             try:
                 seed_demo_ledger(connection)
-                free = shutil.disk_usage(root).free
+                # Free space can rise between setup and the gate reading the filesystem.
+                capacity = shutil.disk_usage(root).total
                 result = run_foreground(
                     connection,
                     state_dir=state_dir,
                     max_cycles=1,
                     tick_interval_ms=1,
                     reconcile_interval_ms=1,
-                    storage_warning_free_bytes=free + 2,
-                    storage_critical_free_bytes=free + 1,
+                    storage_warning_free_bytes=capacity + 1,
+                    storage_critical_free_bytes=capacity,
                     storage_reserve_bytes=1,
                     install_signal_handlers=False,
                 )

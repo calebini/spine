@@ -125,7 +125,7 @@ def install_rendering_storage(
     _install(db, applied_at_utc=applied_at_utc, fault=fault)
 
 
-def _install(db, *, applied_at_utc=None, fault=None):
+def _install(db: LedgerConnection, *, applied_at_utc: str | None = None, fault: Callable[[str], None] | None = None) -> None:
     verify_runtime_schema(db, expected_version=18)
     inject = fault or (lambda stage: None)
     fk = db.execute("PRAGMA foreign_keys").fetchone()[0]

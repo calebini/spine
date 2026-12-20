@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import copy
 from collections.abc import Mapping
-from typing import Any
+from typing import Any, Never
 
 from spine.core.canonical_json import canonical_json_bytes, canonical_json_text
 from spine.core.errors import SpineValidationError
@@ -12,9 +12,11 @@ from spine.core.facets import parse_object
 from spine.core.hashing import hash_canonical_json
 from spine.core.notification_profiles import (
     NormalizedProfileRevision,
-    normalize_catalog_key,
     normalize_owner,
     normalize_profile_revision,
+)
+from spine.core.notification_profiles import (
+    normalize_catalog_key as normalize_catalog_key,
 )
 from spine.core.notification_rendering import _normalized_text
 
@@ -27,7 +29,7 @@ PROFILE_V2 = "spine.notification-profiles.v2"
 MAX_INTEGER = 9223372036854775807
 
 
-def fail(code: str, field: str, message: str = "rendering request could not complete") -> Any:
+def fail(code: str, field: str, message: str = "rendering request could not complete") -> Never:
     raise SpineValidationError(f"{code}:{field}", message)
 
 

@@ -149,13 +149,14 @@ class StorageSafetyTests(unittest.TestCase):
             root = Path(directory)
             ledger = root / "ledger.sqlite"
             ledger.touch()
-            free = shutil.disk_usage(root).free
+            # Free space can rise between setup and the gate reading the filesystem.
+            capacity = shutil.disk_usage(root).total
             gate = SpineStorageSafetyGate(
                 ledger_path=ledger,
                 worker_state_path=root,
                 policy=StorageSafetyPolicy(
-                    warning_free_bytes=free + 2,
-                    critical_free_bytes=free + 1,
+                    warning_free_bytes=capacity + 1,
+                    critical_free_bytes=capacity,
                     reserve_bytes=1,
                     critical_storage_action="exit_nonzero",
                 ),

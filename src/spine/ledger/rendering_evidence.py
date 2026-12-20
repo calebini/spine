@@ -1,14 +1,17 @@
 """Validate immutable v2 evidence against its exact historical ledger sources."""
 
+import sqlite3
+from typing import Any, cast
+
 from spine.core import facets as facet_codec
-from spine.core.notification_details import require
+from spine.core.notification_details import DetailedNotificationRendering, require
 from spine.core.notification_rendering import _normalized_text
 from spine.core.rendering_definitions import location_permitted
 from spine.ledger.facets import load_definition
 from spine.ledger.rendering_definitions import load_disclosure, load_presentation, load_revision
 
 
-def validate_evidence_definition(db, rendering):
+def validate_evidence_definition(db: sqlite3.Connection, rendering: DetailedNotificationRendering) -> None:
     details = rendering.details
     revision = load_revision(db, details["definition"]["notification_rendering_definition_revision_id"])
     require(revision["definition_hash"] == details["definition_hash"])
@@ -55,10 +58,11 @@ def validate_evidence_definition(db, rendering):
         values = facet_codec.decode_values(schema, entry["values_json"], contract=entry["value_contract_version"])
         field = next((f for f in schema["fields"] if f["key"] == source["field_key"]), None)
         require(field is not None and source["field_key"] in values)
+        field = cast(dict[str, Any], field)
         raw = values[source["field_key"]]
         if "location_id" in source:
             require(field["type"] == "reference" and field["target_kind"] == "location")
-            require(source["location_id"] == raw and location_permitted(grant, definition["selection_key"], raw))
+            require(source["location_id"] == raw and location_permitted(grant, definition["selection_key"], cast(str, raw)))
             location = db.execute("SELECT label FROM locations WHERE location_id=?", (raw,)).fetchone()
             require(location is not None)
             raw = location[0]

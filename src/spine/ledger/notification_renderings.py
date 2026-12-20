@@ -141,7 +141,7 @@ def get_notification_rendering(connection: sqlite3.Connection, *, attempt_id: st
         value["phrase_facts"] = _canonical_object(value.pop("phrase_facts_json"), "phrase_facts_json")
         decode_lifecycle(value)
         return value
-    value: dict[str, Any] = dict(row)
+    value = dict(row)
     if value["rendering_contract"] == "spine.notification-rendering.v1":
         # Candidate storage adds nullable v2 columns, not fields to frozen v1
         # evidence or readbacks. Historical projections remain byte-equivalent.

@@ -1,11 +1,15 @@
 """Pinned profile decoder: v1 history is never rehashed as v2."""
 
+import sqlite3
+from collections.abc import Mapping
+from typing import Any
+
 from spine.core import rendering_definitions as codec
 from spine.core.notification_profiles import normalize_profile_revision
 from spine.ledger.rendering_definitions import invariant, load_revision, root_owner
 
 
-def decode_revision(db, profile):
+def decode_revision(db: sqlite3.Connection, profile: Mapping[str, Any]) -> None:
     revision = profile["revision"]
     marker = db.execute(
         "SELECT profile_contract_version FROM notification_profile_rendering_revisions WHERE notification_profile_revision_id=?",
@@ -46,7 +50,7 @@ def decode_revision(db, profile):
     revision["revision_contract"] = codec.PROFILE_V2 if marker else "spine.notification-profiles.v1"
 
 
-def project(profile):
+def project(profile: Mapping[str, Any]) -> dict[str, Any]:
     revision = profile["revision"]
     content = {
         "compatible_item_types": revision["compatible_item_types"],
