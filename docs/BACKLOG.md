@@ -5268,6 +5268,10 @@ refusal/replay/isolation checks. The local wheel installs the entrypoint and
 packaged schema without an editable checkout. **Activation gate:** Verify the
 staging ledger and released build; obtain Impetus owner real-source/retention
 signoff and the operator's exact private preview approval before any handoff.
+**Local review follow-up (2026-11-22):** Implemented `preview-local` for
+provider-independent disclosure review, verified with a disposable reminder.
+It has no approval digest, never enters the capture store or starts Impetus,
+and is not in the deployed 0.14.0 checkout. Existing capture gates are unchanged.
 
 ### SPINE-103 — Approve attached location fields without an airport allowlist
 

@@ -159,3 +159,19 @@ records are not usable for selection, are never sent, and never create configure
 reminder work, messages or canonical attempts. An ordinary worker may independently
 send the ordinary reminder on schedule. The local [preview and receipt schema](../contracts/contextual_notification/enrichment-pilot-v1.schema.json)
 does not change the pinned Impetus wire contract.
+
+### Disclosure-only preview
+
+`preview-local` reviews a single selected future reminder with the same source,
+ownership, eligibility and context projection as `preview`. It does not require
+the capture lead window, provider configuration, credentials or Impetus paths.
+It writes one private `disclosure-preview.json` into a new operator-designated
+directory and keeps the ledger read-only. The artifact shows the current projected
+model context and objective, no tools, and `capture_authorized=false`. The receipt
+contains no reminder content. This is a point-in-time view, not a guarantee of
+the contents after a source change.
+
+This distinct contract (`spine.notification-enrichment-disclosure-preview.v1`)
+contains no wire request, approval or request digest, provider binding or capture
+state. `capture` does not accept it. A later invocation still requires a fresh
+exact-request `preview`, digest approval and all existing capture gates.

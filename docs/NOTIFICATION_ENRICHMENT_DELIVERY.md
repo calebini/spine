@@ -155,3 +155,27 @@ it at production; source identity is pinned, not automatically classified.
    `launch_consumed_no_local_result` is not license to retry or proof the worker
    did not run. No result enters delivery. Preserve the state and follow the agreed
    private retention rules; this command has no purge or recovery mode.
+
+### Inspect what Spine would disclose, without choosing a provider
+
+On builds that include `preview-local`, use it when the goal is only to review
+the reminder context. Identify one eligible future reminder as in step 1, get
+the full ledger ID from `system info`, and choose a private, not-yet-existing
+output directory and an operator-approved local retention reference:
+
+```sh
+spine-enrichment-pilot preview-local \
+  --db <staging-db> --ledger-id <full-staging-id> --item-id <selected-item> \
+  --work-instance-id <selected-work> --actor-subject-id <resolved-subject-owner> \
+  --retention-reference <local-retention-rule> --output-dir <new-private-dir>
+```
+
+Inspect `disclosure-preview.json` only on a private terminal. It shows the
+title, timing, nominal ordinary reminder text, archetype and objective that the
+current projection would expose. Review the ordinary text for incidental details.
+The command needs no provider file, credentials, Impetus installation or state.
+You can run it before the usual five-minute window, but not once the nominal
+reminder time has passed. It leaves the ledger and delivery untouched.
+
+Stop there. This artifact has no approval digest and cannot be used to capture.
+Actual capture requires a new exact-request `preview` under the existing rules.

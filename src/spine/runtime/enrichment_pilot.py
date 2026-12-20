@@ -27,7 +27,9 @@ from spine.services.contextual_live import LiveExperiment
 from spine.services.enrichment import SCHEMA
 
 CONTRACT = "spine.notification-enrichment-pilot.v1"
+DISCLOSURE_CONTRACT = "spine.notification-enrichment-disclosure-preview.v1"
 PREVIEW = "preview.json"
+DISCLOSURE_PREVIEW = "disclosure-preview.json"
 STORE = "capture.sqlite3"
 PROVIDER = "provider.json"
 MAX_INPUT = 65536
@@ -41,6 +43,19 @@ def validator(kind):
     return Draft202012Validator({"$ref": f"{PILOT_SCHEMA['$id']}#/$defs/{kind}"}, registry=PILOT_REGISTRY)
 
 
+def _eligible_snapshot(source, config):
+    work = config["work_instance_id"]
+    db = source.ledger
+    with db.atomic_command(write=False):
+        snapshot = source.preview(work, config)
+        require(db.execute("SELECT status FROM work_instances WHERE work_instance_id=?", (work,)).fetchone()[0] == "eligible",
+                "pilot_work_not_eligible")
+        require(not db.execute("SELECT 1 FROM side_effect_attempts WHERE work_instance_id=? LIMIT 1", (work,)).fetchone(),
+                "pilot_work_already_attempted")
+    require(snapshot["context"]["notification"]["seconds_before_event"] > 0, "pilot_not_before_event")
+    return snapshot
+
+
 class CaptureOnlyExperiment(LiveExperiment):
     capture_contract = CONTRACT
     hypothetical_selection = False
@@ -51,16 +66,7 @@ class CaptureOnlyExperiment(LiveExperiment):
         self.source, self.config, self.clock, self.store = source, config, clock, store
 
     def snapshot(self):
-        work = self.config["work_instance_id"]
-        db = self.source.ledger
-        with db.atomic_command(write=False):
-            snapshot = self.source.preview(work, self.config)
-            require(db.execute("SELECT status FROM work_instances WHERE work_instance_id=?", (work,)).fetchone()[0] == "eligible",
-                    "pilot_work_not_eligible")
-            require(not db.execute("SELECT 1 FROM side_effect_attempts WHERE work_instance_id=? LIMIT 1", (work,)).fetchone(),
-                    "pilot_work_already_attempted")
-        require(snapshot["context"]["notification"]["seconds_before_event"] > 0, "pilot_not_before_event")
-        return snapshot
+        return _eligible_snapshot(self.source, self.config)
 
 
 def _bounded_read(path, maximum=MAX_INPUT):
@@ -81,6 +87,25 @@ def _write_private(path, raw):
         stream.write(raw)
         stream.flush()
         os.fsync(stream.fileno())
+
+
+def _disclosure_preview(args, source, clock):
+    require(source.namespace == args.ledger_id, "pilot_ledger_mismatch")
+    require(0 < len(args.retention_reference.strip().encode()) <= 512, "pilot_retention_reference_required")
+    config = dict(synthetic_only=False, permit_ordinary_text=True, facet_fields={},
+                  work_instance_id=args.work_instance_id, opted_in_item_ids=[args.item_id], actor_subject_id=args.actor_subject_id)
+    context = _eligible_snapshot(source, config)["context"]
+    observed = clock()
+    require(observed < instant(context["notification"]["eligible_at_utc"]), "pilot_reminder_not_future")
+    preview = dict(contract=DISCLOSURE_CONTRACT, observed_at_utc=utc(observed), retention_reference=args.retention_reference,
+                   model_context=context, objective=CaptureOnlyExperiment.objective, allowed_tools=[], capture_authorized=False)
+    validator("disclosure_preview").validate(preview)
+    path = args.output_dir.resolve() / DISCLOSURE_PREVIEW
+    raw = dump(preview) + b"\n"
+    require(len(raw) <= MAX_PREVIEW, "pilot_input_size")
+    args.output_dir.mkdir(mode=0o700)
+    _write_private(path, raw)
+    return dict(contract=DISCLOSURE_CONTRACT, status="disclosure_preview_ready", preview_path=str(path), capture_authorized=False)
 
 
 def _config(path, provider):
@@ -208,15 +233,23 @@ def _capture(args, preview, source, store, clock):
 def _parser():
     parser = argparse.ArgumentParser(description="Trusted-local, no-tools, capture-only enrichment for one staging reminder.")
     sub = parser.add_subparsers(dest="action", required=True)
+    local = sub.add_parser("preview-local", help="Review disclosure locally without provider configuration or capture approval")
     preview = sub.add_parser("preview", help="Freeze a private local preview in a new, designated pilot directory")
     capture = sub.add_parser("capture", help="Invoke once after exact preview approval and Impetus owner signoff")
     show = sub.add_parser("show", help="Inspect retained Spine state without invoking or contacting Impetus")
     for command in (preview, capture, show):
         command.add_argument("--state-dir", required=True, type=Path, help="Designated private Spine pilot directory; never reset it")
-    for command in (preview, capture):
+    for command in (local, preview, capture):
         command.add_argument("--db", type=Path, required=True, help="Existing staging ledger (read-only)")
+    for command in (preview, capture):
         command.add_argument("--config", type=Path, required=True, help="Local pilot input JSON; see the operator guide")
-    preview.add_argument("--ledger-id", required=True, help="Exact staging ledger identity verified out of band")
+    for command in (local, preview):
+        command.add_argument("--ledger-id", required=True, help="Exact staging ledger identity verified out of band")
+    local.add_argument("--item-id", required=True)
+    local.add_argument("--work-instance-id", required=True)
+    local.add_argument("--actor-subject-id", required=True, help="The resolved subject owner of the selected event")
+    local.add_argument("--retention-reference", required=True, help="Operator-designated retention rule for the local artifact")
+    local.add_argument("--output-dir", required=True, type=Path, help="New private directory for the disclosure-only artifact")
     preview.add_argument("--provider-config", type=Path, required=True, help="Non-secret model and accounting configuration")
     preview.add_argument("--impetus-python", type=Path, required=True, help="Absolute path to the pinned Impetus venv's Python")
     preview.add_argument("--impetus-state", type=Path, required=True, help="Absolute path to the agreed continuous Impetus worker state")
@@ -230,10 +263,11 @@ def main(argv=None, *, clock=None):
     args = _parser().parse_args(argv)
     clock = clock or (lambda: datetime.now(UTC))
     try:
-        if args.action == "preview":
+        if args.action in ("preview", "preview-local"):
             source = open_source(args.db)
             with closing(source.ledger):
-                result = _preview(args, source, clock)
+                build_preview = _disclosure_preview if args.action == "preview-local" else _preview
+                result = build_preview(args, source, clock)
         else:
             preview = _read_preview(args.state_dir)
             with closing(PilotStore(args.state_dir / STORE, preview["request"]["source_refs"]["ledger_instance_id"])) as store:
