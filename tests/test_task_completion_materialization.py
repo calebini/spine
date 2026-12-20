@@ -71,6 +71,17 @@ class MaterializationTests(LifecycleLedgerCase):
         self.assertEqual(overlap["retained_work_instance_ids"], committed["created_work_instance_ids"])
         self.assertEqual(self.count("side_effect_attempts"), 0)
 
+    def test_future_caller_time_never_expires_queued_work(self):
+        self.policy()
+        queued = self.apply(self.request(at="18:33:00", end="18:42:00"), "18:33:00")
+        for clock in ("18:39:00", "18:40:59", "18:41:00"):
+            reply = self.apply(self.request("sample-" + clock, at="18:41:30", end="18:42:00"), clock)
+            self.assertEqual(reply["selected_notification_opportunity_ids"], [])
+            expired = clock == "18:41:00"
+            self.assertEqual(reply["cancelled_work_instance_ids"], queued["created_work_instance_ids"] if expired else [])
+            row = self.db.execute("SELECT status,reason_code FROM work_instances").fetchone()
+            self.assertEqual(tuple(row), ("cancelled", "notification_slot_missed") if expired else ("eligible", None))
+
     def test_cancel_only_then_zero_automatic_writes(self):
         self.policy()
         first = self.apply(self.request(end="18:40:10"))

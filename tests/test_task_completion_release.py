@@ -187,7 +187,7 @@ class TaskCompletionDeliveryReleaseTests(unittest.TestCase):
                     processor=OpenClawNotificationProcessor(sender=send),
                     activation=activation,
                     task_completion=TaskCompletionHorizon(),
-                    materialization_horizon_seconds=15 * 60,
+                    materialization_horizon_seconds=22 * 60,
                     scheduler_actor_subject_id="owner",
                 )
                 adapter.read_mode()
@@ -198,23 +198,36 @@ class TaskCompletionDeliveryReleaseTests(unittest.TestCase):
 
                 self.assertTrue(adapter.reconcile(envelope(), max_batches=1).ok)
                 planned = show()
-                self.assertEqual([w["eligible_at_utc"] for w in planned["work_instances"]], [SLOT, "2030-06-15T18:30:00Z"])
+                slots = [SLOT, "2030-06-15T18:30:00Z", "2030-06-15T18:40:00Z"]
+                self.assertEqual([w["eligible_at_utc"] for w in planned["work_instances"]], slots)
                 self.assertEqual(planned["side_effect_attempts_count"], "0")
-                current = "2030-06-15T18:20:10Z"  # Healthy worker, ten seconds after the queued tick.
-                selected = adapter.list_work_items(envelope(), limit=5)
-                self.assertEqual(len(selected), 1)
-                adapter.process_work_item(selected[0], envelope(), side_effects_allowed=True)
-                self.assertEqual(len(observed), 1, show())
-                message, seen = observed[0]
-                self.assertEqual(message.target_ref, "offline-release-sink")
-                self.assertEqual(message.body_text, "Reminder: Unpack the books")
-                (attempt,) = seen["side_effect_attempts"]
-                self.assertEqual((attempt["attempt_id"], attempt["attempt_status"]), (message.attempt_id, "started"))
-                evidence = attempt["notification_rendering"]
-                self.assertEqual((evidence["rendering_contract"], evidence["body_text"]), (CONTRACT, message.body_text))
-                delivered = show()["side_effect_attempts"][0]
-                self.assertEqual((delivered["attempt_id"], delivered["attempt_status"]), (message.attempt_id, "succeeded"))
-                self.assertEqual(delivered["notification_rendering"], evidence)
+                interval = activation.current
+                self.assertIsNotNone(interval)
+                for number, tick in enumerate(("2030-06-15T18:20:10Z", "2030-06-15T18:30:10Z"), 1):
+                    current = tick
+                    selected = adapter.list_work_items(envelope(), limit=5)
+                    self.assertEqual(len(selected), 1)
+                    adapter.process_work_item(selected[0], envelope(), side_effects_allowed=True)
+                    self.assertIs(activation.current, interval)
+                    self.assertEqual(len(observed), number)
+                    message, seen = observed[-1]
+                    self.assertEqual(message.target_ref, "offline-release-sink")
+                    self.assertEqual(message.body_text, "Reminder: Unpack the books")
+                    (attempt,) = [a for a in seen["side_effect_attempts"] if a["attempt_id"] == message.attempt_id]
+                    self.assertEqual(attempt["attempt_status"], "started")
+                    self.assertEqual(attempt["work_instance_id"], planned["work_instances"][number - 1]["work_instance_id"])
+                    evidence = attempt["notification_rendering"]
+                    self.assertEqual((evidence["rendering_contract"], evidence["body_text"]), (CONTRACT, message.body_text))
+                    delivered = show()["side_effect_attempts"]
+                    self.assertEqual(len(delivered), number)
+                    self.assertTrue(all(a["attempt_status"] == "succeeded" for a in delivered))
+                    (sent,) = [a for a in delivered if a["attempt_id"] == message.attempt_id]
+                    self.assertEqual(sent["notification_rendering"], evidence)
+                self.assertEqual(len({a["attempt_id"] for a in delivered}), 2)
+                self.assertEqual(len({a["work_instance_id"] for a in delivered}), 2)
+                rows = worker.execute("SELECT notification_intent_id,notification_opportunity_id FROM work_instances").fetchall()
+                self.assertEqual(len({r[0] for r in rows}), 1)
+                self.assertEqual(len({r[1] for r in rows}), 3)
                 cli(
                     "task.complete",
                     {
@@ -225,13 +238,14 @@ class TaskCompletionDeliveryReleaseTests(unittest.TestCase):
                         "completed_at_utc": current,
                     },
                 )
-                current = "2030-06-15T18:30:02Z"
+                current = "2030-06-15T18:40:02Z"
+                self.assertFalse(adapter.list_work_items(envelope(), limit=5))
                 self.assertTrue(adapter.reconcile(envelope(), max_batches=1).ok)
                 self.assertFalse(adapter.list_work_items(envelope(), limit=5))
                 final = show()
-                self.assertEqual([w["status"] for w in final["work_instances"]], ["succeeded", "cancelled"])
-                self.assertEqual(final["side_effect_attempts"], [delivered])
-                self.assertEqual(len(fake.sends_path.read_text().splitlines()), 1)
+                self.assertEqual([w["status"] for w in final["work_instances"]], ["succeeded", "succeeded", "cancelled"])
+                self.assertEqual(final["side_effect_attempts"], delivered)
+                self.assertEqual(len(fake.sends_path.read_text().splitlines()), 2)
 
     def test_worker_before_public_activation_using_private_authoring(self):
         for timed in (False, True):

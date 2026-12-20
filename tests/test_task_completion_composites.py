@@ -22,6 +22,24 @@ class CompositeAuthoringTests(LifecycleLedgerCase):
         req["delivery"]["target"]["delivery_target_id"] = "route_1"
         return req
 
+    def test_mixed_policy_readback_preserves_finite_grace(self):
+        req = self.request("create_mixed")
+        req["materialization"] = {"mode": "none"}
+        additions = req["notification_plan"]["custom_additions"]
+        additions[1]["late_handling"] = {"kind": "deliver_within", "grace_seconds": "60"}
+        ctx = CommandContext(ledger=self.db)
+        created = handle("schedule.create", req, ctx)
+        self.assertTrue(created["ok"], created)
+        result = handle("schedule.show", {"item_id": created["item_id"], "contract_version": "spine.schedule-show.v3"}, ctx)
+        self.assertTrue(result["ok"], result)
+        wire.TaskCompletionContracts().validator("responses.schema.json#/$defs/show").validate(result)
+        policies = {p["target"]["anchor_role"]: p for p in result["notification_policies"]}
+        self.assertEqual(result["notification_policies_count"], "2")
+        for role, expected in zip(("task_lifecycle", "task_due"), additions, strict=True):
+            self.assertEqual(policies[role]["target"], {"anchor_role": role, "application_scope": "item"})
+            for key in ("schedule", "late_handling"):
+                self.assertEqual(policies[role][key], expected[key])
+
     def test_undated_atomic_create_and_original_replay(self):
         req = self.request("create_undated")
         ctx = CommandContext(ledger=self.db)
