@@ -70,5 +70,17 @@
     "preimage": "{\"canonical_json_version\":\"spine.canonical-json.v1\",\"contract_version\":\"spine.notification-schedule.contract.v2\",\"delivery_target_id\":\"route_1\",\"derivation_version\":\"spine.notification-work-instance-id.v2\",\"normalization_version\":\"spine.notification-schedule.normalization.v2\",\"notification_opportunity_id\":\"notification_opportunity_a8bd41b8fa115e8b8615a16403b238c19fd8e27bd6f13f7329239f4029ff47ec\",\"work_origin_policy_id\":\"policy_5\"}",
     "sha256": "f1b8d49de8db05811639249e8ba95550c535fb4b9df1b25c099159cb78c90d18",
     "result": "work_instance_f1b8d49de8db05811639249e8ba95550c535fb4b9df1b25c099159cb78c90d18"
+  },
+  {
+    "name": "target_restored",
+    "preimage": "{\"canonical_json_version\":\"spine.canonical-json.v1\",\"contract_version\":\"spine.notification-schedule.contract.v2\",\"delivery_target_id\":\"route_1\",\"derivation_version\":\"spine.notification-work-instance-id.v3\",\"normalization_version\":\"spine.notification-schedule.normalization.v2\",\"notification_opportunity_id\":\"notification_opportunity_a8bd41b8fa115e8b8615a16403b238c19fd8e27bd6f13f7329239f4029ff47ec\",\"source_work_instance_id\":\"work_instance_c98768c6c2d48d5146962fec3de58eec7d8a1e6a20a111de653c0c7b9632d412\",\"work_origin_policy_id\":\"policy_1\"}",
+    "sha256": "df5d66169d3182dfb700936621737b558392b18cacbf60a06aee4b8028234fab",
+    "result": "work_instance_df5d66169d3182dfb700936621737b558392b18cacbf60a06aee4b8028234fab"
+  },
+  {
+    "name": "target_restored_again",
+    "preimage": "{\"canonical_json_version\":\"spine.canonical-json.v1\",\"contract_version\":\"spine.notification-schedule.contract.v2\",\"delivery_target_id\":\"route_1\",\"derivation_version\":\"spine.notification-work-instance-id.v3\",\"normalization_version\":\"spine.notification-schedule.normalization.v2\",\"notification_opportunity_id\":\"notification_opportunity_a8bd41b8fa115e8b8615a16403b238c19fd8e27bd6f13f7329239f4029ff47ec\",\"source_work_instance_id\":\"work_instance_df5d66169d3182dfb700936621737b558392b18cacbf60a06aee4b8028234fab\",\"work_origin_policy_id\":\"policy_1\"}",
+    "sha256": "2155571102ae5a352e5a80e1b413c7c69fe1841fc19587b8de626a50a078c883",
+    "result": "work_instance_2155571102ae5a352e5a80e1b413c7c69fe1841fc19587b8de626a50a078c883"
   }
 ]

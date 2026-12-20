@@ -90,16 +90,20 @@ def lifecycle_opportunity_id(
     )
 
 
-def lifecycle_work_id(*, notification_opportunity_id: str, delivery_target_id: str, work_origin_policy_id: str) -> str:
-    return _id(
-        "work_instance",
-        _preimage(
-            "notification-work-instance-id",
-            notification_opportunity_id=notification_opportunity_id,
-            delivery_target_id=delivery_target_id,
-            work_origin_policy_id=work_origin_policy_id,
-        ),
+def lifecycle_work_id(
+    *, notification_opportunity_id: str, delivery_target_id: str, work_origin_policy_id: str,
+    source_work_instance_id: str | None = None,
+) -> str:
+    fields = _preimage(
+        "notification-work-instance-id",
+        notification_opportunity_id=notification_opportunity_id,
+        delivery_target_id=delivery_target_id,
+        work_origin_policy_id=work_origin_policy_id,
     )
+    if source_work_instance_id is not None:
+        fields["derivation_version"] = "spine.notification-work-instance-id.v3"
+        fields["source_work_instance_id"] = source_work_instance_id
+    return _id("work_instance", fields)
 
 
 def normalize_task_completion_policy(

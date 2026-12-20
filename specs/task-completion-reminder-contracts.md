@@ -10,6 +10,10 @@ each command to its exact JSON Schema Draft 2020-12 request and success-response
 The request fixture envelope selects the command; only its `request` object
 is the CLI input. Response fixtures are whole command outputs.
 
+**Review amendment, 2026-12-13.** The proposed v3 work derivation below is
+pending review and operator ratification. The ratified wire selectors, v2
+preimages, canonical JSON version and replay rules remain unchanged.
+
 ## Trusted-local selectors
 
 | Command | Request | Success response |
@@ -59,7 +63,9 @@ a replay of a persisted receipt cannot carry it.
 The materializing clock fact reports the supplied instant, trusted sample
 taken under write serialization, effective floor, and selected opportunity IDs
 in selection order. The floor applies to **new lifecycle work only**. A finite
-sibling retains its own evaluation rules. Compare the combined selection to
+sibling retains its own evaluation rules. Cleanup compares the serialized
+trusted UTC sample to the exclusive dispatch end, independently of selection
+and the caller's evaluation time. Compare the combined selection to
 the composite limit before any writes. Returned work IDs are unique; created,
 retained and cancelled sets are disjoint. A cancellation-only result needs
 nonempty cancellation evidence and no new or retained work. An explicit receipt
@@ -113,9 +119,11 @@ the caller to the successor read. An ordinary finite-only version remains readab
 Requested policy, work and attempt sections each require their array, total,
 limit and truncation flag even when the limit is zero. At zero limit, return
 no detail rows; the truncation flag is true exactly when the total is positive.
-Cancelled lifecycle work
-shows its persisted applicable notification cancellation reason, not an inferred
-reason from the task's current state. Occurrence/due-binding reasons do not apply.
+In mixed readback preserve each policy's target, schedule and late-handling
+branch. Only lifecycle policies require `repeat_while_open` and `skip`.
+A finite `once` may retain `deliver_within` with its `grace_seconds`.
+Cancelled lifecycle work shows its persisted applicable notification cancellation
+reason. Do not infer this reason from the task's current state. Occurrence/due-binding reasons do not apply.
 Terminal lifecycle opportunities cannot be actionable; preserve the owning
 notification contract's first-failed-predicate reason ordering. A disabled
 policy takes precedence. Otherwise an archived shell reports `item_inactive`,
@@ -150,6 +158,43 @@ across all revisions: preserve cancelled history; allow at most one runnable
 replacement for an eligible instant with no protected predecessor. Any durable
 attempt, positive attempt count or in-progress predecessor bars new work for that
 slot. Revalidate at attempt start, not just during planning. No change to v1 IDs.
+
+### Same-policy route restoration (proposed amendment)
+
+The v2 work preimage identifies the root of each exact (opportunity, target,
+policy origin) chain. Policy equivalence here concerns the policy binding.
+Temporary loss of target actionability does not end policy ancestry. An
+explicit change of binding still starts another v2 root, even on reversal.
+
+Under the serialized write, resolve the exact current descendant and check
+the logical slot across all origins. If the chain has a current row, retain
+its ID subject to normal freshness and retry rules. Only a tip cancelled for
+`notification_routing_changed` with zero attempts and no attempt row can
+source a replacement. Recheck actionability, creation floor and protection.
+Use the same canonical v2 work fields and values, replacing only
+`derivation_version` with `spine.notification-work-instance-id.v3` and adding
+`source_work_instance_id` equal to the cancelled tip's ID. Retain the
+`work_instance_` prefix and SHA-256. Persist that FK with generation kind
+`work_instance`, no separate source ref and the current exact policy ID.
+Never choose by timestamps or row order. A subsequent outage links to the
+last replacement. Reject missing, conflicting or unproved lineage. At
+selection and attempt admission verify identity, source and slot protection
+again, excluding the current work from its own predecessor check. A compatible
+receipt replay returns its historical IDs even after further cancellations.
+
+**Storage boundary.** Schema 23 makes the whole tuple unique even for
+cancelled rows. Changing the digest alone cannot work. A separately versioned
+successor must retain uniqueness for roots, enforce one child per cancelled
+source, keep the existing runnable-slot constraint and protected-history
+trigger, and reject mismatched or attempted sources. Preserve all predecessor
+rows and receipts. Verify the old catalog and reject unexpected lifecycle
+source links before changing indexes. Verify the successor catalog and ledger
+inside the same exclusive transaction. Roll back fully on failure. The offline
+candidate uses 24 provisionally, pending review and allocation. Schema 23 and
+older writers must reject that successor. Before an operator migration stop
+writers and verify backup and restore. After commit, binary rollback alone is
+unsafe. Restoring a pre-migration backup loses subsequent writes and requires
+reconciliation of any external sends before resumption.
 
 ## What the fixtures prove
 

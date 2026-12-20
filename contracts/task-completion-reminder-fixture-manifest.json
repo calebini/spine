@@ -3,6 +3,13 @@
   "design_version": "1.0.0",
   "status": "implemented_trusted_local",
   "ratified": "2026-12-01",
+  "review_candidate": {
+    "status": "pending_ratification",
+    "derivation": "spine.notification-work-instance-id.v3",
+    "source": "source_work_instance_id",
+    "identity_cases": ["target_restored", "target_restored_again"],
+    "runtime_activation": false
+  },
   "surface": "trusted_local",
   "runtime_activation": true,
   "schema_root": "contracts/schemas/task-completion-reminders",

@@ -44,7 +44,7 @@ def context(item="task_books", version="1", command="create"):
 
 
 class LifecycleNormalizationTests(unittest.TestCase):
-    def test_computed_v2_identity_vectors(self):
+    def test_computed_lifecycle_identity_vectors(self):
         for case in json.loads((FIXTURES / "identity_vectors.json").read_text()):
             facts = json.loads(case["preimage"])
             with self.subTest(case=case["name"]):

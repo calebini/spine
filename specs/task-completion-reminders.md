@@ -2,6 +2,12 @@
 
 Status: Ratified design v1.0.0 (SPINE-105), 2026-11-27; implemented for trusted-local use on schema 23.
 
+**Review candidate, 2026-12-13.** Sections 4–6 clarify v1.0.0 and extend
+its acceptance cases. The same-policy route restoration rule specifies how
+to meet the existing one-runnable-row guarantee. Its new work derivation
+and physical storage change are proposed for review and operator ratification.
+Schema 23 cannot store that replacement. No selector or deployment changes.
+
 Authority: This leaf defines successor behavior for the schedule and target unions in
 [notification scheduling](notifications.md). It does not change the executable v1
 contracts. Deployment and migration of any operator ledger are separate decisions.
@@ -174,6 +180,14 @@ In both cases “unstarted” means eligible, zero attempts and no attempt row
 ([notification scheduling §10](notifications.md#10-reconciliation-and-lifecycle)).
 After the stop commits, denial of new attempts does not wait for cleanup. Expired or
 recovery-missed unstarted rows must not sit in the runnable queue indefinitely.
+For expiry, every cleanup owner MUST compare §3's exclusive end `E` with
+trusted current UTC sampled under write serialization. Expiry holds exactly
+when that sample is at or after `E`. The caller's `materialized_at_utc` or
+`evaluated_at_utc`, the creation floor, range end and receipt timestamp
+cannot advance expiry. Fail the write if the sample is unavailable. A verified
+worker activation strictly after `T` independently establishes a recovery miss.
+Earlier semantic, routing and lifecycle reasons still take precedence.
+
 A successor contract must register a missed-slot cancellation
 reason, `notification_slot_missed`, used after existing semantic/route/lifecycle
 reasons; do not reinterpret a frozen reason code. Protected retry, in-progress, and terminal rows retain their
@@ -226,6 +240,16 @@ Apply the following at materialization and authoritative attempt admission:
   if the restored schedule and route match a predecessor exactly. Repeated
   materialization retains that replacement. All replacements represent the same
   logical delivery slot; a new work ID is not a second entitlement to send.
+- **Same policy, restored target.** A delivery target becoming inactive
+  does not edit the policy. If the binding becomes actionable again before
+  cancellation, retain equivalent work. If cleanup already committed
+  `notification_routing_changed` on unstarted work, keep that row cancelled.
+  When the same opportunity is selected again under §3's creation floor,
+  bind the replacement to that exact cancelled row, preserving the original
+  policy origin. Repeat this rule on each subsequent cancellation. A toggle
+  alone never advances identity. An explicit policy edit and reversal still
+  use the distinct origins of those edits. In both paths prove exact ancestry,
+  preserve replay and check protection across the entire logical slot.
 - In-progress work, any durable attempt, or a positive attempt count in that
   slot's lineage bars fresh successor work and a new delivery identity. Do not
   reset retry state. Only an otherwise-authorized retry on the original work
@@ -234,7 +258,8 @@ Apply the following at materialization and authoritative attempt admission:
   and attempt starts; it is not merely a planner filter.
 
 The [machine-contract companion](task-completion-reminder-contracts.md) defines
-the ratified successor preimages and computed overlap vectors. Existing v1 identities remain frozen.
+the ratified successor preimages, proposed restoration derivation and
+computed vectors. Existing v1 identities remain frozen.
 
 ## 5. Authoring, readback, and activation boundary
 
@@ -263,9 +288,13 @@ The trusted-local entry points reuse the existing owners:
   primary-anchor precondition on `schedule.update`.
 - **Verification:** a trusted-local `schedule.show` successor is required. Return
   task ID, version, shell/detail state, actual due anchor or its absence, and for
-  each included policy its intent, version-scoped policy ID, status, route,
-  lifecycle target, start, cadence, skip rule and optional exclusive cutoff.
-  Distinguish “while open, no time cutoff” from “ends at X”, and active policy
+  each included policy its intent, version-scoped policy ID, status, recipient,
+  channel, delivery target, actual target, schedule and late handling. Only a
+  `task_lifecycle` reminder carries `repeat_while_open`, its UTC start,
+  elapsed cadence, mandatory `skip` and optional exclusive cutoff. Preserve
+  each finite sibling's own representation, including valid `deliver_within`
+  and its grace period. For lifecycle reminders distinguish “while open,
+  no time cutoff” from “ends at X”. Distinguish active policy
   from an open task or deliverable work. Keep expansion evidence, nominal slot
   times on work, work IDs/status/cancellation reasons, and actual linked attempt
   IDs/times/outcomes separate. A bounded opportunity/materialization result
@@ -295,8 +324,11 @@ profiles, bundles, web/UI or agents.
    exhaustion at a horizon edge. The same policy works on a task without a due
    date; an independent due-date edit does not change phase.
 2. Start at `18:20Z`, cadence ten minutes, cutoff `19:00Z`: the nominal slots are
-   `18:20Z`, `18:30Z`, `18:40Z`, `18:50Z`. A cutoff between slots also limits the
-   preceding slot's dispatch window; exact cutoff time is ineligible.
+   `18:20Z`, `18:30Z`, `18:40Z`, `18:50Z`. A cutoff between slots shortens the
+   preceding dispatch window only if it falls inside its 60-second tolerance.
+   For `18:50Z`, a cutoff of `18:50:30Z` allows `18:50:29Z` and excludes
+   `18:50:30Z`. A cutoff of `18:55Z` allows `18:50:59Z` and excludes
+   `18:51Z`. Neither admits a slot at or beyond the cutoff.
 3. During downtime several slots pass, both materialized and unmaterialized.
    Restart ten seconds after a nominal tick: no old slot starts, including that
    tick. The next original-phase slot is still eligible, with no catch-up burst.
@@ -331,7 +363,9 @@ profiles, bundles, web/UI or agents.
     slot once. Bounded creation instead fails atomically. A direct reminder edit
     succeeds without a due date; a composite edit cannot add or clear the anchor.
 11. Inspect cutoff-free and cutoff-bearing policies alongside a finite sibling,
-    including at detail limit zero and after completion. The successor distinguishes
+    including a due-targeted `once` with `deliver_within` and 60 seconds of
+    grace. Verify both original shapes, then inspect at detail limit zero and
+    after completion. The successor distinguishes
     all policy, work and attempt evidence; frozen reads fail as in §5 even if
     the unrepresentable policy falls beyond the first page.
 12. With a one-page scan budget, two already-covered head slots and an uncovered
@@ -346,6 +380,12 @@ profiles, bundles, web/UI or agents.
     Compatible replay and an overlapping materialization return no additional
     row. Only the restored row may start delivery at `18:30Z`; neither cancelled
     ID may start. Repeat with a route change and reversal instead of a cadence edit.
+    Separately queue `18:40Z` and deactivate the target without editing the
+    policy. Reconcile, reactivate and reconcile again before `18:40Z`. Expect
+    one cancelled row and one distinct runnable successor for the same
+    opportunity and origin. Replay and overlap add nothing. Repeat the outage
+    to prove a single chain. Without intervening cancellation retain the first
+    ID. An in-progress predecessor or any attempt evidence bars replacement.
 14. **Mixed-policy limit (F10).** A valid timed-task create evaluated at
     `18:39Z` has `limit="1"` and a range containing only an `18:40Z` lifecycle
     slot and an `18:41Z` finite reminder. With a serialized sample of `18:40:30Z`,
@@ -354,3 +394,14 @@ profiles, bundles, web/UI or agents.
     As a control, run the same scenario as a fresh create with a sample of
     `18:39:30Z`: both opportunities count, so the command fails on
     `materialization.limit` with no task, policies, work, audit or receipt.
+15. **Two deliveries, then completion.** Keep one worker continuously active
+    from `18:19Z`. Queue `18:20Z`, `18:30Z` and `18:40Z` for one open task
+    and intent. Dispatch ten seconds into each of the first two windows.
+    Require two distinct successful attempts linked to their respective work
+    and opportunities and exactly two fake sends. Complete the task before
+    the third slot. Even before cleanup no third attempt may start. Reconcile
+    and verify cancellation of only the third row and unchanged attempt history.
+16. **Expiry authority.** Queue `18:40Z` with no cutoff. Materialize over
+    that slot with supplied `18:41:30Z`. With trusted `18:39Z` and again at
+    `18:40:59Z` the row remains eligible despite exclusion from new selection.
+    At trusted `18:41Z` a fresh write cancels it as `notification_slot_missed`.

@@ -349,7 +349,8 @@ class TaskCompletionContracts(unittest.TestCase):
                 "opportunity": ("notification_opportunity_", "notification-opportunity-id"),
             }.get(family, ("work_instance_", "notification-work-instance-id"))
             self.assertEqual(row["result"], prefix + digest)
-            self.assertEqual(json.loads(raw)["derivation_version"], f"spine.{tag}.v2")
+            version = 3 if row["name"] in ("target_restored", "target_restored_again") else 2
+            self.assertEqual(json.loads(raw)["derivation_version"], f"spine.{tag}.v{version}")
             ids[row["name"]] = row["result"]
         for row in records:
             fields = json.loads(row["preimage"])
@@ -372,6 +373,16 @@ class TaskCompletionContracts(unittest.TestCase):
                 (opp["item_id"], opp["notification_intent_id"], opp["eligible_at_utc"]),
                 ("task_books", "intent_books", "2030-06-15T18:30:00Z"),
             )
+        candidate = self.manifest["review_candidate"]
+        self.assertEqual(candidate["identity_cases"], ["target_restored", "target_restored_again"])
+        self.assertEqual(candidate["source"], "source_work_instance_id")
+        previous = "original"
+        for name in candidate["identity_cases"]:
+            self.assertEqual(facts[name], facts["original"] | {
+                "derivation_version": candidate["derivation"], candidate["source"]: ids[previous],
+            })
+            previous = name
+        self.assertEqual(len({ids["original"], ids["target_restored"], ids["target_restored_again"]}), 3)
         expected_paths = {"cadence": ("original", "edited", "restored"), "route": ("original", "rerouted", "route_restored")}
         self.assertCountEqual(expected_paths, [p["transition"] for p in self.vectors["lineage"]])
         self.assertEqual(ids["restored"], ids["copy_forward"])
