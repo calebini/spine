@@ -1,0 +1,52 @@
+{
+  "date_clarification": {
+    "base": "preview",
+    "home": null,
+    "period_start": "2027-01-12T00:00:00Z",
+    "period_end": "2027-01-13T00:00:00Z",
+    "question": {
+      "message_ref": "ref_tomorrow",
+      "occurred_at_utc": "2027-01-11T14:59:00Z",
+      "instruction": "schedule",
+      "command_id": "tzchat_59531010241f49d6a491986a5959b319a835d8be7fc520bcd342200d24ab9236",
+      "expression": {"kind":"relative_day","day":"tomorrow","local_time":"09:00:00","reference_utc":"2027-01-11T14:59:00Z"}
+    },
+    "answer": {"local_date":"2027-01-12","explicit_schedule":false},
+    "deliveries": [
+      {"message":"ref_tomorrow","expect":"date_required"},
+      {"message":"ref_question","expect":"preview"},
+      {"message":"ref_tomorrow","expect":"closed"},
+      {"message":"ref_question","expect":"reuse_preview"},
+      {"message":"ref_yes","expect":"created"},
+      {"message":"ref_question","expect":"replayed"},
+      {"message":"ref_yes","expect":"replayed"}
+    ]
+  },
+  "overflow": {
+    "initial_watermark": "2027-01-11T09:00:00Z",
+    "deliveries": [
+      {"now":"10:00:00","live":256,"message":"ref_a","source":"10:00:05","expect":"reject","watermark":"10:00:05"},
+      {"now":"10:00:01","live":256,"message":"ref_b","source":"09:59:59","expect":"reject","watermark":"10:00:05"},
+      {"now":"10:00:02","restart_upper_bound":"10:00:05","watermark":"10:00:05"},
+      {"now":"10:00:06","live":255,"message":"ref_a","source":"10:00:05","expect":"reject","watermark":"10:00:06"},
+      {"now":"10:00:07","live":255,"message":"ref_new","source":"10:00:07","expect":"admit","watermark":"10:00:06"},
+      {"now":"10:00:08","live":256,"message":"ref_unknown","source":null,"expect":"disabled"}
+    ]
+  },
+  "account_rechecks": [
+    {"base":"immediate_create","changed":"account_revision","before":"commit","commits":0,"released":false},
+    {"base":"immediate_create","changed":"identifier_revision","before":"commit","commits":0,"released":false},
+    {"base":"immediate_create","changed":"binding_revision","before":"handoff","commits":1,"released":false},
+    {"base":"immediate_create","changed":"registration_revision","before":"handoff","commits":1,"released":false},
+    {"base":"immediate_create","changed":"account_revision","before":"handoff","commits":1,"released":false},
+    {"base":"immediate_create","fence_unavailable":true,"commits":0,"released":false},
+    {"base":"create","fence_unavailable":true,"commits":1,"released":true}
+  ],
+  "changed_title": {
+    "base":"create",
+    "title":"Call tomorrow instead",
+    "fresh":"denied",
+    "committed_with_disclosure":"conflict",
+    "committed_without_disclosure":"denied"
+  }
+}

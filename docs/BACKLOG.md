@@ -368,8 +368,6 @@ CONS-002), and no replacement ID on redelivery after expiry (§4, CONS-003).
 [Focused consistency recheck 002](../whetstone_runs/trusted-agent-timezone-scheduling-consistency-audit-002/change_audit/change_audit_report.md)
 passed with the boundary preserved and zero findings. Same 11 specification
 paths; only the amendment changed. No remaining issues in this review scope.
-**Next:** Define candidate machine contracts and fixtures; no OpenClaw
-capability or isolation claim.
 
 Offline manifest, hashes, local links and diff hygiene checked. All 13 existing
 timezone contract and 7 agent documentation tests passed; these do not test
@@ -383,6 +381,37 @@ replay and the future verified delegation boundary.
 **Acceptance:** The reviewed design covers preview, creation, disclosure,
 loss of authority and cutover. Machine contracts and implementation are
 separate work.
+
+**Machine contracts — v1 ratified 2026-12-21, source only:** After the design
+checkpoint `e4862f5`, defined the [private adapter contract](../specs/trusted-agent-timezone-contracts.md),
+[descriptor and fixture inventory](../contracts/trusted-agent-timezones.v1.json)
+and [source-only checks](../tests/test_trusted_agent_timezone_contracts.py).
+The confirmed and immediate examples use explicitly requested reminder delivery;
+no inferred recipient or reminder-free v6 variant. All 10 new checks, 13
+released timezone contract, 7 agent documentation and 2 declaration tests
+passed. Focused Ruff, link, hash and diff checks passed.
+[Buildability audit 001](../whetstone_runs/trusted-agent-timezone-machine-buildability-audit-001/audit-notes.md)
+on 34 frozen inputs [returned `needs_revision`](../whetstone_runs/trusted-agent-timezone-machine-buildability-audit-001/change_audit/change_audit_report.md)
+(boundary preserved: false; 0 blockers, 4 majors, 1 minor).
+
+**Manual patch:** [Ordered cases](../tests/fixtures/trusted_agent_timezones/sequences.json)
+cover a definite-date answer as a new origin, not confirmation (F001),
+future-dated overflow and recovery (F002), observed-account revocation
+through commit and release (F003), and source correlation before authorized
+intent conflict (F004). [Private result checks](../tests/test_trusted_agent_timezone_results.py)
+join both v6 successes and immediate persistence to the proposal and safe
+response (F005). All 17 candidate and 22 existing focused tests passed;
+Ruff, formatting, links and diff hygiene passed.
+[Focused buildability recheck 002](../whetstone_runs/trusted-agent-timezone-machine-buildability-audit-002/audit-notes.md)
+on 32 verified inputs [passed](../whetstone_runs/trusted-agent-timezone-machine-buildability-audit-002/change_audit/change_audit_report.md)
+with the boundary preserved and zero residual findings in scope (F001–F005
+and direct regressions). This is contract review, not runtime verification.
+Ratification changes no reviewed wire shape or fixture. No implementation,
+migration allocation, provisioning or activation.
+
+**Next:** Integrate the design and contracts with current main and coordinate
+migration numbering before implementation. Verify OpenClaw conversation
+isolation before enabling any chat.
 
 ### SPINE-111 — Define the application API boundary and calendar range query
 

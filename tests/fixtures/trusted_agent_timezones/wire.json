@@ -1,0 +1,567 @@
+{
+  "preview": {
+    "contract_version": "spine.trusted-agent-timezone-dispatch.v1",
+    "initiator": {
+      "contract_version": "spine.trusted-agent-timezone-admission.v1",
+      "mode": "trusted_agent",
+      "binding": {
+        "ledger_instance_id": "ledger_instance_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "realm_id": "fixture",
+        "recovery_epoch": "1",
+        "mode": "multi_user",
+        "identity_mode": "trusted_identity",
+        "binding_id": "chat_1",
+        "generation": "3",
+        "agent_subject_id": "subject_anchor",
+        "owner_group_id": "group_family",
+        "mapping_mode": "subject_only",
+        "channel": "whatsapp",
+        "integration_ref": "ref_gateway",
+        "conversation_ref": "ref_testroom",
+        "reply_audience": "same_conversation"
+      },
+      "requester": {
+        "assurance": "agent_observed",
+        "verified": false,
+        "subject_id": "subject_caleb",
+        "mapping_generation": "7",
+        "sender_ref": "ref_sender_a",
+        "account": null
+      },
+      "origin": {
+        "integration_ref": "ref_gateway",
+        "conversation_ref": "ref_testroom",
+        "message_ref": "ref_question",
+        "sender_ref": "ref_sender_a",
+        "occurred_at_utc": "2027-01-11T15:00:00Z"
+      },
+      "instruction": "preview_only"
+    },
+    "confirmation": null,
+    "command": "subject_timezone.resolve",
+    "request": {
+      "contract_version": "spine.subject-timezones.v1",
+      "proposed_create": {
+        "contract_version": "spine.schedule-create.v6",
+        "command_id": "tzchat_3d97abf4752d2ba37262dc26b0ea3302ae9d11c67f7b0da4a533943e7590b169",
+        "actor_subject_id": "subject_anchor",
+        "created_at_utc": "2027-01-11T15:00:00Z",
+        "item": {
+          "item_type": "task",
+          "title": "Call Caleb",
+          "task_detail": {}
+        },
+        "scheduled_time": {
+          "time_basis": "subject_local",
+          "subject_id": "subject_lynn",
+          "expression": {
+            "kind": "date",
+            "local_date": "2027-01-12",
+            "local_time": "09:00:00"
+          },
+          "timezone_database_version": {
+            "kind": "system_current"
+          }
+        },
+        "delivery": {
+          "recipient_kind": "subject_group",
+          "recipient_group_id": "group_family",
+          "channel": "whatsapp",
+          "target": {
+            "resolution": "explicit",
+            "delivery_target_id": "target_testroom"
+          }
+        },
+        "notification_plan": {
+          "mode": "none",
+          "custom_additions": [
+            {
+              "policy_key": "ten_before",
+              "schedule": {
+                "kind": "once",
+                "at": {
+                  "kind": "target_offset",
+                  "offset_basis": "elapsed",
+                  "offset_seconds": "-600"
+                }
+              },
+              "late_handling": {
+                "kind": "skip"
+              }
+            }
+          ]
+        },
+        "materialization": {
+          "mode": "none"
+        },
+        "people": {
+          "assignees": [
+            "subject_lynn"
+          ]
+        }
+      }
+    }
+  },
+  "private_answer": {
+    "ok": true,
+    "command": "subject_timezone.resolve",
+    "response_contract": "spine.subject-timezones.v1",
+    "resolved": {
+      "utc_instant": "2027-01-12T14:00:00Z",
+      "local_date": "2027-01-12",
+      "local_time": "09:00:00",
+      "timezone": "America/Toronto",
+      "timezone_database_version": "2026e",
+      "offset_seconds": "-18000"
+    },
+    "preview_guard": "tzp1.e780762b05fb4107df56b65424849adb64719fef15e92899689fe7760ac02e84"
+  },
+  "create": {
+    "contract_version": "spine.trusted-agent-timezone-dispatch.v1",
+    "initiator": {
+      "contract_version": "spine.trusted-agent-timezone-admission.v1",
+      "mode": "trusted_agent",
+      "binding": {
+        "ledger_instance_id": "ledger_instance_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "realm_id": "fixture",
+        "recovery_epoch": "1",
+        "mode": "multi_user",
+        "identity_mode": "trusted_identity",
+        "binding_id": "chat_1",
+        "generation": "3",
+        "agent_subject_id": "subject_anchor",
+        "owner_group_id": "group_family",
+        "mapping_mode": "subject_only",
+        "channel": "whatsapp",
+        "integration_ref": "ref_gateway",
+        "conversation_ref": "ref_testroom",
+        "reply_audience": "same_conversation"
+      },
+      "requester": {
+        "assurance": "agent_observed",
+        "verified": false,
+        "subject_id": "subject_caleb",
+        "mapping_generation": "7",
+        "sender_ref": "ref_sender_a",
+        "account": null
+      },
+      "origin": {
+        "integration_ref": "ref_gateway",
+        "conversation_ref": "ref_testroom",
+        "message_ref": "ref_question",
+        "sender_ref": "ref_sender_a",
+        "occurred_at_utc": "2027-01-11T15:00:00Z"
+      },
+      "instruction": "preview_only"
+    },
+    "confirmation": {
+      "binding_id": "chat_1",
+      "binding_generation": "3",
+      "requester": {
+        "assurance": "agent_observed",
+        "verified": false,
+        "subject_id": "subject_caleb",
+        "mapping_generation": "7",
+        "sender_ref": "ref_sender_a",
+        "account": null
+      },
+      "observation": {
+        "integration_ref": "ref_gateway",
+        "conversation_ref": "ref_testroom",
+        "message_ref": "ref_yes",
+        "sender_ref": "ref_sender_a",
+        "occurred_at_utc": "2027-01-11T15:02:00Z"
+      },
+      "confirms_command_id": "tzchat_3d97abf4752d2ba37262dc26b0ea3302ae9d11c67f7b0da4a533943e7590b169"
+    },
+    "command": "schedule.create",
+    "request": {
+      "contract_version": "spine.schedule-create.v6",
+      "command_id": "tzchat_3d97abf4752d2ba37262dc26b0ea3302ae9d11c67f7b0da4a533943e7590b169",
+      "actor_subject_id": "subject_anchor",
+      "created_at_utc": "2027-01-11T15:00:00Z",
+      "item": {
+        "item_type": "task",
+        "title": "Call Caleb",
+        "task_detail": {}
+      },
+      "scheduled_time": {
+        "time_basis": "subject_local",
+        "subject_id": "subject_lynn",
+        "expression": {
+          "kind": "date",
+          "local_date": "2027-01-12",
+          "local_time": "09:00:00"
+        },
+        "timezone_database_version": {
+          "kind": "system_current"
+        }
+      },
+      "delivery": {
+        "recipient_kind": "subject_group",
+        "recipient_group_id": "group_family",
+        "channel": "whatsapp",
+        "target": {
+          "resolution": "explicit",
+          "delivery_target_id": "target_testroom"
+        }
+      },
+      "notification_plan": {
+        "mode": "none",
+        "custom_additions": [
+          {
+            "policy_key": "ten_before",
+            "schedule": {
+              "kind": "once",
+              "at": {
+                "kind": "target_offset",
+                "offset_basis": "elapsed",
+                "offset_seconds": "-600"
+              }
+            },
+            "late_handling": {
+              "kind": "skip"
+            }
+          }
+        ]
+      },
+      "materialization": {
+        "mode": "none"
+      },
+      "people": {
+        "assignees": [
+          "subject_lynn"
+        ]
+      },
+      "preview_guard": "tzp1.e780762b05fb4107df56b65424849adb64719fef15e92899689fe7760ac02e84"
+    }
+  },
+  "link": {
+    "contract_version": "spine.trusted-agent-timezone-attribution.v1",
+    "command_receipt_id": "command_receipt_a9b0122d212f6148400a8d5439ef563409995f212e8a31a13e8df8fcad640158",
+    "command_id": "tzchat_3d97abf4752d2ba37262dc26b0ea3302ae9d11c67f7b0da4a533943e7590b169",
+    "actor_subject_id": "subject_anchor",
+    "executor_subject_id": "subject_anchor",
+    "initiator": {
+      "contract_version": "spine.trusted-agent-timezone-admission.v1",
+      "mode": "trusted_agent",
+      "binding": {
+        "ledger_instance_id": "ledger_instance_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "realm_id": "fixture",
+        "recovery_epoch": "1",
+        "mode": "multi_user",
+        "identity_mode": "trusted_identity",
+        "binding_id": "chat_1",
+        "generation": "3",
+        "agent_subject_id": "subject_anchor",
+        "owner_group_id": "group_family",
+        "mapping_mode": "subject_only",
+        "channel": "whatsapp",
+        "integration_ref": "ref_gateway",
+        "conversation_ref": "ref_testroom",
+        "reply_audience": "same_conversation"
+      },
+      "requester": {
+        "assurance": "agent_observed",
+        "verified": false,
+        "subject_id": "subject_caleb",
+        "mapping_generation": "7",
+        "sender_ref": "ref_sender_a",
+        "account": null
+      },
+      "origin": {
+        "integration_ref": "ref_gateway",
+        "conversation_ref": "ref_testroom",
+        "message_ref": "ref_question",
+        "sender_ref": "ref_sender_a",
+        "occurred_at_utc": "2027-01-11T15:00:00Z"
+      },
+      "instruction": "preview_only"
+    },
+    "confirmation": {
+      "binding_id": "chat_1",
+      "binding_generation": "3",
+      "requester": {
+        "assurance": "agent_observed",
+        "verified": false,
+        "subject_id": "subject_caleb",
+        "mapping_generation": "7",
+        "sender_ref": "ref_sender_a",
+        "account": null
+      },
+      "observation": {
+        "integration_ref": "ref_gateway",
+        "conversation_ref": "ref_testroom",
+        "message_ref": "ref_yes",
+        "sender_ref": "ref_sender_a",
+        "occurred_at_utc": "2027-01-11T15:02:00Z"
+      },
+      "confirms_command_id": "tzchat_3d97abf4752d2ba37262dc26b0ea3302ae9d11c67f7b0da4a533943e7590b169"
+    },
+    "semantic_facts_hash": "0908cf0f308893df3364eb13416371682eff1f7bb7fc64ae162eafea8fbc0c9c"
+  },
+  "evidence": {
+    "evidence_contract": "spine.subject-timezone-resolution-evidence.v1",
+    "command_id": "tzchat_3d97abf4752d2ba37262dc26b0ea3302ae9d11c67f7b0da4a533943e7590b169",
+    "item_id": "item_c8bbe345a5cf8bf4e6555a40ba7d2f9238b81c328862f5991972b4d00ee5b646",
+    "item_version": "1",
+    "preference_revision": "2",
+    "requested_basis": {
+      "time_basis": "subject_local",
+      "subject_id": "subject_lynn",
+      "expression": {
+        "kind": "date",
+        "local_date": "2027-01-12",
+        "local_time": "09:00:00"
+      },
+      "timezone_database_version": {
+        "kind": "system_current"
+      }
+    },
+    "selected_source": {
+      "kind": "period",
+      "period_id": "trip-1"
+    },
+    "reference_conversion": null,
+    "resolved": {
+      "utc_instant": "2027-01-12T14:00:00Z",
+      "local_date": "2027-01-12",
+      "local_time": "09:00:00",
+      "timezone": "America/Toronto",
+      "timezone_database_version": "2026e",
+      "offset_seconds": "-18000"
+    }
+  },
+  "immediate_preview": {
+    "contract_version": "spine.trusted-agent-timezone-dispatch.v1",
+    "initiator": {
+      "contract_version": "spine.trusted-agent-timezone-admission.v1",
+      "mode": "trusted_agent",
+      "binding": {
+        "ledger_instance_id": "ledger_instance_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "realm_id": "fixture",
+        "recovery_epoch": "1",
+        "mode": "multi_user",
+        "identity_mode": "trusted_identity",
+        "binding_id": "chat_1",
+        "generation": "4",
+        "agent_subject_id": "subject_anchor",
+        "owner_group_id": "group_family",
+        "mapping_mode": "observed_account",
+        "channel": "whatsapp",
+        "integration_ref": "ref_gateway",
+        "conversation_ref": "ref_testroom",
+        "reply_audience": "same_conversation"
+      },
+      "requester": {
+        "assurance": "agent_observed",
+        "verified": false,
+        "subject_id": "subject_caleb",
+        "mapping_generation": "8",
+        "sender_ref": "ref_sender_a",
+        "account": {
+          "account_id": "account_a",
+          "account_revision": "1",
+          "identifier_ref": "ref_alias",
+          "identifier_revision": "1",
+          "binding_id": "account_binding_a",
+          "binding_revision": "2",
+          "registration_id": "registration_a",
+          "registration_revision": "1"
+        }
+      },
+      "origin": {
+        "integration_ref": "ref_gateway",
+        "conversation_ref": "ref_testroom",
+        "message_ref": "ref_immediate",
+        "sender_ref": "ref_sender_a",
+        "occurred_at_utc": "2027-01-11T15:00:00Z"
+      },
+      "instruction": "schedule"
+    },
+    "confirmation": null,
+    "command": "subject_timezone.resolve",
+    "request": {
+      "contract_version": "spine.subject-timezones.v1",
+      "proposed_create": {
+        "contract_version": "spine.schedule-create.v6",
+        "command_id": "tzchat_a83a99f128532aacc0f4947008e68c3c171b32f938b87ec4c4251ace421ce697",
+        "actor_subject_id": "subject_anchor",
+        "created_at_utc": "2027-01-11T15:00:00Z",
+        "item": {
+          "item_type": "task",
+          "title": "Call Caleb",
+          "task_detail": {}
+        },
+        "scheduled_time": {
+          "time_basis": "subject_local",
+          "subject_id": "subject_lynn",
+          "expression": {
+            "kind": "relative_day",
+            "day": "tomorrow",
+            "reference_utc": "2027-01-11T15:00:00Z",
+            "local_time": "09:00:00"
+          },
+          "timezone_database_version": {
+            "kind": "system_current"
+          }
+        },
+        "delivery": {
+          "recipient_kind": "subject_group",
+          "recipient_group_id": "group_family",
+          "channel": "whatsapp",
+          "target": {
+            "resolution": "explicit",
+            "delivery_target_id": "target_testroom"
+          }
+        },
+        "notification_plan": {
+          "mode": "none",
+          "custom_additions": [
+            {
+              "policy_key": "ten_before",
+              "schedule": {
+                "kind": "once",
+                "at": {
+                  "kind": "target_offset",
+                  "offset_basis": "elapsed",
+                  "offset_seconds": "-600"
+                }
+              },
+              "late_handling": {
+                "kind": "skip"
+              }
+            }
+          ]
+        },
+        "materialization": {
+          "mode": "none"
+        },
+        "people": {
+          "assignees": [
+            "subject_lynn"
+          ]
+        }
+      }
+    }
+  },
+  "immediate_create": {
+    "contract_version": "spine.trusted-agent-timezone-dispatch.v1",
+    "initiator": {
+      "contract_version": "spine.trusted-agent-timezone-admission.v1",
+      "mode": "trusted_agent",
+      "binding": {
+        "ledger_instance_id": "ledger_instance_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "realm_id": "fixture",
+        "recovery_epoch": "1",
+        "mode": "multi_user",
+        "identity_mode": "trusted_identity",
+        "binding_id": "chat_1",
+        "generation": "4",
+        "agent_subject_id": "subject_anchor",
+        "owner_group_id": "group_family",
+        "mapping_mode": "observed_account",
+        "channel": "whatsapp",
+        "integration_ref": "ref_gateway",
+        "conversation_ref": "ref_testroom",
+        "reply_audience": "same_conversation"
+      },
+      "requester": {
+        "assurance": "agent_observed",
+        "verified": false,
+        "subject_id": "subject_caleb",
+        "mapping_generation": "8",
+        "sender_ref": "ref_sender_a",
+        "account": {
+          "account_id": "account_a",
+          "account_revision": "1",
+          "identifier_ref": "ref_alias",
+          "identifier_revision": "1",
+          "binding_id": "account_binding_a",
+          "binding_revision": "2",
+          "registration_id": "registration_a",
+          "registration_revision": "1"
+        }
+      },
+      "origin": {
+        "integration_ref": "ref_gateway",
+        "conversation_ref": "ref_testroom",
+        "message_ref": "ref_immediate",
+        "sender_ref": "ref_sender_a",
+        "occurred_at_utc": "2027-01-11T15:00:00Z"
+      },
+      "instruction": "schedule"
+    },
+    "confirmation": null,
+    "command": "schedule.create",
+    "request": {
+      "contract_version": "spine.schedule-create.v6",
+      "command_id": "tzchat_a83a99f128532aacc0f4947008e68c3c171b32f938b87ec4c4251ace421ce697",
+      "actor_subject_id": "subject_anchor",
+      "created_at_utc": "2027-01-11T15:00:00Z",
+      "item": {
+        "item_type": "task",
+        "title": "Call Caleb",
+        "task_detail": {}
+      },
+      "scheduled_time": {
+        "time_basis": "subject_local",
+        "subject_id": "subject_lynn",
+        "expression": {
+          "kind": "relative_day",
+          "day": "tomorrow",
+          "reference_utc": "2027-01-11T15:00:00Z",
+          "local_time": "09:00:00"
+        },
+        "timezone_database_version": {
+          "kind": "system_current"
+        }
+      },
+      "delivery": {
+        "recipient_kind": "subject_group",
+        "recipient_group_id": "group_family",
+        "channel": "whatsapp",
+        "target": {
+          "resolution": "explicit",
+          "delivery_target_id": "target_testroom"
+        }
+      },
+      "notification_plan": {
+        "mode": "none",
+        "custom_additions": [
+          {
+            "policy_key": "ten_before",
+            "schedule": {
+              "kind": "once",
+              "at": {
+                "kind": "target_offset",
+                "offset_basis": "elapsed",
+                "offset_seconds": "-600"
+              }
+            },
+            "late_handling": {
+              "kind": "skip"
+            }
+          }
+        ]
+      },
+      "materialization": {
+        "mode": "none"
+      },
+      "people": {
+        "assignees": [
+          "subject_lynn"
+        ]
+      },
+      "preview_guard": "tzp1.be32ee83414dbaf5f00bfb2d35873b679b3f82664c2369119f80c5acc6113b34"
+    }
+  },
+  "reference_conversion": {
+    "utc_instant": "2027-01-11T15:00:00Z",
+    "local_date": "2027-01-11",
+    "local_time": "10:00:00",
+    "timezone": "America/Toronto",
+    "timezone_database_version": "2026e",
+    "offset_seconds": "-18000"
+  }
+}

@@ -1,0 +1,277 @@
+{
+  "confirmed_result": {
+    "ok": true,
+    "command": "schedule.create",
+    "response_contract": "spine.schedule-create-response.v6",
+    "effect": "schedule_created",
+    "command_id": "tzchat_3d97abf4752d2ba37262dc26b0ea3302ae9d11c67f7b0da4a533943e7590b169",
+    "command_receipt_id": "command_receipt_a9b0122d212f6148400a8d5439ef563409995f212e8a31a13e8df8fcad640158",
+    "audit_id": "audit_fa5c0b523d483f9c2499dba98f9b3d8fd50548b091d9f1718bb79852d87c767e",
+    "created_at_utc": "2027-01-11T15:00:00Z",
+    "item_id": "item_c8bbe345a5cf8bf4e6555a40ba7d2f9238b81c328862f5991972b4d00ee5b646",
+    "item_type": "task",
+    "current_version": "1",
+    "title": "Call Caleb",
+    "scheduled_time": {
+      "anchor_id": "anchor_26bc6521cc639d1e7fc7e80b9a602b7f03ff93649d30184d025ca677e8f2a6ce",
+      "time_basis": "local_instant",
+      "resolution_kind": "unambiguous",
+      "utc_instant": "2027-01-12T14:00:00Z",
+      "local_date": "2027-01-12",
+      "local_time": "09:00:00",
+      "timezone": "America/Toronto",
+      "timezone_database_version": "2026e",
+      "offset_seconds": "-18000"
+    },
+    "delivery": {
+      "recipient_kind": "subject_group",
+      "recipient_group_id": "group_family",
+      "channel": "whatsapp",
+      "delivery_target_id": "target_testroom",
+      "resolution_source": "explicit",
+      "adapter_name": "openclaw",
+      "target_ref": "ref_testroom",
+      "delivery_state": "not_attempted_by_command"
+    },
+    "policies": [
+      {
+        "policy_key": "ten_before",
+        "notification_intent_id": "notification_intent_7ca754af10648e0c58af7d3c0807a30e27e8718cac4910aceb00368304a3aebf",
+        "notification_policy_id": "notification_policy_19f1c9d6d182d6c74e25b187b810bd3daec52c98b094ca948ed83b5f291a5d45",
+        "notification_schedule_id": "notification_schedule_f6e74fe6a443798722c06e704edf7f98262abeb7707e053654f57fb7e5a7b9bb",
+        "normalized_notification_schedule_hash": "9267a64536de1c9e1f1f6c432e5c553e412f193387b298e91859140ee749fc3f",
+        "status": "active",
+        "presentation": {
+          "kind": "ordinary"
+        },
+        "presentation_hash": "6d5522cfdf85172ff7f5409081477e09a4ed3ac6c1e5cbb5a4a070d143a1e3f9"
+      }
+    ],
+    "materialization": {
+      "mode": "none",
+      "state": "not_requested",
+      "opportunity_count": "0",
+      "work_instance_count": "0",
+      "opportunity_work": [],
+      "work_instance_ids": []
+    },
+    "phases": {
+      "item": "created",
+      "policies": "authored",
+      "provenance": "not_applicable",
+      "opportunities": "not_requested",
+      "work": "not_requested",
+      "delivery": "not_attempted"
+    },
+    "archetype": null,
+    "notification_profile": null,
+    "receipt": {
+      "receipt_contract": "spine.schedule-create-receipt.v6",
+      "command_receipt_id": "command_receipt_a9b0122d212f6148400a8d5439ef563409995f212e8a31a13e8df8fcad640158",
+      "effect": "schedule_created",
+      "semantic_facts_hash": "0908cf0f308893df3364eb13416371682eff1f7bb7fc64ae162eafea8fbc0c9c",
+      "created_at_utc": "2027-01-11T15:00:00Z"
+    },
+    "people": [
+      {
+        "item_subject_role_id": "item_subject_role_477c80e0f039d93a6d02e25bb051d96bc0bc24c5119c99321de4372f3b84d725",
+        "subject_id": "subject_lynn",
+        "role": "assignee",
+        "status": "active"
+      }
+    ]
+  },
+  "immediate_result": {
+    "ok": true,
+    "command": "schedule.create",
+    "response_contract": "spine.schedule-create-response.v6",
+    "effect": "schedule_created",
+    "command_id": "tzchat_a83a99f128532aacc0f4947008e68c3c171b32f938b87ec4c4251ace421ce697",
+    "command_receipt_id": "command_receipt_c8dd860c716f0cd96a19860e9b7713834e98fb2d1c6121a61c51ad644e67e912",
+    "audit_id": "audit_4fd6f6d580f99b491ff7f6a4293eeecf67f7df77ddc2de42e845974725639eb9",
+    "created_at_utc": "2027-01-11T15:00:00Z",
+    "item_id": "item_43c94f4feae50a02f37d3f9407619455a9d17ff124b785cc7c77c02da8800e3b",
+    "item_type": "task",
+    "current_version": "1",
+    "title": "Call Caleb",
+    "scheduled_time": {
+      "anchor_id": "anchor_a5136d52ec958f3c126051a4c379f2911ed3c4579524ab90c057bdad8ad29be9",
+      "time_basis": "local_instant",
+      "resolution_kind": "unambiguous",
+      "utc_instant": "2027-01-12T14:00:00Z",
+      "local_date": "2027-01-12",
+      "local_time": "09:00:00",
+      "timezone": "America/Toronto",
+      "timezone_database_version": "2026e",
+      "offset_seconds": "-18000"
+    },
+    "delivery": {
+      "recipient_kind": "subject_group",
+      "recipient_group_id": "group_family",
+      "channel": "whatsapp",
+      "delivery_target_id": "target_testroom",
+      "resolution_source": "explicit",
+      "adapter_name": "openclaw",
+      "target_ref": "ref_testroom",
+      "delivery_state": "not_attempted_by_command"
+    },
+    "policies": [
+      {
+        "policy_key": "ten_before",
+        "notification_intent_id": "notification_intent_aef7f2ef5fa1709996a7371619d0a0a51764f8fc2360696094a33e087937224e",
+        "notification_policy_id": "notification_policy_a70693a673efb30cf434c680afeed5a7be3e177dc534a00643723637e3f4e758",
+        "notification_schedule_id": "notification_schedule_4272479a8222dca6ae91e45767fc2bf02a2c0205aa123c7beedb53fecf627252",
+        "normalized_notification_schedule_hash": "9267a64536de1c9e1f1f6c432e5c553e412f193387b298e91859140ee749fc3f",
+        "status": "active",
+        "presentation": {
+          "kind": "ordinary"
+        },
+        "presentation_hash": "6d5522cfdf85172ff7f5409081477e09a4ed3ac6c1e5cbb5a4a070d143a1e3f9"
+      }
+    ],
+    "materialization": {
+      "mode": "none",
+      "state": "not_requested",
+      "opportunity_count": "0",
+      "work_instance_count": "0",
+      "opportunity_work": [],
+      "work_instance_ids": []
+    },
+    "phases": {
+      "item": "created",
+      "policies": "authored",
+      "provenance": "not_applicable",
+      "opportunities": "not_requested",
+      "work": "not_requested",
+      "delivery": "not_attempted"
+    },
+    "archetype": null,
+    "notification_profile": null,
+    "receipt": {
+      "receipt_contract": "spine.schedule-create-receipt.v6",
+      "command_receipt_id": "command_receipt_c8dd860c716f0cd96a19860e9b7713834e98fb2d1c6121a61c51ad644e67e912",
+      "effect": "schedule_created",
+      "semantic_facts_hash": "72d2f139a57895b2e3bf34a4ebbe50d72516be109afe5e4b304f38325cf0c287",
+      "created_at_utc": "2027-01-11T15:00:00Z"
+    },
+    "people": [
+      {
+        "item_subject_role_id": "item_subject_role_ff15bec4bbb0c43685f27b95ee7c1bf2a6bf9aabdb5953bc8662f669d65bb71c",
+        "subject_id": "subject_lynn",
+        "role": "assignee",
+        "status": "active"
+      }
+    ]
+  },
+  "immediate_link": {
+    "contract_version": "spine.trusted-agent-timezone-attribution.v1",
+    "command_receipt_id": "command_receipt_c8dd860c716f0cd96a19860e9b7713834e98fb2d1c6121a61c51ad644e67e912",
+    "command_id": "tzchat_a83a99f128532aacc0f4947008e68c3c171b32f938b87ec4c4251ace421ce697",
+    "actor_subject_id": "subject_anchor",
+    "executor_subject_id": "subject_anchor",
+    "initiator": {
+      "contract_version": "spine.trusted-agent-timezone-admission.v1",
+      "mode": "trusted_agent",
+      "binding": {
+        "ledger_instance_id": "ledger_instance_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "realm_id": "fixture",
+        "recovery_epoch": "1",
+        "mode": "multi_user",
+        "identity_mode": "trusted_identity",
+        "binding_id": "chat_1",
+        "generation": "4",
+        "agent_subject_id": "subject_anchor",
+        "owner_group_id": "group_family",
+        "mapping_mode": "observed_account",
+        "channel": "whatsapp",
+        "integration_ref": "ref_gateway",
+        "conversation_ref": "ref_testroom",
+        "reply_audience": "same_conversation"
+      },
+      "requester": {
+        "assurance": "agent_observed",
+        "verified": false,
+        "subject_id": "subject_caleb",
+        "mapping_generation": "8",
+        "sender_ref": "ref_sender_a",
+        "account": {
+          "account_id": "account_a",
+          "account_revision": "1",
+          "identifier_ref": "ref_alias",
+          "identifier_revision": "1",
+          "binding_id": "account_binding_a",
+          "binding_revision": "2",
+          "registration_id": "registration_a",
+          "registration_revision": "1"
+        }
+      },
+      "origin": {
+        "integration_ref": "ref_gateway",
+        "conversation_ref": "ref_testroom",
+        "message_ref": "ref_immediate",
+        "sender_ref": "ref_sender_a",
+        "occurred_at_utc": "2027-01-11T15:00:00Z"
+      },
+      "instruction": "schedule"
+    },
+    "confirmation": null,
+    "semantic_facts_hash": "72d2f139a57895b2e3bf34a4ebbe50d72516be109afe5e4b304f38325cf0c287"
+  },
+  "immediate_evidence": {
+    "evidence_contract": "spine.subject-timezone-resolution-evidence.v1",
+    "command_id": "tzchat_a83a99f128532aacc0f4947008e68c3c171b32f938b87ec4c4251ace421ce697",
+    "item_id": "item_43c94f4feae50a02f37d3f9407619455a9d17ff124b785cc7c77c02da8800e3b",
+    "item_version": "1",
+    "preference_revision": "2",
+    "requested_basis": {
+      "time_basis": "subject_local",
+      "subject_id": "subject_lynn",
+      "expression": {
+        "kind": "relative_day",
+        "day": "tomorrow",
+        "reference_utc": "2027-01-11T15:00:00Z",
+        "local_time": "09:00:00"
+      },
+      "timezone_database_version": {
+        "kind": "system_current"
+      }
+    },
+    "selected_source": {
+      "kind": "period",
+      "period_id": "trip-1"
+    },
+    "reference_conversion": {
+      "utc_instant": "2027-01-11T15:00:00Z",
+      "local_date": "2027-01-11",
+      "local_time": "10:00:00",
+      "timezone": "America/Toronto",
+      "timezone_database_version": "2026e",
+      "offset_seconds": "-18000"
+    },
+    "resolved": {
+      "utc_instant": "2027-01-12T14:00:00Z",
+      "local_date": "2027-01-12",
+      "local_time": "09:00:00",
+      "timezone": "America/Toronto",
+      "timezone_database_version": "2026e",
+      "offset_seconds": "-18000"
+    }
+  },
+  "immediate_claims": {
+    "agent_link_receipt_id": "command_receipt_c8dd860c716f0cd96a19860e9b7713834e98fb2d1c6121a61c51ad644e67e912",
+    "messages": [
+      {
+        "integration_ref": "ref_gateway",
+        "conversation_ref": "ref_testroom",
+        "message_ref": "ref_immediate",
+        "command_receipt_id": "command_receipt_c8dd860c716f0cd96a19860e9b7713834e98fb2d1c6121a61c51ad644e67e912",
+        "role": "origin"
+      }
+    ],
+    "owner": {
+      "owner_kind": "subject_group",
+      "owner_group_id": "group_family",
+      "creator_entitlement_subject_id": null
+    }
+  }
+}

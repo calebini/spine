@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/trusted-agent-timezones/safe-response.v1.schema.json",
+  "description": "Only the authorized wall-time projection or a bounded outcome may leave the trusted adapter. Never relay raw command responses.",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "response_contract": { "const": "spine.trusted-agent-timezone-response.v1" },
+        "ok": { "const": true },
+        "outcome": { "enum": ["preview", "created", "replayed"] },
+        "item_type": { "enum": ["event", "task"] },
+        "time_basis": { "const": "requested_subject_local" },
+        "local_date": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])(?![\\s\\S])"
+        },
+        "local_time": {
+          "type": "string",
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?![\\s\\S])"
+        }
+      },
+      "required": ["response_contract", "ok", "outcome", "item_type", "time_basis", "local_date", "local_time"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "response_contract": { "const": "spine.trusted-agent-timezone-response.v1" },
+        "ok": { "const": false },
+        "outcome": { "enum": ["denied", "date_required", "time_unresolved", "stale_preview", "conflict"] }
+      },
+      "required": ["response_contract", "ok", "outcome"],
+      "additionalProperties": false
+    }
+  ]
+}
