@@ -1,0 +1,92 @@
+{
+  "contract_version": "spine.trusted-agent-timezones.v1",
+  "status": "ratified_source_only",
+  "ratified": "2026-12-21",
+  "logical_design_version": "1.0.0",
+  "runtime_verified": false,
+  "enabled_by_default": false,
+  "boundary": "private_host_adapter",
+  "base_contract": "contracts/subject-timezones.v1.json",
+  "schema_directory": "contracts/schemas/trusted-agent-timezones/",
+  "schemas": {
+    "initiator": "admission.v1.schema.json",
+    "dispatch": "dispatch.v1.schema.json",
+    "restricted_link": "attribution.v1.schema.json",
+    "release": "safe-response.v1.schema.json"
+  },
+  "commands": {
+    "subject_timezone.resolve": {
+      "inner_contract": "spine.subject-timezones.v1",
+      "guard": "issue_privately",
+      "writes": false
+    },
+    "schedule.create": {
+      "inner_contract": "spine.schedule-create.v6",
+      "guard": "required",
+      "writes": true
+    }
+  },
+  "authority": {
+    "actor": "binding.agent_subject_id",
+    "executor": "binding.agent_subject_id",
+    "observed": "requester.subject_id",
+    "use": "subject_timezone.use",
+    "time_subject": "scheduled_time.subject_id",
+    "member_of": "binding.owner_group_id",
+    "creator_entitlement_subject_id": null
+  },
+  "limits": {
+    "retry_seconds": 900,
+    "max_source_messages_per_ledger": 256,
+    "max_mappings_per_binding": 256,
+    "max_dispatch_bytes": 65536
+  },
+  "correlation": {
+    "clarification": {
+      "terminal_outcomes": ["date_required", "time_unresolved"],
+      "answer_role": "origin",
+      "bare_answer_instruction": "preview_only"
+    },
+    "unmarked_rejection_watermark_max": ["prior_watermark", "trusted_now", "rejected_source_upper_bound"],
+    "message_key": [
+      "integration_ref",
+      "conversation_ref",
+      "message_ref"
+    ],
+    "command_id_prefix": "tzchat_",
+    "command_id_preimage": [
+      "spine.trusted-agent-timezone-command.v1",
+      "ledger_instance_id",
+      "integration_ref",
+      "conversation_ref",
+      "message_ref"
+    ],
+    "guard_initiator": "initiator",
+    "guard_facts": [
+      "initiator",
+      "intent",
+      "preference_revision",
+      "reference_period",
+      "reference_conversion",
+      "target_period",
+      "resolved"
+    ],
+    "receipt_context": [
+      "initiator",
+      "confirmation"
+    ],
+    "attribution_table": "trusted_agent_timezone_links",
+    "resolution_link_column": "agent_link_receipt_id",
+    "message_table": "trusted_agent_timezone_messages"
+  },
+  "fixture_directory": "tests/fixtures/trusted_agent_timezones/",
+  "fixtures": {
+    "sequences.json": "Ordered clarification, capacity, revocation and prior-intent witnesses against the private wire vectors.",
+    "private-results.json": "Both private v6 creation results with the immediate restricted evidence and claims.",
+    "claims.json": "Restricted resolution marker, message claims, group owner projection and cross-role collisions for the confirmed vector.",
+    "wire.json": "Private confirmed date and immediate relative-day vectors; synthetic key, not operator evidence.",
+    "responses.json": "Complete model/chat outcome allowlist.",
+    "invalid.json": "One-fault wire mutations; paths are arrays of member names.",
+    "transitions.json": "Independent state and ordering witnesses; not runtime observations."
+  }
+}

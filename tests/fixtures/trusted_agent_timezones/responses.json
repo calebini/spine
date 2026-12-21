@@ -1,0 +1,54 @@
+{
+  "preview": {
+    "response_contract": "spine.trusted-agent-timezone-response.v1",
+    "ok": true,
+    "outcome": "preview",
+    "item_type": "task",
+    "time_basis": "requested_subject_local",
+    "local_date": "2027-01-12",
+    "local_time": "09:00:00"
+  },
+  "created": {
+    "response_contract": "spine.trusted-agent-timezone-response.v1",
+    "ok": true,
+    "outcome": "created",
+    "item_type": "task",
+    "time_basis": "requested_subject_local",
+    "local_date": "2027-01-12",
+    "local_time": "09:00:00"
+  },
+  "replayed": {
+    "response_contract": "spine.trusted-agent-timezone-response.v1",
+    "ok": true,
+    "outcome": "replayed",
+    "item_type": "task",
+    "time_basis": "requested_subject_local",
+    "local_date": "2027-01-12",
+    "local_time": "09:00:00"
+  },
+  "denied": {
+    "response_contract": "spine.trusted-agent-timezone-response.v1",
+    "ok": false,
+    "outcome": "denied"
+  },
+  "date_required": {
+    "response_contract": "spine.trusted-agent-timezone-response.v1",
+    "ok": false,
+    "outcome": "date_required"
+  },
+  "time_unresolved": {
+    "response_contract": "spine.trusted-agent-timezone-response.v1",
+    "ok": false,
+    "outcome": "time_unresolved"
+  },
+  "stale_preview": {
+    "response_contract": "spine.trusted-agent-timezone-response.v1",
+    "ok": false,
+    "outcome": "stale_preview"
+  },
+  "conflict": {
+    "response_contract": "spine.trusted-agent-timezone-response.v1",
+    "ok": false,
+    "outcome": "conflict"
+  }
+}

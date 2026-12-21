@@ -1,0 +1,46 @@
+{
+  "agent_link_receipt_id": "command_receipt_a9b0122d212f6148400a8d5439ef563409995f212e8a31a13e8df8fcad640158",
+  "messages": [
+    {
+      "integration_ref": "ref_gateway",
+      "conversation_ref": "ref_testroom",
+      "message_ref": "ref_question",
+      "command_receipt_id": "command_receipt_a9b0122d212f6148400a8d5439ef563409995f212e8a31a13e8df8fcad640158",
+      "role": "origin"
+    },
+    {
+      "integration_ref": "ref_gateway",
+      "conversation_ref": "ref_testroom",
+      "message_ref": "ref_yes",
+      "command_receipt_id": "command_receipt_a9b0122d212f6148400a8d5439ef563409995f212e8a31a13e8df8fcad640158",
+      "role": "confirmation"
+    }
+  ],
+  "owner": {
+    "owner_kind": "subject_group",
+    "owner_group_id": "group_family",
+    "creator_entitlement_subject_id": null
+  },
+  "collision_cases": [
+    {
+      "case": "reuse_confirmation_as_origin",
+      "occupied_role": "confirmation",
+      "incoming_role": "origin"
+    },
+    {
+      "case": "reuse_origin_as_confirmation",
+      "occupied_role": "origin",
+      "incoming_role": "confirmation"
+    },
+    {
+      "case": "repeat_origin",
+      "occupied_role": "origin",
+      "incoming_role": "origin"
+    },
+    {
+      "case": "repeat_confirmation",
+      "occupied_role": "confirmation",
+      "incoming_role": "confirmation"
+    }
+  ]
+}

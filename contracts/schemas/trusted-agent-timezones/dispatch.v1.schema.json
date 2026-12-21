@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/trusted-agent-timezones/dispatch.v1.schema.json",
+  "description": "Internal call only. The host supplies the initiator and any confirmation. The model cannot submit this envelope.",
+  "type": "object",
+  "properties": {
+    "contract_version": { "const": "spine.trusted-agent-timezone-dispatch.v1" },
+    "initiator": { "$ref": "admission.v1.schema.json" },
+    "confirmation": { "oneOf": [{ "type": "null" }, { "$ref": "admission.v1.schema.json#/$defs/confirmation" }] },
+    "command": { "enum": ["subject_timezone.resolve", "schedule.create"] },
+    "request": { "type": "object" }
+  },
+  "required": ["contract_version", "initiator", "confirmation", "command", "request"],
+  "additionalProperties": false,
+  "if": { "properties": { "command": { "const": "subject_timezone.resolve" } } },
+  "then": {
+    "properties": {
+      "confirmation": { "type": "null" },
+      "request": {
+        "$ref": "../subject-timezones/commands.v1.schema.json#/$defs/resolveRequest",
+        "properties": { "proposed_create": { "$ref": "#/$defs/proposal" } }
+      }
+    }
+  },
+  "else": {
+    "$ref": "admission.v1.schema.json#/$defs/scheduleAuthority",
+    "properties": {
+      "request": {
+        "$ref": "#/$defs/proposal",
+        "required": ["preview_guard"],
+        "properties": { "preview_guard": { "pattern": "^tzp1\\.[a-f0-9]{64}(?![\\s\\S])" } }
+      }
+    }
+  },
+  "$defs": {
+    "proposal": {
+      "$ref": "../subject-timezones/schedule-create-request.v6.schema.json",
+      "properties": {
+        "command_id": { "$ref": "admission.v1.schema.json#/$defs/commandId" },
+        "actor_subject_id": { "$ref": "admission.v1.schema.json#/$defs/id" },
+        "created_at_utc": { "$ref": "../trusted-web-types.schema.json#/$defs/utc" },
+        "delivery": {
+          "properties": {
+            "recipient_kind": { "const": "subject_group" },
+            "channel": { "const": "whatsapp" }
+          }
+        }
+      }
+    }
+  }
+}

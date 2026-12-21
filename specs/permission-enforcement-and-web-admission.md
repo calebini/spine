@@ -53,6 +53,12 @@ respect for mapped-subject rights. Direct CLI access stays privileged; no protec
 executor ceiling is claimed. Evidence records `identity_basis=self_selected` for web
 or `agent_observed` for chat, never `verified`; later login cannot upgrade past evidence.
 
+The [ratified timezone scheduling amendment](trusted-agent-timezone-scheduling.md)
+defines an exception to using mapped-subject rights **only** for its
+explicitly configured shared chat operation. The agent's own permissions
+apply; the observed person's rights are never added. This is neither a web
+principal nor protected delegation and cannot be selected after a denial.
+
 The first slice needs declared supported-operation policy checks, explicit ownership/
 membership state, bounded filtered reads and ordinary domain replay/transaction safety.
 Unsupported operations deny; unresolved owners never become shared. Every future grant,
