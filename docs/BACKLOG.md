@@ -1,6 +1,6 @@
 # Spine Backlog
 
-Last updated: 2026-12-12
+Last updated: 2026-12-21
 
 This is the single work queue for Spine development. The
 [implementation plan](IMPLEMENTATION_PLAN.md) explains roadmap direction and delivery
@@ -353,6 +353,36 @@ now separately selected under SPINE-094. No push, migration, public activation o
 deployment occurred.
 
 ## Selected feature design
+
+### SPINE-113 — Allow trusted-agent scheduling in a person's timezone
+
+**Status:** Done — logical amendment v1.0.0 ratified 2026-12-21.
+[Chat scheduling amendment](../specs/trusted-agent-timezone-scheduling.md)
+to SPINE-110. [Bounded consistency review 001](../whetstone_runs/trusted-agent-timezone-scheduling-consistency-audit-001/change_audit/change_audit_report.md)
+on [11 frozen inputs](../whetstone_runs/trusted-agent-timezone-scheduling-consistency-audit-001/audit-notes.md)
+returned `needs_revision` (boundary preserved: false; 0 blockers, 3 majors,
+0 minors). Draft v0.1.1 addresses all three with corresponding §5 cases:
+immutable message/sender association across overlapping requests (§§2, 4,
+CONS-001), no authority switch on explicit-zone clarification (§§3–4,
+CONS-002), and no replacement ID on redelivery after expiry (§4, CONS-003).
+[Focused consistency recheck 002](../whetstone_runs/trusted-agent-timezone-scheduling-consistency-audit-002/change_audit/change_audit_report.md)
+passed with the boundary preserved and zero findings. Same 11 specification
+paths; only the amendment changed. No remaining issues in this review scope.
+**Next:** Define candidate machine contracts and fixtures; no OpenClaw
+capability or isolation claim.
+
+Offline manifest, hashes, local links and diff hygiene checked. All 13 existing
+timezone contract and 7 agent documentation tests passed; these do not test
+the proposed chat behavior. No runtime activation.
+
+**Scope:** A named agent uses its own revocable grant for one approved chat
+and owner scope. Separate unverified requester attribution from authority.
+Preserve trusted-local commands, management, grant administration, protected
+replay and the future verified delegation boundary.
+
+**Acceptance:** The reviewed design covers preview, creation, disclosure,
+loss of authority and cutover. Machine contracts and implementation are
+separate work.
 
 ### SPINE-111 — Define the application API boundary and calendar range query
 

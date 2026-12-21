@@ -93,6 +93,12 @@ It MUST NOT advertise verified caller authentication or per-user isolation. Exis
 operator privileges remain a staging trust decision, not permissions granted by the
 observed ID. General multi-user access is not safe merely because accounts exist.
 
+The [ratified timezone scheduling amendment](trusted-agent-timezone-scheduling.md)
+defines a separate, preselected agent-authorized operation. A registered
+sender observation identifies the **requester for audit only**, not the
+initiating account in §10. It grants no human permissions. This is never a
+fallback for unmapped senders or rejected account-attributed requests.
+
 ### 4.1 Trusted Web Identification
 
 The immediate web interface lets each operator select their preprovisioned account
