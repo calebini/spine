@@ -5,8 +5,7 @@ from collections.abc import Mapping
 
 from spine.core.errors import SpineValidationError
 from spine.ledger.notifications import NotificationPolicyResolver, load_current_notification_policies
-from spine.ledger.preflight import current_schema_version
-from spine.ledger.task_completion_migration import RESTORATION_CANDIDATE
+from spine.ledger.task_completion_capabilities import supports_restoration
 
 
 class SlotHistory:
@@ -15,7 +14,7 @@ class SlotHistory:
     def __init__(self, resolver: NotificationPolicyResolver) -> None:
         self._resolver = resolver
         self._db = resolver.connection
-        self._enabled = current_schema_version(self._db) == RESTORATION_CANDIDATE
+        self._enabled = supports_restoration(self._db)
         self._successes: dict[str, tuple[str, str | None]] = {}
 
     def _verify(self, row: sqlite3.Row, policy_id: str) -> None:

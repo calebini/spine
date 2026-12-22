@@ -17,6 +17,7 @@ from spine.core.canonical_json import canonical_json_bytes
 from spine.core.errors import SpineValidationError
 from spine.core.hashing import hash_canonical_json
 from spine.ledger import subject_timezone_resolutions as evidence
+from spine.ledger import trusted_agent_timezone_evidence as links
 from spine.ledger.people import read_people_snapshot
 from spine.ledger.subject_timezone_reads import inconsistent, preference
 from spine.ledger.transactions import LedgerConnection
@@ -116,6 +117,8 @@ def _link(db: LedgerConnection, caller: Admission, principal: dict[str, Any], re
 
 def _prior(db: LedgerConnection, caller: Admission, command_id: str, principal: dict[str, Any], at: str) -> dict[str, Any] | None:
     """No compatibility test or new-use check until the original result is disclosable."""
+    if links.is_agent_receipt(db, command_id):
+        raise denied()
     row = db.execute(
         "SELECT command,command_receipt_id,actor_subject_id,item_id FROM command_receipts WHERE command_id=?", (command_id,)
     ).fetchone()
@@ -229,10 +232,6 @@ def _create(
     answer: Resolution,
     at: str,
 ) -> dict[str, Any]:
-    from spine.services.people_directory import PeopleDirectory
-
-    directory = PeopleDirectory(db, budget, observed_at_utc=at, subject=selected.subject if selected else None)
-    people = PeopleAuthoring(db, _CREATE, request, lambda ids: directory.admit(ids, owner=caller.create_owner))
     rendering: RenderingAuthoring
     if selected is not None:
         from spine.web.people_schedule_service import ProtectedScheduleRendering
@@ -240,6 +239,32 @@ def _create(
         rendering = ProtectedScheduleRendering(db, _CREATE, request, selected, budget, create_scope=caller.create_owner)
     else:
         rendering = RenderingAuthoring(db, _CREATE, request, None, budget)
+    result, receipt = persist_schedule(
+        db, context, request, answer, at, budget, rendering,
+        acting_subject=selected.subject if selected else None, owner_scope=caller.create_owner,
+    )
+    _link(db, caller, principal, receipt, selected)
+    evidence.persist(db, receipt, answer)
+    return result
+
+
+def persist_schedule(
+    db: LedgerConnection,
+    context: CommandContext,
+    request: dict[str, Any],
+    answer: Resolution,
+    at: str,
+    budget: PeopleBudget,
+    rendering: RenderingAuthoring,
+    *,
+    acting_subject: str | None,
+    owner_scope: dict[str, str] | None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Share the v6 writer, not the caller's authority or evidence linkage."""
+    from spine.services.people_directory import PeopleDirectory
+
+    directory = PeopleDirectory(db, budget, observed_at_utc=at, subject=acting_subject)
+    people = PeopleAuthoring(db, _CREATE, request, lambda ids: directory.admit(ids, owner=owner_scope))
     bound = replace(context, people_authoring=people, rendering_authoring=rendering)
     result = core._handle_schedule_create(request, bound, subject_local_seed=answer.resolved)
     if not result.get("ok"):
@@ -250,9 +275,7 @@ def _create(
     if receipt is None or receipt["semantic_facts"] != _intent(request):
         raise inconsistent()
     check_public(receipt["result_identity_facts"])
-    _link(db, caller, principal, receipt, selected)
-    evidence.persist(db, receipt, answer)
-    return result
+    return result, receipt
 
 
 class _DryRun(Exception):

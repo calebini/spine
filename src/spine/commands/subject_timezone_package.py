@@ -29,8 +29,7 @@ _REFS = {
 }
 
 
-@lru_cache(maxsize=1)
-def _validators() -> dict[str, Draft202012Validator]:
+def scheduling_registry():
     """Extend (never mutate) the exact packaged v4 people/recurrence registry."""
     try:
         registry = PeopleContracts.packaged().registry
@@ -46,11 +45,17 @@ def _validators() -> dict[str, Draft202012Validator]:
             registry = registry.with_resource(doc["$id"], Resource.from_contents(doc))
         if any(_references(doc, doc["$id"]) - registry.keys() for doc in documents):
             raise ValueError("timezone scheduling schema dependency missing")
-        return {
-            name: Draft202012Validator({"$ref": _BASE + path}, registry=registry, format_checker=FORMATS) for name, path in _REFS.items()
-        }
+        return registry
     except (OSError, ValueError, KeyError, TypeError, SchemaError) as exc:
         raise SpineValidationError("environment_failure:runtime_contracts", "Timezone scheduling schemas unavailable.") from exc
+
+
+@lru_cache(maxsize=1)
+def _validators() -> dict[str, Draft202012Validator]:
+    registry = scheduling_registry()
+    return {
+        name: Draft202012Validator({"$ref": _BASE + path}, registry=registry, format_checker=FORMATS) for name, path in _REFS.items()
+    }
 
 
 # Defense in depth for the inherited open catalog subobjects. Check field

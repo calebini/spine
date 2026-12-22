@@ -15,8 +15,6 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from itsdangerous import BadData, URLSafeSerializer
-
 from spine.commands.context import CommandContext
 from spine.commands.core import _handle_agenda_show, handle
 from spine.commands.receipts import command_derived_id, get_command_receipt
@@ -90,6 +88,9 @@ class Budget:
 
 class WebService:
     def __init__(self, config: WebConfig, *, cursor_key: str | None = None) -> None:
+        # Non-HTTP scheduling reuses the permission predicates without a web deployment.
+        from itsdangerous import URLSafeSerializer
+
         self.config = config
         self.entries, self.registry_hash = registry()
         # An ephemeral, server-only key intentionally invalidates cursors on restart.
@@ -213,8 +214,12 @@ class WebService:
             db.close()
 
     def command(self, db, permissions: Permissions, command: str, body: dict[str, Any], entry: dict[str, Any]):
+        from spine.ledger.trusted_agent_timezone_evidence import is_agent_receipt
+
         request = body["request"]
         write = entry["access_mode"] == "write"
+        if write and is_agent_receipt(db, request["command_id"]):
+            raise WebError("command_id_unavailable")
         receipt = get_command_receipt(db, request["command_id"]) if write else None
         if "actor_subject_id" in request and request["actor_subject_id"] != permissions.subject:
             raise WebError("command_id_unavailable" if receipt else "identity_unavailable")
@@ -531,6 +536,8 @@ class WebService:
         }
 
     def read_cursor(self, token: str | None, p: Permissions, kind: str, query_hash: str, now: str):
+        from itsdangerous import BadData
+
         if token is None:
             return None
         try:

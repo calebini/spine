@@ -6,8 +6,7 @@ from dataclasses import dataclass
 from spine.core.errors import SpineValidationError
 from spine.core.task_completion_reminders import lifecycle_work_id
 from spine.ledger.notifications import NotificationPolicyResolver
-from spine.ledger.preflight import current_schema_version
-from spine.ledger.task_completion_migration import RESTORATION_CANDIDATE
+from spine.ledger.task_completion_capabilities import supports_restoration
 
 
 @dataclass(frozen=True)
@@ -77,7 +76,7 @@ def resolve_slot_work(
         if work_id in protected:
             return SlotWork(work_id, parent, False, min(protected))
         if restoration_allowed is None:
-            restoration_allowed = current_schema_version(db) == RESTORATION_CANDIDATE
+            restoration_allowed = supports_restoration(db)
         if work["reason_code"] != "notification_routing_changed" or not restoration_allowed:
             raise SpineValidationError("environment_failure:work_instance_id", "cancelled lifecycle identity cannot be reused")
         parent = work_id

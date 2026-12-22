@@ -30,10 +30,10 @@ def _valid_datetime(value: object) -> bool:
 formats.checks("date-time", raises=ValueError)(_valid_datetime)
 
 
-def _schema(path: str) -> dict[str, Any]:
+def _schema(path: str, *, digest: str | None = None) -> dict[str, Any]:
     try:
         raw = resources.files("spine.contracts").joinpath(*path.split("/")).read_bytes()
-        if hashlib.sha256(raw).hexdigest() != _PINS[path]:
+        if hashlib.sha256(raw).hexdigest() != (digest or _PINS[path]):
             raise ValueError("schema digest mismatch")
         document: dict[str, Any] = json.loads(raw)
         return document
@@ -44,6 +44,31 @@ def _schema(path: str) -> dict[str, Any]:
 def command_schema() -> dict[str, Any]:
     """Provide the pinned grant definition to the separate provisioning registry."""
     return _schema("subject-timezone-commands.v1.schema.json")
+
+
+# Load the isolated historical evidence closure only for agent records. A
+# ledger verifier never needs to import commands, the web service or a host.
+AGENT_PINS = {
+    "admission": "839cbb62df4bb75c4ab1aadc5b0c41763d08c14f242ea67432b424ad9f43a5ae",
+    "attribution": "9a44c5242d17fcb1230a9ce8e4acef08384096bd7f112f335cc82c3aed5786ff",
+}
+
+
+@lru_cache(maxsize=1)
+def _agent_validator() -> Draft202012Validator:
+    registry: Registry = Registry()
+    common = _schema("people/schemas/trusted-web-types.schema.json")
+    registry = registry.with_resource(common["$id"], Resource.from_contents(common))
+    for name, digest in AGENT_PINS.items():
+        doc = _schema(f"trusted-agent-timezone-{name}.v1.schema.json", digest=digest)
+        registry = registry.with_resource(doc["$id"], Resource.from_contents(doc))
+    ref = "https://cortext.local/spine/contracts/schemas/trusted-agent-timezones/attribution.v1.schema.json"
+    return Draft202012Validator({"$ref": ref}, registry=registry, format_checker=formats)
+
+
+def validate_agent_attribution(value: object) -> None:
+    if not _agent_validator().is_valid(value) or not wire_strings(value):
+        raise SpineValidationError("invalid_request", "Invalid timezone attribution.")
 
 
 @lru_cache(maxsize=1)

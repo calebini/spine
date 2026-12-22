@@ -9,7 +9,7 @@ see [validation](TZDB_COMPATIBILITY_VALIDATION.md) and [operations](TZDB_COMPATI
 
 
 Role: Roadmap rationale and delivery history; current task status lives in [BACKLOG.md](BACKLOG.md)
-Last updated: 2026-12-20 (application calendar contract supersession)
+Last updated: 2026-12-22 (trusted-agent timezone private implementation)
 
 This is a non-normative delivery plan. The specifications and machine-readable contracts remain authoritative.
 
@@ -321,6 +321,162 @@ expiry, conflicts, protected replay, interrupted queries, nested evidence and
 rollback after evidence insertion. The existing-schedule tests check that
 preference changes preserve versions, work, attempts and recurrence. No new
 HTTP allowlist entry, WhatsApp administration, implicit default or deployment.
+
+## Trusted-agent timezone scheduling (SPINE-113)
+
+Build from integrated main `4cb9152` (0.17.0, schema 25). The
+[amendment](../specs/trusted-agent-timezone-scheduling.md),
+[private adapter contract](../specs/trusted-agent-timezone-contracts.md)
+and [fixture inventory](../contracts/trusted-agent-timezones.v1.json)
+govern all three slices. Start with `subject_only`: the agent acts on its
+own limited authority; the observed requester is unverified attribution.
+Reuse SPINE-110 resolution, grants and v6 scheduling. No new public command,
+web allowlist entry, chat administration or change to existing schedules.
+Keep the adapter off throughout. Track status in [SPINE-113](BACKLOG.md#spine-113--allow-trusted-agent-scheduling-in-a-persons-timezone).
+
+### TA0 Migration order
+
+**Operator decision, 2026-12-22:** Use the frozen SPINE-105 storage
+candidate as the exact predecessor for the private path:
+**25 → 26 (SPINE-105) → 27 (SPINE-113)**. The
+[restoration installer](../src/spine/ledger/task_completion_migration.py)
+and [26 manifest](../src/spine/ledger/schema_object_manifest.schema26.json)
+are offline candidates, not a registered predecessor. The
+[migration runner](../src/spine/ledger/migrate.py) requires a continuous
+chain. Never skip 26, add a placeholder or promote a reminder candidate to
+unblock timezones.
+
+At `4cb9152`, normal installation and migration end at 25. Only the
+[offline installer](../src/spine/ledger/trusted_agent_timezone_migration.py)
+accepts 26 and advances to 27. Recheck actual main, Calendar and SPINE-105
+before registering either step under the
+[migration rules](../specs/STORAGE_ATOMICITY_SPEC.md#3-migration-and-operational-boundary).
+Do not silently renumber another feature or assume a live ledger version.
+
+**Exit:** Record the intended behavior on each side of the migration
+for all four exact `RESTORATION_CANDIDATE` comparisons:
+[slot history](../src/spine/ledger/task_completion_history.py),
+[attempt admission](../src/spine/ledger/task_completion_admission.py),
+[restoration lineage](../src/spine/ledger/task_completion_lineage.py)
+and [retry settlement](../src/spine/ledger/work.py). Do not infer support
+from a larger number. TA1 must prove that a timezone migration neither
+enables offline behavior nor disables behavior approved on its predecessor.
+
+### TA1 Restricted storage and receipt isolation
+
+Implement [§5](../specs/trusted-agent-timezone-contracts.md#5-atomicity-and-replay)
+on the agreed successor. Install the nullable self-receipt marker on
+`subject_timezone_resolutions`, the deferred link to
+`trusted_agent_timezone_links` and the unique origin/confirmation claims in
+`trusted_agent_timezone_messages`. Keep old evidence intact, both new
+tables empty on upgrade and all non-agent markers null. Update fresh and
+populated installations, exact manifests, version declarations, packaged
+assets and deep verification together.
+
+Classify existing receipts before any replay or conflict disclosure in local,
+web and private paths. Check the marker, link and exact claim set, not the
+`tzchat_` prefix or absence of a web link. Deny missing, mixed or cross-mode
+evidence. Use indexed lookups by message, command or receipt with at most
+two claims; reserve history scans for explicit deep verification.
+
+**Exit:** On disposable ledgers, compare fresh installation, populated direct
+upgrade and the ordered chain from 25. Preserve identity, preferences, old
+v6 receipts (including prefix collisions), calendar indexes, reminder work
+and attempts. Exercise the four TA0 behaviors on both sides. Test FK and
+role collisions, replacement with recursive triggers off, corrupt or missing
+links, catalog drift, rollback on a late fault, retry, older-writer refusal
+and recovery with matching code and a verified pre-upgrade backup. Check
+indexed plans and bounded preflight from the installed wheel. No chat entry.
+
+### TA2 Private admission, correlation and preview
+
+Start with a simulated host. Bind the ledger, recovery epoch, realm,
+agent, adopted group, integration, conversation and reply audience outside
+the model. Pin the original message, sender and current mapping before any
+callback. Reject ambiguous identities. Bound dispatch to 65,536 bytes and
+mappings to 256 per binding.
+Implement [message correlation](../specs/trusted-agent-timezone-contracts.md#3-message-correlation-precedes-command-admission)
+before ID allocation: one serialized owner per ledger, committed claims
+plus 256 live message slots, each with its own 900-second window. Keep
+closed markers. Preserve the per-ledger rejection watermark across overflow,
+clock uncertainty, restart and takeover, including future-dated rejections.
+Stay disabled if the host cannot bound lost observations. No per-denial
+ledger trail.
+
+Give the active member agent an explicit permission path, not an unrestricted
+null account or a synthetic web login. Require a current named-subject
+[`subject_timezone.use` grant](../src/spine/commands/subject_timezone_access.py)
+to that agent for the exact person. Independently authorize item creation
+in the bound group, D-01 people selection, references, catalogs, rendering
+and the effective same-group route to this audience, including defaults.
+Require a complete v6 proposal with requested
+delivery and reminders; ask for missing choices. Run the existing
+[resolver](../src/spine/services/subject_timezone_resolution.py) privately.
+Bind the guard to the full initiator and frozen intent; recheck current
+authority before returning only the allowed projection. Never return the
+private conversion or guard to the model.
+
+**Exit:** Drive the [offline cases](../tests/test_trusted_agent_timezone_contracts.py)
+through real permission and preview paths. Test overlapping senders, forged
+context, revoked grants, changed mappings, wrong audience, roster/route
+denials, folds and gaps, 256/257 capacity, expiry and restart. A bare date
+after clarification starts a new preview, not a confirmation. Switching to
+an explicit target zone closes the operation; a relative-day reference
+instant is valid. Assert zero ledger changes and no transport.
+
+### TA3 Guarded creation, replay and release
+
+Extend the [v6 transaction](../src/spine/commands/subject_timezone_schedule.py).
+An explicit scheduling instruction needs an internal preview; a preview-only
+request needs a distinct, matching confirmation. A stale proposal requires
+a new instruction, preview and confirmation. Under the write lock check
+for prior evidence first. On a fresh create, reauthorize, recompute and
+verify the guard. Repeat final checks under the host generation fence through
+commit. Write the item, people, policy and any requested work, audit, receipt,
+resolution, attribution and claims atomically. Use revision-one group
+ownership, **null creator entitlement**, one epoch propagation and no web
+receipt link. Roll back the entire write on any failure.
+
+On redelivery of either message or a race, recover the original operation.
+Check source correlation and current disclosure before comparing intent.
+Replay the original result without re-resolving or requiring fresh use.
+An authorized changed intent conflicts; a different sender or lost access
+gets no conflict detail. Recheck disclosure under the host fence at each
+handoff, outside the DB transaction. Withhold even denial if the audience
+is unsafe. A lost reply never justifies a replacement ID or implies rollback.
+
+**Exit:** Exercise [both commit vectors](../tests/test_trusted_agent_timezone_results.py)
+with synthetic authorities and real transactions. Test stale guards, concurrent
+duplicates, revocation on both sides of commit, rollback at every write
+boundary, cross-mode replay in both directions and recovery after lost replies.
+For each vector confirm one group task and policy, one origin claim plus
+a confirmation claim only when confirmed, no materialized work or send,
+and no private data in replies, logs or traces. Exercise immediate creation
+in `subject_only` as well as the account-based fixture. Re-run existing
+trusted-local, web, migration, worker and packaged-contract checks.
+
+**Private exit evidence, 2026-12-22.** The
+[migration suite](../tests/test_trusted_agent_timezone_storage.py) and
+[predecessor cases](../tests/test_trusted_agent_timezone_predecessor.py)
+exercise the ordered offline chain. [Correlation](../tests/test_trusted_agent_timezone_messages.py)
+and [permission](../tests/test_trusted_agent_timezone_access.py) tests cover
+admission limits and agent-only grants. The [adapter tests](../tests/test_trusted_agent_timezone_adapter.py)
+exercise [the private path](../src/spine/commands/trusted_agent_timezone.py)
+with real SQLite writes and a simulated [host](../src/spine/commands/trusted_agent_timezone_host.py),
+including both pinned commit examples, simultaneous deliveries, restarts,
+grant expiry, withheld replies, clarification, and rollback. This does not
+prove that a live host can supply these guarantees.
+
+**Separate activation gate.** Prove actual host isolation, stable source
+identity and timestamps, private callbacks, recovery fences and same-chat
+reply control before enabling one approved binding. With the fixture's
+Toronto override, test Lynn's January 12, 2027 task: 09:00 local, 14:00Z
+internally, wall time only in chat. Disable the binding and verify pending
+operations and chat replay stop without
+changing committed reminders. Keep `observed_account` off unless all four
+authorities can serialize revocation through commit and each handoff; never
+downgrade a failed mode. No privileged fallback. SPINE-112's release block
+is unchanged; this plan does not authorize provisioning or deployment.
 
 ## Google Calendar first working slice (SPINE-108)
 

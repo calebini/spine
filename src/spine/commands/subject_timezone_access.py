@@ -40,6 +40,11 @@ def can_use(db: sqlite3.Connection, access: ManagementAccess, subject_id: str, a
         return False
     if access.trusted_operator or access.actor_subject_id == subject_id:
         return True
+    return has_use_grant(db, access.actor_subject_id, subject_id, at_utc)
+
+
+def has_use_grant(db: sqlite3.Connection, actor: str, subject_id: str, at_utc: str) -> bool:
+    """Direct subject grant only. Each admission lane checks its own actor and target."""
     return (
         db.execute(
             """SELECT 1 FROM access_grants g
@@ -49,7 +54,7 @@ def can_use(db: sqlite3.Connection, access: ManagementAccess, subject_id: str, a
              AND g.resource_owner_revision=1 AND o.operation='subject_timezone.use'
              AND g.starts_at_utc<=? AND (g.ends_at_utc IS NULL OR g.ends_at_utc>?)
            LIMIT 1""",
-            (access.actor_subject_id, subject_id, at_utc, at_utc),
+            (actor, subject_id, at_utc, at_utc),
         ).fetchone()
         is not None
     )

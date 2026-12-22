@@ -13,10 +13,9 @@ from spine.core.task_completion_opportunities import utc_order
 from spine.core.task_completion_reminders import lifecycle_opportunity_id, lifecycle_slot_id
 from spine.core.worker_activation import ActiveInterval, selected_interval
 from spine.ledger.notifications import NotificationPolicyResolver
-from spine.ledger.preflight import current_schema_version
+from spine.ledger.task_completion_capabilities import supports_restoration
 from spine.ledger.task_completion_history import SlotHistory
 from spine.ledger.task_completion_lineage import resolve_slot_work
-from spine.ledger.task_completion_migration import RESTORATION_CANDIDATE
 from spine.ledger.task_completion_policies import require_standalone_open
 
 
@@ -126,7 +125,7 @@ class SkipClaim:
     def consume(self, db: sqlite3.Connection) -> None:
         """Run as the pre-write check. The attempt and rendering share this transaction."""
         require_rendered_attempt_scope(db, self.work_id)
-        if current_schema_version(db) != RESTORATION_CANDIDATE or selected_interval(self.work_id) is not self.interval:
+        if not supports_restoration(db) or selected_interval(self.work_id) is not self.interval:
             _deny("inactive lifecycle claim")
         sample = utc_order(self.interval.sample())
         due = self.next_attempt_at_utc

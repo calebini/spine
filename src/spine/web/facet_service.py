@@ -158,6 +158,10 @@ class FacetService:
             if command in facets.WRITES:
                 with db.atomic_command():
                     p = self.permissions(db, account, budget)
+                    from spine.ledger.trusted_agent_timezone_evidence import is_agent_receipt
+
+                    if is_agent_receipt(db, request["command_id"]):
+                        raise WebError("command_id_unavailable")
                     receipt = get_command_receipt(db, request["command_id"])
                     if receipt:
                         link = db.execute("SELECT * FROM web_receipt_links WHERE command_id=?", (request["command_id"],)).fetchone()

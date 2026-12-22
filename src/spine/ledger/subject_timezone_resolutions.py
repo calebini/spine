@@ -66,7 +66,7 @@ def verify(db: sqlite3.Connection, receipt: dict[str, Any]) -> None:
         raise reads.inconsistent() from None
 
 
-def persist(db: sqlite3.Connection, receipt: dict[str, Any], resolution: Resolution) -> None:
+def persist(db: sqlite3.Connection, receipt: dict[str, Any], resolution: Resolution, *, agent: bool = False) -> None:
     """Insert once, after item and receipt; the scheduling transaction owns rollback."""
     try:
         basis = receipt["semantic_facts"]["scheduled_time"]
@@ -95,11 +95,15 @@ def persist(db: sqlite3.Connection, receipt: dict[str, Any], resolution: Resolut
             "reference_conversion": resolution.reference_conversion,
             "resolved": resolution.resolved,
         }
+        # A marked row must receive its exact restricted link before commit.
+        # Keep the existing insert valid on all pre-agent schemas.
+        marker = ",agent_link_receipt_id" if agent else ""
+        marker_value = ",?1" if agent else ""
         db.execute(
-            """INSERT INTO subject_timezone_resolutions
+            f"""INSERT INTO subject_timezone_resolutions
                (command_receipt_id,item_id,item_version,subject_id,preference_revision,
-                target_period_id,target_period_revision,reference_period_id,reference_period_revision,evidence_json)
-               VALUES (?,?,1,?,?,?,?,?,?,?)""",
+                target_period_id,target_period_revision,reference_period_id,reference_period_revision,evidence_json{marker})
+               VALUES (?,?,1,?,?,?,?,?,?,?{marker_value})""",
             (
                 receipt["command_receipt_id"],
                 receipt["item_id"],

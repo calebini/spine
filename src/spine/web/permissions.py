@@ -27,7 +27,11 @@ class SelectedIdentity:
 
     def __init__(self, db: sqlite3.Connection, account_id: str, now: str) -> None:
         self.db, self.now = db, now
-        row = db.execute(
+        self.identity = self._select_identity(account_id)
+        self.subject = str(self.identity["subject_id"])
+
+    def _select_identity(self, account_id: str) -> dict[str, Any]:
+        row = self.db.execute(
             """SELECT a.account_id,a.revision AS account_revision,b.binding_id,b.revision AS binding_revision,
             b.subject_id,s.access_epoch,s.ledger_id,s.realm_id,s.recovery_epoch
             FROM web_operators w JOIN login_accounts a USING(account_id)
@@ -39,8 +43,7 @@ class SelectedIdentity:
         ).fetchone()
         if row is None:
             raise WebError("identity_unavailable")
-        self.identity = dict(row)
-        self.subject = str(row["subject_id"])
+        return dict(row)
 
 
 class Permissions(SelectedIdentity):

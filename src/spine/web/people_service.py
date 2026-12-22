@@ -264,8 +264,12 @@ class PeopleService:
                 db.close()
 
     def write(self, db, request, body, account, selection, selected, budget, *, encode=None):
+        from spine.ledger.trusted_agent_timezone_evidence import is_agent_receipt
+
         with db.atomic_command(write=True):
             p, directory, identity = self.admit(db, account, selection, budget)
+            if is_agent_receipt(db, request['command_id']):
+                raise WebError('command_id_unavailable')
             admitted, replayed, target = [], False, None
 
             def before_fresh():

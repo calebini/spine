@@ -138,6 +138,10 @@ def verify_schema(connection: sqlite3.Connection, *, expected_version: int | Non
 
                 verify_timezone_grants(connection)
                 verify_storage(connection)
+            if runtime_result.schema_version >= 27:
+                from spine.ledger.trusted_agent_timezone_evidence import verify_deep as verify_agent_history
+
+                verify_agent_history(connection)
         finally:
             if owns_snapshot:
                 connection.rollback()

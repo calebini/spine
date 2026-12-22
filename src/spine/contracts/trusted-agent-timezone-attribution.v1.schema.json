@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/trusted-agent-timezones/attribution.v1.schema.json",
+  "description": "Restricted immutable link to exactly one schedule.create v6 receipt and its conversion evidence. Never a public receipt.",
+  "type": "object",
+  "properties": {
+    "contract_version": { "const": "spine.trusted-agent-timezone-attribution.v1" },
+    "command_receipt_id": { "$ref": "admission.v1.schema.json#/$defs/id" },
+    "command_id": { "$ref": "admission.v1.schema.json#/$defs/commandId" },
+    "actor_subject_id": { "$ref": "admission.v1.schema.json#/$defs/id" },
+    "executor_subject_id": { "$ref": "admission.v1.schema.json#/$defs/id" },
+    "initiator": { "$ref": "admission.v1.schema.json" },
+    "confirmation": { "oneOf": [{ "type": "null" }, { "$ref": "admission.v1.schema.json#/$defs/confirmation" }] },
+    "semantic_facts_hash": { "type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])" }
+  },
+  "required": ["contract_version", "command_receipt_id", "command_id", "actor_subject_id",
+    "executor_subject_id", "initiator", "confirmation", "semantic_facts_hash"],
+  "additionalProperties": false,
+  "allOf": [{ "$ref": "admission.v1.schema.json#/$defs/scheduleAuthority" }]
+}

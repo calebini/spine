@@ -257,11 +257,10 @@ def retry_work_instance(
     if row["status"] != WorkStatus.IN_PROGRESS.value:
         raise SpineValidationError("work_outcome_rejected", f"work is not in progress: {work_instance_id}")
     if row.get("target_anchor_role") == "task_lifecycle":
-        from spine.ledger.preflight import current_schema_version
+        from spine.ledger.task_completion_capabilities import supports_restoration
         from spine.ledger.task_completion_history import settle_skip_retry
-        from spine.ledger.task_completion_migration import RESTORATION_CANDIDATE
 
-        if current_schema_version(connection) == RESTORATION_CANDIDATE:
+        if supports_restoration(connection):
             settle_skip_retry(
                 connection, work=row, next_attempt_at_utc=next_attempt_at_utc,
                 updated_at_utc=updated_at_utc, reason_code=reason_code,

@@ -159,6 +159,10 @@ def handle(command: str, request: Mapping[str, Any], context: CommandContext) ->
     try:
         from spine.commands import task_completion_runtime
         from spine.commands.registry import timezone_request
+        from spine.ledger.trusted_agent_timezone_evidence import is_agent_receipt
+
+        if isinstance(request.get("command_id"), str) and is_agent_receipt(context.ledger, request["command_id"]):
+            return _error(command, "access_denied", "Command identity unavailable.")
 
         if timezone_request(command, request):
             from spine.commands import subject_timezone_runtime
@@ -1598,10 +1602,17 @@ def _handle_schedule_create(
             return _error(command, "runtime_failure", "stored schedule.create evidence is incomplete or inconsistent")
         return _schedule_create_response(replay, response_effect="schedule_create_replay")
 
-    if current_schema_version(context.ledger) != IMPLEMENTED_LEDGER_SCHEMA_VERSION:
+    required_version = IMPLEMENTED_LEDGER_SCHEMA_VERSION
+    if subject_local_seed is not None:
+        from spine.commands.trusted_agent_timezone_package import PRIVATE_WRITER
+        from spine.ledger.trusted_agent_timezone_migration import AGENT_TIMEZONE_CANDIDATE
+
+        if context.subject_timezone_admission is PRIVATE_WRITER:
+            required_version = AGENT_TIMEZONE_CANDIDATE
+    if current_schema_version(context.ledger) != required_version:
         raise SpineValidationError(
             "environment_failure:ledger_schema_version",
-            f"schedule.create requires ledger schema {IMPLEMENTED_LEDGER_SCHEMA_VERSION}",
+            f"schedule.create requires ledger schema {required_version}",
         )
     required_contracts = {
         "spine.schedule-create.v2",

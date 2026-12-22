@@ -72,6 +72,9 @@ class ProtectedScheduleRendering(RenderingAuthoring):
         super().__init__(db, command, request, permissions, budget)
         self.create_scope, self.owner_created = create_scope, False
 
+    def _creator_entitlement(self, scope):
+        return self.permissions.subject if scope['owner_kind'] == 'subject_group' else None
+
     def persist(self, item_id, version):
         if self.command == 'schedule.create' and not self.owner_created:
             scope, p, request = self.create_scope, self.permissions, self.request
@@ -79,7 +82,7 @@ class ProtectedScheduleRendering(RenderingAuthoring):
                                           row_role='item_access_owner', request_path='/create_owner_scope')
             insert_item_owner(self.db, OwnerSnapshot(
                 item_id, identity, 1, scope['owner_kind'], scope.get('owner_subject_id'), scope.get('owner_group_id'),
-                p.subject if scope['owner_kind'] == 'subject_group' else None, request['command_id']))
+                self._creator_entitlement(scope), request['command_id']))
             record(self.db, 'owner', identity, p.subject, request['created_at_utc'],
                    core._receipt_id('schedule.create', request['command_id']))
             from spine.services.mutation_propagation import propagate
@@ -135,6 +138,10 @@ def execute_schedule(service, command, body, account, selection, *, current_sele
             service.cursor_context(db, budget)
             p = PeopleSchedulePermissions(db, account, service.now(), budget)
             directory = PeopleDirectory(db, budget, observed_at_utc=p.now, subject=p.subject)
+            from spine.ledger.trusted_agent_timezone_evidence import is_agent_receipt
+
+            if is_agent_receipt(db, request['command_id']):
+                raise WebError('command_id_unavailable')
             prior = people_candidate._stored_receipt(db, request['command_id'])
             creating, scope = command == 'schedule.create', body.get('create_owner_scope')
             target = None

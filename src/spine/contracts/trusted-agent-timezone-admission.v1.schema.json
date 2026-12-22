@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/trusted-agent-timezones/admission.v1.schema.json",
+  "description": "Private host-assembled initiator, not a credential and never model input. Validate all source and current-state joins separately.",
+  "type": "object",
+  "properties": {
+    "contract_version": { "const": "spine.trusted-agent-timezone-admission.v1" },
+    "mode": { "const": "trusted_agent" },
+    "binding": { "$ref": "#/$defs/binding" },
+    "requester": { "$ref": "#/$defs/requester" },
+    "origin": { "$ref": "#/$defs/observation" },
+    "instruction": { "enum": ["preview_only", "schedule"] }
+  },
+  "required": ["contract_version", "mode", "binding", "requester", "origin", "instruction"],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": { "properties": { "binding": { "properties": { "mapping_mode": { "const": "subject_only" } } } } },
+      "then": { "properties": { "requester": { "properties": { "account": { "type": "null" } } } } },
+      "else": { "properties": { "requester": { "properties": { "account": { "$ref": "#/$defs/account" } } } } }
+    }
+  ],
+  "$defs": {
+    "id": { "$ref": "../trusted-web-types.schema.json#/$defs/id", "pattern": "^(?![\\s\\S]*[\\u0000-\\u001f\\u007f])(?=[\\s\\S]*\\S)" },
+    "generation": { "type": "string", "pattern": "^[1-9][0-9]{0,17}(?![\\s\\S])" },
+    "opaque": { "type": "string", "pattern": "^ref_[A-Za-z0-9_-]{1,96}(?![\\s\\S])" },
+    "commandId": { "type": "string", "pattern": "^tzchat_[a-f0-9]{64}(?![\\s\\S])" },
+    "binding": {
+      "type": "object",
+      "properties": {
+        "ledger_instance_id": { "type": "string", "pattern": "^ledger_instance_[a-f0-9]{64}(?![\\s\\S])" },
+        "realm_id": { "$ref": "#/$defs/id" },
+        "recovery_epoch": { "$ref": "#/$defs/generation" },
+        "mode": { "const": "multi_user" },
+        "identity_mode": { "const": "trusted_identity" },
+        "binding_id": { "$ref": "#/$defs/id" },
+        "generation": { "$ref": "#/$defs/generation" },
+        "agent_subject_id": { "$ref": "#/$defs/id" },
+        "owner_group_id": { "$ref": "#/$defs/id" },
+        "mapping_mode": { "enum": ["subject_only", "observed_account"] },
+        "channel": { "const": "whatsapp" },
+        "integration_ref": { "$ref": "#/$defs/opaque" },
+        "conversation_ref": { "$ref": "#/$defs/opaque" },
+        "reply_audience": { "const": "same_conversation" }
+      },
+      "required": ["ledger_instance_id", "realm_id", "recovery_epoch", "mode", "identity_mode",
+        "binding_id", "generation", "agent_subject_id", "owner_group_id", "mapping_mode",
+        "channel", "integration_ref", "conversation_ref", "reply_audience"],
+      "additionalProperties": false
+    },
+    "account": {
+      "type": "object",
+      "properties": {
+        "account_id": { "$ref": "#/$defs/id" },
+        "account_revision": { "$ref": "#/$defs/generation" },
+        "identifier_ref": { "$ref": "#/$defs/opaque" },
+        "identifier_revision": { "$ref": "#/$defs/generation" },
+        "binding_id": { "$ref": "#/$defs/id" },
+        "binding_revision": { "$ref": "#/$defs/generation" },
+        "registration_id": { "$ref": "#/$defs/id" },
+        "registration_revision": { "$ref": "#/$defs/generation" }
+      },
+      "required": ["account_id", "account_revision", "identifier_ref", "identifier_revision",
+        "binding_id", "binding_revision", "registration_id", "registration_revision"],
+      "additionalProperties": false
+    },
+    "requester": {
+      "type": "object",
+      "properties": {
+        "assurance": { "const": "agent_observed" },
+        "verified": { "const": false },
+        "subject_id": { "$ref": "#/$defs/id" },
+        "mapping_generation": { "$ref": "#/$defs/generation" },
+        "sender_ref": { "$ref": "#/$defs/opaque" },
+        "account": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/account" }] }
+      },
+      "required": ["assurance", "verified", "subject_id", "mapping_generation", "sender_ref", "account"],
+      "additionalProperties": false
+    },
+    "observation": {
+      "type": "object",
+      "properties": {
+        "integration_ref": { "$ref": "#/$defs/opaque" },
+        "conversation_ref": { "$ref": "#/$defs/opaque" },
+        "message_ref": { "$ref": "#/$defs/opaque" },
+        "sender_ref": { "$ref": "#/$defs/opaque" },
+        "occurred_at_utc": { "$ref": "../trusted-web-types.schema.json#/$defs/utc" }
+      },
+      "required": ["integration_ref", "conversation_ref", "message_ref", "sender_ref", "occurred_at_utc"],
+      "additionalProperties": false
+    },
+    "confirmation": {
+      "type": "object",
+      "properties": {
+        "binding_id": { "$ref": "#/$defs/id" },
+        "binding_generation": { "$ref": "#/$defs/generation" },
+        "requester": { "$ref": "#/$defs/requester" },
+        "observation": { "$ref": "#/$defs/observation" },
+        "confirms_command_id": { "$ref": "#/$defs/commandId" }
+      },
+      "required": ["binding_id", "binding_generation", "requester", "observation", "confirms_command_id"],
+      "additionalProperties": false
+    },
+    "scheduleAuthority": {
+      "if": { "properties": { "initiator": { "properties": { "instruction": { "const": "schedule" } } } } },
+      "then": { "properties": { "confirmation": { "type": "null" } } },
+      "else": { "properties": { "confirmation": { "$ref": "#/$defs/confirmation" } } }
+    }
+  }
+}

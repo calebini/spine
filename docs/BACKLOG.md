@@ -1,6 +1,6 @@
 # Spine Backlog
 
-Last updated: 2026-12-21
+Last updated: 2026-12-22
 
 This is the single work queue for Spine development. The
 [implementation plan](IMPLEMENTATION_PLAN.md) explains roadmap direction and delivery
@@ -384,7 +384,8 @@ deployment occurred.
 
 ### SPINE-113 — Allow trusted-agent scheduling in a person's timezone
 
-**Status:** Done — logical amendment v1.0.0 ratified 2026-12-21.
+**Status:** TA1–TA3 implemented privately; activation remains off.
+Logical amendment v1.0.0 ratified 2026-12-21.
 [Chat scheduling amendment](../specs/trusted-agent-timezone-scheduling.md)
 to SPINE-110. [Bounded consistency review 001](../whetstone_runs/trusted-agent-timezone-scheduling-consistency-audit-001/change_audit/change_audit_report.md)
 on [11 frozen inputs](../whetstone_runs/trusted-agent-timezone-scheduling-consistency-audit-001/audit-notes.md)
@@ -441,9 +442,32 @@ migration allocation, provisioning or activation.
 Spine 0.17.0/schema 25 (`c6e733f`). All 39 focused tests passed on that
 baseline. No runtime or schema change.
 
-**Next:** Coordinate migration numbering before implementation; SPINE-105
-uses schema 26 provisionally. Verify OpenClaw conversation isolation before
-enabling any chat.
+**Private implementation (2026-12-22):** [TA1–TA3](IMPLEMENTATION_PLAN.md#trusted-agent-timezone-scheduling-spine-113)
+on integrated main `4cb9152`. The operator selected frozen SPINE-105
+storage as the exact predecessor for the [offline schema 27 installer](../src/spine/ledger/trusted_agent_timezone_migration.py).
+The 26 installer, DDL and manifest are unchanged. The registered chain
+still ends at 25. [Four reminder tests](../tests/test_trusted_agent_timezone_predecessor.py)
+cover the 26→27 capability boundary. [Private admission](../src/spine/commands/trusted_agent_timezone.py)
+uses the agent's own grant, not the observed requester's identity. The
+shared v6 writer adds ownership, immutable attribution and indexed claims
+in the same transaction. No new public command, release or deployment.
+
+**Verification:** 212 selected timezone, dependency-boundary and preflight tests
+and 518 subtests passed. The isolated wheel passed dependency checks, fresh
+25→26→27 installation, identity, bounded preflight and deep verification,
+plus 75 private-path tests and 165 subtests. Both pinned commit vectors,
+lost reply, simultaneous arrivals and rollback are covered by the
+[adapter tests](../tests/test_trusted_agent_timezone_adapter.py).
+An initial run spanning ongoing edits mixed old and new imports; a fresh
+full discovery run on fixed source (six disjoint module groups) passed
+2,177 tests with 52 skips and no failures or errors. The installed-wheel
+CLI test also passed separately with the prepared offline build interpreter.
+Strict core/ledger typing, changed-file Ruff, links and diff hygiene passed.
+
+**Next:** Before enabling chat, qualify the actual host's isolation,
+source and reply binding, serialized ownership and recovery watermark.
+Use subject-only attribution first. Coordinate both migrations and the
+SPINE-112 release gate separately; no host capability or approval is assumed.
 
 ### SPINE-111 — Define the application API boundary and calendar range query
 
@@ -742,9 +766,15 @@ after the [focused final review](IMPLEMENTATION_PLAN.md#spine-105-focused-final-
 for trusted-local tasks. It covers route restoration, opt-in grace,
 retries after confirmed temporary refusals and ledger-only readback.
 Keep the [successor machine contract](../specs/task-completion-reminder-contracts.md#proposed-grace-contract),
-retry ontology and storage decisions separate. Schema 26 remains provisional.
+retry ontology and storage decisions separate. The schema 26 candidate
+is frozen for the private successor, not registered for release.
 The first increment passed 315 offline tests and 456 subtests. The
 released selectors and finite reminders are unchanged.
+
+**Coordination with SPINE-113:** [Migration order and exit checks](IMPLEMENTATION_PLAN.md#ta0-migration-order)
+cover the exact-version checks in history, admission, lineage and retry
+settlement. Do not silently enable the candidate or lose approved restoration
+behavior on the next schema.
 
 **Previous review.** Explicit opportunity selection clarified after the
 [third Whetstone Next review](IMPLEMENTATION_PLAN.md#spine-105-route-restoration-review-candidate)
