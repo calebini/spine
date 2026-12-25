@@ -47,8 +47,8 @@ resolution evidence and migration checks. [Subject timezones](subject-timezones.
 retains policy authority. This delegation neither reserves a schema nor activates
 preference or scheduling behavior.
 
-The draft [calendar v2 storage leaf](application-calendar-storage.md)
-proposes the current-item, span, timezone-evidence, grant-expiry and
+The ratified [calendar v2 storage leaf](application-calendar-storage.md)
+defines the current-item, span, timezone-evidence, eligibility and
 authorized-neighbor indexes, write coverage and migration checks for
 [SPINE-112](application-calendar-scalability.md). It requires the
 [mandatory ownership amendment](mandatory-item-ownership.md): resolve
@@ -86,7 +86,9 @@ manifest discipline. Feature implementation must publish matching schema-version
 packaged-manifest and migration tests before activation. A draft does not reserve the
 next global schema number. Older writers must reject a newer unsupported schema.
 
-### Managed operational schema (SPINE-112, draft successor only)
+### Managed operational schema (SPINE-112, successor only)
+
+**Ratified amendment v1.0.0 · 2026-12-26.** This section only; no runtime or migration authorization.
 
 For existing formats the [current preflight rule](agent-command-contract.md)
 continues to permit non-colliding additions. The selected direction for

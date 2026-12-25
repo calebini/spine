@@ -1,7 +1,7 @@
 # Application calendar v2: calendar range
 
-Status: **Design candidate 1 · SPINE-112 · 2026-12-25.** Supersession
-approved 2026-12-20; detailed design **not ratified**. This is the only
+Status: **Ratified design v2.0.0 · SPINE-112 · 2026-12-26.** Supersession
+approved 2026-12-20; design only, not activated. This is the only
 calendar range target for new work. The local 0.17.0/schema-25 backend,
 registry, schemas, fixtures and routes still implement calendar v1.
 Rollout and client adoption remain blocked.
@@ -25,7 +25,7 @@ backend did, not additional requirements for v2.
   Kinflow chooses presentation and when to refresh, not who may see what.
 - [Storage and indexing](application-calendar-storage.md) owns the physical
   plan and [resource qualification](application-calendar-storage.md#72-remaining-proof-gate). [Mandatory ownership](mandatory-item-ownership.md)
-  owns the proposed writer changes and offline cutover. Neither draft
+  owns the successor writer changes and offline cutover. Neither design
   authorizes migration. See [current readiness and historical controls](../docs/design-notes/calendar-read-scalability.md#ratification-readiness)
   for what is reproduced, narrowed or still open under [§7](#7-charge-work-not-inventory).
 - [Successor wire requirements](#successor-wire-boundary) describe a future
@@ -632,14 +632,14 @@ adds no container filters, actions, authoring or lifecycle operations.
 
 ## 6. Write and recovery boundary
 
-The [storage and indexing draft](application-calendar-storage.md) specifies
+The [storage and indexing design](application-calendar-storage.md) specifies
 the proposed physical layout, write coverage, query plans, reservation
 model and migration checks. These are derived indexes and readiness
 metadata under [Spine storage rules](STORAGE_ATOMICITY_SPEC.md), not a new domain model.
 Plan a coordinated migration after the schema-25 baseline; no number is
 reserved here. Retain the canonical bare index. Require:
 
-- A [Spine-managed operational schema](STORAGE_ATOMICITY_SPEC.md#managed-operational-schema-spine-112-draft-successor-only)
+- A [Spine-managed operational schema](STORAGE_ATOMICITY_SPEC.md#managed-operational-schema-spine-112-successor-only)
   and [bounded pre-open admission](application-calendar-storage.md#before-opening-a-managed-ledger).
   Count the complete persistent catalog, engine metadata, statistics
   and writer guards. This replaces tolerance of arbitrary non-colliding
@@ -855,7 +855,7 @@ specify the next machine package; none are currently advertised:
 | Snapshot hash tag | `spine.application-calendar-snapshot.v2` |
 | Cursor payload and MAC domain | `spine.application-calendar-cursor.v2`, prefix `cal2` |
 
-Proposed transport: `GET /api/application/calendar/v2/capabilities` and
+Successor transport: `GET /api/application/calendar/v2/capabilities` and
 `POST /api/application/calendar/v2/range`. Version within the calendar
 namespace: the [independent read registry](independent-activity-read-contracts.md#1-transport-and-exact-registration)
 already owns the closed `/api/v2/` route set. Do not widen that set.
@@ -1017,11 +1017,11 @@ and no publication on refusal.
 Use the checks below for the successor. Historical fixtures describe
 v1; do not treat them as the expected output for v2.
 
-1. **Before ratification**, complete ownership, offline cutover, storage,
+1. **Design gate (ratified 2026-12-26):** complete ownership, offline cutover, storage,
    exclusion and recovery designs. Meet the [§7.2 design gate](application-calendar-storage.md#72-remaining-proof-gate):
    structural bounds, safe refusal, feasible household headroom on one
    combined candidate and executable acceptance checks. No unresolved
-   privacy counterexample on the selected path. Ratify separately.
+   privacy counterexample on the selected path. This does not ratify the machine package.
 2. Before implementation, define a distinct source registry, schemas,
    cursor rules and computed vectors, budget and privacy fixtures, and
    package pins. Encode §§2–7 in the resolver, private comparison and

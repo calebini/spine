@@ -40,7 +40,7 @@ status labels in the same change. Routine task updates do not change spec author
 **Status:** Blocks Spine 0.17.0 rollout and Kinflow calendar adoption.
 Supersession approved 2026-12-20. [Application calendar v2](../specs/application-calendar-scalability.md)
 replaces unreleased SPINE-111 calendar v1 as the sole adoption target.
-Detailed design under review; no v2 implementation or activation. The
+Design ratified 2026-12-26 at checkpoint `1b4c42a`; no v2 implementation or activation. The
 independent-read API used by Kinflow is unaffected.
 
 **[Current readiness assessment](design-notes/calendar-read-scalability.md#ratification-readiness)**
@@ -224,7 +224,7 @@ matched their respective installed manifests. No persistent extras or
 observed dependency on them. Non-current files excluded; no rule change.
 
 **[Managed schema and writer trial](design-notes/calendar-read-scalability.md#managed-schema-and-writer-experiment)
-(2026-12-24):** [Successor-only inventory](../specs/STORAGE_ATOMICITY_SPEC.md#managed-operational-schema-spine-112-draft-successor-only)
+(2026-12-24):** [Successor-only inventory](../specs/STORAGE_ATOMICITY_SPEC.md#managed-operational-schema-spine-112-successor-only)
 drafted; earlier compatibility preserved. Persistent lab guards caught
 tested stale and absent writers. On isolated Cortext1 WAL with receipt
 indexes, group deactivation held at 1,264 steps through 1,000 members
@@ -302,8 +302,8 @@ paired adoption spent 140,112 vs 185,432 WAL bytes at identical callback
 counts. Interrupted seal left 177,192 bytes but no commit. Both gates
 were open then. No automatic maintenance cutoff, ratification or rollout.
 
-**Next:** Human decision on [design candidate 1](design-notes/calendar-read-scalability.md#ratification-readiness).
-Only after ratification prepare [successor machine contracts and
+**Next:** Define and review the machine package for the [ratified design](design-notes/calendar-read-scalability.md#ratification-readiness).
+Prepare [successor machine contracts and
 fixtures](../specs/application-calendar-scalability.md#8-contract-transition-and-release-evidence).
 Before activation qualify the exact package under [§7.2](../specs/application-calendar-storage.md#72-remaining-proof-gate).
 Do not treat a higher ceiling or smaller client pages as the fix.

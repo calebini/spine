@@ -162,7 +162,7 @@ Together with the identifiers above, this is the closed implemented command set.
 
 ## 4. Common Request, Output, and Error Rules
 
-**Draft successor only:** [Mandatory item ownership](mandatory-item-ownership.md)
+**Ratified successor only:** [Mandatory item ownership](mandatory-item-ownership.md)
 requires one explicit access scope for every new item, including local
 `event.create`, `task.create`, `schedule.create` and `schedule.related_task.create`.
 The admitting contract binds the scope to intent and replay. Existing
@@ -375,8 +375,8 @@ The manifest MUST be generated or reviewed from the same canonical schema and or
 
 A missing required name, a required name stored under the wrong SQLite object type, a null definition, or a definition-hash mismatch fails command preflight with `ok=false`, the resolved `command`, `error.code=invalid_request`, `error.field=db`, a stable message identifying the mismatch category plus object type and name, and CLI exit `3`. Additional tables, indexes, or triggers whose names do not collide with a required manifest name are ignored; they are neither Spine authority nor a preflight failure. A colliding extra object is necessarily a type or definition mismatch and fails. Thus definition drift is detected without scanning domain rows, while extra operator or adapter schema objects remain outside Spine authority.
 
-This remains the implemented rule through schema 25. The proposed
-[managed operational schema](STORAGE_ATOMICITY_SPEC.md#managed-operational-schema-spine-112-draft-successor-only)
+This remains the implemented rule through schema 25. The ratified successor
+[managed operational schema](STORAGE_ATOMICITY_SPEC.md#managed-operational-schema-spine-112-successor-only)
 requires a successor inventory and compatibility tests before tightening
 admission. It does not change current command results or error contracts.
 

@@ -1870,7 +1870,7 @@ shipping schema, authorization, compatibility or budget change.
 ### What the managed boundary buys
 
 [Current admission](../../src/spine/ledger/preflight.py) requires a set of
-objects; it does not bound the catalog. The [draft successor](../../specs/STORAGE_ATOMICITY_SPEC.md#managed-operational-schema-spine-112-draft-successor-only)
+objects; it does not bound the catalog. The [draft successor](../../specs/STORAGE_ATOMICITY_SPEC.md#managed-operational-schema-spine-112-successor-only)
 requires an exact catalog, bounded engine profile and custody across
 opens. The [deployment check](#deployed-catalog-compatibility) supports
 that direction, not automatic acceptance of future upgrades or restores.
@@ -2401,17 +2401,17 @@ ownership bootstrap, timezone provisioning and trusted web runtime).
 
 ## Ratification readiness
 
-**SPINE-112 · 2026-12-25 · design candidate 1: ready for human review
-and ratification, not ratified.** Hold 0.17.0 and Kinflow calendar
+**SPINE-112 · 2026-12-26 · candidate 1 ratified by operator
+at checkpoint `1b4c42a`.** Hold 0.17.0 and Kinflow calendar
 adoption. No change to v1, independent reads, deployed permissions or
 budgets. This is the current disposition. Earlier recommendations,
 including “do not ratify”, describe the particular trials below; they
 are not parallel gates. Keep their counterexamples as regression cases.
 
-**Decision requested.** Approve the [range design](../../specs/application-calendar-scalability.md),
+**Design approved.** Adopt the [range design](../../specs/application-calendar-scalability.md),
 [physical design](../../specs/application-calendar-storage.md),
 [mandatory ownership and one-time cutover](../../specs/mandatory-item-ownership.md)
-and [managed schema amendment](../../specs/STORAGE_ATOMICITY_SPEC.md#managed-operational-schema-spine-112-draft-successor-only)
+and [managed schema amendment](../../specs/STORAGE_ATOMICITY_SPEC.md#managed-operational-schema-spine-112-successor-only)
 as one first-release design under [resource governance](../../specs/architecture.md#resource-governance).
 The benefit is complete household browsing without work proportional to
 irrelevant history. The cost is synchronous index upkeep, controlled
@@ -2428,7 +2428,7 @@ or any release here.
 | Writes, interruption and recovery | [Operation rule](#online-or-maintenance), [writer trial](#writer-safety-and-recovery-trial) and [new bounds](#design-closure-trial). Keep direct edits, valid swaps and owner handoffs synchronous. Group activation/deactivation, first adoption and bulk/mixed changes require controlled maintenance. Use the private [notice](../../specs/application-calendar-storage.md#spine-112-group-maintenance-notice) on actual blockage; never infer rollback from timeout. |
 | Provisioning | Preserve the [2026-12-24 decision](#provisioning-boundary-and-automatic-work-decision): validate **net final** heads per affected group including pending starts at plan and locked apply against 100. Not a read limit, group quota or maintenance threshold. Review old excess separately offline with explicit authority, never auto-repair. |
 
-**After approval:** version successor agreements, proofs, ownership
+**After design approval:** version successor agreements, proofs, ownership
 inputs, errors and fixtures **before** runtime work. Before activation
 qualify the [actual package](../../specs/application-calendar-scalability.md#gates-before-activation):
 real resolver, locks and all writers, supported statement families under

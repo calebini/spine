@@ -183,7 +183,7 @@ In `active` mode, the adapter MAY process eligible work through an explicit proc
 ### 4.1 Ledger Verification Boundary
 
 **Version boundary:** the admission rule below describes current formats
-through schema 25. [SPINE-112 proposes a managed successor](STORAGE_ATOMICITY_SPEC.md#managed-operational-schema-spine-112-draft-successor-only)
+through schema 25. [SPINE-112 defines a managed successor](STORAGE_ATOMICITY_SPEC.md#managed-operational-schema-spine-112-successor-only)
 with exact persistent inventory and bounded SQLite metadata. It is not
 an active preflight requirement.
 

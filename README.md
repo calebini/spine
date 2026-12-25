@@ -191,8 +191,8 @@ verified sign-in and browser write controls remain separate work. Existing local
 and worker privileges are unchanged.
 [Provision and operate the backend](docs/TRUSTED_WEB_OPERATIONS.md).
 
-For calendar design work, start with the [consolidated Calendar v2 draft](specs/application-calendar-scalability.md).
-Neither that draft nor the unreleased v1 calendar routes are ready for
+For calendar design work, start with the [ratified Calendar v2 design](specs/application-calendar-scalability.md).
+Neither that design nor the unreleased v1 calendar routes are ready for
 integration. Existing clients can keep using independent reads; their v2
 version is separate from Calendar v2.
 

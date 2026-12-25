@@ -15,10 +15,10 @@ This is a non-normative delivery plan. The specifications and machine-readable c
 
 ## Calendar v2 design (SPINE-112)
 
-**Design candidate 1 (2026-12-25): ready for human ratification,
-not ratified or implemented.** Start with the
-[consolidated Calendar v2 draft](../specs/application-calendar-scalability.md)
-and [physical storage and indexing draft](../specs/application-calendar-storage.md).
+**Design ratified 2026-12-26 (`1b4c42a`),
+not implemented.** Start with the
+[Calendar v2 design](../specs/application-calendar-scalability.md)
+and [physical storage and indexing design](../specs/application-calendar-storage.md).
 The 2026-12-20 decision supersedes unreleased Calendar v1, not
 [Decision 0008](../specs/decisions/0008-application-api-boundary.md) or
 the independent reads v2 API used by Kinflow. [SPINE-112](BACKLOG.md#spine-112--calendar-reads-fail-as-accessible-history-grows)
@@ -90,8 +90,8 @@ admission withdrawn. The isolated candidate recovered the exercised
 item, edge and eligibility projections together. An authorized replay
 can require more bytes than apply. The [design closure trial](design-notes/calendar-read-scalability.md#design-closure-trial)
 exercised separate receipt sizing, helper and propagation limits, pooled
-waits, storage pressure and unwind. Seek approval for the design, not
-trial allowances. Then define versioned successor contracts and fixtures
+waits, storage pressure and unwind. Ratification excludes
+trial allowances. Define versioned successor contracts and fixtures
 before implementation. Packaged process failure, backup
 restore, actual notices and participation of every writer remain
 activation checks.

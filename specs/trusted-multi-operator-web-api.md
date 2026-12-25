@@ -170,7 +170,7 @@ access owners require later adoption. Startup does not scan the entire ledger lo
 for them. Only configured/adopted groups and selected referenced facts must satisfy this
 slice's constraints; no requirement to migrate all historical items before first use.
 
-The [mandatory ownership draft](mandatory-item-ownership.md) supersedes
+The [mandatory ownership amendment](mandatory-item-ownership.md) supersedes
 that allowance at cutover. Resolve existing unowned items once offline;
 afterwards there is no valid new item-adoption target. Preserve replay
 of past applies under existing checks. Never reinterpret an adoption as

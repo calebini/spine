@@ -1,9 +1,9 @@
 # Application calendar v2: storage and indexing
 
-Status: **Design candidate 1 · SPINE-112 · 2026-12-25.** The decision to
+Status: **Ratified design v2.0.0 · SPINE-112 · 2026-12-26.** The decision to
 [supersede unreleased calendar v1](application-calendar-scalability.md)
 is approved. This physical design requires [owned items at cutover](#5-ownership-cutover)
-and is not ratified. No schema number, executable migration, API
+as a prerequisite. No schema number, executable migration, API
 registration or rollout is authorized.
 
 ## 1. Authority and choice
@@ -11,12 +11,12 @@ registration or rollout is authorized.
 [Calendar v2](application-calendar-scalability.md) owns selection, disclosure,
 freshness, limits and failure precedence. [Storage and atomicity](STORAGE_ATOMICITY_SPEC.md)
 owns the ledger, outer transaction and migration rules. This leaf defines
-the proposed SQLite access paths and their verification. Canonical item,
+the successor SQLite access paths and their verification. Canonical item,
 time, relation and access rows remain authoritative. No occurrence cache,
 per-reader visibility materialization, persistent cursor store or second
 calendar. None of these indexes grants access.
 
-**Review focus:** five calendar tables plus the proposed eligibility
+**Design scope:** five calendar tables plus the proposed eligibility
 indexes and writer safeguards must fit one managed persistent inventory.
 Use the [readiness assessment](../docs/design-notes/calendar-read-scalability.md#ratification-readiness)
 for the current evidence and open decisions. Earlier trials are controls,
@@ -369,7 +369,7 @@ edit cannot rely on bumping the item version. Ownership transfer/removal
 is out of scope. A future transition needs separate bounds and atomic
 replacement of the affected partitions and adjacency, not an item edit.
 
-### Durable participation (draft)
+### Durable participation
 
 Require persistent guards on canonical changes affecting projections,
 permission postings or readiness, plus protection of the derived and
@@ -598,7 +598,7 @@ operation closed; never expose a partial graph.
 
 ### Before opening a managed ledger
 
-Apply the proposed [operational catalog boundary](STORAGE_ATOMICITY_SPEC.md#managed-operational-schema-spine-112-draft-successor-only).
+Apply the [operational catalog boundary](STORAGE_ATOMICITY_SPEC.md#managed-operational-schema-spine-112-successor-only).
 SQLite can load schema and statistics during the first prepare. A count
 or manifest obtained from that connection **cannot** bound its own cost.
 
@@ -978,7 +978,7 @@ is seek 1,965, two hits 18, verification 188, total 2,171 for assembly.
 For 40 it is 2,731. Neither example requires a non-root summary.
 Neither includes release.
 
-**Combined directions, current draft.** In that formula replace
+**Combined directions, successor.** In that formula replace
 `T_owner(2rk, [rk>0])` with `T_owner(rk, [rk>0])`. Keep both ordered
 grant pairs, both side values, every emitted hit before deduplication
 and both overflow witnesses. Do not divide match or verification work

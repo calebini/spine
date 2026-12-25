@@ -472,7 +472,7 @@ is unchanged. `item_subject_roles.owner` and notification recipients are not acc
   `item_access_owner_revisions` stores complete state and immutable evidence. Search
   indexes select items by owner. New web group items record the initiating subject's
   creator entitlement; adopted historical items receive none.
-  The [mandatory ownership draft](mandatory-item-ownership.md) requires this
+  The [mandatory ownership amendment](mandatory-item-ownership.md) requires this
   same pair for every coordination item at commit, not just items admitted
   to the web surface. It does not redefine task roles or group membership.
 - `access_grants`, `access_grant_revisions`, and revision-keyed

@@ -198,7 +198,7 @@ explicit successor policy, not a made-up membership or implicit grant.
 This also defers assigning a subject-owned private task to another group member,
 even when the caller and that person share a group. Shared membership alone does
 not broaden the target item's reference scope or change its ownership.
-People editing never adopts an item. Before the [proposed ownership
+People editing never adopts an item. Before the [successor ownership
 cutover](mandatory-item-ownership.md), an unowned trusted-local item
 remains unowned; afterwards, every new item must already have an owner
 at commit, independently of its people.

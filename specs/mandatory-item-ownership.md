@@ -1,7 +1,7 @@
 # Mandatory item ownership
 
-Status: **Draft amendment · SPINE-112 · 2026-12-23.** Direction selected;
-not ratified or implemented. This changes authoring, not just calendar
+Status: **Ratified design v1.0.0 · SPINE-112 · 2026-12-26.**
+Not implemented. This changes authoring, not just calendar
 indexing. Released commands and existing ledgers retain their current
 behavior until an explicit successor cutover.
 
