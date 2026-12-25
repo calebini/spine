@@ -189,6 +189,9 @@ def run(matrix):
             "cold-envelope",
             "seam-envelope",
             "family",
+            "safety",
+            "design",
+            "design-read",
             "point-envelope",
             "write-envelope",
         ):

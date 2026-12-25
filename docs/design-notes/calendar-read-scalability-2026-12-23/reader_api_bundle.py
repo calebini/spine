@@ -32,7 +32,9 @@ def build(out, gate=None):
         import importlib
 
         importlib.import_module("cost_gate")
-        if gate in ("shape", "owned", "seam_envelope", "family", "density", "prefix"):
+        if gate == "design":
+            importlib.import_module("cost_design_read")
+        if gate in ("shape", "owned", "seam_envelope", "family", "density", "prefix", "design"):
             importlib.import_module("shape_gate_pressure")
             # Exercise the synthetic setup to capture lazy writer imports too.
             import contextlib
@@ -51,12 +53,12 @@ def build(out, gate=None):
             importlib.import_module("shape_gate" if gate == "shape" else "cost_" + gate)
         if gate == "eligibility":
             importlib.import_module("eligibility_writer")
-        if gate in ("boundary", "readiness", "writer_proof", "write_envelope", "family"):
+        if gate in ("boundary", "readiness", "writer_proof", "write_envelope", "family", "safety", "design"):
             if gate == "family":
                 importlib.import_module("family_writer")
             if gate == "write_envelope":
                 importlib.import_module("cost_recovery_envelope")
-            if gate in ("writer_proof", "write_envelope"):
+            if gate in ("writer_proof", "write_envelope", "safety", "design"):
                 importlib.import_module("cost_read_ready")
             # web_access v4 loads this route lazily on first command.
             importlib.import_module("spine.commands.subject_timezone_runtime")
@@ -117,6 +119,8 @@ if __name__ == "__main__":
             "cold_envelope",
             "seam_envelope",
             "family",
+            "safety",
+            "design",
             "density",
             "prefix",
             "point_envelope",

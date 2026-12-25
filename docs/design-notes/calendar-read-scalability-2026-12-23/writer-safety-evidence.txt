@@ -1,0 +1,239 @@
+SPINE-112 2026-12-25 disposable safety gate. Console output, not thresholds.
+Bundle creation
+V1 /api/v1/application/calendar/range 6 HTTP cases passed
+ROW inventory 200 ok available 30 12306 5552 929 428 46 4207 580 14428 0 0 28800 847 -
+Selected 506 Counter({('src', '.py'): 190, ('src', '.json'): 189, ('docs', '.py'): 50, ('contracts', '.json'): 29, ('src', '.sql'): 21, ('tests', '.py'): 21, ('tests', '.json'): 5, ('specs', '.md'): 1})
+SHA256 3761f1b9fa8a93a7284f9974f64a8367514e2d53dfa1d70ea73a10fd0ee2319f
+
+Isolated linked target
+INPUT 3761f1b9fa8a93a7284f9974f64a8367514e2d53dfa1d70ea73a10fd0ee2319f 506 1385574
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMMAND phases (callbacks): setup admit prefix reserve write publish seal finish tail close
+OFFLINE stat1 3
+CONTEXT stale 0 ended; 100 active including pending
+COMMAND plan ok 36797 36756 36 297 0 77 0 3 0 0 total 73966 postInterrupt - submitted 147 rosterBytes 0 0 credits 15 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 1035 47122
+LOGICAL plan refsFetched/rosters/charged 5 1 1585
+COMMAND swap ok 36797 36796 36 297 1360 620 216 3 0 0 total 76125 postInterrupt - submitted 189 rosterBytes 0 0 credits 15 walBytes/distinct/marks 98912 24 1 us begin/lockedUpper/close/all 23 19490 1217 54276
+LOGICAL swap refsFetched/rosters/charged 7 1 1642
+OFFLINE stat1 3
+CONTEXT stale 1000 ended; 100 active including pending
+COMMAND plan ok 36797 36756 36 297 0 77 0 3 0 0 total 73966 postInterrupt - submitted 147 rosterBytes 0 0 credits 15 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 1065 45155
+LOGICAL plan refsFetched/rosters/charged 5 1 1585
+COMMAND short-plan capacity_exceeded 36797 36562 0 0 0 0 0 0 0 0 total 73359 postInterrupt - submitted 134 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 1023 42240
+LOGICAL short-plan refsFetched/rosters/charged 4 1 1585
+COMMAND short-locked capacity_exceeded 36797 36602 0 0 0 0 0 0 0 0 total 73399 postInterrupt - submitted 137 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 23 10229 1223 46400
+LOGICAL short-locked refsFetched/rosters/charged 5 1 1642
+COMMAND status Blocked 36797 158 0 0 0 0 0 0 0 0 total 36955 postInterrupt - submitted 102 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 15 641 954 21601
+LOGICAL status refsFetched/rosters/charged 1 0 0
+COMMAND over capacity_exceeded 36797 36467 0 0 0 0 0 0 0 0 total 73264 postInterrupt - submitted 130 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 1145 44090
+LOGICAL over refsFetched/rosters/charged 2 1 1410
+COMMAND busy environment_failure 36797 18259 0 0 0 0 0 0 0 0 total 55056 postInterrupt - submitted 109 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 5267 0 1592 39435
+LOGICAL busy refsFetched/rosters/charged 0 0 0
+COMMAND stop-write environment_failure 36807 36796 36 297 1 0 0 3 0 0 total 73940 postInterrupt 3 submitted 151 rosterBytes 0 0 credits 15 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 22 14610 1166 48536
+LOGICAL stop-write refsFetched/rosters/charged 6 1 1642
+COMMAND stop-publish environment_failure 36807 36796 36 297 1360 1 0 3 0 0 total 75300 postInterrupt 3 submitted 169 rosterBytes 0 0 credits 15 walBytes/distinct/marks 82432 20 0 us begin/lockedUpper/close/all 21 18871 1507 55366
+LOGICAL stop-publish refsFetched/rosters/charged 7 1 1642
+COMMAND stop-seal environment_failure 36807 36796 36 297 1360 620 1 0 0 0 total 75917 postInterrupt 0 submitted 188 rosterBytes 0 0 credits 15 walBytes/distinct/marks 107152 26 0 us begin/lockedUpper/close/all 22 19318 1598 54624
+LOGICAL stop-seal refsFetched/rosters/charged 7 1 1642
+COMMAND adopt Blocked 36797 34689 0 0 0 0 0 0 0 0 total 71486 postInterrupt - submitted 136 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 1179 44739
+LOGICAL adopt refsFetched/rosters/charged 3 1 204
+COMMAND adopt-apply Blocked 36797 34729 0 0 0 0 0 0 0 0 total 71526 postInterrupt - submitted 139 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 21 11438 1173 45388
+LOGICAL adopt-apply refsFetched/rosters/charged 4 1 267
+COMMAND bulk Blocked 36797 35279 0 0 0 0 0 0 0 0 total 72076 postInterrupt - submitted 146 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 1069 44393
+LOGICAL bulk refsFetched/rosters/charged 6 1 583
+COMMAND bulk-apply Blocked 36797 35319 0 0 0 0 0 0 0 0 total 72116 postInterrupt - submitted 149 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 21 13007 1540 48181
+LOGICAL bulk-apply refsFetched/rosters/charged 7 1 697
+COMMAND mixed Blocked 36797 36937 0 0 0 0 0 0 0 0 total 73734 postInterrupt - submitted 144 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 1568 49362
+LOGICAL mixed refsFetched/rosters/charged 6 2 1700
+COMMAND mixed-apply Blocked 36797 36977 0 0 0 0 0 0 0 0 total 73774 postInterrupt - submitted 147 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 23 14298 1220 51337
+LOGICAL mixed-apply refsFetched/rosters/charged 7 2 1816
+COMMAND pooled capacity_exceeded 36797 36618 0 0 0 0 0 0 0 0 total 73415 postInterrupt - submitted 137 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 22 10760 1249 45559
+LOGICAL pooled refsFetched/rosters/charged 5 1 1703
+COMMAND swap ok 36797 36796 36 297 1360 620 216 3 0 0 total 76125 postInterrupt - submitted 189 rosterBytes 0 0 credits 15 walBytes/distinct/marks 123632 30 1 us begin/lockedUpper/close/all 21 20243 1284 53220
+LEAVES swap before->after leaf/internal/overflow {'ready_pairs': ((13, 1, 0), (14, 1, 0))}
+LOGICAL swap refsFetched/rosters/charged 7 1 1642
+COMMAND stale access_changed 36797 34226 0 0 0 0 0 0 0 0 total 71023 postInterrupt - submitted 126 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 21 8714 1206 44477
+LOGICAL stale refsFetched/rosters/charged 1 0 0
+COMMAND different command_id_unavailable 36797 18478 0 0 0 0 0 0 0 0 total 55275 postInterrupt - submitted 114 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 22 1094 1416 34972
+LOGICAL different refsFetched/rosters/charged 1 0 1710
+COMMAND lost-reply ok 36797 18475 0 0 0 77 0 3 0 0 total 55352 postInterrupt - submitted 116 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 22 2352 1180 37168
+LOGICAL lost-reply refsFetched/rosters/charged 1 0 1710
+COMMAND apply-sized-replay capacity_exceeded 36797 18454 0 0 0 0 0 0 0 0 total 55251 postInterrupt - submitted 113 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 22 516 1116 35102
+LOGICAL apply-sized-replay refsFetched/rosters/charged 0 0 1710
+COMMAND short-replay capacity_exceeded 36797 18454 0 0 0 0 0 0 0 0 total 55251 postInterrupt - submitted 113 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 29 720 1419 45000
+LOGICAL short-replay refsFetched/rosters/charged 0 0 1710
+COMMAND resolve ok 36797 18475 0 0 0 77 0 3 0 0 total 55352 postInterrupt - submitted 116 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 23 2292 1258 37638
+LOGICAL resolve refsFetched/rosters/charged 1 0 1710
+COMMAND handoff ok 36797 36958 36 305 1514 479 216 3 0 0 total 76308 postInterrupt - submitted 196 rosterBytes 0 0 credits 15 walBytes/distinct/marks 70072 17 1 us begin/lockedUpper/close/all 22 23855 1672 59386
+LOGICAL handoff refsFetched/rosters/charged 9 1 1756
+COMMAND revoke ok 36797 36658 36 175 1013 423 173 3 0 0 total 75278 postInterrupt - submitted 177 rosterBytes 0 0 credits 9 walBytes/distinct/marks 107152 26 1 us begin/lockedUpper/close/all 22 21366 1708 56156
+LEAVES revoke before->after leaf/internal/overflow {'command_receipts': ((7, 1, 1), (8, 1, 1)), 'subject_memberships': ((23, 1, 0), (24, 1, 0))}
+LOGICAL revoke refsFetched/rosters/charged 5 1 1525
+COMMAND retained ok 36797 35354 0 0 470 77 0 3 0 0 total 72701 postInterrupt - submitted 163 rosterBytes 0 0 credits 0 walBytes/distinct/marks 28872 7 1 us begin/lockedUpper/close/all 38 22405 1552 64802
+LOGICAL retained refsFetched/rosters/charged 9 2 750
+COMMAND retained-replay ok 36797 18475 0 0 0 77 0 3 0 0 total 55352 postInterrupt - submitted 116 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 24 2226 1217 39346
+LOGICAL retained-replay refsFetched/rosters/charged 1 0 1587
+PRESSURE stale logical/steps ((1585, 1642), (73966, 76125)) ((1585, 1642), (73966, 76125))
+OFFLINE stat1 3
+CONTEXT fresh 0 ended; 100 active including pending
+COMMAND plan ok 36797 36758 36 297 0 77 0 3 0 0 total 73968 postInterrupt - submitted 147 rosterBytes 0 0 credits 15 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 1110 45461
+LOGICAL plan refsFetched/rosters/charged 5 1 1585
+COMMAND swap ok 36797 36798 36 297 1360 620 216 3 0 0 total 76127 postInterrupt - submitted 189 rosterBytes 0 0 credits 15 walBytes/distinct/marks 98912 24 1 us begin/lockedUpper/close/all 21 19540 1198 62360
+LOGICAL swap refsFetched/rosters/charged 7 1 1642
+OFFLINE stat1 3
+CONTEXT fresh 1000 ended; 100 active including pending
+COMMAND plan ok 36797 36758 36 297 0 77 0 3 0 0 total 73968 postInterrupt - submitted 147 rosterBytes 0 0 credits 15 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 1531 57855
+LOGICAL plan refsFetched/rosters/charged 5 1 1585
+COMMAND short-plan capacity_exceeded 36797 36564 0 0 0 0 0 0 0 0 total 73361 postInterrupt - submitted 134 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 1701 57686
+LOGICAL short-plan refsFetched/rosters/charged 4 1 1585
+COMMAND short-locked capacity_exceeded 36797 36604 0 0 0 0 0 0 0 0 total 73401 postInterrupt - submitted 137 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 31 13703 1463 59308
+LOGICAL short-locked refsFetched/rosters/charged 5 1 1642
+COMMAND status Blocked 36797 158 0 0 0 0 0 0 0 0 total 36955 postInterrupt - submitted 102 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 20 880 1543 29590
+LOGICAL status refsFetched/rosters/charged 1 0 0
+COMMAND over capacity_exceeded 36797 36469 0 0 0 0 0 0 0 0 total 73266 postInterrupt - submitted 130 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 1540 57777
+LOGICAL over refsFetched/rosters/charged 2 1 1410
+COMMAND busy environment_failure 36797 18259 0 0 0 0 0 0 0 0 total 55056 postInterrupt - submitted 109 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 4681 0 1663 51378
+LOGICAL busy refsFetched/rosters/charged 0 0 0
+COMMAND stop-write environment_failure 36807 36798 36 297 1 0 0 3 0 0 total 73942 postInterrupt 3 submitted 151 rosterBytes 0 0 credits 15 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 33 19551 1559 65974
+LOGICAL stop-write refsFetched/rosters/charged 6 1 1642
+COMMAND stop-publish environment_failure 36807 36798 36 297 1360 1 0 3 0 0 total 75302 postInterrupt 3 submitted 169 rosterBytes 0 0 credits 15 walBytes/distinct/marks 82432 20 0 us begin/lockedUpper/close/all 32 25320 1995 72047
+LOGICAL stop-publish refsFetched/rosters/charged 7 1 1642
+COMMAND stop-seal environment_failure 36807 36798 36 297 1360 620 1 0 0 0 total 75919 postInterrupt 0 submitted 188 rosterBytes 0 0 credits 15 walBytes/distinct/marks 107152 26 0 us begin/lockedUpper/close/all 37 24608 1742 71082
+LOGICAL stop-seal refsFetched/rosters/charged 7 1 1642
+COMMAND adopt Blocked 36797 34691 0 0 0 0 0 0 0 0 total 71488 postInterrupt - submitted 136 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 1226 43666
+LOGICAL adopt refsFetched/rosters/charged 3 1 204
+COMMAND adopt-apply Blocked 36797 34731 0 0 0 0 0 0 0 0 total 71528 postInterrupt - submitted 139 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 22 12368 1453 47965
+LOGICAL adopt-apply refsFetched/rosters/charged 4 1 267
+COMMAND bulk Blocked 36797 35281 0 0 0 0 0 0 0 0 total 72078 postInterrupt - submitted 146 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 1097 45985
+LOGICAL bulk refsFetched/rosters/charged 6 1 583
+COMMAND bulk-apply Blocked 36797 35321 0 0 0 0 0 0 0 0 total 72118 postInterrupt - submitted 149 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 35 15224 1485 52685
+LOGICAL bulk-apply refsFetched/rosters/charged 7 1 697
+COMMAND mixed Blocked 36797 36939 0 0 0 0 0 0 0 0 total 73736 postInterrupt - submitted 144 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 1344 49565
+LOGICAL mixed refsFetched/rosters/charged 6 2 1700
+COMMAND mixed-apply Blocked 36797 36979 0 0 0 0 0 0 0 0 total 73776 postInterrupt - submitted 147 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 23 14482 1214 49668
+LOGICAL mixed-apply refsFetched/rosters/charged 7 2 1816
+COMMAND pooled capacity_exceeded 36797 36620 0 0 0 0 0 0 0 0 total 73417 postInterrupt - submitted 137 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 23 11032 1448 47147
+LOGICAL pooled refsFetched/rosters/charged 5 1 1703
+COMMAND swap ok 36797 36798 36 297 1360 620 216 3 0 0 total 76127 postInterrupt - submitted 189 rosterBytes 0 0 credits 15 walBytes/distinct/marks 123632 30 1 us begin/lockedUpper/close/all 22 21711 1342 56417
+LEAVES swap before->after leaf/internal/overflow {'ready_pairs': ((13, 1, 0), (14, 1, 0))}
+LOGICAL swap refsFetched/rosters/charged 7 1 1642
+COMMAND stale access_changed 36797 34226 0 0 0 0 0 0 0 0 total 71023 postInterrupt - submitted 126 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 23 8700 1297 45588
+LOGICAL stale refsFetched/rosters/charged 1 0 0
+COMMAND different command_id_unavailable 36797 18478 0 0 0 0 0 0 0 0 total 55275 postInterrupt - submitted 114 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 27 1072 1567 36468
+LOGICAL different refsFetched/rosters/charged 1 0 1710
+COMMAND lost-reply ok 36797 18475 0 0 0 77 0 3 0 0 total 55352 postInterrupt - submitted 116 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 22 2230 1110 36267
+LOGICAL lost-reply refsFetched/rosters/charged 1 0 1710
+COMMAND apply-sized-replay capacity_exceeded 36797 18454 0 0 0 0 0 0 0 0 total 55251 postInterrupt - submitted 113 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 23 524 1183 35641
+LOGICAL apply-sized-replay refsFetched/rosters/charged 0 0 1710
+COMMAND short-replay capacity_exceeded 36797 18454 0 0 0 0 0 0 0 0 total 55251 postInterrupt - submitted 113 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 22 533 1154 35317
+LOGICAL short-replay refsFetched/rosters/charged 0 0 1710
+COMMAND resolve ok 36797 18475 0 0 0 77 0 3 0 0 total 55352 postInterrupt - submitted 116 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 23 2190 1248 38197
+LOGICAL resolve refsFetched/rosters/charged 1 0 1710
+COMMAND handoff ok 36797 36960 36 305 1514 479 216 3 0 0 total 76310 postInterrupt - submitted 196 rosterBytes 0 0 credits 15 walBytes/distinct/marks 70072 17 1 us begin/lockedUpper/close/all 22 20179 1480 54635
+LOGICAL handoff refsFetched/rosters/charged 9 1 1756
+COMMAND revoke ok 36797 36660 36 175 1013 423 173 3 0 0 total 75280 postInterrupt - submitted 177 rosterBytes 0 0 credits 9 walBytes/distinct/marks 107152 26 1 us begin/lockedUpper/close/all 21 18245 1520 52249
+LEAVES revoke before->after leaf/internal/overflow {'command_receipts': ((7, 1, 1), (8, 1, 1)), 'subject_memberships': ((23, 1, 0), (24, 1, 0))}
+LOGICAL revoke refsFetched/rosters/charged 5 1 1525
+COMMAND retained ok 36797 35356 0 0 470 77 0 3 0 0 total 72703 postInterrupt - submitted 163 rosterBytes 0 0 credits 0 walBytes/distinct/marks 28872 7 1 us begin/lockedUpper/close/all 24 17022 1393 53164
+LOGICAL retained refsFetched/rosters/charged 9 2 750
+COMMAND retained-replay ok 36797 18475 0 0 0 77 0 3 0 0 total 55352 postInterrupt - submitted 116 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 22 2183 1186 37529
+LOGICAL retained-replay refsFetched/rosters/charged 1 0 1587
+PRESSURE fresh logical/steps ((1585, 1642), (73968, 76127)) ((1585, 1642), (73968, 76127))
+OFFLINE stat1 0
+PUBLISH event version+receipt and both edge directions: rollback, WAL peer visibility, replay; four raw writes denied
+SPACE SQLITE_FULL at seal, rollback confirmed on peer; same ID retry once then replay environment_failure
+REBUILD items/cover/pins/edges (12, 12, 0, 4) slots 156
+RECOVERY invalid grant and head refused; interrupted twice while withdrawn; same facts, new incarnation, stale denied, fresh OK
+OFFLINE stat1 0
+WIDE locked/charged False 9659 refused before roster materialization
+WIDE locked/charged True 9716 refused before roster materialization
+COMPLETE safety {}
+PRIVATE SCRATCH REMOVED
+
+Local proxy
+INPUT 3761f1b9fa8a93a7284f9974f64a8367514e2d53dfa1d70ea73a10fd0ee2319f 506 1385574
+BUILD arm64 3.14.6 3.53.2 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 STAT4 1 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMMAND phases (callbacks): setup admit prefix reserve write publish seal finish tail close
+OFFLINE stat1 0
+CONTEXT plain 0 ended; 100 active including pending
+COMMAND plan ok 36751 36701 36 297 0 77 0 3 0 0 total 73865 postInterrupt - submitted 147 rosterBytes 0 0 credits 15 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 620 30204
+LOGICAL plan refsFetched/rosters/charged 5 1 1585
+COMMAND swap ok 36751 36741 36 297 1360 620 216 3 0 0 total 76024 postInterrupt - submitted 189 rosterBytes 0 0 credits 15 walBytes/distinct/marks 98912 24 1 us begin/lockedUpper/close/all 8 10704 654 32303
+LOGICAL swap refsFetched/rosters/charged 7 1 1642
+OFFLINE stat1 0
+CONTEXT plain 1000 ended; 100 active including pending
+COMMAND plan ok 36751 36701 36 297 0 77 0 3 0 0 total 73865 postInterrupt - submitted 147 rosterBytes 0 0 credits 15 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 586 28785
+LOGICAL plan refsFetched/rosters/charged 5 1 1585
+COMMAND short-plan capacity_exceeded 36751 36511 0 0 0 0 0 0 0 0 total 73262 postInterrupt - submitted 134 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 584 26026
+LOGICAL short-plan refsFetched/rosters/charged 4 1 1585
+COMMAND short-locked capacity_exceeded 36751 36551 0 0 0 0 0 0 0 0 total 73302 postInterrupt - submitted 137 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 6 6318 562 26784
+LOGICAL short-locked refsFetched/rosters/charged 5 1 1642
+COMMAND status Blocked 36751 158 0 0 0 0 0 0 0 0 total 36909 postInterrupt - submitted 102 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 6 351 608 22873
+LOGICAL status refsFetched/rosters/charged 1 0 0
+COMMAND over capacity_exceeded 36751 36412 0 0 0 0 0 0 0 0 total 73163 postInterrupt - submitted 130 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 575 26940
+LOGICAL over refsFetched/rosters/charged 2 1 1410
+COMMAND busy environment_failure 36751 18231 0 0 0 0 0 0 0 0 total 54982 postInterrupt - submitted 109 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 6039 0 578 26532
+LOGICAL busy refsFetched/rosters/charged 0 0 0
+COMMAND stop-write environment_failure 36761 36741 36 297 1 0 0 3 0 0 total 73839 postInterrupt 3 submitted 151 rosterBytes 0 0 credits 15 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 6 7989 562 28366
+LOGICAL stop-write refsFetched/rosters/charged 6 1 1642
+COMMAND stop-publish environment_failure 36761 36741 36 297 1360 1 0 3 0 0 total 75199 postInterrupt 3 submitted 169 rosterBytes 0 0 credits 15 walBytes/distinct/marks 82432 20 0 us begin/lockedUpper/close/all 6 10384 587 30708
+LOGICAL stop-publish refsFetched/rosters/charged 7 1 1642
+COMMAND stop-seal environment_failure 36761 36741 36 297 1360 620 1 0 0 0 total 75816 postInterrupt 0 submitted 188 rosterBytes 0 0 credits 15 walBytes/distinct/marks 90672 22 0 us begin/lockedUpper/close/all 6 10518 587 30560
+LOGICAL stop-seal refsFetched/rosters/charged 7 1 1642
+COMMAND adopt Blocked 36751 34634 0 0 0 0 0 0 0 0 total 71385 postInterrupt - submitted 136 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 564 26181
+LOGICAL adopt refsFetched/rosters/charged 3 1 204
+COMMAND adopt-apply Blocked 36751 34674 0 0 0 0 0 0 0 0 total 71425 postInterrupt - submitted 139 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 6 6839 570 27210
+LOGICAL adopt-apply refsFetched/rosters/charged 4 1 267
+COMMAND bulk Blocked 36751 35224 0 0 0 0 0 0 0 0 total 71975 postInterrupt - submitted 146 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 559 26864
+LOGICAL bulk refsFetched/rosters/charged 6 1 583
+COMMAND bulk-apply Blocked 36751 35264 0 0 0 0 0 0 0 0 total 72015 postInterrupt - submitted 149 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 6 7434 565 28065
+LOGICAL bulk-apply refsFetched/rosters/charged 7 1 697
+COMMAND mixed Blocked 36751 36882 0 0 0 0 0 0 0 0 total 73633 postInterrupt - submitted 144 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 585 27482
+LOGICAL mixed refsFetched/rosters/charged 6 2 1700
+COMMAND mixed-apply Blocked 36751 36922 0 0 0 0 0 0 0 0 total 73673 postInterrupt - submitted 147 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 6 8322 565 28893
+LOGICAL mixed-apply refsFetched/rosters/charged 7 2 1816
+COMMAND pooled capacity_exceeded 36751 36567 0 0 0 0 0 0 0 0 total 73318 postInterrupt - submitted 137 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 7 6392 561 26910
+LOGICAL pooled refsFetched/rosters/charged 5 1 1703
+COMMAND swap ok 36751 36741 36 297 1360 620 216 3 0 0 total 76024 postInterrupt - submitted 189 rosterBytes 0 0 credits 15 walBytes/distinct/marks 123632 30 1 us begin/lockedUpper/close/all 7 10813 621 32329
+LEAVES swap before->after leaf/internal/overflow {'ready_pairs': ((13, 1, 0), (14, 1, 0))}
+LOGICAL swap refsFetched/rosters/charged 7 1 1642
+COMMAND stale access_changed 36751 34175 0 0 0 0 0 0 0 0 total 70926 postInterrupt - submitted 126 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 6 5512 553 25855
+LOGICAL stale refsFetched/rosters/charged 1 0 0
+COMMAND different command_id_unavailable 36751 18450 0 0 0 0 0 0 0 0 total 55201 postInterrupt - submitted 114 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 6 384 560 20682
+LOGICAL different refsFetched/rosters/charged 1 0 1710
+COMMAND lost-reply ok 36751 18447 0 0 0 77 0 3 0 0 total 55278 postInterrupt - submitted 116 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 7 969 551 21420
+LOGICAL lost-reply refsFetched/rosters/charged 1 0 1710
+COMMAND apply-sized-replay capacity_exceeded 36751 18426 0 0 0 0 0 0 0 0 total 55177 postInterrupt - submitted 113 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 6 269 555 20668
+LOGICAL apply-sized-replay refsFetched/rosters/charged 0 0 1710
+COMMAND short-replay capacity_exceeded 36751 18426 0 0 0 0 0 0 0 0 total 55177 postInterrupt - submitted 113 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 10 276 568 21192
+LOGICAL short-replay refsFetched/rosters/charged 0 0 1710
+COMMAND resolve ok 36751 18447 0 0 0 77 0 3 0 0 total 55278 postInterrupt - submitted 116 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 6 962 542 21474
+LOGICAL resolve refsFetched/rosters/charged 1 0 1710
+COMMAND handoff ok 36751 36903 36 305 1514 479 216 3 0 0 total 76207 postInterrupt - submitted 196 rosterBytes 0 0 credits 15 walBytes/distinct/marks 70072 17 1 us begin/lockedUpper/close/all 7 10971 640 31631
+LOGICAL handoff refsFetched/rosters/charged 9 1 1756
+COMMAND revoke ok 36751 36603 36 175 1013 423 173 3 0 0 total 75177 postInterrupt - submitted 177 rosterBytes 0 0 credits 9 walBytes/distinct/marks 107152 26 1 us begin/lockedUpper/close/all 8 9597 612 30141
+LEAVES revoke before->after leaf/internal/overflow {'command_receipts': ((7, 1, 1), (8, 1, 1)), 'subject_memberships': ((23, 1, 0), (24, 1, 0))}
+LOGICAL revoke refsFetched/rosters/charged 5 1 1525
+COMMAND retained ok 36751 35296 0 0 470 77 0 3 0 0 total 72597 postInterrupt - submitted 163 rosterBytes 0 0 credits 0 walBytes/distinct/marks 28872 7 1 us begin/lockedUpper/close/all 7 9232 617 30012
+LOGICAL retained refsFetched/rosters/charged 9 2 750
+COMMAND retained-replay ok 36751 18447 0 0 0 77 0 3 0 0 total 55278 postInterrupt - submitted 116 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 7 943 591 21532
+LOGICAL retained-replay refsFetched/rosters/charged 1 0 1587
+PRESSURE plain logical/steps ((1585, 1642), (73865, 76024)) ((1585, 1642), (73865, 76024))
+OFFLINE stat1 0
+PUBLISH event version+receipt and both edge directions: rollback, WAL peer visibility, replay; four raw writes denied
+SPACE SQLITE_FULL at seal, rollback confirmed on peer; same ID retry once then replay environment_failure
+REBUILD items/cover/pins/edges (12, 12, 0, 4) slots 156
+RECOVERY invalid grant and head refused; interrupted twice while withdrawn; same facts, new incarnation, stale denied, fresh OK
+OFFLINE stat1 0
+WIDE locked/charged False 9659 refused before roster materialization
+WIDE locked/charged True 9716 refused before roster materialization
+COMPLETE safety {}
+PRIVATE SCRATCH REMOVED

@@ -15,7 +15,8 @@ This is a non-normative delivery plan. The specifications and machine-readable c
 
 ## Calendar v2 design (SPINE-112)
 
-**Sole adoption target, not ratified or implemented.** Start with the
+**Design candidate 1 (2026-12-25): ready for human ratification,
+not ratified or implemented.** Start with the
 [consolidated Calendar v2 draft](../specs/application-calendar-scalability.md)
 and [physical storage and indexing draft](../specs/application-calendar-storage.md).
 The 2026-12-20 decision supersedes unreleased Calendar v1, not
@@ -51,9 +52,10 @@ offline with explicit authority, without automatic repair. Defer larger
 online rosters. No maintenance threshold. The [fixed inventory trial](design-notes/calendar-read-scalability.md#fixed-inventory-cost-trial)
 charges current target memberships in addition to label proofs. The
 [parallel cost trials](design-notes/calendar-read-scalability.md#parallel-cost-gates)
-favor testing a compact ordered point lookup over two ranges. Compare
+and [design checks](design-notes/calendar-read-scalability.md#design-closure-trial)
+support the compact ordered point lookup over two ranges. Preserve
 distributed and concentrated future starts without discounting misses;
-certify plan selection through statistics changes. Protect the writer
+qualify plan selection through statistics changes. Protect the writer
 planner before wide rows, reserve spill and rollback, and distinguish
 busy from maintenance. Show independent recovery of canonical invariants
 and derived data.
@@ -80,6 +82,19 @@ for the 80-item engineering check. The isolated trial returned all 98
 entries and all three links at 98 proofs per transaction, with no change
 to the link index, visibility or SQL limits. Retain the full HTTP matrix,
 writer coverage and independent recovery obligations.
+
+**[Writer safety and recovery trial](design-notes/calendar-read-scalability.md#writer-safety-and-recovery-trial)
+(2026-12-25).** Keep membership edits incremental, govern exceptional
+changes by operation, and verify recovery from canonical facts with
+admission withdrawn. The isolated candidate recovered the exercised
+item, edge and eligibility projections together. An authorized replay
+can require more bytes than apply. The [design closure trial](design-notes/calendar-read-scalability.md#design-closure-trial)
+exercised separate receipt sizing, helper and propagation limits, pooled
+waits, storage pressure and unwind. Seek approval for the design, not
+trial allowances. Then define versioned successor contracts and fixtures
+before implementation. Packaged process failure, backup
+restore, actual notices and participation of every writer remain
+activation checks.
 
 **Ownership prerequisite (2026-12-23).** [All new items must have an owner](../specs/mandatory-item-ownership.md)
 at commit. Define successor local authoring inputs and replay fixtures;

@@ -1,0 +1,208 @@
+=== BUILD (design) ===
+V1 /api/v1/application/calendar/range 6 HTTP cases passed
+ROW inventory 200 ok available 30 12306 5552 929 428 46 4207 580 14428 0 0 28800 847 -
+Selected 521 Counter({('src', '.py'): 191, ('src', '.json'): 189, ('docs', '.py'): 64, ('contracts', '.json'): 29, ('src', '.sql'): 21, ('tests', '.py'): 21, ('tests', '.json'): 5, ('specs', '.md'): 1})
+SHA256 2c0b85001f4cb47432035091faf140e3af2eeabd81f18e40ff0d836410dbe04c
+
+=== TARGET design ===
+INPUT 2c0b85001f4cb47432035091faf140e3af2eeabd81f18e40ff0d836410dbe04c 521 1450453
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+RULES tiny miss + 8 (True, 8, 89) over (True, 0, 14)
+RULES stale miss + 8 (True, 8, 90) over (False, 9, 66)
+RULES fresh miss + 8 (True, 8, 90) over (False, 9, 66)
+OPERATOR tiny 32 200
+OPERATOR stale 32 200
+OPERATOR fresh 32 200
+OPERATOR over 33 205
+OFFLINE stat1 0
+RESOLVE swap receipt/reserved reply/reserved 1710 1767 758 815
+RESOLVE handoff receipt/reserved reply/reserved 1585 1642 685 742
+RESOLVE same receipt/reserved reply/reserved 1391 1433 581 620
+RESOLVE remove receipt/reserved reply/reserved 1424 1461 585 622
+RESOLVE add receipt/reserved reply/reserved 1501 1538 658 695
+SIZING ONLY canonical escaping 45838 23360
+PROPAGATE 8 links + aborted ninth, title touches {'item': 1}
+BUSY busy attempts/virtual wait/remaining/unwind 3 5 6 3 observed us incl peer check 1939
+BUSY elapsed attempts/virtual wait/remaining/unwind 2 3 3 3 observed us incl peer check 1632
+BUSY success attempts/virtual wait/remaining/unwind 3 4 7 3 observed us incl peer check 1734
+PRESSURE short locked refusal, stalled checkpoint (1, 17, 0) bytes 70072 drained after release
+CUTOFF stop detached for drain; peer unchanged, fresh exclusive writer acquired
+COMPLETE design {}
+PRIVATE SCRATCH REMOVED
+
+=== TARGET design-read ===
+INPUT 2c0b85001f4cb47432035091faf140e3af2eeabd81f18e40ff0d836410dbe04c 521 1450453
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+OFFLINE stat1 0
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 30 2400 1 False True 97
+FAMILY owner 12 pages, peak per counter 6563 18534 8381 264 264 34006
+FAMILY other 4 pages, peak per counter 6479 15247 7254 55 55 29090
+FAMILY player 1 pages, peak per counter 6281 8738 6135 40 40 21234
+OFFLINE stat1 0
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 30 2400 4 True True 97
+FAMILY owner 12 pages, peak per counter 6563 18534 8381 276 276 34030
+FAMILY other 4 pages, peak per counter 6479 15247 7254 59 59 29098
+FAMILY player 1 pages, peak per counter 6281 8738 6135 40 40 21234
+OFFLINE stat1 0
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 80 2400 4 True True 147
+FAMILY owner 5 pages, peak per counter 6563 25634 9581 276 276 42330
+OFFLINE stat1 0
+SPREAD 5 a 0 None True [(144, 28, 4730), (144, 28, 4730)] (8014, 32599, 17608, 2514, 2514, 63249)
+SPREAD 5 a 0 5000 True [(144, 28, 4730), (144, 28, 4730)] (8014, 32599, 17608, 2514, 2514, 63249)
+SPREAD 5 a 1 None True [(144, 28, 4730), (144, 28, 4730)] (8014, 32599, 17608, 2514, 2514, 63249)
+SPREAD 5 a 1 5000 True [(144, 28, 4730), (144, 28, 4730)] (8014, 32599, 17608, 2514, 2514, 63249)
+SPREAD 5 b 0 None True [(144, 28, 4730), (144, 28, 4730)] (7578, 32599, 17608, 2874, 2874, 63533)
+SPREAD 5 b 0 5000 True [(144, 28, 4730), (144, 28, 4730)] (7578, 32599, 17608, 2874, 2874, 63533)
+SPREAD 5 b 1 None True [(144, 28, 4730), (144, 28, 4730)] (7578, 32599, 17608, 2874, 2874, 63533)
+SPREAD 5 b 1 5000 True [(144, 28, 4730), (144, 28, 4730)] (7578, 32599, 17608, 2874, 2874, 63533)
+OFFLINE stat1 0
+SPREAD 6 a 0 None True [(162, 28, 5090), (162, 28, 5090)] (8014, 32599, 17608, 2759, 2759, 63739)
+SPREAD 6 a 0 5000 False [(162, 28, 5090)] (6907, 32599, 0, 0, 0, 39506)
+SPREAD 6 a 1 None True [(162, 28, 5090), (162, 28, 5090)] (8014, 32599, 17608, 2759, 2759, 63739)
+SPREAD 6 a 1 5000 False [(162, 28, 5090)] (6907, 32599, 0, 0, 0, 39506)
+SPREAD 6 b 0 None True [(162, 28, 5090), (162, 28, 5090)] (7578, 32599, 17608, 3191, 3191, 64167)
+SPREAD 6 b 0 5000 False [(162, 28, 5090)] (6689, 32599, 0, 0, 0, 39288)
+SPREAD 6 b 1 None True [(162, 28, 5090), (162, 28, 5090)] (7578, 32599, 17608, 3191, 3191, 64167)
+SPREAD 6 b 1 5000 False [(162, 28, 5090)] (6689, 32599, 0, 0, 0, 39288)
+OFFLINE stat1 0
+SPREAD 7 a 0 None True [(180, 28, 5450), (180, 28, 5450)] (8014, 32599, 17608, 3004, 3004, 64229)
+SPREAD 7 a 0 5000 False [(180, 28, 5450)] (6907, 32599, 0, 0, 0, 39506)
+SPREAD 7 a 1 None True [(180, 28, 5450), (180, 28, 5450)] (8014, 32599, 17608, 3004, 3004, 64229)
+SPREAD 7 a 1 5000 False [(180, 28, 5450)] (6907, 32599, 0, 0, 0, 39506)
+SPREAD 7 b 0 None True [(180, 28, 5450), (180, 28, 5450)] (7578, 32599, 17608, 3508, 3508, 64801)
+SPREAD 7 b 0 5000 False [(180, 28, 5450)] (6689, 32599, 0, 0, 0, 39288)
+SPREAD 7 b 1 None True [(180, 28, 5450), (180, 28, 5450)] (7578, 32599, 17608, 3508, 3508, 64801)
+SPREAD 7 b 1 5000 False [(180, 28, 5450)] (6689, 32599, 0, 0, 0, 39288)
+OFFLINE stat1 0
+SPREAD 8 a 0 None True [(198, 28, 5810), (198, 28, 5810)] (8014, 32599, 17608, 3249, 3249, 64719)
+SPREAD 8 a 0 5000 False [(198, 28, 5810)] (6907, 32599, 0, 0, 0, 39506)
+SPREAD 8 a 1 None True [(198, 28, 5810), (198, 28, 5810)] (8014, 32599, 17608, 3249, 3249, 64719)
+SPREAD 8 a 1 5000 False [(198, 28, 5810)] (6907, 32599, 0, 0, 0, 39506)
+SPREAD 8 b 0 None True [(198, 28, 5810), (198, 28, 5810)] (7578, 32599, 17608, 3825, 3825, 65435)
+SPREAD 8 b 0 5000 False [(198, 28, 5810)] (6689, 32599, 0, 0, 0, 39288)
+SPREAD 8 b 1 None True [(198, 28, 5810), (198, 28, 5810)] (7578, 32599, 17608, 3825, 3825, 65435)
+SPREAD 8 b 1 5000 False [(198, 28, 5810)] (6689, 32599, 0, 0, 0, 39288)
+OFFLINE stat1 0
+SPREAD 16 a 0 None True [(342, 28, 8690), (342, 28, 8690)] (8014, 32599, 17608, 5209, 5209, 68639)
+SPREAD 16 a 0 5000 False [(342, 28, 8690)] (6907, 32599, 0, 0, 0, 39506)
+SPREAD 16 a 1 None True [(342, 28, 8690), (342, 28, 8690)] (8014, 32599, 17608, 5209, 5209, 68639)
+SPREAD 16 a 1 5000 False [(342, 28, 8690)] (6907, 32599, 0, 0, 0, 39506)
+SPREAD 16 b 0 None True [(342, 28, 8690), (342, 28, 8690)] (7588, 32599, 17608, 6361, 6361, 70517)
+SPREAD 16 b 0 5000 False [(342, 28, 8690)] (6689, 32599, 0, 0, 0, 39288)
+SPREAD 16 b 1 None True [(342, 28, 8690), (342, 28, 8690)] (7588, 32599, 17608, 6361, 6361, 70517)
+SPREAD 16 b 1 5000 False [(342, 28, 8690)] (6689, 32599, 0, 0, 0, 39288)
+COMPLETE design-read {'ok': 24, 'capacity_exceeded': 16}
+WARN DeprecationWarning 3 distinct sites
+PRIVATE SCRATCH REMOVED
+
+=== LOCAL design ===
+INPUT 2c0b85001f4cb47432035091faf140e3af2eeabd81f18e40ff0d836410dbe04c 521 1450453
+BUILD arm64 3.14.6 3.53.2 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 STAT4 1 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+RULES tiny miss + 8 (True, 8, 86) over (True, 0, 13)
+RULES stale miss + 8 (True, 8, 87) over (False, 9, 65)
+RULES fresh miss + 8 (True, 8, 87) over (False, 9, 66)
+OPERATOR tiny 32 201
+OPERATOR stale 32 201
+OPERATOR fresh 32 200
+OPERATOR over 33 205
+OFFLINE stat1 0
+RESOLVE swap receipt/reserved reply/reserved 1710 1767 758 815
+RESOLVE handoff receipt/reserved reply/reserved 1585 1642 685 742
+RESOLVE same receipt/reserved reply/reserved 1391 1433 581 620
+RESOLVE remove receipt/reserved reply/reserved 1424 1461 585 622
+RESOLVE add receipt/reserved reply/reserved 1501 1538 658 695
+SIZING ONLY canonical escaping 45838 23360
+PROPAGATE 8 links + aborted ninth, title touches {'item': 1}
+BUSY busy attempts/virtual wait/remaining/unwind 3 5 6 3 observed us incl peer check 1519
+BUSY elapsed attempts/virtual wait/remaining/unwind 2 3 3 3 observed us incl peer check 1362
+BUSY success attempts/virtual wait/remaining/unwind 3 4 7 3 observed us incl peer check 1287
+PRESSURE short locked refusal, stalled checkpoint (1, 17, 0) bytes 70072 drained after release
+CUTOFF stop detached for drain; peer unchanged, fresh exclusive writer acquired
+COMPLETE design {}
+PRIVATE SCRATCH REMOVED
+
+=== LOCAL design-read ===
+INPUT 2c0b85001f4cb47432035091faf140e3af2eeabd81f18e40ff0d836410dbe04c 521 1450453
+BUILD arm64 3.14.6 3.53.2 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 STAT4 1 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+OFFLINE stat1 0
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 30 2400 1 False False 97
+FAMILY owner 12 pages, peak per counter 5684 18615 8375 264 264 33202
+FAMILY other 4 pages, peak per counter 5626 15263 7248 55 55 28247
+FAMILY player 1 pages, peak per counter 5454 8757 6129 40 40 20420
+OFFLINE stat1 0
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 30 2400 4 True False 97
+FAMILY owner 12 pages, peak per counter 5684 18615 8375 276 276 33226
+FAMILY other 4 pages, peak per counter 5626 15263 7248 59 59 28255
+FAMILY player 1 pages, peak per counter 5454 8757 6129 40 40 20420
+OFFLINE stat1 0
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 80 2400 4 True False 147
+FAMILY owner 5 pages, peak per counter 5684 25965 9575 276 276 41776
+OFFLINE stat1 0
+SPREAD 5 a 0 None True [(144, 28, 4730), (144, 28, 4730)] (6665, 32623, 17602, 2514, 2514, 61918)
+SPREAD 5 a 0 5000 True [(144, 28, 4730), (144, 28, 4730)] (6665, 32623, 17602, 2514, 2514, 61918)
+SPREAD 5 a 1 None True [(144, 28, 4730), (144, 28, 4730)] (6665, 32623, 17602, 2514, 2514, 61918)
+SPREAD 5 a 1 5000 True [(144, 28, 4730), (144, 28, 4730)] (6665, 32623, 17602, 2514, 2514, 61918)
+SPREAD 5 b 0 None True [(144, 28, 4730), (144, 28, 4730)] (6665, 32623, 17602, 2874, 2874, 62638)
+SPREAD 5 b 0 5000 True [(144, 28, 4730), (144, 28, 4730)] (6665, 32623, 17602, 2874, 2874, 62638)
+SPREAD 5 b 1 None True [(144, 28, 4730), (144, 28, 4730)] (6665, 32623, 17602, 2874, 2874, 62638)
+SPREAD 5 b 1 5000 True [(144, 28, 4730), (144, 28, 4730)] (6665, 32623, 17602, 2874, 2874, 62638)
+OFFLINE stat1 0
+SPREAD 6 a 0 None True [(162, 28, 5090), (162, 28, 5090)] (6665, 32623, 17602, 2759, 2759, 62408)
+SPREAD 6 a 0 5000 False [(162, 28, 5090)] (6034, 32623, 0, 0, 0, 38657)
+SPREAD 6 a 1 None True [(162, 28, 5090), (162, 28, 5090)] (6665, 32623, 17602, 2759, 2759, 62408)
+SPREAD 6 a 1 5000 False [(162, 28, 5090)] (6034, 32623, 0, 0, 0, 38657)
+SPREAD 6 b 0 None True [(162, 28, 5090), (162, 28, 5090)] (6665, 32623, 17602, 3191, 3191, 63272)
+SPREAD 6 b 0 5000 False [(162, 28, 5090)] (6034, 32623, 0, 0, 0, 38657)
+SPREAD 6 b 1 None True [(162, 28, 5090), (162, 28, 5090)] (6665, 32623, 17602, 3191, 3191, 63272)
+SPREAD 6 b 1 5000 False [(162, 28, 5090)] (6034, 32623, 0, 0, 0, 38657)
+OFFLINE stat1 0
+SPREAD 7 a 0 None True [(180, 28, 5450), (180, 28, 5450)] (6665, 32623, 17602, 3004, 3004, 62898)
+SPREAD 7 a 0 5000 False [(180, 28, 5450)] (6034, 32623, 0, 0, 0, 38657)
+SPREAD 7 a 1 None True [(180, 28, 5450), (180, 28, 5450)] (6665, 32623, 17602, 3004, 3004, 62898)
+SPREAD 7 a 1 5000 False [(180, 28, 5450)] (6034, 32623, 0, 0, 0, 38657)
+SPREAD 7 b 0 None True [(180, 28, 5450), (180, 28, 5450)] (6665, 32623, 17602, 3508, 3508, 63906)
+SPREAD 7 b 0 5000 False [(180, 28, 5450)] (6034, 32623, 0, 0, 0, 38657)
+SPREAD 7 b 1 None True [(180, 28, 5450), (180, 28, 5450)] (6665, 32623, 17602, 3508, 3508, 63906)
+SPREAD 7 b 1 5000 False [(180, 28, 5450)] (6034, 32623, 0, 0, 0, 38657)
+OFFLINE stat1 0
+SPREAD 8 a 0 None True [(198, 28, 5810), (198, 28, 5810)] (6665, 32623, 17602, 3249, 3249, 63388)
+SPREAD 8 a 0 5000 False [(198, 28, 5810)] (6034, 32623, 0, 0, 0, 38657)
+SPREAD 8 a 1 None True [(198, 28, 5810), (198, 28, 5810)] (6665, 32623, 17602, 3249, 3249, 63388)
+SPREAD 8 a 1 5000 False [(198, 28, 5810)] (6034, 32623, 0, 0, 0, 38657)
+SPREAD 8 b 0 None True [(198, 28, 5810), (198, 28, 5810)] (6665, 32623, 17602, 3825, 3825, 64540)
+SPREAD 8 b 0 5000 False [(198, 28, 5810)] (6034, 32623, 0, 0, 0, 38657)
+SPREAD 8 b 1 None True [(198, 28, 5810), (198, 28, 5810)] (6665, 32623, 17602, 3825, 3825, 64540)
+SPREAD 8 b 1 5000 False [(198, 28, 5810)] (6034, 32623, 0, 0, 0, 38657)
+OFFLINE stat1 0
+SPREAD 16 a 0 None True [(342, 28, 8690), (342, 28, 8690)] (6665, 32623, 17602, 5209, 5209, 67308)
+SPREAD 16 a 0 5000 False [(342, 28, 8690)] (6034, 32623, 0, 0, 0, 38657)
+SPREAD 16 a 1 None True [(342, 28, 8690), (342, 28, 8690)] (6665, 32623, 17602, 5209, 5209, 67308)
+SPREAD 16 a 1 5000 False [(342, 28, 8690)] (6034, 32623, 0, 0, 0, 38657)
+SPREAD 16 b 0 None True [(342, 28, 8690), (342, 28, 8690)] (6665, 32623, 17602, 6361, 6361, 69612)
+SPREAD 16 b 0 5000 False [(342, 28, 8690)] (6034, 32623, 0, 0, 0, 38657)
+SPREAD 16 b 1 None True [(342, 28, 8690), (342, 28, 8690)] (6665, 32623, 17602, 6361, 6361, 69612)
+SPREAD 16 b 1 5000 False [(342, 28, 8690)] (6034, 32623, 0, 0, 0, 38657)
+COMPLETE design-read {'ok': 24, 'capacity_exceeded': 16}
+PRIVATE SCRATCH REMOVED

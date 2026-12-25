@@ -1,6 +1,6 @@
 # Application calendar v2: calendar range
 
-Status: **Consolidated logical draft · SPINE-112 · 2026-12-25.** Supersession
+Status: **Design candidate 1 · SPINE-112 · 2026-12-25.** Supersession
 approved 2026-12-20; detailed design **not ratified**. This is the only
 calendar range target for new work. The local 0.17.0/schema-25 backend,
 registry, schemas, fixtures and routes still implement calendar v1.
@@ -671,15 +671,21 @@ reserved here. Retain the canonical bare index. Require:
   weaken rights or D-02, or move rejected-row work back onto readers.
 - No exceptional first-ownership job, relationship-degree cutoff or
   deferred index repair. A group maintenance refusal leaves the whole
-  change unapplied, not just the index half of a commit.
+  change unapplied, not just the index half of a commit. Follow
+  [writer safety and recovery](application-calendar-storage.md#writer-safety-and-recovery):
+  reserve for resolution of a lost response. An unavailable replay
+  cannot convert an uncertain prior outcome into a safe refusal.
   Online creation never needs to scan old links.
-  The [simplified neighbor seek](../docs/design-notes/calendar-read-scalability.md#owned-neighbor-recheck)
-  has a plan-specific execution bound. Follow the [two cost gates](application-calendar-storage.md#72-remaining-proof-gate).
+  Use the [combined-direction seek](../docs/design-notes/calendar-read-scalability.md#combined-direction-household-trial)
+  and its own plan checks, not the older four-key coefficients.
+  Follow the [two cost gates](application-calendar-storage.md#72-remaining-proof-gate).
 - Backfill from canonical facts with writers stopped. Verify both
   directions for omissions and extras, incarnation initialization, supported
   query plans and schema manifests before marking ready. Test fresh and
   populated upgrade, interrupted rollback and predecessor restore with
   matching code. Rebuild only offline with old proof families invalidated.
+  Remain withdrawn across failed attempts; re-admit the complete verified
+  generation, never a mixture of repaired and stale indexes.
 - No request-time rebuild, durable cache fill, repair or unrestricted
   fallback. Guard readiness, projection version and required index identity.
   Missing, drifted or inconsistent infrastructure fails closed as
@@ -781,7 +787,11 @@ full-result coverage flag or which sections were available.
 ### Unresolved cost and privacy checks
 
 The [storage proof gate](application-calendar-storage.md#72-remaining-proof-gate)
-is still open. In particular, at fixed visible facts and authority:
+separates [design feasibility](../docs/design-notes/calendar-read-scalability.md#ratification-readiness)
+from **still required** packaged qualification. Use the same admission
+profile across equivalent requests. Conservative refusal may cost
+availability outside the success tests, never a partial permission
+set or a less thorough release check. At fixed visible facts and authority:
 
 1. Private or opaque rows must not change admission through connection,
    statistics or statement setup costs.

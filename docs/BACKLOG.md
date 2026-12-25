@@ -47,6 +47,26 @@ independent-read API used by Kinflow is unaffected.
 is the review entry point. The observations below are chronological;
 later trials supersede earlier diagnoses only for the cases retested.
 
+**[Design candidate 1](design-notes/calendar-read-scalability.md#design-closure-trial)
+(2026-12-25): ready for human design ratification, not ratified.**
+Combined disposable target: 39 household pages, including the dense
+month at 42,330 core steps; paired hidden starts served or refused
+identically at the experimental reservation edge. Five authorized
+membership replays fit their reservations, with pooled refusal,
+interruption and checkpoint controls. 275 tests and 830 subtests passed.
+Review range, storage, mandatory ownership and managed inventory together.
+No live budget, successor contracts, implementation or release approval.
+
+**[Writer safety and recovery](design-notes/calendar-read-scalability.md#writer-safety-and-recovery-trial)
+(2026-12-25, draft and disposable lab):** The isolated linked target
+passed the 100-head swap with unchanged callback counts at +1,000 ended
+rows, controlled refusals, busy/interrupt/page-full rollback, replay and
+withdrawn reconstruction. A swap's receipt required 1,710 vs 1,642
+guarded bytes for apply: reserve resolution separately. 220 tests and
+517 subtests passed. The design closure trial above follows up on
+helper, propagation, receipt, wait, unwind and disk guards. No live budget,
+ratification, implementation or release.
+
 **[Split proof and combined-direction trial](design-notes/calendar-read-scalability.md#combined-direction-household-trial)
 (2026-12-25, draft only):** Adopt 100 proofs for each of assembly and
 release, no borrowing. Keep the 100-resource union and other ceilings.
@@ -236,7 +256,7 @@ also passed plan but failed apply. One shared posting allowance worked
 across two adoptions; status refusal stayed at 220 apply callbacks at
 100 and 1,000 heads, excluding setup. No production cutoff or rollout.
 
-**Readiness investigation (2026-12-24): not ready to ratify.** On isolated
+**Readiness investigation (2026-12-24): not ready at that checkpoint.** On isolated
 target WAL, exact pair seeks removed a second, independent 100/101
 directory-row paging cliff. A schema-change control cost 75,007 even
 on refusal; an early tripwire caught that case, not replacement in
@@ -279,23 +299,13 @@ through 19 labels and 100 proofs (68,639 vs 70,517 core). Its partial
 price plus measured residual still projects 75,137 vs 74,711: no safe
 reservation. Stale roster reads scanned ended history; a 1,632-credit
 paired adoption spent 140,112 vs 185,432 WAL bytes at identical callback
-counts. Interrupted seal left 177,192 bytes but no commit. Keep both
-gates open. No automatic maintenance cutoff, ratification or rollout.
+counts. Interrupted seal left 177,192 bytes but no commit. Both gates
+were open then. No automatic maintenance cutoff, ratification or rollout.
 
-**Next:**
-Retain the [combined-direction controls](design-notes/calendar-read-scalability.md#combined-direction-household-trial).
-Check structural work and safe refusal, including
-compact seeks, cold setup, release, planner projection before wide reads,
-journal spill and rollback. Close the design portion of the
-[two proof gates](../specs/application-calendar-storage.md#72-remaining-proof-gate):
-review ownership, cutover, directory custody, all participating openers,
-writer coverage, independent recovery and operation-based maintenance.
-Before activation qualify the exact packaged inventory, including
-compilation, early stops, cancellation and close. Rerun first and
-continuation pages at actual admission boundaries.
-Ratify the detailed design
-before preparing the [successor machine contracts and
+**Next:** Human decision on [design candidate 1](design-notes/calendar-read-scalability.md#ratification-readiness).
+Only after ratification prepare [successor machine contracts and
 fixtures](../specs/application-calendar-scalability.md#8-contract-transition-and-release-evidence).
+Before activation qualify the exact package under [§7.2](../specs/application-calendar-storage.md#72-remaining-proof-gate).
 Do not treat a higher ceiling or smaller client pages as the fix.
 
 **Clear when:** Permanent personal and group regressions pass with the same

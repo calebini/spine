@@ -1,6 +1,6 @@
 # Application calendar v2: storage and indexing
 
-Status: **Draft for review · SPINE-112 · 2026-12-25.** The decision to
+Status: **Design candidate 1 · SPINE-112 · 2026-12-25.** The decision to
 [supersede unreleased calendar v1](application-calendar-scalability.md)
 is approved. This physical design requires [owned items at cutover](#5-ownership-cutover)
 and is not ratified. No schema number, executable migration, API
@@ -25,7 +25,8 @@ The [owner-seek recheck](../docs/design-notes/calendar-read-scalability.md#owned
 covers the earlier four-column seek and isolated summary programs.
 See the [combined-direction trial](../docs/design-notes/calendar-read-scalability.md#combined-direction-household-trial)
 for the three-column seek. The
-[whole-request proof gate](#72-remaining-proof-gate) remains open.
+[whole-request proof gate](#72-remaining-proof-gate) separates design
+feasibility from qualification of the eventual implementation.
 
 The [fixed-month measurements](../docs/design-notes/calendar-read-scalability.md)
 rule out both paying for every accessible item and checking every possible
@@ -215,7 +216,7 @@ a control, **not** a qualified temporal lookup plan (§§6–7).
 
 ### Eligibility keys under evaluation
 
-The proposed replacement is a **derived index of source facts**, not a
+The candidate uses a **derived index of source facts**, not a
 cache of answers. No item-by-reader expansion, inherited roles, clock
 job or independent permission store. Under the managed writer and
 recovery fences (§§4, 8), maintain separate typed namespaces:
@@ -257,12 +258,13 @@ and unwind; reuse no data or authority. Do not count unrelated or tied
 future hits as current proofs or use a cumulative raw hit limit in
 place of this bound. Apply
 all §7 proof, source, resource and byte ceilings independently.
-Physical names, exact DDL, supported plans and measured headroom remain open.
+Finalize physical names, DDL and supported program fingerprints in the
+successor package. Use the trial inventory for design evidence only.
 
 **Plan constraint.** An index name is not a seek guarantee. The
 [pinned cost trial](../docs/design-notes/calendar-read-scalability.md#fixed-inventory-cost-trial)
 found a scan and a skip-scan with sorting under skewed statistics.
-Prefer the [ordered point probe](../docs/design-notes/calendar-read-scalability.md#distributed-starts-and-the-cost-of-a-proof)
+Use the [ordered point probe](../docs/design-notes/calendar-read-scalability.md#distributed-starts-and-the-cost-of-a-proof)
 on the full active pair. One ordered program may serve both logical
 seeks where active heads are open-ended: inspect at most a current
 head and its successor, reject a second current head, stop at the
@@ -450,6 +452,93 @@ Separate three questions:
    exclusion, fresh validation, atomic publication, independent canonical
    and posting checks, failure recovery and safe readmission (§8). No
    new privileges, permission lag or online workaround.
+
+### Writer safety and recovery
+
+Apply [resource assurance](operational-resilience.md#resource-assurance)
+to the **whole command**, not one allowance per helper. The
+[disposable trial](../docs/design-notes/calendar-read-scalability.md#writer-safety-and-recovery-trial)
+exercises the following design on membership-only provisioning, item
+and link writes. Its fault cuts are not deployment settings.
+
+1. **Enter and plan.** Retain managed exclusion through physical close.
+   Bound input, normalized expansion and reference counts before walks.
+   Check receipt identity and authority in the command's existing order.
+   For M submitted membership operations and G distinct affected groups
+   (G ≤ M), allow at most G indexed active-prefix width passes of 101
+   heads each and G projections of at most 100 (subject, role) pairs.
+   Stop on the overflow witness. Reuse each roster only in that snapshot.
+   An indexed seek must skip ended history. Preserve full canonical hashes
+   for separately referenced rows. Charge **each** reference, miss and
+   re-read, even when the proof deduplicates IDs. Guard type and encoded
+   width before fetching variable fields, not just before returning them.
+   Pool bytes across groups. Classification itself, including refusal,
+   must fit. Do not fetch an unrestricted roster to decide maintenance.
+2. **Replan under lock.** Start over for apply. Reserve helper re-reads
+   and all outputs before domain writes. A direct edit touches at most
+   two membership IDs (swap or handoff), not two per group. Check old
+   and new heads, group state, exact posting or absence and reverse key;
+   at most one old deletion and one new insertion per ID for the current
+   membership lanes. No status, adoption or mixed bulk bypass. No-op
+   audit and receipt writes still cost space. Charge other command
+   families from their own bounded request and propagation sets plus
+   the §4 deltas, never from total history or relation degree.
+3. **Protect resolution and unwind.** Include encoded receipt, response,
+   audit, validation and trigger work. Ensure a fresh authorized retry
+   can admit the largest receipt this path can commit, including lookup
+   and decoding. Respect existing replay checks and prior receipt formats.
+   Reserve independent cleanup time and disk margin before taking the
+   writer lock; recheck under it. Count all waits, retries and finalization
+   against one deadline. No repeated full busy allowance. Protect spill,
+   checkpoint and rollback separately from logical row charges. If guards
+   cannot be met, stop before mutation or roll back the entire unit.
+   Never interrupt required cleanup to satisfy an exhausted work budget.
+   Drain or isolate an unresolved connection; retain exclusion until safe.
+4. **Report only known outcomes.** A lost reply, failed commit/close or
+   unreadable receipt is not evidence of rollback. Preserve original
+   command identity and semantic input. Resolve uncertain completion on
+   a clean, authorized connection to the verified ledger and generation
+   by supported readback or exact replay. A stale plan, changed authority,
+   mismatched identity or capacity refusal cannot establish non-application
+   of the earlier attempt. No fresh-ID retry, maintenance notice or second
+   effect on that basis. If the file lineage cannot be established, require
+   operator reconciliation. Journal growth alone proves neither outcome.
+
+#### Ordinary command bounds
+
+Use one finite work account for the outer command, including nested
+helpers, retries within it and savepoint rollbacks. Returning a slot
+to the final touched set does **not** refund work. Reserve a bounded
+number of input keys, indexed visits, materialized and encoded bytes,
+publication deltas and failure work before expansion. Debit attempted
+operations as well as distinct outputs. The admission profile belongs to
+the writer family, not to calendar reads. No new public quota.
+
+| Driver | Design bound and enforcement point |
+|---|---|
+| Membership request | The two roster passes above per affected group, plus fixed keyed probes per submitted operation (explicit ID or open pair, group, subject, role and prior values as applicable). Count CAS re-reads again. Check group adoption on the original facts. Bound operator validation **before** joins: seek the raw eligible prefix, witness 33 against the existing post-apply 32-row invariant, then keyed account, active binding and subject checks. Do not lose the last-operator or owner checks. |
+| Touched source | One old and one final classification per item; per image at most 78 range blocks and one pin contribution. Per relation image at most two sides. Per item-grant image at most 78 validity blocks and a start, per membership image one lane entry. Include reverse entries, old-key verification, net pin validation, uniqueness, FK, audit and trigger costs. Use keyed replacements; even a title edit on a highly connected item does not enumerate its neighbors. |
+| Propagation | Count source changes when enqueued, including indirect consumers, old keys, drains and follow-up invalidations. Reserve space for finalizers before accepting another key. For each fan-out seek by source with at most remaining visits plus one witness, inspect widths first and stop the whole transaction on overflow. Charge the seek even when empty. Repeated paths share the residual allowance. In particular replace the predecessor's unrestricted [source-rule fetch](../src/spine/ledger/recurring_task_invalidation.py) on this path; preserve all applicable states. No filtering after an unbounded load, hidden cascade or truncation. |
+| Resolution | Bound canonical UTF-8 bytes from the validated normalized request and response shape. Count every escaped occurrence, generated ID and path, longest effect, boolean and numeric encoding, hashes, stored columns, envelope and independent audit/response buffers. Bound replay before decoding; reserve the larger replay variant where applicable. For membership v4 use one result per operation, 19 decimal digits for positive SQLite integers and the longer applicable literal at each branch. Verify the actual sizes before publication. A tighter profile must still resolve earlier accepted receipts under the same authorization checks. |
+
+Profile preparation must enumerate every statement family and finite
+driver, including index coverage for FK checks. Refuse an unpriced
+expansion; a path required for ordinary service cannot ship on that
+basis. The [design checks](../docs/design-notes/calendar-read-scalability.md#design-closure-trial)
+exercise representative boundaries, not all implementations.
+
+Start the monotonic deadline before exclusion and open. Use non-waiting
+acquisition or clip each wait to the lesser of remaining busy time and
+elapsed time left after protecting cleanup. Include backoff, replan and
+commit; no spin or timeout reset. Recheck reserved storage under lock
+against the managed volume, including retained WAL, potential spill,
+temporary files and independent recovery space. Don't rely on a checkpoint
+succeeding or a free-space observation granting exclusive capacity.
+Protect recovery space from other writers. On exhaustion or I/O error
+stop new work, disarm cancellation for mandatory drain, verify transaction
+state and close. Quarantine uncertain state under exclusion. A timer
+cannot guarantee a deadline on a blocked filesystem; never report
+successful completion or readmit on timer expiry alone.
 
 ### SPINE-112 group maintenance notice
 
@@ -641,7 +730,7 @@ In **each** transaction:
    is not a license to visit unlimited rows or waive a canonical owner
    check. The [expiry seek](#item-grant-expiry-seeks) alone and one
    validated future winner per grantee both [fail the controls](../docs/design-notes/calendar-read-scalability.md#the-grant-cutoff-and-proof-counter-are-different-failures).
-   Test the [eligible interval and start indexes](#eligibility-keys-under-evaluation)
+   Use the [eligible interval and start indexes](#eligibility-keys-under-evaluation)
    instead; apply the [two cost gates](#72-remaining-proof-gate).
 
 ### Snapshot plan
@@ -956,6 +1045,45 @@ stops. If a data-dependent path can cross a stop at fixed authority and
 disclosure, require a targeted bound or change the path. Measurements
 alone cannot justify that path. No assumption of equal timings.
 
+**Candidate admission method.** Use a fixed build/layout profile
+with independent allowances for cold load and prepare, assembly,
+release and failure tail. Partition core work **before** opening;
+charge each phase's directory probes within it. Keep optional work
+separate. No slack from a miss, early success or fewer statistics rows
+may change a later admission. Protect release against the whole result,
+not the page. A changed authority must still take precedence over a
+stale proof; do not extend an existing deadline. Do not retry an
+expired program or an interrupted read.
+
+For the checked full-prefix directory program let P be the product
+of current distinct caller groups and distinct required non-self targets.
+Use all such pairs, never just known successes. Let C count proofs
+already charged in this transaction **before** the first target probe.
+Reserve `20P + 25 × (100 − C + 2)` execution steps when P is positive:
+each seek includes a miss or the first future witness, each current
+hit adds at most nine plus sixteen for canonical detail. Stop at
+the first future record. Include a possible final duplicate pair.
+This assumes disjoint keys, current targets newly charged once and
+stopping on first error or overflow. If a target is already charged,
+reuse its validated evidence or price that execution separately.
+Don't use C to discount for hidden hits, prefetch beyond the stopping
+pair, or forget the separate non-self proof. No targets means no pair
+program. Recompute independently in release. This formula is specific
+to the checked program, not a portable SQLite bound.
+
+Include both exact catalog comparisons and charge bounded statements
+and binds even on refusal. Require generation exclusion, no implicit
+statistics refresh, fixed plans independent of values, and no permitted
+in-step schema reload. Check cancellation after prepare **before** step.
+Any allowed recompile must have separate prior headroom; otherwise
+prevent it, don't just count it afterwards. Verify each permitted
+program family offline, including empty and refreshed states. A
+statistics-dependent scan disqualifies that program, not a particular
+household. Never freeze statistics, select by private cardinality or
+degrade disclosure to fit. See the [design closure trial](../docs/design-notes/calendar-read-scalability.md#design-closure-trial)
+for the measured partition and limits of the demonstration. Its
+numbers are not new product caps.
+
 Obligations at both stages, at the respective level of proof:
 
 - Retain the §7.1 owner controls (empty, miss, last prefix, large private
@@ -1061,6 +1189,12 @@ unsupported writers and file replacement are excluded and how recovery detects b
 canonical facts independently of the postings. Do not copy a read VM
 limit into write policy. Later process, crash, migration and packaging
 tests verify those mechanisms; they cannot supply a missing design bound.
+Use the [writer protocol](#writer-safety-and-recovery) for design review.
+Exercise an exhausted reference allowance before roster fetch, an exact
+retry after response loss, blocked replay of a committed request, peer
+visibility on both sides of publication and a capacity failure during
+finalization. Trace every remaining width and fan-out driver before
+claiming a complete ordinary-write bound.
 
 Require plan, visit, byte, VM and timing evidence, including empty
 tables, nonmatching partitions, duplicate sides, canonical validation,
@@ -1113,7 +1247,14 @@ the [existing migration chain](STORAGE_ATOMICITY_SPEC.md#3-migration-and-operati
    never repair canonical membership as part of rebuilding indexes.
    Verify all permission and group postings by independent reconstruction,
    barriers and empty obligations. A failed rebuild stays withdrawn;
-   stale handles must not publish after recovery.
+   stale handles must not publish after recovery. Keep withdrawal effective
+   **outside** the rebuild transaction. A rollback after verification must
+   not re-admit the old, damaged projections. Reconstruct placement,
+   directions, eligibility and group keys as one publication, not
+   separately served repairs. Validate the committed generation from a
+   fresh connection before reopening. A valid-looking change to canonical
+   rights cannot be authenticated by rebuilding indexes; on suspected
+   canonical tampering stop for trusted recovery evidence, not reindexing.
    Check indexed plans. Install the
    fresh incarnation, record version, run exact manifest, integrity,
    FK and deep checks and commit only on success. Fresh ledgers must

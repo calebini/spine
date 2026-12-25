@@ -14,6 +14,11 @@ The following links and experiments preserve the sequence of trials,
 including failed alternatives. Use the readiness section for the current
 recommendation, evidence scope and unresolved gates.
 
+**[Design closure trial](#design-closure-trial):** The reader uses an
+upfront, occupancy-independent quote, not the historical residual-cost
+calculation. The writer reserves separately for resolution and cleanup.
+The links below summarize earlier checkpoints at the time of each run.
+
 **[Combined direction trial](#combined-direction-household-trial):**
 80 roots, 98 entries and complete context at ten years. This supersedes
 the [density comparison](#household-density-comparison) for the tested
@@ -64,7 +69,7 @@ items in the fixed-month controls. Cold SQLite statistics and grant
 transition costs still invalidate a general budget claim. Keep the hold.
 
 **[Connection and grant validation](#connection-and-grant-validation):**
-One connection helps, but **do not ratify the current read plan**. The
+One connection helped, but **do not ratify that read plan**. The
 same visible result can still switch from success to 503 because of
 future grants or cold metadata. These are disposable experiments, not
 observations of a deployed v2 service.
@@ -2396,74 +2401,236 @@ ownership bootstrap, timezone provisioning and trusted web runtime).
 
 ## Ratification readiness
 
-**SPINE-112 · 2026-12-25 · not ready to ratify.** Separately, keep 0.17.0
-on hold. The [v2 surface](../../specs/application-calendar-scalability.md)
-and [physical proof obligations](../../specs/application-calendar-storage.md#72-remaining-proof-gate)
-are drafts. No change to v1, Kinflow, rights, deployed proof charges or activation.
-Use this section for current conclusions; the dated experiments below
-describe different layouts and include failed controls.
+**SPINE-112 · 2026-12-25 · design candidate 1: ready for human review
+and ratification, not ratified.** Hold 0.17.0 and Kinflow calendar
+adoption. No change to v1, independent reads, deployed permissions or
+budgets. This is the current disposition. Earlier recommendations,
+including “do not ratify”, describe the particular trials below; they
+are not parallel gates. Keep their counterexamples as regression cases.
 
-**Scope update:** [Family scope](#family-release-proposal) and
-[resource governance](../../specs/architecture.md#resource-governance)
-selected for the drafts on 2026-12-24. The [household trial](#household-acceptance-trial)
-passed the selected month checks. [Storage §7.2](../../specs/application-calendar-storage.md#72-remaining-proof-gate)
-supersedes the earlier requirement to forecast all compiler and journal
-work. Keep the measurements, counterexamples and refusal tests.
+**Decision requested.** Approve the [range design](../../specs/application-calendar-scalability.md),
+[physical design](../../specs/application-calendar-storage.md),
+[mandatory ownership and one-time cutover](../../specs/mandatory-item-ownership.md)
+and [managed schema amendment](../../specs/STORAGE_ATOMICITY_SPEC.md#managed-operational-schema-spine-112-draft-successor-only)
+as one first-release design under [resource governance](../../specs/architecture.md#resource-governance).
+The benefit is complete household browsing without work proportional to
+irrelevant history. The cost is synchronous index upkeep, controlled
+exceptional group changes and conservative refusals for some larger
+requests that might have fit. Do **not** approve lab partition sizes,
+a live writer budget, an automatic maintenance threshold, a migration
+or any release here.
 
-**Selected 2026-12-25, Calendar v2 drafts only:** split the proof
-budget into two non-transferable allowances of 100. Preserve the
-100-resource union and independent disclosure check. Current contracts
-keep their existing aggregate stop. The [combined-direction trial](#combined-direction-household-trial)
-met the dense engineering target. Next close the remaining §7.2 design
-checks; a successful month is not a general safety or release proof.
+| Design check | Disposition and evidence |
+|---|---|
+| Selection, ownership, context | Bounded owner partitions and one combined-direction seek per root/owner, exact grant exceptions. Only events/tasks are roots; no additional graph traversal. [Mixed shapes and container summaries](#parallel-cost-gates), [controlled mapping](../../specs/mandatory-item-ownership.md#3-one-time-migration) and [persistent fence](#persistent-writer-trial). No online first-ownership or transfer. Existing private history requires an approved mapping, not inference. |
+| Rights and deadlines | Index eligible **source facts**, never permission answers. Revalidate exact contributors in both snapshots. The [group-only reader](#precomputed-membership-eligibility), raw cutoffs, aggregate-only D-02 and two-range pricing are rejected controls. Preserve time transitions, directory facts and independent expiry checks. [Earlier pressure pairs](#parallel-cost-gates) isolate the failure modes; [new boundary](#design-closure-trial) uses the selected split. |
+| Disclosure, paging and capacity | One assembly, fresh release, one private handle under [generation exclusion](#generation-integrity-trial); continuations compare the full authorized result. [Household](#household-acceptance-trial), [80 roots, proof overflow and revocation](#combined-direction-household-trial) and [short windows](#design-closure-trial) support feasibility. **Only Calendar v2** gets 100 proofs per transaction, no borrowing; 100 distinct resources across both, 75k core and 25k optional unchanged. No right or field dropped to fit. |
+| Writes, interruption and recovery | [Operation rule](#online-or-maintenance), [writer trial](#writer-safety-and-recovery-trial) and [new bounds](#design-closure-trial). Keep direct edits, valid swaps and owner handoffs synchronous. Group activation/deactivation, first adoption and bulk/mixed changes require controlled maintenance. Use the private [notice](../../specs/application-calendar-storage.md#spine-112-group-maintenance-notice) on actual blockage; never infer rollback from timeout. |
+| Provisioning | Preserve the [2026-12-24 decision](#provisioning-boundary-and-automatic-work-decision): validate **net final** heads per affected group including pending starts at plan and locked apply against 100. Not a read limit, group quota or maintenance threshold. Review old excess separately offline with explicit authority, never auto-repair. |
 
-**Baseline: [parallel cost gates](#parallel-cost-gates).** The membership
-decision stands. Hold both cost gates. Retain the household trial's
-ordered point lookups for further checks; the earlier two-range check
-did not price distributed future starts tightly enough. No authorization
-to pick plans or refuse requests on hidden volume. On writes, protect
-planner reads *before* posting work; receipts and rollback safety do
-not bound storage or time. No operator threshold decision is needed
-to continue testing these. Keep current calendar and clients unchanged.
+**After approval:** version successor agreements, proofs, ownership
+inputs, errors and fixtures **before** runtime work. Before activation
+qualify the [actual package](../../specs/application-calendar-scalability.md#gates-before-activation):
+real resolver, locks and all writers, supported statement families under
+ordinary and stale/refreshed statistics, cold and cancellation margins,
+full page/role/time/denial matrix, migration rehearsal, backup/restore,
+crash, disk, rollback and notice delivery. Require exact release inventory,
+file custody and rejection of unsupported generations. Any unbounded
+path, hidden-only difference or failed success check blocks activation.
+No successor endpoint, production resource setting or proof of arbitrary
+engine behaviour is claimed.
 
-**Direction to keep testing.** Compute eligible grant and membership
-*keys* on writes, never cache an authorization decision. Recheck live
-contributors, owners, D-02 and next transitions in each transaction.
-Do not pair this reader with the old group-only writer: the
-[77/78 inactive-group cliff](#precomputed-membership-eligibility) was a
-read defect, not a maintenance threshold. The replacement reached 1,000
-inactive groups on both pages in the preceding trial. Preserve indexed
-neighbors, one assembly, independent release and existing denial rules.
+### Design closure trial
 
-**Design decision and remaining recommendations:**
+**2026-12-25 · combined disposable inventory, not a deployed reader.**
+[Writer](calendar-read-scalability-2026-12-23/cost_design.py) ·
+[Reader](calendar-read-scalability-2026-12-23/cost_design_read.py) ·
+[Target and local transcripts](calendar-read-scalability-2026-12-23/design-evidence.txt).
+Same 709-object trial plus ordinary refreshed stat1 on the linked target
+(Python 3.12.3, SQLite 3.45.1, QPSG, no STAT4). Private synthetic WALs,
+in-process HTTP with substituted v2 paths and injected writer checks;
+local plain-layout run is a control. No service request or real data.
 
-1. **Selected by Caleb 2026-12-24, design only.** For the
-   [existing provisioning defect](#provisioning-boundary-and-automatic-work-decision),
-   check each affected group's projected final active heads including
-   pending starts against the current planner's **validation capacity**
-   (100) at plan and again at locked apply. Validate net batches,
-   preserving swaps, ownership, access and replay checks. Review existing
-   excess offline with explicit authority, never automatically trim,
-   revoke or repair. This prevents stranding another group but
-   does not give excess groups an online repair route. The trial could
-   reach 100 from 149, not 150 or the demonstrated 199. Defer larger
-   online rosters. No API group quota or maintenance cutoff. Align first
-   adoption prediction. Earlier option comparisons are historical.
-2. Keep direct edits incremental. Use the [operation rule](#online-or-maintenance),
-   not an automatic work threshold. Bound the full command, including
-   refusals. Do not copy the web budget or choose a head count from samples.
-3. Qualify one managed target first (the tested linked SQLite build with
-   refreshed statistics supported), rather than promise portable costs.
-   This narrows the initial qualification matrix, not current support.
-   The [generation trial](#generation-integrity-trial) now demonstrates
-   cooperating exclusion from before open through physical close.
-   Use separate file and cursor fences. The [fixed inventory trial](#fixed-inventory-cost-trial)
-   corrects directory accounting. Its two-sided seeks are comparators,
-   not the selected implementation.
-   Demonstrate containment through setup, both admissions, release and
-   unwind. Target exact bounds at specific risks, including hidden work.
-   Require unchanged admission for paired hidden occupancies at the
-   actual reservation boundary, not just under the lab meter.
+**Reads.** At ten years (2,400 older records), two tournament worlds
+at fixed disclosure: one versus four pending starts, with private and
+opaque links on the latter. For each, the selected adult completed month
+limits 10/50/100, week 10 and day 1 (12 pages); second adult and player
+completed month 10 (four and one). Compare complete monthly entries,
+rights and D-02 to the fixture oracle; short-window IDs and sections to
+the matching monthly slice. No hidden entries. A further five pages at
+limit 24 returned the dense 98 entries from 80 items with all context.
+39 successes; peak core 34,030 for tournament and 42,330 dense. Reuse
+the earlier normal-month/history and negative controls; not a Cartesian
+retest of every build, limit, history, subject and date combination.
+
+**Privacy discriminator.** Use the [distributed starts](#distributed-starts-and-the-cost-of-a-proof)
+fixture and full three-key point program. Trial allocation **within**
+75,000: 11,000 for cold/prepare and callback excess, 34,000/19,000
+for remaining assembly/release VM, 5,000 per phase for directory point
+VM and 1,000 for unwind. This is an existence check for these shapes,
+not five new limits. Enforce the point quote before its first seek
+and a cumulative 74,000 work stop. Check the other subdivisions against
+the completed trace; these retrospective assertions are **not** runtime
+enforcement. No reprepare observed. Diagnostic comparator omits only
+the tight point cut, retains the cumulative stop and supplies a valid
+same-generation continuation even for the refusal control.
+
+With 28 proofs already charged, the [program bound](../../specs/application-calendar-storage.md#72-remaining-proof-gate)
+reserves for every pair and 74 possible current fetches including the
+stopping witness, **not** the actual hit count. Both pages agreed across
+each pair of worlds (no extra starts / one per added target per group).
+Comparator and guarded runs together: 24 successes, 16 expected capacity
+refusals before point execution.
+
+| Non-self labels × groups | Quote per phase | Guarded decision, both worlds | Comparator core, both phases |
+|---|---:|---|---:|
+| 8 × 18 | 4,730 | serve | 63,249 / 63,533 |
+| 9 × 18 | 5,090 | refuse | 63,739 / 64,167 |
+| 10 or 11 × 18 | 5,450 or 5,810 | refuse | see transcript |
+| 19 × 18 | 8,690 | refuse | 68,639 / 70,517 |
+
+The previous **75,137 vs 74,711** was a bad *certificate*, not measured
+execution. Here both 19-label diagnostics fit, but the conservative
+profile admits neither. This costs potential larger-network availability;
+it avoids selecting a threshold from private volume. No new label cap.
+No proof or cursor rule changes to make the experiment pass.
+
+**Margins and limits.** Peak non-pair VM 32,599 / 17,608 leaves
+1,401 / 1,392 in the trial. Peak cold/prepare excess 8,014 leaves 2,986;
+the earlier [synthetic 466-key cold stress](#setup-and-failure-paths)
+added 1,920 over one real load. That is a sensitivity comparison, **not**
+a worst-case sum. The protected tail exceeds the earlier interrupted
+trace overrun of six; it cannot cover an in-step schema reload. Exclude
+that path with generation custody and pinned programs. Manual statistics,
+out-of-fence DDL and hostile file replacement are not supported states.
+Requalification must reject a program that can walk undisclosed rows,
+not choose a cheaper response for a particular file. Keep elapsed,
+busy, bytes, optional, proof and cleanup guards independent. Program,
+bound and adverse tests are design evidence, not a universal proof of
+compiler cost or a future package's ability to interrupt every path.
+
+**Writers.** Actual v4 membership swap, owner handoff, no-op, revoke and
+add each refused a synthetic receipt allowance one byte below the
+computed reservation, then committed once and replayed the same result
+without a second write. Swap: **1,710 / 1,767 bytes** stored/reserved,
+**758 / 815** response/reserved. Use the actual validated canonical
+encoder and repeated fields, not the smaller planner payload. The
+escaped 32-entry vector is a sizing stress, not a valid online batch.
+The width and propagation checks complement the [existing active roster,
+page-full and recovery checks](#writer-safety-and-recovery-trial):
+
+- Source-rule walk: one indexed miss plus eight across two prefixes;
+  nine visits stop an eight-credit walk against 1,000 matches. Raw
+  eligible operator prefix 32 vs witness 33 with 1,000 ineligible rows.
+  These are real-table-shape statement experiments, not integrated checks
+  of every helper. Eight real relation propagations committed, a ninth
+  rolled back on injected failure; title edit touched one item, no edges.
+- Real competing lock with virtual clock: wait pool 5 exhausted, elapsed
+  room 3 exhausted, success after 4; reserve 3 for unwind in all cases.
+  These are injected units, not timing guarantees. Simulated one-byte
+  storage shortage at locked recheck left no WAL write. On acceptance a
+  pinned snapshot blocked checkpoint of 17 frames (70,072 bytes);
+  checkpoint drained after release. Never count that space as available.
+  Real interrupt at seal, disarmed for rollback, left peer and writer
+  unchanged and allowed fresh writer entry. Neither the 256 KiB test
+  reserve nor measured writes set a live allowance. No OS disk guarantee.
+
+**Repeat.** Follow the [writer trial](#writer-safety-and-recovery-trial)
+bundle instructions with builder gate `design`. Use the same ZIP and
+digest for isolated modes `design` and `design-read`, separately.
+In SPREAD: additional targets, world, continuation flag, point cut
+(None = comparator), served, then (pairs, charged proofs, quote) per
+attempted phase and (cold/prepare excess, other assembly, other release,
+point assembly, point release, total). FAMILY peaks are component maxima,
+not numbers to add. The last COMPLETE counter covers SPREAD only.
+Both targets removed scratch. The unchanged-code regression selection
+(calendar, preflight, trusted web, provisioning, people, transactions,
+ownership and propagation) passed 275 tests and 830 subtests.
+
+### Writer safety and recovery trial
+
+**2026-12-25 · SPINE-112 · intermediate trial.** See the
+[follow-up](#design-closure-trial) for the later disposition.
+[Lab](calendar-read-scalability-2026-12-23/cost_safety.py) ·
+[transcripts](calendar-read-scalability-2026-12-23/writer-safety-evidence.txt) ·
+[writer protocol](../../specs/application-calendar-storage.md#writer-safety-and-recovery).
+Disposable WAL only. Actual provisioning v4 plan/apply, event commands,
+standalone link helper and group upsert with injected operation routing,
+reference guards, triggers and finalizer. No deployed writer or alert.
+The same 709-object trial inventory as the [cost checks](#parallel-cost-gates),
+plus permitted statistics. The isolated target used Python 3.12.3 /
+SQLite 3.45.1 without STAT4. Local STAT4 is a plain-layout proxy.
+
+**Ordinary edit.** One owner, 98 other current members and one pending
+start. A swap at 100 succeeded; net growth to 101 failed. Here are
+SQLite progress callbacks at interval one, from fresh connection setup
+through close. Each pair compares 0 / 1,000 additional ended rows.
+
+| Target membership statistics | Plan | Locked apply |
+|---|---:|---:|
+| Stale | 73,966 / 73,966 | 76,125 / 76,125 |
+| Refreshed | 73,968 / 73,968 | 76,127 / 76,127 |
+
+The equality is specific to these cases, not a time guarantee. The
+75,000-step calendar **read** ceiling does not govern writes. No writer
+budget selected. The swap used one indexed active width prefix and
+one narrow roster fetch, five point probes at plan and seven
+point probes including the receipt miss at apply. One fewer byte than
+the tested logical charge stopped both paths. An 8,192-byte key
+elsewhere in that roster stopped both before fetching the roster body
+at a synthetic 4,096-byte cut. Mixed requests cannot refill the pool
+per group. No authority decision is cached. Owner handoff, direct revoke,
+stale plan and reused identity with different inputs behaved as expected.
+Attempted deactivation, unchanged-role first adoption, bulk and mixed edits
+were refused online. Two retained roles across groups needed only
+audit/receipt work after validation, not a membership change.
+
+**Counterexample: an apply-sized replay allowance is insufficient.**
+For the same swap the guarded payload was 1,585 bytes at planning,
+1,642 on apply, but 1,710 on authorized replay. Treat the response as
+lost after commit: both 1,642 and 1,709 refused receipt lookup;
+1,710 returned the original replay without a second change or roster
+read. Count text octets, eight per integer and zero for null here; this
+is a selected reference/roster witness, not total encoding, storage
+or memory. Reserve a receipt path capable of resolving every accepted
+write, not a percentage uplift inferred from this sample. Preserve
+unknown status when resolution fails. The simulated loss is outside
+SQLite, not a crash during commit.
+
+**Failure and visibility.** Holding a competing write lock prevented
+entry. Interrupted before DML, during publication and at seal, no
+partial commit; the latter two spilled 82,432 and 107,152 WAL bytes
+respectively with zero commit markers. A separate page ceiling induced
+real `SQLITE_FULL` at seal after the receipt and eligibility update;
+the peer confirmed rollback. Exact retry applied once, then replayed.
+Not an OS disk-full test. Event version and receipt rollback, existing
+reader snapshot across commit, reschedule to an interval, both link
+directions rolling back together, and four unregistered writes refused
+by missing participation function were checked separately.
+
+**Recovery.** In two separate corruptions, deleting the expected
+posting alongside an invalid grant operation set or a head/history
+mismatch fooled the posting comparison. Canonical checks caught both.
+With good canonical facts, remove one item and its cover, one neighbor
+direction and a membership posting, add an orphan and corrupt group
+state. Readiness alone still looked clean. Simulate withdrawal before
+rebuilding. Abort after item reconstruction and again after verification:
+neither restored admission. One transaction regenerated 12 item rows,
+12 cover rows, four directions and 156 eligibility postings, with no
+pin rows in this fixture. Independent checks and fresh attachment passed;
+the old handle failed. No inference about authorization of valid-shaped
+forgeries, nonempty pin restoration or all canonical histories.
+
+**Repeat.** From the root with the lab directory as `L`, include
+`src:.:tests:$L` on PYTHONPATH for the bundle builder. Use
+`reader_api_bundle.py --gate safety <new-private-file.zip>` then
+`python -I -B -u "$L/reader_api_isolated.py" --linked --local safety <sha256>`
+with that ZIP on stdin. The authorized isolated target replay used
+`-I -S -B -u` and `--target` instead of `--local`. Both removed scratch.
+The tests deliberately retain the earlier COMMAND column layout:
+`rosterBytes` describes the superseded wide SELECT and status prefix;
+see LOGICAL for the new guard. Command timing includes instrumentation
+but excludes fixture setup, oracle and post-close checks.
 
 ### Combined direction household trial
 
@@ -3072,6 +3239,9 @@ cleanup. No evidence that the measured peak is that allowance.
   facts, a general lineage/epoch proof or external file custody.
 
 ### Remaining proof and handoff
+
+Historical checkpoint before the generation, resource-governance and
+split-proof decisions. Use [current readiness](#ratification-readiness).
 
 Before ratification: require the [§7.2 gates](../../specs/application-calendar-storage.md#72-remaining-proof-gate)
 together. Prove generation exclusion and meter setup, prepare/reprepare,
@@ -3713,7 +3883,8 @@ worst allowed residual for both worlds.
 
 #### Disposition and reproduction
 
-**Do not ratify.** Ranked follow-up:
+**Do not ratify on the parallel trials alone.** Historical follow-up
+before the household and resource decisions; see [current readiness](#ratification-readiness):
 
 1. **Reader.** Keep the compact ordered point candidate, not the
    two-query or unpriced range alternative. The smallest discriminator
