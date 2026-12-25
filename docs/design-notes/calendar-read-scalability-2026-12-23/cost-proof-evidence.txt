@@ -1,0 +1,860 @@
+SPINE-112 | 2026-12-24 | synthetic held candidate | transcripts of successful lab runs, not release gates.
+W2 writer-proof, R5 reservation, P2 priced, S1 slot. Target first. Archive hashes are per run, not package pins.
+TRIAL tag page(0 first/1 next) proofs assembly release optional all-prep reprepare post-interrupt directory hits by phase.
+PRICED (conditional execution subtotal, unpriced VM sample, preparation + positive excess, measured core) A then R.
+TRACE phase tuples (core, before ledger access-state, prep, transaction end). Shadow is the old diagnostic only.
+EQP includes scans of bounded constant tables too. Full-width synthetic state is plan/manifest-only, not a complete request.
+Diagnostic warning counts are from the existing isolated runner.
+
+=== target W2 ===
+INPUT d947a417ecad73cd2efd0a336464e3b9fc6a89ab60b3e3df4a8b64c514f6a68e 501 1359370
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+LOCKED case credits keyAllowance setup apply afterInterrupt WALbytes
+OFFLINE stat1 0
+FAN active-status incl one pending, last ID width 99 7
+LOCKED rows 699 1386 36751 1646 - 0
+LOCKED wide 700 1385 36751 1648 - 0
+LOCKED commit 700 1386 36751 33941 - 74192
+OFFLINE stat1 0
+FAN active-status incl one pending, last ID width 101 7
+LOCKED rows 707 1414 36751 1676 - 0
+OFFLINE stat1 0
+FAN active-status incl one pending, last ID width 100 7
+FAN warm callbacks/exec-only bound/fixed/per 1514 1515 15 15
+FAN warm callbacks/exec-only bound/fixed/per 614 615 15 6
+LOCKED busy 707 1400 36751 3 - 0
+LOCKED interrupt-prefix 707 1400 36751 147 3 0
+LOCKED interrupt-seal 707 1400 36751 34094 0 0
+LOCKED rows 706 1400 36751 1661 - 0
+LOCKED wide 707 1399 36751 1663 - 0
+LOCKED commit 707 1400 36751 34269 - 74192
+OFFLINE stat1 0
+FAN active-status incl one pending, last ID width 100 8192
+LOCKED rows 706 17770 36751 1661 - 0
+LOCKED wide 707 17769 36751 1663 - 0
+LOCKED commit 707 17770 36751 34269 - 107152
+FAN 100 width 7/8192 apply WAL (34269, 74192) (34269, 107152)
+OFFLINE stat1 0
+POOLED v4 credits [710, 716] warm callbacks plan/refuse-plan/refuse-apply/apply/replay 65353 51796 51765 119766 18430
+COMPLETE writer-proof {}
+PRIVATE SCRATCH REMOVED
+
+=== target R5 ===
+INPUT e6912b061063526952a259fa10b19cda8be5b47c32a26d9504c39c4ca49343cb 477 1340274
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMPILER 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 58 198124932355f50de13dd67c8422c68c00ab18c9a39c148fb2047abea2e00acd
+STAT KEYS SHA, max words/field/total ASCII values, key bytes excl enc/headers c275741cf10c1657458a49318fc862b5b133d23f119212b02f5999e469cf58e4 9 179 23914 25464
+MINI ended-only ANALYZE stale 1 1 1 1 1 SEARCH SEARCH SEARCH SEARCH SEARCH SEARCH [28, 27, 28, 45, 31, 31]
+MINI ended-only ANALYZE stale 2 2 2 2 2 SEARCH SEARCH SEARCH SEARCH SEARCH SEARCH [28, 27, 28, 45, 31, 31]
+MINI ended-only ANALYZE stale 4 4 4 4 4 SEARCH SEARCH SEARCH SEARCH SEARCH SEARCH [28, 27, 28, 45, 31, 31]
+MINI ended-only ANALYZE stale 8 8 8 8 8 SEARCH SEARCH SEARCH SEARCH SEARCH SEARCH [28, 27, 28, 45, 31, 31]
+MINI ended-only ANALYZE stale 16 16 16 16 16 SEARCH SEARCH SEARCH SEARCH SEARCH SEARCH [28, 27, 28, 45, 31, 31]
+MINI ended-only ANALYZE stale 32 32 32 32 32 SEARCH SEARCH SEARCH SEARCH SEARCH SEARCH [42, 41, 42, 59, 31, 31]
+MINI ended-only ANALYZE stale 64 64 64 64 64 SEARCH SEARCH SEARCH SEARCH SEARCH SEARCH [42, 41, 42, 59, 31, 31]
+MINI ended-only ANALYZE stale 100 100 100 100 100 SEARCH SEARCH SEARCH SEARCH SEARCH SEARCH [42, 41, 42, 59, 31, 31]
+MINI ended-only ANALYZE stale 1000 1000 1000 1000 1000 SCAN SEARCH SCAN SEARCH SEARCH SEARCH [8019, 10030, 8019, 42, 31, 31]
+MINI ended-only ANALYZE stale 10000 10000 10000 10000 10000 SCAN SEARCH SCAN SEARCH SEARCH SEARCH [44019, 10030, 44019, 42, 31, 31]
+MINI plans ('SCAN subject_memberships USING INDEX ready_pairs', 'SEARCH subject_memberships USING COVERING INDEX ready_pairs (ANY(group_id) AND ANY(status) AND ANY(subject_id) AND starts_at_utc>?) | USE TEMP B-TREE FOR ORDER BY', 'SCAN subject_memberships USING INDEX ready_pairs', 'SEARCH subject_memberships USING INDEX ready_pairs (group_id>? AND group_id<?)', 'SEARCH subject_memberships USING INDEX ready_pairs ((group_id,status,subject_id,starts_at_utc)>(?,?,?,?) AND (group_id,status,subject_id,starts_at_utc)<(?,?,?,?))', 'SEARCH subject_memberships USING COVERING INDEX ready_pairs ((group_id,status,subject_id,starts_at_utc)>(?,?,?,?) AND (group_id,status,subject_id)<(?,?,?))')
+TUPLE 79 11/SeekGE/71/4 18/IdxGT/71/4 25/Goto/39/None 30/Goto/39/None 35/Goto/39/None 39/IfNot/70/None 45/Goto/59/None 50/Goto/59/None 55/Goto/59/None 59/IfNot/70/None 68/ResultRow/8/None 69/DecrJumpZero/71/None 70/Next/18/None 78/Goto/1/None
+TUPLE 71 13/SeekGE/64/4 19/IdxGT/64/3 25/Goto/44/None 30/Goto/44/None 35/Goto/44/None 44/IfNot/63/None 50/Goto/59/None 55/Goto/59/None 59/IfNot/63/None 61/ResultRow/1/None 62/DecrJumpZero/64/None 63/Next/19/None 70/Goto/1/None
+TRIAL tag cursor proofs upper(A,R,optional) prep reprepare tail directory_hits
+SHAPE ties 20 11 0 proof demand 100 directory pairs/phase 33
+OFFLINE stat1 0
+STATE ties/a/cold 0
+TRIAL ties/a/cold 0 100 31361 14872 7635 6376 0 0 12 12
+TRIAL ties/a/cold 1 100 31361 14872 7635 6376 0 0 12 12
+TRACE ties/a/cold 3d3210a95d332f87 250 700 [(31361, 9368, 5708, 3), (14872, 4398, 436, 3)] shadow (38685, 26040)
+SQL 1 core 1 0 PRAGMA user_version
+SQL 1 core 1 0 PRAGMA foreign_keys=ON
+SQL 1 core 1 0 PRAGMA query_only=ON
+SQL 1 core 1 0 PRAGMA busy_timeout=0
+SQL 1 core 1 0 BEGIN
+SQL 1 core 1 0 PRAGMA main.schema_version
+SQL 1 core 1 0 SELECT type,name,tbl_name,sql FROM main.sqlite_schema
+SQL 1 core 1 0 SELECT (SELECT incarnation FROM calendar_projection WHERE singleton=1 AND f
+SQL 1 core 1 0 SELECT 1 FROM df_state WHERE singleton=1 AND ready=(SELECT access_epoch FRO
+SQL 1 core 1 0 SELECT MAX(schema_version) FROM ledger_schema
+SQL 1 core 1 0 SELECT singleton, identity_contract, ledger_instance_id, origin FROM ledger
+SQL 1 core 1 0 SELECT * FROM ledger_access_state WHERE singleton_id=1
+SQL 1 core 1 1 SELECT a.account_id,a.revision AS account_revision,b.binding_id,b.revision
+SQL 1 core 1 3 SELECT ref FROM ob_slot WHERE kind=? AND who=? AND level=-1 AND slot<=? LIM
+SQL 1 core 1 10 WITH chosen(id) AS (VALUES (?),(?),(?),(?),(?),(?),(?),(?),(?),(?)) SELECT
+SQL 1 core 13 3 SELECT slot FROM ob_slot WHERE kind=? AND who=? AND level=-1 AND slot>? ORD
+SQL 1 core 1 1 SELECT * FROM subjects WHERE subject_id=?
+SQL 1 core 1 1 SELECT * FROM web_operators WHERE account_id=?
+SQL 1 core 1 0 SELECT format,incarnation FROM calendar_projection WHERE singleton=1
+SQL 1 core 1 41 WITH driver(level,slot) AS (VALUES (0,?),(1,?),(2,?),(3,?),(4,?),(5,?),(6,?
+SQL 1 core 10 41 WITH driver(level,slot) AS (VALUES (0,?),(1,?),(2,?),(3,?),(4,?),(5,?),(6,?
+SQL 1 core 1 3 WITH chosen(id) AS (VALUES (?),(?),(?)) SELECT a.*, o.owner_kind, coalesce(
+SQL 1 core 1 33 WITH q(k,o,l) AS (VALUES (?,?,?),(?,?,?),(?,?,?),(?,?,?),(?,?,?),(?,?,?),(?
+SQL 1 core 1 33 WITH q(k,o,l) AS (VALUES (?,?,?),(?,?,?),(?,?,?),(?,?,?),(?,?,?),(?,?,?),(?
+SQL 1 core 1 77 WITH q(k,o,l,p,b,a,z) AS (VALUES (?,?,?,?,?,?,?),(?,?,?,?,?,?,?),(?,?,?,?,?
+SQL 1 core 4 700 WITH q(k,o,l,p,b,d,j) AS (VALUES (?,?,?,?,?,?,?),(?,?,?,?,?,?,?),(?,?,?,?,?
+SQL 1 core 1 203 WITH q(k,o,l,p,b,d,j) AS (VALUES (?,?,?,?,?,?,?),(?,?,?,?,?,?,?),(?,?,?,?,?
+SQL 1 core 1 20 WITH q(id) AS (VALUES (?),(?),(?),(?),(?),(?),(?),(?),(?),(?),(?),(?),(?),(
+SQL 1 core 1 20 WITH drive(id) AS (VALUES (?),(?),(?),(?),(?),(?),(?),(?),(?),(?),(?),(?),(
+SQL 1 core 1 20 WITH drive(id) AS (VALUES (?),(?),(?),(?),(?),(?),(?),(?),(?),(?),(?),(?),(
+SQL 1 optional 1 41 SELECT * FROM (SELECT item_id,version,item_subject_role_id,subject_id,role,
+SQL 1 optional 1 4 WITH persons(id) AS (VALUES (?),(?),(?),(?)) SELECT subject_id FROM persons
+SQL 1 core 1 3 SELECT ref FROM ob_slot WHERE kind=? AND who=? AND level=-1 AND slot<=? LIM
+SQL 1 core 1 1 WITH chosen(id) AS (VALUES (?)) SELECT a.*, (r.revision IS NOT NULL AND r.r
+SQL 1 core 33 3 SELECT * FROM subject_memberships INDEXED BY ready_pairs WHERE group_id=? A
+SQL 1 core 33 3 SELECT starts_at_utc FROM subject_memberships INDEXED BY ready_pairs WHERE
+SQL 1 optional 1 3 WITH persons(id) AS (VALUES (?),(?),(?)) SELECT subject_id,subject_kind,dis
+SQL 1 optional 2 400 WITH q(id,k,o,s) AS (VALUES (?,?,?,?),(?,?,?,?),(?,?,?,?),(?,?,?,?),(?,?,?,
+SQL 1 optional 1 400 WITH q(id,k,o,s) AS (VALUES (?,?,?,?),(?,?,?,?),(?,?,?,?),(?,?,?,?),(?,?,?,
+SQL 1 optional 1 400 WITH q(id,k,o,s) AS (VALUES (?,?,?,?),(?,?,?,?),(?,?,?,?),(?,?,?,?),(?,?,?,
+SQL 1 optional 1 160 WITH q(id,k,o,s) AS (VALUES (?,?,?,?),(?,?,?,?),(?,?,?,?),(?,?,?,?),(?,?,?,
+SQL 1 optional 1 80 WITH q(s,t) AS (VALUES (?,?),(?,?),(?,?),(?,?),(?,?),(?,?),(?,?),(?,?),(?,?
+SQL 1 optional 1 2 WITH q(id) AS (VALUES (?),(?)) SELECT r.relation_id,r.source_item_id,r.targ
+SQL 1 core 1 0 COMMIT
+SQL 2 core 1 0 PRAGMA user_version
+SQL 2 core 1 0 PRAGMA foreign_keys=ON
+SQL 2 core 1 0 PRAGMA query_only=ON
+SQL 2 core 1 0 PRAGMA busy_timeout=0
+SQL 2 core 1 0 BEGIN
+SQL 2 core 1 0 PRAGMA main.schema_version
+SQL 2 core 1 0 SELECT type,name,tbl_name,sql FROM main.sqlite_schema
+SQL 2 core 1 0 SELECT (SELECT incarnation FROM calendar_projection WHERE singleton=1 AND f
+SQL 2 core 1 0 SELECT 1 FROM df_state WHERE singleton=1 AND ready=(SELECT access_epoch FRO
+SQL 2 core 1 0 SELECT MAX(schema_version) FROM ledger_schema
+SQL 2 core 1 0 SELECT singleton, identity_contract, ledger_instance_id, origin FROM ledger
+SQL 2 core 1 0 SELECT * FROM ledger_access_state WHERE singleton_id=1
+SQL 2 core 1 1 SELECT a.account_id,a.revision AS account_revision,b.binding_id,b.revision
+SQL 2 core 1 3 SELECT ref FROM ob_slot WHERE kind=? AND who=? AND level=-1 AND slot<=? LIM
+SQL 2 core 1 10 WITH chosen(id) AS (VALUES (?),(?),(?),(?),(?),(?),(?),(?),(?),(?)) SELECT
+SQL 2 core 13 3 SELECT slot FROM ob_slot WHERE kind=? AND who=? AND level=-1 AND slot>? ORD
+SQL 2 core 1 1 SELECT * FROM subjects WHERE subject_id=?
+SQL 2 core 1 1 SELECT * FROM web_operators WHERE account_id=?
+SQL 2 core 1 0 SELECT format,incarnation FROM calendar_projection WHERE singleton=1
+SQL 2 core 1 41 WITH driver(level,slot) AS (VALUES (0,?),(1,?),(2,?),(3,?),(4,?),(5,?),(6,?
+SQL 2 core 10 41 WITH driver(level,slot) AS (VALUES (0,?),(1,?),(2,?),(3,?),(4,?),(5,?),(6,?
+SQL 2 core 1 3 WITH chosen(id) AS (VALUES (?),(?),(?)) SELECT a.*, o.owner_kind, coalesce(
+SQL 2 core 1 20 WITH drive(id) AS (VALUES (?),(?),(?),(?),(?),(?),(?),(?),(?),(?),(?),(?),(
+SQL 2 optional 1 41 SELECT * FROM (SELECT item_id,version,item_subject_role_id,subject_id,role,
+SQL 2 optional 1 4 WITH persons(id) AS (VALUES (?),(?),(?),(?)) SELECT subject_id FROM persons
+SQL 2 core 1 3 SELECT ref FROM ob_slot WHERE kind=? AND who=? AND level=-1 AND slot<=? LIM
+SQL 2 core 1 1 WITH chosen(id) AS (VALUES (?)) SELECT a.*, (r.revision IS NOT NULL AND r.r
+SQL 2 core 33 3 SELECT * FROM subject_memberships INDEXED BY ready_pairs WHERE group_id=? A
+SQL 2 core 33 3 SELECT starts_at_utc FROM subject_memberships INDEXED BY ready_pairs WHERE
+SQL 2 optional 1 3 WITH persons(id) AS (VALUES (?),(?),(?)) SELECT subject_id,subject_kind,dis
+SQL 2 optional 1 2 WITH q(id) AS (VALUES (?),(?)) SELECT r.relation_id,r.source_item_id,r.targ
+SQL 2 core 1 0 COMMIT
+STATE ties/a/real 82
+TRIAL ties/a/real 0 100 31980 15188 7635 7415 0 0 12 12
+TRIAL ties/a/real 1 100 31980 15188 7635 7415 0 0 12 12
+TRACE ties/a/real 3d3210a95d332f87 250 700 [(31980, 9797, 6439, 3), (15188, 4404, 744, 3)] shadow (38685, 26040)
+STATE ties/a/ones 466
+TRIAL ties/a/ones 0 100 33592 14880 7635 8719 0 0 12 12
+TRIAL ties/a/ones 1 100 33592 14880 7635 8719 0 0 12 12
+TRACE ties/a/ones 3d3210a95d332f87 250 700 [(33592, 11717, 8051, 3), (14880, 4404, 436, 3)] shadow (38685, 26040)
+STATE ties/a/zero 466
+TRIAL ties/a/zero 0 100 33592 14880 7635 8719 0 0 12 12
+TRIAL ties/a/zero 1 100 33592 14880 7635 8719 0 0 12 12
+TRACE ties/a/zero 3d3210a95d332f87 250 700 [(33592, 11717, 8051, 3), (14880, 4404, 436, 3)] shadow (38685, 26040)
+STATE ties/a/skew 466
+TRIAL ties/a/skew 0 100 33590 14878 7635 8719 0 0 12 12
+TRIAL ties/a/skew 1 100 33590 14878 7635 8719 0 0 12 12
+TRACE ties/a/skew 3d3210a95d332f87 250 700 [(33590, 11717, 8051, 3), (14878, 4404, 436, 3)] shadow (38685, 26040)
+UNSUPPORTED PAIR ('SCAN subject_memberships USING INDEX ready_pairs', 'SEARCH subject_memberships USING COVERING INDEX ready_pairs (ANY(group_id) AND ANY(status) AND ANY(subject_id) AND starts_at_utc>?) | USE TEMP B-TREE FOR ORDER BY', 'SCAN subject_memberships USING INDEX ready_pairs', 'SEARCH subject_memberships USING INDEX ready_pairs (group_id>? AND group_id<?)', 'SEARCH subject_memberships USING INDEX ready_pairs ((group_id,status,subject_id,starts_at_utc)>(?,?,?,?) AND (group_id,status,subject_id,starts_at_utc)<(?,?,?,?))', 'SEARCH subject_memberships USING COVERING INDEX ready_pairs ((group_id,status,subject_id,starts_at_utc)>(?,?,?,?) AND (group_id,status,subject_id)<(?,?,?))')
+STATE ties/a/wide 466
+TRIAL ties/a/wide/manifest-only 0 0 11634 0 0 7313 0 0 0
+STATE ties/a/real 82
+TRIAL ties/a/real 0 100 31980 15188 7635 7415 0 0 12 12
+TRIAL ties/a/real 1 100 31980 15188 7635 7415 0 0 12 12
+TRACE ties/a/real 3d3210a95d332f87 250 700 [(31980, 9797, 6439, 3), (15188, 4404, 744, 3)] shadow (38685, 26040)
+STATE ties/b/cold 0
+TRIAL ties/b/cold/stale 1 0 10341 0 0 5023 0 0 0
+TRIAL ties/b/cold 0 100 31361 14872 7635 6376 0 0 12 12
+TRIAL ties/b/cold 1 100 31361 14872 7635 6376 0 0 12 12
+TRACE ties/b/cold 3d3210a95d332f87 250 700 [(31361, 9368, 5708, 3), (14872, 4398, 436, 3)] shadow (38685, 26040)
+STATE ties/b/real 82
+TRIAL ties/b/real 0 100 32097 15305 7635 7649 0 0 12 12
+TRIAL ties/b/real 1 100 32097 15305 7635 7649 0 0 12 12
+TRACE ties/b/real 3d3210a95d332f87 250 700 [(32097, 9797, 6556, 3), (15305, 4404, 861, 3)] shadow (38685, 26040)
+STATE ties/b/ones 466
+TRIAL ties/b/ones 0 100 33592 14880 7635 8719 0 0 12 12
+TRIAL ties/b/ones 1 100 33592 14880 7635 8719 0 0 12 12
+TRACE ties/b/ones 3d3210a95d332f87 250 700 [(33592, 11717, 8051, 3), (14880, 4404, 436, 3)] shadow (38685, 26040)
+STATE ties/b/zero 466
+TRIAL ties/b/zero 0 100 33592 14880 7635 8719 0 0 12 12
+TRIAL ties/b/zero 1 100 33592 14880 7635 8719 0 0 12 12
+TRACE ties/b/zero 3d3210a95d332f87 250 700 [(33592, 11717, 8051, 3), (14880, 4404, 436, 3)] shadow (38685, 26040)
+STATE ties/b/skew 466
+TRIAL ties/b/skew 0 100 33590 14878 7635 8719 0 0 12 12
+TRIAL ties/b/skew 1 100 33590 14878 7635 8719 0 0 12 12
+TRACE ties/b/skew 3d3210a95d332f87 250 700 [(33590, 11717, 8051, 3), (14878, 4404, 436, 3)] shadow (38685, 26040)
+UNSUPPORTED PAIR ('SCAN subject_memberships USING INDEX ready_pairs', 'SEARCH subject_memberships USING COVERING INDEX ready_pairs (ANY(group_id) AND ANY(status) AND ANY(subject_id) AND starts_at_utc>?) | USE TEMP B-TREE FOR ORDER BY', 'SCAN subject_memberships USING INDEX ready_pairs', 'SEARCH subject_memberships USING INDEX ready_pairs (group_id>? AND group_id<?)', 'SEARCH subject_memberships USING INDEX ready_pairs ((group_id,status,subject_id,starts_at_utc)>(?,?,?,?) AND (group_id,status,subject_id,starts_at_utc)<(?,?,?,?))', 'SEARCH subject_memberships USING COVERING INDEX ready_pairs ((group_id,status,subject_id,starts_at_utc)>(?,?,?,?) AND (group_id,status,subject_id)<(?,?,?))')
+STATE ties/b/wide 466
+TRIAL ties/b/wide/manifest-only 0 0 11634 0 0 7313 0 0 0
+STATE ties/b/real 82
+TRIAL ties/b/real 0 100 32097 15305 7635 7649 0 0 12 12
+TRIAL ties/b/real 1 100 32097 15305 7635 7649 0 0 12 12
+TRACE ties/b/real 3d3210a95d332f87 250 700 [(32097, 9797, 6556, 3), (15305, 4404, 861, 3)] shadow (38685, 26040)
+TRIAL ties/b/real/1 1 0 237 0 0 201 0 3 0
+TRIAL ties/b/real/2 1 50 32097 238 6948 6714 0 3 12 0
+TRIAL ties/b/real/busy-close 1 100 32097 15305 7635 7649 0 0 12 12
+TRIAL ties/b/real/close 1 100 32097 15305 7635 7649 0 0 12 12
+TRIAL ties/b/real/revoke 1 50 32097 5407 6948 6795 0 0 12 0
+SHAPE raw 6 2 32 proof demand 100 directory pairs/phase 102
+OFFLINE stat1 0
+RAW current + future 100
+STATE raw/a/cold 0
+TRIAL raw/a/cold 0 100 20723 13226 1369 5552 0 0 3 3
+TRIAL raw/a/cold 1 100 20723 13226 1369 5552 0 0 3 3
+TRACE raw/a/cold be6a10c7816687c5 482 546 [(20723, 9368, 5291, 3), (13226, 4398, 175, 3)] shadow (31375, 28319)
+STATE raw/a/real 82
+TRIAL raw/a/real 0 100 21210 13326 1369 6159 0 0 3 3
+TRIAL raw/a/real 1 100 21210 13326 1369 6159 0 0 3 3
+TRACE raw/a/real be6a10c7816687c5 482 546 [(21210, 9797, 5806, 3), (13326, 4404, 267, 3)] shadow (31375, 28319)
+RAW current + future 101
+STATE raw/b/cold 0
+TRIAL raw/b/cold/stale 1 0 9657 0 0 5023 0 0 0
+TRIAL raw/b/cold 0 100 20723 13226 1369 5552 0 0 3 3
+TRIAL raw/b/cold 1 100 20723 13226 1369 5552 0 0 3 3
+TRACE raw/b/cold be6a10c7816687c5 482 546 [(20723, 9368, 5291, 3), (13226, 4398, 175, 3)] shadow (31375, 28319)
+STATE raw/b/real 82
+TRIAL raw/b/real 0 100 21210 13326 1369 6159 0 0 3 3
+TRIAL raw/b/real 1 100 21210 13326 1369 6159 0 0 3 3
+TRACE raw/b/real be6a10c7816687c5 482 546 [(21210, 9797, 5806, 3), (13326, 4404, 267, 3)] shadow (31375, 28319)
+SHAPE edge 30 6 0 proof demand 100 directory pairs/phase 18
+OFFLINE stat1 0
+STATE edge/a/cold 0
+TRIAL edge/a/cold 0 100 24625 10934 7112 6055 0 0 7 7
+TRIAL edge/a/cold 1 100 24625 10934 7112 6055 0 0 7 7
+TRACE edge/a/cold 4f1aa2b25f70bc6f 167 700 [(24625, 9368, 5485, 3), (10934, 4398, 291, 3)] shadow (30407, 20675)
+STATE edge/a/real 82
+TRIAL edge/a/real 0 100 25206 11130 7112 6996 0 0 7 7
+TRIAL edge/a/real 1 100 25206 11130 7112 6996 0 0 7 7
+TRACE edge/a/real 4f1aa2b25f70bc6f 167 700 [(25206, 9797, 6238, 3), (11130, 4404, 479, 3)] shadow (30407, 20675)
+STATE edge/b/cold 0
+TRIAL edge/b/cold/stale 1 0 9961 0 0 5023 0 0 0
+TRIAL edge/b/cold 0 100 24625 10934 7113 6055 0 0 7 7
+TRIAL edge/b/cold 1 100 24625 10934 7113 6055 0 0 7 7
+TRACE edge/b/cold 4f1aa2b25f70bc6f 167 700 [(24625, 9368, 5485, 3), (10934, 4398, 291, 3)] shadow (30407, 20675)
+STATE edge/b/real 82
+TRIAL edge/b/real 0 100 25206 11130 7113 6996 0 0 7 7
+TRIAL edge/b/real 1 100 25206 11130 7113 6996 0 0 7 7
+TRACE edge/b/real 4f1aa2b25f70bc6f 167 700 [(25206, 9797, 6238, 3), (11130, 4404, 479, 3)] shadow (30407, 20675)
+SHAPE edge9 30 9 0 proof demand 112 directory pairs/phase 27
+OFFLINE stat1 0
+STATE edge9/a/cold 0
+TRIAL edge9/a/cold 0 101 29537 12475 9339 6286 0 0 10 2
+STATE edge9/a/real 82
+TRIAL edge9/a/real 0 101 30190 12743 9339 7371 0 0 10 2
+STATE edge9/b/cold 0
+TRIAL edge9/b/cold 0 101 29537 12475 9340 6286 0 0 10 2
+STATE edge9/b/real 82
+TRIAL edge9/b/real 0 101 30190 12743 9340 7371 0 0 10 2
+SHAPE reject 6 18 0 proof demand 100 directory pairs/phase 54
+OFFLINE stat1 0
+STATE reject/a/cold 0
+TRIAL reject/a/cold 0 100 40794 20378 3915 6783 0 0 19 19
+TRIAL reject/a/cold 1 100 40794 20378 3915 6783 0 0 19 19
+TRACE reject/a/cold cdb1ebbff8c5b166 363 700 [(40794, 9368, 6028, 3), (20378, 4398, 639, 3)] shadow (50287, 33551)
+STATE reject/a/real 82
+TRIAL reject/a/real 0 100 41665 20862 3915 8158 0 0 19 19
+TRIAL reject/a/real 1 100 41665 20862 3915 8158 0 0 19 19
+TRACE reject/a/real cdb1ebbff8c5b166 363 700 [(41665, 9797, 6927, 3), (20862, 4404, 1115, 3)] shadow (50287, 33551)
+STATE reject/b/cold 0
+TRIAL reject/b/cold/stale 1 0 10873 0 0 5023 0 0 0
+TRIAL reject/b/cold 0 100 40794 20378 3915 6783 0 0 19 19
+TRIAL reject/b/cold 1 100 40794 20378 3915 6783 0 0 19 19
+TRACE reject/b/cold cdb1ebbff8c5b166 363 700 [(40794, 9368, 6028, 3), (20378, 4398, 639, 3)] shadow (50287, 33551)
+STATE reject/b/real 82
+TRIAL reject/b/real 0 100 41803 21000 3915 8434 0 0 19 19
+TRIAL reject/b/real 1 100 41803 21000 3915 8434 0 0 19 19
+TRACE reject/b/real cdb1ebbff8c5b166 363 700 [(41803, 9797, 7065, 3), (21000, 4404, 1253, 3)] shadow (50287, 33551)
+SHAPE over 6 2 33 proof demand 102 directory pairs/phase 105
+OFFLINE stat1 0
+STATE over/a/cold 0
+TRIAL over/a/cold 0 101 20719 13222 1206 5540 0 0 3 3
+STATE over/a/real 82
+TRIAL over/a/real 0 101 21206 13322 1206 6147 0 0 3 3
+SHAPE old 20 18 5 proof demand 138 directory pairs/phase 69
+OFFLINE stat1 0
+STATE old/a/cold 0
+TRIAL old/a/cold 0 110 43792 17898 10663 6814 0 0 19 0
+STATE old/a/real 82
+TRIAL old/a/real 0 110 44579 18360 10663 8167 0 0 19 0
+COMPLETE reservation {'ok': 48, 'admission_unavailable': 4, 'invalid_request': 4, 'capacity_exceeded': 10, 'access_changed': 1}
+WARN DeprecationWarning 9 distinct sites
+PRIVATE SCRATCH REMOVED
+
+=== target P2 ===
+INPUT b84f5cc5ec18230060ebfe6e14bee1501e9a5fb04c967c1e23ae2112e50706a5 478 1346407
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMPILER 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 58 198124932355f50de13dd67c8422c68c00ab18c9a39c148fb2047abea2e00acd
+STAT KEYS SHA, max words/field/total ASCII values, key bytes excl enc/headers c275741cf10c1657458a49318fc862b5b133d23f119212b02f5999e469cf58e4 9 179 23914 25464
+RANGE historical live/equal/future miss, duplicate +1000 1 [(27, 41), (27, 35)] [70, 62, 24, 25, 31, 62, 107, 62, 24, 25, 69, 25, 107, 31, 24, 25, 69, 25]
+RANGE historical live/equal/future miss, duplicate +1000 1000 [(27, 41), (27, 35)] [70, 62, 24, 25, 31, 62, 107, 62, 24, 25, 69, 25, 107, 31, 24, 25, 69, 25]
+RANGE historical live/equal/future miss, duplicate +1000 10000 [(27, 41), (27, 35)] [70, 62, 24, 25, 31, 62, 107, 62, 24, 25, 69, 25, 107, 31, 24, 25, 69, 25]
+DISTINCT nonoverlap 10000 10000 10000 10000 1 ('SCAN subject_memberships USING INDEX ready_pairs', 'SEARCH subject_memberships USING COVERING INDEX ready_pairs (ANY(group_id) AND ANY(status) AND ANY(subject_id) AND starts_at_utc>?) | USE TEMP B-TREE FOR ORDER BY')
+PARTIAL before open ties 6 18 0 24360 24360 unpriced room 26280
+SHAPE ties 6 18 0 proof demand 100 directory pairs/phase 54
+OFFLINE stat1 0
+STATE ties/a/cold 0
+TRIAL ties/a/cold 0 100 42361 21945 3915 6759 0 0 19 19
+TRIAL ties/a/cold 1 100 42361 21945 3915 6759 0 0 19 19
+PROGRAM ties/a/cold/first [('grants', 18, 156, 11), ('members', 17, 0, 5), ('point', 10, 16, 5), ('recheck', 15, 96, 0), ('start', 17, 0, 5)]
+PRICED ties/a/cold/first (24360, 15432, 6016, 42361) (24360, 405, 627, 21945) residual 26280 less unpriced sample 3800
+PRICED ties/a/cold/next (24360, 15432, 6016, 42361) (24360, 405, 627, 21945) residual 26280 less unpriced sample 3800
+STATE ties/a/real 82
+TRIAL ties/a/real 0 100 43232 22429 3915 8134 0 0 19 19
+TRIAL ties/a/real 1 100 43232 22429 3915 8134 0 0 19 19
+PRICED ties/a/real/first (24360, 15398, 6915, 43232) (24360, 407, 1103, 22429) residual 26280 less unpriced sample 2457
+PRICED ties/a/real/next (24360, 15398, 6915, 43232) (24360, 407, 1103, 22429) residual 26280 less unpriced sample 2457
+STATE ties/a/ones 466
+TRIAL ties/a/ones 0 100 44676 21953 3915 9102 0 0 19 19
+TRIAL ties/a/ones 1 100 44676 21953 3915 9102 0 0 19 19
+PRICED ties/a/ones/first (24360, 15398, 8359, 44676) (24360, 407, 627, 21953) residual 26280 less unpriced sample 1489
+PRICED ties/a/ones/next (24360, 15398, 8359, 44676) (24360, 407, 627, 21953) residual 26280 less unpriced sample 1489
+STATE ties/a/zero 466
+TRIAL ties/a/zero 0 100 44676 21953 3915 9102 0 0 19 19
+TRIAL ties/a/zero 1 100 44676 21953 3915 9102 0 0 19 19
+PRICED ties/a/zero/first (24360, 15398, 8359, 44676) (24360, 407, 627, 21953) residual 26280 less unpriced sample 1489
+PRICED ties/a/zero/next (24360, 15398, 8359, 44676) (24360, 407, 627, 21953) residual 26280 less unpriced sample 1489
+STATE ties/a/skew 466
+TRIAL ties/a/skew 0 100 44674 21951 3915 9102 0 0 19 19
+TRIAL ties/a/skew 1 100 44674 21951 3915 9102 0 0 19 19
+PRICED ties/a/skew/first (24360, 15396, 8359, 44674) (24360, 405, 627, 21951) residual 26280 less unpriced sample 1493
+PRICED ties/a/skew/next (24360, 15396, 8359, 44674) (24360, 405, 627, 21951) residual 26280 less unpriced sample 1493
+FULL WIDTH pair programs [(27, 41), (27, 35)] sample shapes 48 EQP ['SCAN (subquery-1)', 'SCAN (subquery-11)', 'SCAN (subquery-3)', 'SCAN (subquery-5)', 'SCAN (subquery-7)', 'SCAN (subquery-9)', 'SCAN 100 CONSTANT ROWS', 'SCAN 12 CONSTANT ROWS', 'SCAN 16 CONSTANT ROWS', 'SCAN 17 CONSTANT ROWS', 'SCAN 18 CONSTANT ROWS', 'SCAN 2 CONSTANT ROWS', 'SCAN 3 CONSTANT ROWS', 'SCAN 39 CONSTANT ROWS', 'SCAN 4 CONSTANT ROWS', 'SCAN 6 CONSTANT ROWS', 'SCAN CONSTANT ROW', 'SCAN a USING INDEX sqlite_autoindex_access_grants_1 LEFT-JOIN', 'SCAN a USING INDEX sqlite_autoindex_item_access_owners_1', 'SCAN a USING INDEX sqlite_autoindex_login_accounts_1', 'SCAN a USING INDEX sqlite_autoindex_subject_memberships_1 LEFT-JOIN', 'SCAN b USING INDEX account_subject_bindings_active_account', 'SCAN b USING INDEX relative_temporal_bindings_active_target_unique LEFT-JOIN', 'SCAN c', 'SCAN c USING COVERING INDEX calendar_cover_item', 'SCAN c USING COVERING INDEX calendar_evaluate', 'SCAN d', 'SCAN d USING COVERING INDEX calendar_event_seed', 'SCAN d USING COVERING INDEX calendar_task_seed', 'SCAN df_dirty', 'SCAN e USING INDEX sqlite_autoindex_event_details_1 LEFT-JOIN', 'SCAN fresh', 'SCAN g USING INDEX sqlite_autoindex_subject_groups_1 LEFT-JOIN', 'SCAN h USING COVERING INDEX sqlite_autoindex_adopted_access_groups_1 LEFT-JOIN', 'SCAN i USING INDEX sqlite_autoindex_coordination_items_1', 'SCAN item_subject_roles USING INDEX sqlite_autoindex_item_subject_roles_2', 'SCAN keys', 'SCAN ledger_access_state', 'SCAN ledger_instance_metadata', 'SCAN main.sqlite_schema', 'SCAN n USING INDEX sqlite_autoindex_calendar_neighbor_2', 'SCAN o USING INDEX sqlite_autoindex_item_access_owners_1 LEFT-JOIN', 'SCAN old_pair', 'SCAN op USING COVERING INDEX sqlite_autoindex_access_grant_operations_1', 'SCAN p USING COVERING INDEX ob_delta', 'SCAN p USING INDEX sqlite_autoindex_subjects_1', 'SCAN persons', 'SCAN q', 'SCAN r USING INDEX calendar_bare_relation_endpoints_idx', 'SCAN r USING INDEX sqlite_autoindex_access_grant_revisions_1 LEFT-JOIN', 'SCAN r USING INDEX sqlite_autoindex_coordination_item_relations_1', 'SCAN r USING INDEX sqlite_autoindex_subject_membership_revisions_1 LEFT-JOIN', 'SCAN rs USING COVERING INDEX calendar_seed_source', 'SCAN s USING INDEX sqlite_autoindex_item_access_owners_1', 'SCAN subjects USING COVERING INDEX sqlite_autoindex_subjects_1', 'SCAN subjects USING INDEX sqlite_autoindex_subjects_1', 'SCAN t USING INDEX sqlite_autoindex_item_access_owners_1', 'SCAN t USING INDEX sqlite_autoindex_task_details_1 LEFT-JOIN', 'SCAN t USING INDEX sqlite_autoindex_temporal_anchors_1', 'SCAN v USING INDEX sqlite_autoindex_coordination_item_versions_1', 'SCAN w USING INDEX sqlite_autoindex_web_operators_1', 'SEARCH c USING COVERING INDEX calendar_start (ANY(owner_kind) AND ANY(owner_id) AND ANY(lane) AND ANY(pin_key) AND ANY(basis) AND lo>? AND lo<?)', 'SEARCH ob_slot USING PRIMARY KEY (ANY(kind) AND ANY(who) AND ANY(level) AND slot<?)', 'SEARCH ob_slot USING PRIMARY KEY (ANY(kind) AND ANY(who) AND ANY(level) AND slot>?)', 'USE TEMP B-TREE FOR ORDER BY']
+STATE ties/a/wide 466
+TRIAL ties/a/wide/manifest-only 0 0 11634 0 0 7313 0 0 0
+STATE ties/a/real 82
+TRIAL ties/a/real 0 100 43232 22429 3915 8134 0 0 19 19
+TRIAL ties/a/real 1 100 43232 22429 3915 8134 0 0 19 19
+PRICED ties/a/real/first (24360, 15398, 6915, 43232) (24360, 407, 1103, 22429) residual 26280 less unpriced sample 2457
+PRICED ties/a/real/next (24360, 15398, 6915, 43232) (24360, 407, 1103, 22429) residual 26280 less unpriced sample 2457
+STATE ties/b/cold 0
+TRIAL ties/b/cold/stale 1 0 10873 0 0 5023 0 0 0
+TRIAL ties/b/cold 0 100 42361 21945 3915 6759 0 0 19 19
+TRIAL ties/b/cold 1 100 42361 21945 3915 6759 0 0 19 19
+PRICED ties/b/cold/first (24360, 15432, 6016, 42361) (24360, 405, 627, 21945) residual 26280 less unpriced sample 3800
+PRICED ties/b/cold/next (24360, 15432, 6016, 42361) (24360, 405, 627, 21945) residual 26280 less unpriced sample 3800
+STATE ties/b/real 82
+TRIAL ties/b/real 0 100 43370 22567 3915 8410 0 0 19 19
+TRIAL ties/b/real 1 100 43370 22567 3915 8410 0 0 19 19
+PRICED ties/b/real/first (24360, 15398, 7053, 43370) (24360, 407, 1241, 22567) residual 26280 less unpriced sample 2181
+PRICED ties/b/real/next (24360, 15398, 7053, 43370) (24360, 407, 1241, 22567) residual 26280 less unpriced sample 2181
+STATE ties/b/ones 466
+TRIAL ties/b/ones 0 100 44676 21953 3915 9102 0 0 19 19
+TRIAL ties/b/ones 1 100 44676 21953 3915 9102 0 0 19 19
+PRICED ties/b/ones/first (24360, 15398, 8359, 44676) (24360, 407, 627, 21953) residual 26280 less unpriced sample 1489
+PRICED ties/b/ones/next (24360, 15398, 8359, 44676) (24360, 407, 627, 21953) residual 26280 less unpriced sample 1489
+STATE ties/b/zero 466
+TRIAL ties/b/zero 0 100 44676 21953 3915 9102 0 0 19 19
+TRIAL ties/b/zero 1 100 44676 21953 3915 9102 0 0 19 19
+PRICED ties/b/zero/first (24360, 15398, 8359, 44676) (24360, 407, 627, 21953) residual 26280 less unpriced sample 1489
+PRICED ties/b/zero/next (24360, 15398, 8359, 44676) (24360, 407, 627, 21953) residual 26280 less unpriced sample 1489
+STATE ties/b/skew 466
+TRIAL ties/b/skew 0 100 44674 21951 3915 9102 0 0 19 19
+TRIAL ties/b/skew 1 100 44674 21951 3915 9102 0 0 19 19
+PRICED ties/b/skew/first (24360, 15396, 8359, 44674) (24360, 405, 627, 21951) residual 26280 less unpriced sample 1493
+PRICED ties/b/skew/next (24360, 15396, 8359, 44674) (24360, 405, 627, 21951) residual 26280 less unpriced sample 1493
+FULL WIDTH pair programs [(27, 41), (27, 35)] sample shapes 48 EQP ['SCAN (subquery-1)', 'SCAN (subquery-11)', 'SCAN (subquery-3)', 'SCAN (subquery-5)', 'SCAN (subquery-7)', 'SCAN (subquery-9)', 'SCAN 100 CONSTANT ROWS', 'SCAN 12 CONSTANT ROWS', 'SCAN 16 CONSTANT ROWS', 'SCAN 17 CONSTANT ROWS', 'SCAN 18 CONSTANT ROWS', 'SCAN 2 CONSTANT ROWS', 'SCAN 3 CONSTANT ROWS', 'SCAN 39 CONSTANT ROWS', 'SCAN 4 CONSTANT ROWS', 'SCAN 6 CONSTANT ROWS', 'SCAN CONSTANT ROW', 'SCAN a USING INDEX sqlite_autoindex_access_grants_1 LEFT-JOIN', 'SCAN a USING INDEX sqlite_autoindex_item_access_owners_1', 'SCAN a USING INDEX sqlite_autoindex_login_accounts_1', 'SCAN a USING INDEX sqlite_autoindex_subject_memberships_1 LEFT-JOIN', 'SCAN b USING INDEX account_subject_bindings_active_account', 'SCAN b USING INDEX relative_temporal_bindings_active_target_unique LEFT-JOIN', 'SCAN c', 'SCAN c USING COVERING INDEX calendar_cover_item', 'SCAN c USING COVERING INDEX calendar_evaluate', 'SCAN d', 'SCAN d USING COVERING INDEX calendar_event_seed', 'SCAN d USING COVERING INDEX calendar_task_seed', 'SCAN df_dirty', 'SCAN e USING INDEX sqlite_autoindex_event_details_1 LEFT-JOIN', 'SCAN fresh', 'SCAN g USING INDEX sqlite_autoindex_subject_groups_1 LEFT-JOIN', 'SCAN h USING COVERING INDEX sqlite_autoindex_adopted_access_groups_1 LEFT-JOIN', 'SCAN i USING INDEX sqlite_autoindex_coordination_items_1', 'SCAN item_subject_roles USING INDEX sqlite_autoindex_item_subject_roles_2', 'SCAN keys', 'SCAN ledger_access_state', 'SCAN ledger_instance_metadata', 'SCAN main.sqlite_schema', 'SCAN n USING INDEX sqlite_autoindex_calendar_neighbor_2', 'SCAN o USING INDEX sqlite_autoindex_item_access_owners_1 LEFT-JOIN', 'SCAN old_pair', 'SCAN op USING COVERING INDEX sqlite_autoindex_access_grant_operations_1', 'SCAN p USING COVERING INDEX ob_delta', 'SCAN p USING INDEX sqlite_autoindex_subjects_1', 'SCAN persons', 'SCAN q', 'SCAN r USING INDEX calendar_bare_relation_endpoints_idx', 'SCAN r USING INDEX sqlite_autoindex_access_grant_revisions_1 LEFT-JOIN', 'SCAN r USING INDEX sqlite_autoindex_coordination_item_relations_1', 'SCAN r USING INDEX sqlite_autoindex_subject_membership_revisions_1 LEFT-JOIN', 'SCAN rs USING COVERING INDEX calendar_seed_source', 'SCAN s USING INDEX sqlite_autoindex_item_access_owners_1', 'SCAN subjects USING COVERING INDEX sqlite_autoindex_subjects_1', 'SCAN subjects USING INDEX sqlite_autoindex_subjects_1', 'SCAN t USING INDEX sqlite_autoindex_item_access_owners_1', 'SCAN t USING INDEX sqlite_autoindex_task_details_1 LEFT-JOIN', 'SCAN t USING INDEX sqlite_autoindex_temporal_anchors_1', 'SCAN v USING INDEX sqlite_autoindex_coordination_item_versions_1', 'SCAN w USING INDEX sqlite_autoindex_web_operators_1', 'SEARCH c USING COVERING INDEX calendar_start (ANY(owner_kind) AND ANY(owner_id) AND ANY(lane) AND ANY(pin_key) AND ANY(basis) AND lo>? AND lo<?)', 'SEARCH ob_slot USING PRIMARY KEY (ANY(kind) AND ANY(who) AND ANY(level) AND slot<?)', 'SEARCH ob_slot USING PRIMARY KEY (ANY(kind) AND ANY(who) AND ANY(level) AND slot>?)', 'USE TEMP B-TREE FOR ORDER BY']
+STATE ties/b/wide 466
+TRIAL ties/b/wide/manifest-only 0 0 11634 0 0 7313 0 0 0
+STATE ties/b/real 82
+TRIAL ties/b/real 0 100 43370 22567 3915 8410 0 0 19 19
+TRIAL ties/b/real 1 100 43370 22567 3915 8410 0 0 19 19
+PRICED ties/b/real/first (24360, 15398, 7053, 43370) (24360, 407, 1241, 22567) residual 26280 less unpriced sample 2181
+PRICED ties/b/real/next (24360, 15398, 7053, 43370) (24360, 407, 1241, 22567) residual 26280 less unpriced sample 2181
+TRIAL ties/b/real/1 1 0 237 0 0 201 0 3 0
+TRIAL ties/b/real/2 1 50 43370 238 3481 7138 0 3 19 0
+TRIAL ties/b/real/late 1 97 43370 22547 3752 8398 0 3 19 19
+TRIAL ties/b/real/busy-close 1 100 43370 22567 3915 8410 0 0 19 19
+TRIAL ties/b/real/close 1 100 43370 22567 3915 8410 0 0 19 19
+TRIAL ties/b/real/revoke 1 50 43370 5939 3481 7219 0 0 19 0
+PARTIAL before open raw 6 2 32 19096 19096 unpriced room 36808
+SHAPE raw 6 2 32 proof demand 100 directory pairs/phase 102
+OFFLINE stat1 0
+RAW current + future 100
+STATE raw/a/cold 0
+TRIAL raw/a/cold 0 100 25443 17946 1369 5528 0 0 3 3
+TRIAL raw/a/cold 1 100 25443 17946 1369 5528 0 0 3 3
+PROGRAM raw/a/cold/first [('grants', 18, 156, 11), ('members', 17, 0, 5), ('point', 10, 16, 5), ('recheck', 15, 96, 0), ('start', 17, 0, 5)]
+PRICED raw/a/cold/first (19096, 2786, 5279, 25443) (19096, 405, 163, 17946) residual 36808 less unpriced sample 28175
+PRICED raw/a/cold/next (19096, 2786, 5279, 25443) (19096, 405, 163, 17946) residual 36808 less unpriced sample 28175
+STATE raw/a/real 82
+TRIAL raw/a/real 0 100 25930 18046 1369 6135 0 0 3 3
+TRIAL raw/a/real 1 100 25930 18046 1369 6135 0 0 3 3
+PRICED raw/a/real/first (19096, 2752, 5794, 25930) (19096, 407, 255, 18046) residual 36808 less unpriced sample 27600
+PRICED raw/a/real/next (19096, 2752, 5794, 25930) (19096, 407, 255, 18046) residual 36808 less unpriced sample 27600
+RAW current + future 101
+STATE raw/b/cold 0
+TRIAL raw/b/cold/stale 1 0 9657 0 0 5023 0 0 0
+TRIAL raw/b/cold 0 100 25443 17946 1369 5528 0 0 3 3
+TRIAL raw/b/cold 1 100 25443 17946 1369 5528 0 0 3 3
+PRICED raw/b/cold/first (19096, 2786, 5279, 25443) (19096, 405, 163, 17946) residual 36808 less unpriced sample 28175
+PRICED raw/b/cold/next (19096, 2786, 5279, 25443) (19096, 405, 163, 17946) residual 36808 less unpriced sample 28175
+STATE raw/b/real 82
+TRIAL raw/b/real 0 100 25930 18046 1369 6135 0 0 3 3
+TRIAL raw/b/real 1 100 25930 18046 1369 6135 0 0 3 3
+PRICED raw/b/real/first (19096, 2752, 5794, 25930) (19096, 407, 255, 18046) residual 36808 less unpriced sample 27600
+PRICED raw/b/real/next (19096, 2752, 5794, 25930) (19096, 407, 255, 18046) residual 36808 less unpriced sample 27600
+PARTIAL before open inactive 20 11 0 16905 16905 unpriced room 41190
+SHAPE inactive 20 11 0 proof demand 100 directory pairs/phase 33
+OFFLINE stat1 0
+STATE inactive/a/cold 0
+TRIAL inactive/a/cold 0 100 32313 15824 7635 6352 0 0 12 12
+TRIAL inactive/a/cold 1 100 32313 15824 7635 6352 0 0 12 12
+PROGRAM inactive/a/cold/first [('grants', 18, 156, 11), ('members', 17, 0, 5), ('point', 10, 16, 5), ('recheck', 15, 96, 0), ('start', 17, 0, 5)]
+PRICED inactive/a/cold/first (16905, 11958, 5696, 32313) (16905, 741, 424, 15824) residual 41190 less unpriced sample 22371
+PRICED inactive/a/cold/next (16905, 11958, 5696, 32313) (16905, 741, 424, 15824) residual 41190 less unpriced sample 22371
+STATE inactive/a/real 82
+TRIAL inactive/a/real 0 100 32932 16140 7635 7391 0 0 12 12
+TRIAL inactive/a/real 1 100 32932 16140 7635 7391 0 0 12 12
+PRICED inactive/a/real/first (16905, 11840, 6427, 32932) (16905, 743, 732, 16140) residual 41190 less unpriced sample 21448
+PRICED inactive/a/real/next (16905, 11840, 6427, 32932) (16905, 743, 732, 16140) residual 41190 less unpriced sample 21448
+STATE inactive/b/cold 0
+TRIAL inactive/b/cold/stale 1 0 10341 0 0 5023 0 0 0
+TRIAL inactive/b/cold 0 100 32313 15824 7635 6352 0 0 12 12
+TRIAL inactive/b/cold 1 100 32313 15824 7635 6352 0 0 12 12
+PRICED inactive/b/cold/first (16905, 11958, 5696, 32313) (16905, 741, 424, 15824) residual 41190 less unpriced sample 22371
+PRICED inactive/b/cold/next (16905, 11958, 5696, 32313) (16905, 741, 424, 15824) residual 41190 less unpriced sample 22371
+STATE inactive/b/real 82
+TRIAL inactive/b/real 0 100 32932 16140 7635 7391 0 0 12 12
+TRIAL inactive/b/real 1 100 32932 16140 7635 7391 0 0 12 12
+PRICED inactive/b/real/first (16905, 11840, 6427, 32932) (16905, 743, 732, 16140) residual 41190 less unpriced sample 21448
+PRICED inactive/b/real/next (16905, 11840, 6427, 32932) (16905, 743, 732, 16140) residual 41190 less unpriced sample 21448
+PARTIAL before open base 30 9 0 12220 12220 unpriced room 50560
+OFFLINE stat1 0
+TRIAL base30/a/cold 0 96 28640 12537 8549 6237 0 0 8 8
+TRIAL base30/a/cold 1 96 28640 12537 8549 6237 0 0 8 8
+PROGRAM base30/a/cold/first [('members', 17, 0, 5), ('point', 10, 16, 5), ('recheck', 15, 96, 0), ('start', 17, 0, 5)]
+PRICED base30/a/cold/first (12220, 11852, 5585, 28640) (12220, 982, 352, 12537) residual 50560 less unpriced sample 31789
+PRICED base30/a/cold/next (12220, 11852, 5585, 28640) (12220, 982, 352, 12537) residual 50560 less unpriced sample 31789
+TRIAL base30/a/real 0 96 29323 12880 8549 7427 0 0 8 8
+TRIAL base30/a/real 1 96 29323 12880 8549 7427 0 0 8 8
+PRICED base30/a/real/first (12220, 11674, 6440, 29323) (12220, 984, 687, 12880) residual 50560 less unpriced sample 30775
+PRICED base30/a/real/next (12220, 11674, 6440, 29323) (12220, 984, 687, 12880) residual 50560 less unpriced sample 30775
+TRIAL base30/b/cold 0 96 28640 12537 8550 6237 0 0 8 8
+TRIAL base30/b/cold 1 96 28640 12537 8550 6237 0 0 8 8
+PRICED base30/b/cold/first (12220, 11852, 5585, 28640) (12220, 982, 352, 12537) residual 50560 less unpriced sample 31789
+PRICED base30/b/cold/next (12220, 11852, 5585, 28640) (12220, 982, 352, 12537) residual 50560 less unpriced sample 31789
+TRIAL base30/b/real 0 96 29323 12880 8550 7427 0 0 8 8
+TRIAL base30/b/real 1 96 29323 12880 8550 7427 0 0 8 8
+PRICED base30/b/real/first (12220, 11674, 6440, 29323) (12220, 984, 687, 12880) residual 50560 less unpriced sample 30775
+PRICED base30/b/real/next (12220, 11674, 6440, 29323) (12220, 984, 687, 12880) residual 50560 less unpriced sample 30775
+PARTIAL before open base 40 2 0 6011 6011 unpriced room 62978
+OFFLINE stat1 0
+TRIAL base40/a/cold 0 88 18803 7119 3871 5716 0 0 1 1
+TRIAL base40/a/cold 1 88 18803 7119 3871 5716 0 0 1 1
+PROGRAM base40/a/cold/first [('members', 17, 0, 5), ('point', 10, 16, 5), ('recheck', 15, 96, 0), ('start', 17, 0, 5)]
+PRICED base40/a/cold/first (6011, 7790, 5265, 18803) (6011, 1222, 149, 7119) residual 62978 less unpriced sample 48552
+PRICED base40/a/cold/next (6011, 7790, 5265, 18803) (6011, 1222, 149, 7119) residual 62978 less unpriced sample 48552
+TRIAL base40/a/real 0 88 19288 7279 3871 6585 0 0 1 1
+TRIAL base40/a/real 1 88 19288 7279 3871 6585 0 0 1 1
+PRICED base40/a/real/first (6011, 7552, 5982, 19288) (6011, 1224, 301, 7279) residual 62978 less unpriced sample 47919
+PRICED base40/a/real/next (6011, 7552, 5982, 19288) (6011, 1224, 301, 7279) residual 62978 less unpriced sample 47919
+TRIAL base40/b/cold 0 88 18803 7119 3871 5716 0 0 1 1
+TRIAL base40/b/cold 1 88 18803 7119 3871 5716 0 0 1 1
+PRICED base40/b/cold/first (6011, 7790, 5265, 18803) (6011, 1222, 149, 7119) residual 62978 less unpriced sample 48552
+PRICED base40/b/cold/next (6011, 7790, 5265, 18803) (6011, 1222, 149, 7119) residual 62978 less unpriced sample 48552
+TRIAL base40/b/real 0 88 19288 7279 3871 6585 0 0 1 1
+TRIAL base40/b/real 1 88 19288 7279 3871 6585 0 0 1 1
+PRICED base40/b/real/first (6011, 7552, 5982, 19288) (6011, 1224, 301, 7279) residual 62978 less unpriced sample 47919
+PRICED base40/b/real/next (6011, 7552, 5982, 19288) (6011, 1224, 301, 7279) residual 62978 less unpriced sample 47919
+PARTIAL before open base 46 2 0 6011 6011 unpriced room 62978
+OFFLINE stat1 0
+TRIAL base46/a/cold 0 100 19681 7259 4399 5752 0 0 1 1
+TRIAL base46/a/cold 1 100 19681 7259 4399 5752 0 0 1 1
+PROGRAM base46/a/cold/first [('members', 17, 0, 5), ('point', 10, 16, 5), ('recheck', 15, 96, 0), ('start', 17, 0, 5)]
+PRICED base46/a/cold/first (6011, 8672, 5265, 19681) (6011, 1366, 149, 7259) residual 62978 less unpriced sample 47526
+PRICED base46/a/cold/next (6011, 8672, 5265, 19681) (6011, 1366, 149, 7259) residual 62978 less unpriced sample 47526
+TRIAL base46/a/real 0 100 19973 7267 4399 6312 0 0 1 1
+TRIAL base46/a/real 1 100 19973 7267 4399 6312 0 0 1 1
+PRICED base46/a/real/first (6011, 8398, 5825, 19973) (6011, 1368, 149, 7267) residual 62978 less unpriced sample 47238
+PRICED base46/a/real/next (6011, 8398, 5825, 19973) (6011, 1368, 149, 7267) residual 62978 less unpriced sample 47238
+TRIAL base46/b/cold 0 100 19685 7263 4399 5752 0 0 1 1
+TRIAL base46/b/cold 1 100 19685 7263 4399 5752 0 0 1 1
+PRICED base46/b/cold/first (6011, 8672, 5265, 19685) (6011, 1366, 149, 7263) residual 62978 less unpriced sample 47526
+PRICED base46/b/cold/next (6011, 8672, 5265, 19685) (6011, 1366, 149, 7263) residual 62978 less unpriced sample 47526
+TRIAL base46/b/real 0 100 20032 7321 4399 6417 0 0 1 1
+TRIAL base46/b/real 1 100 20032 7321 4399 6417 0 0 1 1
+PRICED base46/b/real/first (6011, 8398, 5880, 20032) (6011, 1368, 199, 7321) residual 62978 less unpriced sample 47133
+PRICED base46/b/real/next (6011, 8398, 5880, 20032) (6011, 1368, 199, 7321) residual 62978 less unpriced sample 47133
+COMPLETE priced {'ok': 64, 'admission_unavailable': 4, 'invalid_request': 3, 'capacity_exceeded': 3, 'access_changed': 1}
+WARN DeprecationWarning 25 distinct sites
+PRIVATE SCRATCH REMOVED
+
+=== target S1 ===
+INPUT 081eea6cbec71c1b6b701a003a7c0e3c4761ba3eea30591273ae6ce15b95c334 479 1348455
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMPILER 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 58 198124932355f50de13dd67c8422c68c00ab18c9a39c148fb2047abea2e00acd
+STAT KEYS SHA, max words/field/total ASCII values, key bytes excl enc/headers c275741cf10c1657458a49318fc862b5b133d23f119212b02f5999e469cf58e4 9 179 23914 25464
+SLOTS 1 1 1 1 1 1 1 1 ['seek', 'seek', 'seek', 'seek'] miss then hit [31, 31, 31, 34, 36, 34, 62, 60]
+SLOTS 1 2 2 2 1 1 1 1 ['seek', 'seek', 'seek', 'seek'] miss then hit [31, 31, 31, 34, 36, 34, 62, 60]
+SLOTS 77 1 77 77 77 77 77 1 ['seek', 'seek', 'seek', 'seek'] miss then hit [45, 45, 31, 34, 50, 48, 62, 60]
+SLOTS 77 2 154 154 77 77 77 1 ['seek', 'seek', 'seek', 'seek'] miss then hit [45, 45, 31, 34, 50, 48, 62, 60]
+SLOTS 78 1 78 78 78 78 78 1 ['seek', 'seek', 'seek', 'seek'] miss then hit [45, 45, 31, 34, 50, 48, 62, 60]
+SLOTS 78 2 156 156 78 78 78 1 ['seek', 'seek', 'seek', 'seek'] miss then hit [45, 45, 31, 34, 50, 48, 62, 60]
+SLOTS 1000 1 1000 1000 1000 1000 1000 1 ['seek', 'seek', 'seek', 'seek'] miss then hit [45, 45, 31, 34, 50, 48, 62, 60]
+SLOTS 1000 2 2000 2000 1000 1000 1000 1 ['seek', 'seek', 'seek', 'seek'] miss then hit [45, 45, 31, 34, 50, 48, 62, 60]
+EQP 1 SEARCH ob_slot USING PRIMARY KEY (kind=? AND who=? AND level=? AND slot<?)
+EQP 1 SEARCH ob_slot USING PRIMARY KEY (kind=? AND who=? AND level=? AND slot>?)
+EQP 1 SEARCH ob_slot USING PRIMARY KEY ((kind,who,level,slot)>(?,?,?,?) AND (kind,who,level,slot)<(?,?,?,?))
+EQP 1 SEARCH ob_slot USING PRIMARY KEY ((kind,who,level,slot)>(?,?,?,?) AND (kind,who,level)<(?,?,?))
+SLOTS 10000 1 10000 10000 10000 10000 10000 1 ['seek', 'seek', 'seek', 'seek'] miss then hit [45, 45, 31, 34, 50, 48, 62, 60]
+EQP 2 SEARCH ob_slot USING PRIMARY KEY (kind=? AND who=? AND level=? AND slot<?)
+EQP 2 SEARCH ob_slot USING PRIMARY KEY (kind=? AND who=? AND level=? AND slot>?)
+EQP 2 SEARCH ob_slot USING PRIMARY KEY ((kind,who,level,slot)>(?,?,?,?) AND (kind,who,level,slot)<(?,?,?,?))
+EQP 2 SEARCH ob_slot USING PRIMARY KEY ((kind,who,level,slot)>(?,?,?,?) AND (kind,who,level)<(?,?,?))
+SLOTS 10000 2 20000 20000 10000 10000 10000 1 ['seek', 'seek', 'seek', 'seek'] miss then hit [45, 45, 31, 34, 50, 48, 62, 60]
+COMPLETE slot {}
+WARN DeprecationWarning 12 distinct sites
+PRIVATE SCRATCH REMOVED
+
+=== local W2 ===
+INPUT d947a417ecad73cd2efd0a336464e3b9fc6a89ab60b3e3df4a8b64c514f6a68e 501 1359370
+BUILD arm64 3.14.6 3.53.2 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 STAT4 1 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+LOCKED case credits keyAllowance setup apply afterInterrupt WALbytes
+OFFLINE stat1 0
+FAN active-status incl one pending, last ID width 99 7
+LOCKED rows 699 1386 36751 1647 - 0
+LOCKED wide 700 1385 36751 1649 - 0
+LOCKED commit 700 1386 36751 33943 - 65952
+OFFLINE stat1 0
+FAN active-status incl one pending, last ID width 101 7
+LOCKED rows 707 1414 36751 1677 - 0
+OFFLINE stat1 0
+FAN active-status incl one pending, last ID width 100 7
+FAN warm callbacks/exec-only bound/fixed/per 1515 1513 13 15
+FAN warm callbacks/exec-only bound/fixed/per 615 613 13 6
+LOCKED busy 707 1400 36751 3 - 0
+LOCKED interrupt-prefix 707 1400 36751 147 3 0
+LOCKED interrupt-seal 707 1400 36751 34096 0 0
+LOCKED rows 706 1400 36751 1662 - 0
+LOCKED wide 707 1399 36751 1664 - 0
+LOCKED commit 707 1400 36751 34271 - 65952
+OFFLINE stat1 0
+FAN active-status incl one pending, last ID width 100 8192
+LOCKED rows 706 17770 36751 1662 - 0
+LOCKED wide 707 17769 36751 1664 - 0
+LOCKED commit 707 17770 36751 34271 - 74192
+FAN 100 width 7/8192 apply WAL (34271, 65952) (34271, 74192)
+OFFLINE stat1 0
+POOLED v4 credits [710, 716] warm callbacks plan/refuse-plan/refuse-apply/apply/replay 65350 51790 51762 119763 18430
+COMPLETE writer-proof {}
+PRIVATE SCRATCH REMOVED
+
+=== local R5 ===
+INPUT e6912b061063526952a259fa10b19cda8be5b47c32a26d9504c39c4ca49343cb 477 1340274
+BUILD arm64 3.14.6 3.53.2 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 STAT4 1 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMPILER 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 53 eb5adf666918a0d3135b95fff3a8dff9eddd0d74e66a4125c117d732a45790cc
+STAT KEYS SHA, max words/field/total ASCII values, key bytes excl enc/headers c275741cf10c1657458a49318fc862b5b133d23f119212b02f5999e469cf58e4 9 179 23914 25464
+MINI ended-only ANALYZE stale 1 1 1 1 1 SEARCH SEARCH SEARCH SEARCH SEARCH SEARCH [28, 27, 28, 45, 31, 31]
+MINI ended-only ANALYZE stale 2 2 2 2 2 SEARCH SEARCH SEARCH SEARCH SEARCH SEARCH [28, 27, 28, 45, 31, 31]
+MINI ended-only ANALYZE stale 4 4 4 4 4 SEARCH SEARCH SEARCH SEARCH SEARCH SEARCH [28, 27, 28, 45, 31, 31]
+MINI ended-only ANALYZE stale 8 8 8 8 8 SEARCH SEARCH SEARCH SEARCH SEARCH SEARCH [28, 27, 28, 45, 31, 31]
+MINI ended-only ANALYZE stale 16 16 16 16 16 SEARCH SEARCH SEARCH SEARCH SEARCH SEARCH [28, 27, 28, 45, 31, 31]
+MINI ended-only ANALYZE stale 32 32 32 32 32 SEARCH SEARCH SEARCH SEARCH SEARCH SEARCH [42, 41, 42, 59, 31, 31]
+MINI ended-only ANALYZE stale 64 64 64 64 64 SEARCH SEARCH SEARCH SEARCH SEARCH SEARCH [42, 41, 42, 59, 31, 31]
+MINI ended-only ANALYZE stale 100 100 100 100 100 SEARCH SEARCH SEARCH SEARCH SEARCH SEARCH [42, 41, 42, 59, 31, 31]
+MINI ended-only ANALYZE stale 1000 1000 1000 1000 1000 SEARCH SEARCH SEARCH SEARCH SEARCH SEARCH [42, 41, 42, 59, 31, 31]
+MINI ended-only ANALYZE stale 10000 10000 10000 10000 10000 SEARCH SEARCH SEARCH SEARCH SEARCH SEARCH [42, 41, 42, 59, 31, 31]
+MINI plans ('SEARCH subject_memberships USING INDEX ready_pairs (group_id=? AND status=? AND subject_id=? AND starts_at_utc<?)', 'SEARCH subject_memberships USING COVERING INDEX ready_pairs (group_id=? AND status=? AND subject_id=? AND starts_at_utc>?)', 'SEARCH subject_memberships USING INDEX ready_pairs (group_id=? AND status=? AND subject_id=? AND starts_at_utc<?)', 'SEARCH subject_memberships USING INDEX ready_pairs (group_id=? AND status=? AND subject_id=? AND starts_at_utc<?)', 'SEARCH subject_memberships USING INDEX ready_pairs ((group_id,status,subject_id,starts_at_utc)>(?,?,?,?) AND (group_id,status,subject_id,starts_at_utc)<(?,?,?,?))', 'SEARCH subject_memberships USING COVERING INDEX ready_pairs ((group_id,status,subject_id,starts_at_utc)>(?,?,?,?) AND (group_id,status,subject_id)<(?,?,?))')
+TUPLE 79 11/SeekGE/71/4 18/IdxGT/71/4 25/Goto/39/None 30/Goto/39/None 35/Goto/39/None 39/IfNot/70/None 45/Goto/59/None 50/Goto/59/None 55/Goto/59/None 59/IfNot/70/None 68/ResultRow/8/None 69/DecrJumpZero/71/None 70/Next/18/None 78/Goto/1/None
+TUPLE 71 13/SeekGE/64/4 19/IdxGT/64/3 25/Goto/44/None 30/Goto/44/None 35/Goto/44/None 44/IfNot/63/None 50/Goto/59/None 55/Goto/59/None 59/IfNot/63/None 61/ResultRow/1/None 62/DecrJumpZero/64/None 63/Next/19/None 70/Goto/1/None
+TRIAL tag cursor proofs upper(A,R,optional) prep reprepare tail directory_hits
+SHAPE ties 20 11 0 proof demand 100 directory pairs/phase 33
+OFFLINE stat1 0
+STATE ties/a/cold 0
+TRIAL ties/a/cold 0 100 31370 14875 7623 6402 0 0 12 12
+TRIAL ties/a/cold 1 100 31370 14875 7623 6402 0 0 12 12
+TRACE ties/a/cold 3d3210a95d332f87 250 700 [(31370, 9368, 5734, 3), (14875, 4398, 436, 3)] shadow (38685, 26040)
+SQL 1 core 1 0 PRAGMA user_version
+SQL 1 core 1 0 PRAGMA foreign_keys=ON
+SQL 1 core 1 0 PRAGMA query_only=ON
+SQL 1 core 1 0 PRAGMA busy_timeout=0
+SQL 1 core 1 0 BEGIN
+SQL 1 core 1 0 PRAGMA main.schema_version
+SQL 1 core 1 0 SELECT type,name,tbl_name,sql FROM main.sqlite_schema
+SQL 1 core 1 0 SELECT (SELECT incarnation FROM calendar_projection WHERE singleton=1 AND f
+SQL 1 core 1 0 SELECT 1 FROM df_state WHERE singleton=1 AND ready=(SELECT access_epoch FRO
+SQL 1 core 1 0 SELECT MAX(schema_version) FROM ledger_schema
+SQL 1 core 1 0 SELECT singleton, identity_contract, ledger_instance_id, origin FROM ledger
+SQL 1 core 1 0 SELECT * FROM ledger_access_state WHERE singleton_id=1
+SQL 1 core 1 1 SELECT a.account_id,a.revision AS account_revision,b.binding_id,b.revision
+SQL 1 core 1 3 SELECT ref FROM ob_slot WHERE kind=? AND who=? AND level=-1 AND slot<=? LIM
+SQL 1 core 1 10 WITH chosen(id) AS (VALUES (?),(?),(?),(?),(?),(?),(?),(?),(?),(?)) SELECT
+SQL 1 core 13 3 SELECT slot FROM ob_slot WHERE kind=? AND who=? AND level=-1 AND slot>? ORD
+SQL 1 core 1 1 SELECT * FROM subjects WHERE subject_id=?
+SQL 1 core 1 1 SELECT * FROM web_operators WHERE account_id=?
+SQL 1 core 1 0 SELECT format,incarnation FROM calendar_projection WHERE singleton=1
+SQL 1 core 1 41 WITH driver(level,slot) AS (VALUES (0,?),(1,?),(2,?),(3,?),(4,?),(5,?),(6,?
+SQL 1 core 10 41 WITH driver(level,slot) AS (VALUES (0,?),(1,?),(2,?),(3,?),(4,?),(5,?),(6,?
+SQL 1 core 1 3 WITH chosen(id) AS (VALUES (?),(?),(?)) SELECT a.*, o.owner_kind, coalesce(
+SQL 1 core 1 33 WITH q(k,o,l) AS (VALUES (?,?,?),(?,?,?),(?,?,?),(?,?,?),(?,?,?),(?,?,?),(?
+SQL 1 core 1 33 WITH q(k,o,l) AS (VALUES (?,?,?),(?,?,?),(?,?,?),(?,?,?),(?,?,?),(?,?,?),(?
+SQL 1 core 1 77 WITH q(k,o,l,p,b,a,z) AS (VALUES (?,?,?,?,?,?,?),(?,?,?,?,?,?,?),(?,?,?,?,?
+SQL 1 core 4 700 WITH q(k,o,l,p,b,d,j) AS (VALUES (?,?,?,?,?,?,?),(?,?,?,?,?,?,?),(?,?,?,?,?
+SQL 1 core 1 203 WITH q(k,o,l,p,b,d,j) AS (VALUES (?,?,?,?,?,?,?),(?,?,?,?,?,?,?),(?,?,?,?,?
+SQL 1 core 1 20 WITH q(id) AS (VALUES (?),(?),(?),(?),(?),(?),(?),(?),(?),(?),(?),(?),(?),(
+SQL 1 core 1 20 WITH drive(id) AS (VALUES (?),(?),(?),(?),(?),(?),(?),(?),(?),(?),(?),(?),(
+SQL 1 core 1 20 WITH drive(id) AS (VALUES (?),(?),(?),(?),(?),(?),(?),(?),(?),(?),(?),(?),(
+SQL 1 optional 1 41 SELECT * FROM (SELECT item_id,version,item_subject_role_id,subject_id,role,
+SQL 1 optional 1 4 WITH persons(id) AS (VALUES (?),(?),(?),(?)) SELECT subject_id FROM persons
+SQL 1 core 1 3 SELECT ref FROM ob_slot WHERE kind=? AND who=? AND level=-1 AND slot<=? LIM
+SQL 1 core 1 1 WITH chosen(id) AS (VALUES (?)) SELECT a.*, (r.revision IS NOT NULL AND r.r
+SQL 1 core 33 3 SELECT * FROM subject_memberships INDEXED BY ready_pairs WHERE group_id=? A
+SQL 1 core 33 3 SELECT starts_at_utc FROM subject_memberships INDEXED BY ready_pairs WHERE
+SQL 1 optional 1 3 WITH persons(id) AS (VALUES (?),(?),(?)) SELECT subject_id,subject_kind,dis
+SQL 1 optional 2 400 WITH q(id,k,o,s) AS (VALUES (?,?,?,?),(?,?,?,?),(?,?,?,?),(?,?,?,?),(?,?,?,
+SQL 1 optional 1 400 WITH q(id,k,o,s) AS (VALUES (?,?,?,?),(?,?,?,?),(?,?,?,?),(?,?,?,?),(?,?,?,
+SQL 1 optional 1 400 WITH q(id,k,o,s) AS (VALUES (?,?,?,?),(?,?,?,?),(?,?,?,?),(?,?,?,?),(?,?,?,
+SQL 1 optional 1 160 WITH q(id,k,o,s) AS (VALUES (?,?,?,?),(?,?,?,?),(?,?,?,?),(?,?,?,?),(?,?,?,
+SQL 1 optional 1 80 WITH q(s,t) AS (VALUES (?,?),(?,?),(?,?),(?,?),(?,?),(?,?),(?,?),(?,?),(?,?
+SQL 1 optional 1 2 WITH q(id) AS (VALUES (?),(?)) SELECT r.relation_id,r.source_item_id,r.targ
+SQL 1 core 1 0 COMMIT
+SQL 2 core 1 0 PRAGMA user_version
+SQL 2 core 1 0 PRAGMA foreign_keys=ON
+SQL 2 core 1 0 PRAGMA query_only=ON
+SQL 2 core 1 0 PRAGMA busy_timeout=0
+SQL 2 core 1 0 BEGIN
+SQL 2 core 1 0 PRAGMA main.schema_version
+SQL 2 core 1 0 SELECT type,name,tbl_name,sql FROM main.sqlite_schema
+SQL 2 core 1 0 SELECT (SELECT incarnation FROM calendar_projection WHERE singleton=1 AND f
+SQL 2 core 1 0 SELECT 1 FROM df_state WHERE singleton=1 AND ready=(SELECT access_epoch FRO
+SQL 2 core 1 0 SELECT MAX(schema_version) FROM ledger_schema
+SQL 2 core 1 0 SELECT singleton, identity_contract, ledger_instance_id, origin FROM ledger
+SQL 2 core 1 0 SELECT * FROM ledger_access_state WHERE singleton_id=1
+SQL 2 core 1 1 SELECT a.account_id,a.revision AS account_revision,b.binding_id,b.revision
+SQL 2 core 1 3 SELECT ref FROM ob_slot WHERE kind=? AND who=? AND level=-1 AND slot<=? LIM
+SQL 2 core 1 10 WITH chosen(id) AS (VALUES (?),(?),(?),(?),(?),(?),(?),(?),(?),(?)) SELECT
+SQL 2 core 13 3 SELECT slot FROM ob_slot WHERE kind=? AND who=? AND level=-1 AND slot>? ORD
+SQL 2 core 1 1 SELECT * FROM subjects WHERE subject_id=?
+SQL 2 core 1 1 SELECT * FROM web_operators WHERE account_id=?
+SQL 2 core 1 0 SELECT format,incarnation FROM calendar_projection WHERE singleton=1
+SQL 2 core 1 41 WITH driver(level,slot) AS (VALUES (0,?),(1,?),(2,?),(3,?),(4,?),(5,?),(6,?
+SQL 2 core 10 41 WITH driver(level,slot) AS (VALUES (0,?),(1,?),(2,?),(3,?),(4,?),(5,?),(6,?
+SQL 2 core 1 3 WITH chosen(id) AS (VALUES (?),(?),(?)) SELECT a.*, o.owner_kind, coalesce(
+SQL 2 core 1 20 WITH drive(id) AS (VALUES (?),(?),(?),(?),(?),(?),(?),(?),(?),(?),(?),(?),(
+SQL 2 optional 1 41 SELECT * FROM (SELECT item_id,version,item_subject_role_id,subject_id,role,
+SQL 2 optional 1 4 WITH persons(id) AS (VALUES (?),(?),(?),(?)) SELECT subject_id FROM persons
+SQL 2 core 1 3 SELECT ref FROM ob_slot WHERE kind=? AND who=? AND level=-1 AND slot<=? LIM
+SQL 2 core 1 1 WITH chosen(id) AS (VALUES (?)) SELECT a.*, (r.revision IS NOT NULL AND r.r
+SQL 2 core 33 3 SELECT * FROM subject_memberships INDEXED BY ready_pairs WHERE group_id=? A
+SQL 2 core 33 3 SELECT starts_at_utc FROM subject_memberships INDEXED BY ready_pairs WHERE
+SQL 2 optional 1 3 WITH persons(id) AS (VALUES (?),(?),(?)) SELECT subject_id,subject_kind,dis
+SQL 2 optional 1 2 WITH q(id) AS (VALUES (?),(?)) SELECT r.relation_id,r.source_item_id,r.targ
+SQL 2 core 1 0 COMMIT
+STATE ties/b/cold 0
+TRIAL ties/b/cold/stale 1 0 10343 0 0 5023 0 0 0
+TRIAL ties/b/cold 0 100 31370 14875 7623 6402 0 0 12 12
+TRIAL ties/b/cold 1 100 31370 14875 7623 6402 0 0 12 12
+TRACE ties/b/cold 3d3210a95d332f87 250 700 [(31370, 9368, 5734, 3), (14875, 4398, 436, 3)] shadow (38685, 26040)
+TRIAL ties/b/cold/1 1 0 237 0 0 201 0 3 0
+TRIAL ties/b/cold/2 1 50 31370 238 6942 5892 0 3 12 0
+TRIAL ties/b/cold/busy-close 1 100 31370 14875 7623 6402 0 0 12 12
+TRIAL ties/b/cold/close 1 100 31370 14875 7623 6402 0 0 12 12
+TRIAL ties/b/cold/revoke 1 50 31370 5373 6942 5945 0 0 12 0
+SHAPE raw 6 2 32 proof demand 100 directory pairs/phase 102
+OFFLINE stat1 0
+RAW current + future 100
+STATE raw/a/cold 0
+TRIAL raw/a/cold 0 100 20746 13229 1357 5578 0 0 3 3
+TRIAL raw/a/cold 1 100 20746 13229 1357 5578 0 0 3 3
+TRACE raw/a/cold be6a10c7816687c5 482 546 [(20746, 9368, 5317, 3), (13229, 4398, 175, 3)] shadow (31375, 28319)
+RAW current + future 101
+STATE raw/b/cold 0
+TRIAL raw/b/cold/stale 1 0 9659 0 0 5023 0 0 0
+TRIAL raw/b/cold 0 100 20746 13229 1357 5578 0 0 3 3
+TRIAL raw/b/cold 1 100 20746 13229 1357 5578 0 0 3 3
+TRACE raw/b/cold be6a10c7816687c5 482 546 [(20746, 9368, 5317, 3), (13229, 4398, 175, 3)] shadow (31375, 28319)
+SHAPE edge 30 6 0 proof demand 100 directory pairs/phase 18
+OFFLINE stat1 0
+STATE edge/a/cold 0
+TRIAL edge/a/cold 0 100 24624 10937 7100 6081 0 0 7 7
+TRIAL edge/a/cold 1 100 24624 10937 7100 6081 0 0 7 7
+TRACE edge/a/cold 4f1aa2b25f70bc6f 167 700 [(24624, 9368, 5511, 3), (10937, 4398, 291, 3)] shadow (30407, 20675)
+STATE edge/b/cold 0
+TRIAL edge/b/cold/stale 1 0 9963 0 0 5023 0 0 0
+TRIAL edge/b/cold 0 100 24624 10937 7101 6081 0 0 7 7
+TRIAL edge/b/cold 1 100 24624 10937 7101 6081 0 0 7 7
+TRACE edge/b/cold 4f1aa2b25f70bc6f 167 700 [(24624, 9368, 5511, 3), (10937, 4398, 291, 3)] shadow (30407, 20675)
+SHAPE edge9 30 9 0 proof demand 112 directory pairs/phase 27
+OFFLINE stat1 0
+STATE edge9/a/cold 0
+TRIAL edge9/a/cold 0 101 29536 12478 9333 6312 0 0 10 2
+STATE edge9/b/cold 0
+TRIAL edge9/b/cold 0 101 29536 12478 9334 6312 0 0 10 2
+SHAPE reject 6 18 0 proof demand 100 directory pairs/phase 54
+OFFLINE stat1 0
+STATE reject/a/cold 0
+TRIAL reject/a/cold 0 100 40817 20381 3903 6809 0 0 19 19
+TRIAL reject/a/cold 1 100 40817 20381 3903 6809 0 0 19 19
+TRACE reject/a/cold cdb1ebbff8c5b166 363 700 [(40817, 9368, 6054, 3), (20381, 4398, 639, 3)] shadow (50287, 33551)
+STATE reject/b/cold 0
+TRIAL reject/b/cold/stale 1 0 10875 0 0 5023 0 0 0
+TRIAL reject/b/cold 0 100 40817 20381 3903 6809 0 0 19 19
+TRIAL reject/b/cold 1 100 40817 20381 3903 6809 0 0 19 19
+TRACE reject/b/cold cdb1ebbff8c5b166 363 700 [(40817, 9368, 6054, 3), (20381, 4398, 639, 3)] shadow (50287, 33551)
+SHAPE over 6 2 33 proof demand 102 directory pairs/phase 105
+OFFLINE stat1 0
+STATE over/a/cold 0
+TRIAL over/a/cold 0 101 20742 13225 1200 5566 0 0 3 3
+SHAPE old 20 18 5 proof demand 138 directory pairs/phase 69
+OFFLINE stat1 0
+STATE old/a/cold 0
+TRIAL old/a/cold 0 110 43801 17900 10657 6840 0 0 19 0
+COMPLETE reservation {'ok': 16, 'invalid_request': 4, 'capacity_exceeded': 6, 'admission_unavailable': 2, 'access_changed': 1}
+PRIVATE SCRATCH REMOVED
+
+=== local P2 ===
+INPUT b84f5cc5ec18230060ebfe6e14bee1501e9a5fb04c967c1e23ae2112e50706a5 478 1346407
+BUILD arm64 3.14.6 3.53.2 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 STAT4 1 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMPILER 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 53 eb5adf666918a0d3135b95fff3a8dff9eddd0d74e66a4125c117d732a45790cc
+STAT KEYS SHA, max words/field/total ASCII values, key bytes excl enc/headers c275741cf10c1657458a49318fc862b5b133d23f119212b02f5999e469cf58e4 9 179 23914 25464
+RANGE historical live/equal/future miss, duplicate +1000 1 [(27, 41), (27, 35)] [70, 62, 24, 25, 31, 62, 107, 62, 24, 25, 69, 25, 107, 31, 24, 25, 69, 25]
+RANGE historical live/equal/future miss, duplicate +1000 1000 [(27, 41), (27, 35)] [70, 62, 24, 25, 31, 62, 107, 62, 24, 25, 69, 25, 107, 31, 24, 25, 69, 25]
+RANGE historical live/equal/future miss, duplicate +1000 10000 [(27, 41), (27, 35)] [70, 62, 24, 25, 31, 62, 107, 62, 24, 25, 69, 25, 107, 31, 24, 25, 69, 25]
+DISTINCT nonoverlap 10000 10000 10000 10000 1 ('SEARCH subject_memberships USING INDEX ready_pairs (group_id=? AND status=? AND subject_id=? AND starts_at_utc<?)', 'SEARCH subject_memberships USING COVERING INDEX ready_pairs (group_id=? AND status=? AND subject_id=? AND starts_at_utc>?)')
+PARTIAL before open ties 6 18 0 24360 24360 unpriced room 26280
+SHAPE ties 6 18 0 proof demand 100 directory pairs/phase 54
+OFFLINE stat1 0
+STATE ties/a/cold 0
+TRIAL ties/a/cold 0 100 42384 21948 3903 6785 0 0 19 19
+TRIAL ties/a/cold 1 100 42384 21948 3903 6785 0 0 19 19
+PROGRAM ties/a/cold/first [('grants', 18, 156, 11), ('members', 17, 0, 5), ('point', 10, 16, 5), ('recheck', 15, 96, 0), ('start', 17, 0, 5)]
+PRICED ties/a/cold/first (24360, 15429, 6042, 42384) (24360, 408, 627, 21948) residual 26280 less unpriced sample 3774
+PRICED ties/a/cold/next (24360, 15429, 6042, 42384) (24360, 408, 627, 21948) residual 26280 less unpriced sample 3774
+STATE ties/b/cold 0
+TRIAL ties/b/cold/stale 1 0 10875 0 0 5023 0 0 0
+TRIAL ties/b/cold 0 100 42384 21948 3903 6785 0 0 19 19
+TRIAL ties/b/cold 1 100 42384 21948 3903 6785 0 0 19 19
+PRICED ties/b/cold/first (24360, 15429, 6042, 42384) (24360, 408, 627, 21948) residual 26280 less unpriced sample 3774
+PRICED ties/b/cold/next (24360, 15429, 6042, 42384) (24360, 408, 627, 21948) residual 26280 less unpriced sample 3774
+TRIAL ties/b/cold/1 1 0 237 0 0 201 0 3 0
+TRIAL ties/b/cold/2 1 50 42384 238 3475 6127 0 3 19 0
+TRIAL ties/b/cold/late 1 97 42384 21928 3746 6773 0 3 19 19
+TRIAL ties/b/cold/busy-close 1 100 42384 21948 3903 6785 0 0 19 19
+TRIAL ties/b/cold/close 1 100 42384 21948 3903 6785 0 0 19 19
+TRIAL ties/b/cold/revoke 1 50 42384 5905 3475 6180 0 0 19 0
+PARTIAL before open raw 6 2 32 19096 19096 unpriced room 36808
+SHAPE raw 6 2 32 proof demand 100 directory pairs/phase 102
+OFFLINE stat1 0
+RAW current + future 100
+STATE raw/a/cold 0
+TRIAL raw/a/cold 0 100 25466 17949 1357 5554 0 0 3 3
+TRIAL raw/a/cold 1 100 25466 17949 1357 5554 0 0 3 3
+PROGRAM raw/a/cold/first [('grants', 18, 156, 11), ('members', 17, 0, 5), ('point', 10, 16, 5), ('recheck', 15, 96, 0), ('start', 17, 0, 5)]
+PRICED raw/a/cold/first (19096, 2783, 5305, 25466) (19096, 408, 163, 17949) residual 36808 less unpriced sample 28149
+PRICED raw/a/cold/next (19096, 2783, 5305, 25466) (19096, 408, 163, 17949) residual 36808 less unpriced sample 28149
+RAW current + future 101
+STATE raw/b/cold 0
+TRIAL raw/b/cold/stale 1 0 9659 0 0 5023 0 0 0
+TRIAL raw/b/cold 0 100 25466 17949 1357 5554 0 0 3 3
+TRIAL raw/b/cold 1 100 25466 17949 1357 5554 0 0 3 3
+PRICED raw/b/cold/first (19096, 2783, 5305, 25466) (19096, 408, 163, 17949) residual 36808 less unpriced sample 28149
+PRICED raw/b/cold/next (19096, 2783, 5305, 25466) (19096, 408, 163, 17949) residual 36808 less unpriced sample 28149
+PARTIAL before open inactive 20 11 0 16905 16905 unpriced room 41190
+SHAPE inactive 20 11 0 proof demand 100 directory pairs/phase 33
+OFFLINE stat1 0
+STATE inactive/a/cold 0
+TRIAL inactive/a/cold 0 100 32322 15827 7623 6378 0 0 12 12
+TRIAL inactive/a/cold 1 100 32322 15827 7623 6378 0 0 12 12
+PROGRAM inactive/a/cold/first [('grants', 18, 156, 11), ('members', 17, 0, 5), ('point', 10, 16, 5), ('recheck', 15, 96, 0), ('start', 17, 0, 5)]
+PRICED inactive/a/cold/first (16905, 11941, 5722, 32322) (16905, 744, 424, 15827) residual 41190 less unpriced sample 22359
+PRICED inactive/a/cold/next (16905, 11941, 5722, 32322) (16905, 744, 424, 15827) residual 41190 less unpriced sample 22359
+STATE inactive/b/cold 0
+TRIAL inactive/b/cold/stale 1 0 10343 0 0 5023 0 0 0
+TRIAL inactive/b/cold 0 100 32322 15827 7623 6378 0 0 12 12
+TRIAL inactive/b/cold 1 100 32322 15827 7623 6378 0 0 12 12
+PRICED inactive/b/cold/first (16905, 11941, 5722, 32322) (16905, 744, 424, 15827) residual 41190 less unpriced sample 22359
+PRICED inactive/b/cold/next (16905, 11941, 5722, 32322) (16905, 744, 424, 15827) residual 41190 less unpriced sample 22359
+PARTIAL before open base 30 9 0 12220 12220 unpriced room 50560
+OFFLINE stat1 0
+TRIAL base30/a/cold 0 96 28639 12540 8545 6263 0 0 8 8
+TRIAL base30/a/cold 1 96 28639 12540 8545 6263 0 0 8 8
+PROGRAM base30/a/cold/first [('members', 17, 0, 5), ('point', 10, 16, 5), ('recheck', 15, 96, 0), ('start', 17, 0, 5)]
+PRICED base30/a/cold/first (12220, 11825, 5611, 28639) (12220, 985, 352, 12540) residual 50560 less unpriced sample 31787
+PRICED base30/a/cold/next (12220, 11825, 5611, 28639) (12220, 985, 352, 12540) residual 50560 less unpriced sample 31787
+TRIAL base30/b/cold 0 96 28639 12540 8546 6263 0 0 8 8
+TRIAL base30/b/cold 1 96 28639 12540 8546 6263 0 0 8 8
+PRICED base30/b/cold/first (12220, 11825, 5611, 28639) (12220, 985, 352, 12540) residual 50560 less unpriced sample 31787
+PRICED base30/b/cold/next (12220, 11825, 5611, 28639) (12220, 985, 352, 12540) residual 50560 less unpriced sample 31787
+PARTIAL before open base 40 2 0 6011 6011 unpriced room 62978
+OFFLINE stat1 0
+TRIAL base40/a/cold 0 88 18792 7122 3867 5742 0 0 1 1
+TRIAL base40/a/cold 1 88 18792 7122 3867 5742 0 0 1 1
+PROGRAM base40/a/cold/first [('members', 17, 0, 5), ('point', 10, 16, 5), ('recheck', 15, 96, 0), ('start', 17, 0, 5)]
+PRICED base40/a/cold/first (6011, 7753, 5291, 18792) (6011, 1225, 149, 7122) residual 62978 less unpriced sample 48560
+PRICED base40/a/cold/next (6011, 7753, 5291, 18792) (6011, 1225, 149, 7122) residual 62978 less unpriced sample 48560
+TRIAL base40/b/cold 0 88 18792 7122 3867 5742 0 0 1 1
+TRIAL base40/b/cold 1 88 18792 7122 3867 5742 0 0 1 1
+PRICED base40/b/cold/first (6011, 7753, 5291, 18792) (6011, 1225, 149, 7122) residual 62978 less unpriced sample 48560
+PRICED base40/b/cold/next (6011, 7753, 5291, 18792) (6011, 1225, 149, 7122) residual 62978 less unpriced sample 48560
+PARTIAL before open base 46 2 0 6011 6011 unpriced room 62978
+OFFLINE stat1 0
+TRIAL base46/a/cold 0 100 19664 7262 4395 5778 0 0 1 1
+TRIAL base46/a/cold 1 100 19664 7262 4395 5778 0 0 1 1
+PROGRAM base46/a/cold/first [('members', 17, 0, 5), ('point', 10, 16, 5), ('recheck', 15, 96, 0), ('start', 17, 0, 5)]
+PRICED base46/a/cold/first (6011, 8629, 5291, 19664) (6011, 1369, 149, 7262) residual 62978 less unpriced sample 47540
+PRICED base46/a/cold/next (6011, 8629, 5291, 19664) (6011, 1369, 149, 7262) residual 62978 less unpriced sample 47540
+TRIAL base46/b/cold 0 100 19668 7266 4395 5778 0 0 1 1
+TRIAL base46/b/cold 1 100 19668 7266 4395 5778 0 0 1 1
+PRICED base46/b/cold/first (6011, 8629, 5291, 19668) (6011, 1369, 149, 7266) residual 62978 less unpriced sample 47540
+PRICED base46/b/cold/next (6011, 8629, 5291, 19668) (6011, 1369, 149, 7266) residual 62978 less unpriced sample 47540
+COMPLETE priced {'ok': 24, 'invalid_request': 3, 'capacity_exceeded': 3, 'admission_unavailable': 2, 'access_changed': 1}
+PRIVATE SCRATCH REMOVED
+
+=== local S1 ===
+INPUT 081eea6cbec71c1b6b701a003a7c0e3c4761ba3eea30591273ae6ce15b95c334 479 1348455
+BUILD arm64 3.14.6 3.53.2 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 STAT4 1 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMPILER 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 53 eb5adf666918a0d3135b95fff3a8dff9eddd0d74e66a4125c117d732a45790cc
+STAT KEYS SHA, max words/field/total ASCII values, key bytes excl enc/headers c275741cf10c1657458a49318fc862b5b133d23f119212b02f5999e469cf58e4 9 179 23914 25464
+SLOTS 1 1 1 1 1 1 1 1 ['seek', 'seek', 'seek', 'seek'] miss then hit [31, 31, 31, 34, 36, 34, 62, 60]
+SLOTS 1 2 2 2 1 1 1 1 ['seek', 'seek', 'seek', 'seek'] miss then hit [31, 31, 31, 34, 36, 34, 62, 60]
+SLOTS 77 1 77 77 77 77 77 1 ['seek', 'seek', 'seek', 'seek'] miss then hit [45, 45, 31, 34, 50, 48, 62, 60]
+SLOTS 77 2 154 154 77 77 77 1 ['seek', 'seek', 'seek', 'seek'] miss then hit [45, 45, 31, 34, 50, 48, 62, 60]
+SLOTS 78 1 78 78 78 78 78 1 ['seek', 'seek', 'seek', 'seek'] miss then hit [45, 45, 31, 34, 50, 48, 62, 60]
+SLOTS 78 2 156 156 78 78 78 1 ['seek', 'seek', 'seek', 'seek'] miss then hit [45, 45, 31, 34, 50, 48, 62, 60]
+SLOTS 1000 1 1000 1000 1000 1000 1000 1 ['seek', 'seek', 'seek', 'seek'] miss then hit [45, 45, 31, 34, 50, 48, 62, 60]
+SLOTS 1000 2 2000 2000 1000 1000 1000 1 ['seek', 'seek', 'seek', 'seek'] miss then hit [45, 45, 31, 34, 50, 48, 62, 60]
+EQP 1 SEARCH ob_slot USING PRIMARY KEY (kind=? AND who=? AND level=? AND slot<?)
+EQP 1 SEARCH ob_slot USING PRIMARY KEY (kind=? AND who=? AND level=? AND slot>?)
+EQP 1 SEARCH ob_slot USING PRIMARY KEY ((kind,who,level,slot)>(?,?,?,?) AND (kind,who,level,slot)<(?,?,?,?))
+EQP 1 SEARCH ob_slot USING PRIMARY KEY ((kind,who,level,slot)>(?,?,?,?) AND (kind,who,level)<(?,?,?))
+SLOTS 10000 1 10000 10000 10000 10000 10000 1 ['seek', 'seek', 'seek', 'seek'] miss then hit [45, 45, 31, 34, 50, 48, 62, 60]
+EQP 2 SEARCH ob_slot USING PRIMARY KEY (kind=? AND who=? AND level=? AND slot<?)
+EQP 2 SEARCH ob_slot USING PRIMARY KEY (kind=? AND who=? AND level=? AND slot>?)
+EQP 2 SEARCH ob_slot USING PRIMARY KEY ((kind,who,level,slot)>(?,?,?,?) AND (kind,who,level,slot)<(?,?,?,?))
+EQP 2 SEARCH ob_slot USING PRIMARY KEY ((kind,who,level,slot)>(?,?,?,?) AND (kind,who,level)<(?,?,?))
+SLOTS 10000 2 20000 20000 10000 10000 10000 1 ['seek', 'seek', 'seek', 'seek'] miss then hit [45, 45, 31, 34, 50, 48, 62, 60]
+COMPLETE slot {}
+PRIVATE SCRATCH REMOVED

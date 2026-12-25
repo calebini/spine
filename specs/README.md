@@ -4,8 +4,10 @@ This directory contains Spine's normative design and compatibility promises.
 
 Current spec surface:
 
-- [Decision 0008: application API boundary](decisions/0008-application-api-boundary.md) remains accepted. [Application calendar v2](application-calendar-scalability.md) is the sole rollout target (SPINE-112); detailed design under review, not implemented.
-- [Calendar v1 design](application-calendar-view.md) and [wire contracts](application-calendar-contracts.md) — implemented locally in 0.17.0/schema 25 (SPINE-111), superseded before rollout. Retained as the baseline for v2.
+- [Decision 0008: application API boundary](decisions/0008-application-api-boundary.md) remains accepted. [Calendar v2: range query](application-calendar-scalability.md) is the sole logical draft for SPINE-112, including disclosure, paging, limits and successor wire requirements. Not ratified or implemented.
+- [Mandatory item ownership](mandatory-item-ownership.md) — draft prerequisite for Calendar v2: ownership at creation plus one approved offline migration for existing unowned items. No current command changes.
+- [Calendar v2 storage and indexing](application-calendar-storage.md) — SPINE-112 physical design draft; no schema allocation or executable migration.
+- [Calendar v1 design](application-calendar-view.md) and [wire contracts](application-calendar-contracts.md) — implemented locally in 0.17.0/schema 25 (SPINE-111), superseded before rollout. Historical reference only; v2 does not inherit these documents.
 
 - [Subject timezones](subject-timezones.md) — trusted-local home and travel preferences for new requests and optional display; no rescheduling. [Wire contracts and fixtures](subject-timezone-contracts.md); [schema 24 storage](subject-timezone-storage.md).
   - [Trusted-agent timezone scheduling](trusted-agent-timezone-scheduling.md) — ratified logical amendment v1.0.0 (SPINE-113), chat preview and guarded creation only. [Ratified v1 adapter contracts and fixtures](trusted-agent-timezone-contracts.md); not activated.

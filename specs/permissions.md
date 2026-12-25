@@ -67,7 +67,13 @@ rights or delivery authorization.
 
 Every item exposed through multi-user coordination access has one explicit owner:
 a subject or a subject group. Existing `item_subject_roles.owner` is not this record.
-Unresolved legacy item ownership requires adoption; it must not become public by default.
+Unresolved legacy item ownership is never public by default.
+
+**Selected successor, not active:** [Mandatory item ownership](mandatory-item-ownership.md)
+extends this invariant to **all** committed items, including trusted-local
+creates. At cutover an approved offline migration resolves every missing
+owner. Thereafter creation and ownership are one transaction. This is
+a ledger requirement, not a change to the CLI trust boundary in §11.
 
 The proposed [recurring-related-task family](recurring-related-tasks.md#12-ownership-roles-routes-and-authority)
 adds an explicit subject/group `task_owner` input for its **newly generated**

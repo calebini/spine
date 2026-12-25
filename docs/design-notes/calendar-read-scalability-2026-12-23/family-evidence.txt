@@ -1,0 +1,174 @@
+SPINE-112 household acceptance discriminator 2026-12-24. Synthetic, no runtime changes.
+main 4cb9152 plus drafts and lab. Final bundle only; controls use first/continuation at limit 24.
+READ totals are measured charges, NOT safe admission estimates. WORLD columns are fixture inputs.
+FAMILY roster charges cover the named roster SQL only. COMPLETE family {} is the generic runner's
+old case counter; HOUSEHOLD PASS is this harness's asserted number of successful requests.
+
+Cortext1 isolated target
+INPUT b7fcb4c1bbf8373459d4dd519979302070af1e6ddf3084415de321a132fcb588 512 1410201
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+FAMILY roster tiny 4 SCAN 78 prefix+narrow 67 43 bytes 31
+FAMILY roster stale 4 SCAN 5078 prefix+narrow 67 43 bytes 31
+FAMILY roster tiny 8 SCAN 138 prefix+narrow 119 71 bytes 63
+FAMILY roster stale 8 SCAN 5138 prefix+narrow 119 71 bytes 63
+FAMILY roster tiny 18 SCAN 288 prefix+narrow 249 141 bytes 151
+FAMILY roster stale 18 SCAN 5288 prefix+narrow 249 141 bytes 151
+FAMILY roster tiny 100 SCAN 1518 prefix+narrow 1315 715 bytes 889
+FAMILY roster stale 100 SCAN 6518 prefix+narrow 1315 715 bytes 889
+FAMILY WAL roster callbacks; STAT4 local proxy omits WAL ANALYZE: 0
+OFFLINE stat1 3
+FAMILY roster WAL-stale-0 4 SEARCH 68 prefix+narrow 67 43 bytes 47
+FAMILY roster WAL-stale-0 8 SEARCH 120 prefix+narrow 116 71 bytes 99
+FAMILY roster WAL-stale-0 18 SEARCH 249 prefix+narrow 248 140 bytes 229
+FAMILY roster WAL-stale-0 100 SEARCH 1316 prefix+narrow 1315 715 bytes 1297
+OFFLINE stat1 3
+FAMILY roster WAL-fresh-0 4 SEARCH 69 prefix+narrow 68 44 bytes 47
+FAMILY roster WAL-fresh-0 8 SEARCH 121 prefix+narrow 116 72 bytes 99
+FAMILY roster WAL-fresh-0 18 SEARCH 250 prefix+narrow 249 141 bytes 229
+FAMILY roster WAL-fresh-0 100 SEARCH 1317 prefix+narrow 1316 716 bytes 1297
+OFFLINE stat1 3
+FAMILY roster WAL-stale-1000 4 SEARCH 68 prefix+narrow 67 43 bytes 47
+FAMILY roster WAL-stale-1000 8 SEARCH 120 prefix+narrow 116 71 bytes 99
+FAMILY roster WAL-stale-1000 18 SEARCH 249 prefix+narrow 248 140 bytes 229
+FAMILY roster WAL-stale-1000 100 SEARCH 1316 prefix+narrow 1315 715 bytes 1297
+FAMILY pending 100/101, owner guard, swap, handoff, replay, stale, revoke and forced maintenance refusals OK
+OFFLINE stat1 3
+FAMILY roster WAL-fresh-1000 4 SEARCH 69 prefix+narrow 68 44 bytes 47
+FAMILY roster WAL-fresh-1000 8 SEARCH 121 prefix+narrow 116 72 bytes 99
+FAMILY roster WAL-fresh-1000 18 SEARCH 250 prefix+narrow 249 141 bytes 229
+FAMILY roster WAL-fresh-1000 100 SEARCH 1317 prefix+narrow 1316 716 bytes 1297
+FAMILY pending 100/101, owner guard, swap, handoff, replay, stale, revoke and forced maintenance refusals OK
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMPILER 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 58 198124932355f50de13dd67c8422c68c00ab18c9a39c148fb2047abea2e00acd
+STAT KEYS SHA, max words/field/total ASCII values, key bytes excl enc/headers c275741cf10c1657458a49318fc862b5b133d23f119212b02f5999e469cf58e4 9 179 23914 25464
+WORLD roots past futurePairs private+opaque refreshed epoch
+READ actor entries pages proofs candidates probes coreA coreR total optA optR linkReserve hits pairs pairVM prep tail nextCore...
+OFFLINE stat1 0
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 26 0 1 False True 33
+READ owner 44 2 88 26 260 24375 8858 33233 4708 1275 4242 5 9 528 6785 0 nextCore 33233
+OFFLINE stat1 0
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 30 0 1 False True 37
+READ owner 48 2 96 30 300 24943 8954 33897 5328 1407 4770 5 9 528 6809 0 nextCore 33897
+OFFLINE stat1 0
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 26 1200 1 False True 65
+READ owner 44 2 88 26 260 24484 8858 33342 4708 1275 4242 5 9 528 6894 0 nextCore 33342
+OFFLINE stat1 0
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 30 1200 1 False True 69
+READ owner 48 2 96 30 300 25052 8954 34006 5328 1407 4770 5 9 528 6918 0 nextCore 34006
+OFFLINE stat1 0
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 26 2400 1 False True 97
+READ owner 44 2 88 26 260 24484 8858 33342 4708 1275 4242 5 9 528 6894 0 nextCore 33342
+READ other 32 2 50 17 136 21228 7528 28756 2437 735 2022 1 2 110 6702 0 nextCore 28756
+READ player 8 1 22 5 20 14580 6324 20904 879 446 785 1 1 80 6443 0 nextCore
+OFFLINE stat1 0
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 30 2400 1 False True 101
+READ owner 48 2 96 30 300 25052 8954 34006 5328 1407 4770 5 9 528 6918 0 nextCore 34006
+READ other 34 2 54 19 152 21514 7576 29090 2695 801 2230 1 2 110 6714 0 nextCore 29090
+READ player 10 1 26 7 28 14862 6372 21234 1049 512 897 1 1 80 6455 0 nextCore
+OFFLINE stat1 0
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 30 2400 4 False True 101
+READ owner 48 2 96 30 300 25064 8966 34030 5328 1407 4770 5 9 552 6918 0 nextCore 34030
+OFFLINE stat1 0
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 30 2400 1 True True 101
+READ owner 48 2 96 30 300 25052 8954 34006 5328 1407 4770 5 9 528 6918 0 nextCore 34006
+OFFLINE stat1 0
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 30 2400 4 True True 101
+READ owner 48 2 96 30 300 25064 8966 34030 5328 1407 4770 5 9 552 6918 0 nextCore 34030
+OFFLINE stat1 0
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 30 2400 4 True False 101
+READ owner 48 2 96 30 300 24422 8882 33304 5348 1415 4770 5 9 552 6021 0 nextCore 33304
+HOUSEHOLD PASS 26 pages; refreshed controls: True
+COMPLETE family {}
+PRIVATE SCRATCH REMOVED
+
+Local STAT4 proxy (unrefreshed WAL)
+INPUT b7fcb4c1bbf8373459d4dd519979302070af1e6ddf3084415de321a132fcb588 512 1410201
+BUILD arm64 3.14.6 3.53.2 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 STAT4 1 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+FAMILY roster tiny 4 SCAN 86 prefix+narrow 73 49 bytes 31
+FAMILY roster stale 4 SCAN 5086 prefix+narrow 73 49 bytes 31
+FAMILY roster tiny 8 SCAN 146 prefix+narrow 125 77 bytes 63
+FAMILY roster stale 8 SCAN 5146 prefix+narrow 125 77 bytes 63
+FAMILY roster tiny 18 SCAN 296 prefix+narrow 255 147 bytes 151
+FAMILY roster stale 18 SCAN 5296 prefix+narrow 255 147 bytes 151
+FAMILY roster tiny 100 SCAN 1526 prefix+narrow 1321 721 bytes 889
+FAMILY roster stale 100 SCAN 6526 prefix+narrow 1321 721 bytes 889
+FAMILY WAL roster callbacks; STAT4 local proxy omits WAL ANALYZE: 1
+OFFLINE stat1 0
+FAMILY roster WAL-plain-0 4 SEARCH 68 prefix+narrow 67 43 bytes 47
+FAMILY roster WAL-plain-0 8 SEARCH 120 prefix+narrow 116 71 bytes 99
+FAMILY roster WAL-plain-0 18 SEARCH 249 prefix+narrow 248 140 bytes 229
+FAMILY roster WAL-plain-0 100 SEARCH 1316 prefix+narrow 1315 715 bytes 1297
+OFFLINE stat1 0
+FAMILY roster WAL-plain-1000 4 SEARCH 68 prefix+narrow 67 43 bytes 47
+FAMILY roster WAL-plain-1000 8 SEARCH 120 prefix+narrow 116 71 bytes 99
+FAMILY roster WAL-plain-1000 18 SEARCH 249 prefix+narrow 248 140 bytes 229
+FAMILY roster WAL-plain-1000 100 SEARCH 1316 prefix+narrow 1315 715 bytes 1297
+FAMILY pending 100/101, owner guard, swap, handoff, replay, stale, revoke and forced maintenance refusals OK
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMPILER 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 53 eb5adf666918a0d3135b95fff3a8dff9eddd0d74e66a4125c117d732a45790cc
+STAT KEYS SHA, max words/field/total ASCII values, key bytes excl enc/headers c275741cf10c1657458a49318fc862b5b133d23f119212b02f5999e469cf58e4 9 179 23914 25464
+WORLD roots past futurePairs private+opaque refreshed epoch
+READ actor entries pages proofs candidates probes coreA coreR total optA optR linkReserve hits pairs pairVM prep tail nextCore...
+OFFLINE stat1 0
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 26 0 1 False False 33
+READ owner 44 2 88 26 260 23742 8776 32518 4721 1275 4242 5 9 528 6015 0 nextCore 32518
+OFFLINE stat1 0
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 30 0 1 False False 37
+READ owner 48 2 96 30 300 24330 8872 33202 5341 1407 4770 5 9 528 6039 0 nextCore 33202
+OFFLINE stat1 0
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 26 1200 1 False False 65
+READ owner 44 2 88 26 260 23742 8776 32518 4722 1276 4242 5 9 528 6015 0 nextCore 32518
+OFFLINE stat1 0
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 30 1200 1 False False 69
+READ owner 48 2 96 30 300 24330 8872 33202 5342 1408 4770 5 9 528 6039 0 nextCore 33202
+OFFLINE stat1 0
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 26 2400 1 False False 97
+READ owner 44 2 88 26 260 23742 8776 32518 4722 1276 4242 5 9 528 6015 0 nextCore 32518
+READ other 32 2 50 17 136 20444 7459 27903 2440 738 2022 1 2 110 5849 0 nextCore 27903
+READ player 8 1 22 5 20 13812 6268 20080 897 451 785 1 1 80 5616 0 nextCore
+OFFLINE stat1 0
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 30 2400 1 False False 101
+READ owner 48 2 96 30 300 24330 8872 33202 5342 1408 4770 5 9 528 6039 0 nextCore 33202
+READ other 34 2 54 19 152 20740 7507 28247 2698 804 2230 1 2 110 5861 0 nextCore 28247
+READ player 10 1 26 7 28 14104 6316 20420 1067 517 897 1 1 80 5628 0 nextCore
+OFFLINE stat1 0
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 30 2400 4 False False 101
+READ owner 48 2 96 30 300 24342 8884 33226 5342 1408 4770 5 9 552 6039 0 nextCore 33226
+OFFLINE stat1 0
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 30 2400 1 True False 101
+READ owner 48 2 96 30 300 24330 8872 33202 5342 1408 4770 5 9 528 6039 0 nextCore 33202
+OFFLINE stat1 0
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 30 2400 4 True False 101
+READ owner 48 2 96 30 300 24342 8884 33226 5342 1408 4770 5 9 552 6039 0 nextCore 33226
+HOUSEHOLD PASS 24 pages; refreshed controls: False
+COMPLETE family {}
+PRIVATE SCRATCH REMOVED

@@ -1,0 +1,61 @@
+SPINE-112 | 2026-12-23 | application calendar v1 baseline (not v2)
+4cb9152a432359b2abd969969ac44c949b36b173, Spine 0.17.0, schema 25,
+Python 3.14.6 / SQLite 3.53.2. No runtime edits. In-process HTTP,
+synthetic temporary ledgers. Reproduce from repository root:
+
+PYTHONPATH=src:.:tests .venv/bin/python -B docs/design-notes/calendar-read-scalability-2026-12-13/measure.py.txt group
+PYTHONPATH=src:.:tests .venv/bin/python -B docs/design-notes/calendar-read-scalability-2026-12-13/measure.py.txt person
+PYTHONPATH=src:.:tests .venv/bin/python -B docs/design-notes/calendar-read-scalability-2026-12-13/control.py.txt private
+
+December 2026 UTC: same 29 events, one task assigned to 'other' and one
+task -> event part_of edge; N-30 earlier accessible events. Selected
+monthly rows, limit 50. For each shape, the harness checks the HTTP
+outcome on three timed calls and a separate instrumented request.
+The outcome for 'both' is link availability with people requested,
+not an assertion on all fields of the people projection.
+
+200 = success (requested link present); U = HTTP 200, linked_items
+unavailable with empty link map; X = HTTP 503 capacity_exceeded with
+no result. Each cell: outcome/proof rows/candidate visits/core VM/
+optional VM through completion (both snapshots) or interruption.
+Reserve and raw VM are per snapshot: initial link reservation and
+independent diagnostic SQL for all pairs, NOT work charged on rejection.
+
+scope   N     core                links                  both                   reserve  raw VM
+group   30    200/64/60/37072/0   200/64/60/40610/7634   200/66/60/40610/8946   5888     3817
+group   40    200/84/80/39772/0   200/84/80/43310/12822  200/86/80/43310/14134  9608     6411
+group   45    200/94/90/41122/0   200/94/90/44660/15282  200/96/90/44660/16594  11468    7641
+group   46    200/96/92/41392/0   200/96/92/44930/15774  U/98/92/44930/17086    11840    7887
+group   47    200/98/94/41662/0   200/98/94/45200/16266  U/100/94/45200/1312    12212    8133
+group   48    200/100/96/41932/0  U/100/96/45470/0       X/101/95/39053/656     12584    8379
+group   49    X/101/96/35650/0    X/101/96/39188/0       X/101/95/39178/656     12956    8625
+group   50    X/101/96/35775/0    X/101/96/39313/0       X/101/95/39303/656     13328    8871
+group   51    X/101/96/35900/0    X/101/96/39438/0       X/101/95/39428/656     13700    9117
+group   100   X/101/98/15059/0    X/101/98/16828/0       X/101/98/16828/0       31928    21171
+group   300   X/101/98/15059/0    X/101/98/16828/0       X/101/98/16828/0       106328   70371
+group   500   X/101/98/15059/0    X/101/98/16828/0       X/101/98/16828/0       180728   119571
+group   1000  X/101/98/15059/0    X/101/98/16828/0       X/101/98/16828/0       366728   242571
+person  30    200/62/60/36654/0   200/62/60/40192/7634   200/64/60/40192/8780   5888     3817
+person  40    200/82/80/39334/0   200/82/80/42872/12822  200/84/80/42872/13968  9608     6411
+person  45    200/92/90/40674/0   200/92/90/44212/15282  200/94/90/44212/16428  11468    7641
+person  46    200/94/92/40942/0   200/94/92/44480/15774  200/96/92/44480/16920  11840    7887
+person  47    200/96/94/41210/0   200/96/94/44748/16266  U/98/94/44748/1146     12212    8133
+person  48    200/98/96/41478/0   U/98/96/45016/0        U/100/96/45016/1146    12584    8379
+person  49    200/100/98/41746/0  U/100/98/45284/0       X/101/97/38888/573     12956    8625
+person  50    X/101/98/35484/0    X/101/98/39022/0       X/101/97/39013/573     13328    8871
+person  51    X/101/98/35609/0    X/101/98/39147/0       X/101/97/39138/573     13700    9117
+person  100   X/101/99/14936/0    X/101/99/16705/0       X/101/99/16705/0       31928    21171
+person  300   X/101/99/14936/0    X/101/99/16705/0       X/101/99/16705/0       106328   70371
+person  500   X/101/99/14936/0    X/101/99/16705/0       X/101/99/16705/0       180728   119571
+person  1000  X/101/99/14936/0    X/101/99/16705/0       X/101/99/16705/0       366728   242571
+
+All 152 rows (76 per scope, including link-only limit 1 and 100 requests)
+matched the archived measurements.csv for HTTP status, outcome,
+proofs, visits, core and optional VM steps, reserve and raw link VM.
+Timings excluded; request counters and raw SQL probes are distinct.
+
+First v1 failures by N:
+- Group: both U at 46 (+16), links U at 48, both X at 48, core/links X at 49 (+19).
+- Person: both U at 47, links U at 48, both X at 49, core/links X at 50.
+- Private control: 0/270/970 older inaccessible items, personal both
+  200/64/60/40192/8780 each. No increase in counter values.

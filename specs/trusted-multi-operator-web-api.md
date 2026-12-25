@@ -163,11 +163,19 @@ Access-relevant changes through supported local commands update the same epoch w
 web service is running. Raw administrative writes require quiescing/revalidating the
 service; unrestricted host access remains outside application isolation.
 
-Adoption is incremental and bounded. Unadopted items are absent from web lists and deny
+**Before the ownership cutover**, adoption is incremental and bounded.
+Unadopted items are absent from web lists and deny
 web detail/mutation; they stay available to local tools. Newly created local items without
 access owners require later adoption. Startup does not scan the entire ledger looking
 for them. Only configured/adopted groups and selected referenced facts must satisfy this
 slice's constraints; no requirement to migrate all historical items before first use.
+
+The [mandatory ownership draft](mandatory-item-ownership.md) supersedes
+that allowance at cutover. Resolve existing unowned items once offline;
+afterwards there is no valid new item-adoption target. Preserve replay
+of past applies under existing checks. Never reinterpret an adoption as
+a transfer or repair. Group adoption, realm provisioning and the web
+create envelope remain separate and unchanged.
 
 ## 5. HTTP and Envelope Contract
 

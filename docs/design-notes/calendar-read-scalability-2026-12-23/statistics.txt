@@ -1,0 +1,58 @@
+empty cold (15279, (1, 9, 9, 0, 0), (1, 9, 9, 0, 0))
+once-empty,subject_group,41,40,80,90,42,71570,6476,164,320,0,4320,6330,2156,73290
+empty at fence: unavailable, no seeks {'core': 59943, 'optional': 2156}
+two-tx-empty-1,subject_group,41,40,80,90,42,59943,6476,164,320,0,4320,6330,2156,61663
+private cold (20234, (1, 9, 9, 0, 0), (1, 9, 9, 0, 0))
+once-private capacity_exceeded {'core': 75001, 'optional': 4018}
+private at fence: unavailable, no seeks {'core': 64898, 'optional': 2156}
+two-tx-private-1,subject_group,41,40,80,90,42,64898,8036,164,320,0,5880,6330,2156,66618
+opaque cold (20234, (1, 9, 9, 0, 0), (1, 9, 9, 0, 0))
+once-opaque capacity_exceeded {'core': 75001, 'optional': 4018}
+opaque at fence: unavailable, no seeks {'core': 64898, 'optional': 2156}
+two-tx-opaque-1,subject_group,41,40,80,90,42,64898,8036,164,320,0,5880,6330,2156,66618
+capacity_exceeded ('subject_group', 'group') 40 links {'core': 75001, 'optional': 5606}
+once-links,subject_group,40,40,80,88,40,72248,5606,164,320,4,5606,6742,0,73968
+start ticks [438, 438] core with charges fits True
+two-tx-links,subject_group,40,40,80,88,40,60266,5606,164,320,4,5606,6742,0,61986
+capacity_exceeded ('subject_group', 'group') 40 both {'core': 75001, 'optional': 7762}
+once-both,subject_group,40,40,80,90,42,72248,7762,164,320,4,5606,6742,2156,73968
+start ticks [438, 438] core with charges fits True
+two-tx-both,subject_group,40,40,80,90,42,60266,7762,164,320,4,5606,6742,2156,61986
+first schema read (16474, (1, 9, 9, 0, 0), (1, 9, 9, 0, 0))
+stamp (3, (2, 50, 50, 0, 0), (2, 50, 50, 0, 0)) CO-ROUTINE q | SCAN 2 CONSTANT ROWS | SCAN q | SEARCH c USING PRIMARY KEY (owner_kind=? AND owner_id=?) LEFT-JOIN
+directory (6, (0, 32, 32, 0, 0), (0, 32, 32, 0, 0)) CO-ROUTINE q | SCAN 2 CONSTANT ROWS | SCAN q | SEARCH c USING PRIMARY KEY (owner_kind=? AND owner_id=? AND lane=?)
+evaluate (10, (0, 32, 32, 0, 0), (0, 32, 32, 0, 0)) CO-ROUTINE q | SCAN 2 CONSTANT ROWS | SCAN q | SEARCH c USING COVERING INDEX calendar_evaluate (owner_kind=? AND owner_id=? AND lane=?)
+fallback (39, (0, 36, 36, 0, 0), (0, 36, 36, 0, 0)) CO-ROUTINE q | SCAN 2 CONSTANT ROWS | SCAN q | SEARCH c USING COVERING INDEX calendar_start (owner_kind=? AND owner_id=? AND lane=? AND pin_key=?)
+start (183, (0, 56, 56, 0, 0), (0, 56, 56, 0, 0)) CO-ROUTINE q | SCAN 2 CONSTANT ROWS | SCAN q | SEARCH c USING COVERING INDEX calendar_start (owner_kind=? AND owner_id=? AND lane=? AND pin_key=? AND basis=? AND lo>? AND lo<?)
+cover (39, (0, 48, 48, 0, 0), (0, 48, 48, 0, 0)) CO-ROUTINE q | SCAN 2 CONSTANT ROWS | SCAN q | SEARCH c USING PRIMARY KEY (owner_kind=? AND owner_id=? AND lane=? AND pin_key=? AND basis=? AND level=? AND block=?)
+check (3, (0, 31, 31, 0, 0), (0, 31, 31, 0, 0)) CO-ROUTINE q | SCAN 2 CONSTANT ROWS | SCAN q | SEARCH a USING INDEX sqlite_autoindex_item_access_owners_1 (item_id=?) | SEARCH c USING PRIMARY KEY (item_id=?) | SEARCH i USING INDEX sqlite_autoindex_coordination_items_1 (item_id=?)
+owner (30, (0, 46, 46, 0, 0), (0, 46, 46, 0, 0)) CO-ROUTINE q | SCAN 2 CONSTANT ROWS | SCAN q | SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=? AND side=? AND publication<?)
+pair (9, (0, 29, 29, 0, 0), (0, 29, 29, 0, 0)) CO-ROUTINE q | SCAN 2 CONSTANT ROWS | SCAN q | SEARCH r USING INDEX calendar_bare_relation_endpoints_idx (source_item_id=? AND target_item_id=?)
+verify (11, (0, 35, 35, 0, 0), (0, 35, 35, 0, 0)) CO-ROUTINE q | SCAN 2 CONSTANT ROWS | SCAN q | SEARCH r USING INDEX sqlite_autoindex_coordination_item_relations_1 (relation_id=?) | SEARCH s USING INDEX sqlite_autoindex_item_access_owners_1 (item_id=?) | SEARCH t USING INDEX sqlite_autoindex_item_access_owners_1 (item_id=?)
+summary (15, (0, 36, 36, 0, 0), (0, 36, 36, 0, 0)) CO-ROUTINE q | SCAN 2 CONSTANT ROWS | SCAN q | SEARCH i USING INDEX sqlite_autoindex_coordination_items_1 (item_id=?) | SEARCH v USING INDEX sqlite_autoindex_coordination_item_versions_1 (item_id=? AND version=?) | SEARCH e USING INDEX sqlite_autoindex_event_details_1 (item_id=? AND version=?) LEFT-JOIN | SEARCH t USING INDEX sqlite_autoindex_task_details_1 (item_id=? AND version=?) LEFT-JOIN
+capacity_exceeded ('subject_group', 'group') 1000 links {'core': 75001, 'optional': 5606}
+once-links,subject_group,1000,40,80,88,40,72180,5606,164,320,4,5606,6742,0,73900
+start ticks [438, 438] core with charges fits True
+two-tx-links,subject_group,1000,40,80,88,40,59358,5606,164,320,4,5606,6742,0,61078
+capacity_exceeded ('subject_group', 'group') 1000 both {'core': 75001, 'optional': 7762}
+once-both,subject_group,1000,40,80,90,42,72180,7762,164,320,4,5606,6742,2156,73900
+start ticks [438, 438] core with charges fits True
+two-tx-both,subject_group,1000,40,80,90,42,59358,7762,164,320,4,5606,6742,2156,61078
+epoch changed between transactions: no release ('subject_group', 'group')
+links,subject,40,40,80,84,40,72296,2882,82,160,4,2882,3586,0,74012
+once-links,subject,40,40,80,84,40,68644,2882,82,160,4,2882,3586,0,70360
+start ticks [415, 415] core with charges fits True
+two-tx-links,subject,40,40,80,84,40,57048,2882,82,160,4,2882,3586,0,58764
+both,subject,40,40,80,86,41,72296,4640,82,160,4,2882,3586,1758,74012
+once-both,subject,40,40,80,86,41,68644,4640,82,160,4,2882,3586,1758,70360
+start ticks [415, 415] core with charges fits True
+two-tx-both,subject,40,40,80,86,41,57048,4640,82,160,4,2882,3586,1758,58764
+links,subject,1000,40,80,84,40,72308,2882,82,160,4,2882,3586,0,74024
+once-links,subject,1000,40,80,84,40,68656,2882,82,160,4,2882,3586,0,70372
+start ticks [415, 415] core with charges fits True
+two-tx-links,subject,1000,40,80,84,40,56180,2882,82,160,4,2882,3586,0,57896
+both,subject,1000,40,80,86,41,72308,4640,82,160,4,2882,3586,1758,74024
+once-both,subject,1000,40,80,86,41,68656,4640,82,160,4,2882,3586,1758,70372
+start ticks [415, 415] core with charges fits True
+two-tx-both,subject,1000,40,80,86,41,56180,4640,82,160,4,2882,3586,1758,57896
+epoch changed between transactions: no release ('subject', 'owner')

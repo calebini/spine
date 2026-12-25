@@ -1,0 +1,39 @@
+Local, 2026-12-24: main 4cb9152 plus lab; SQLite callbacks at interval 1.
+Both programs use initialized synthetic WAL, not a deployment. Group changes
+include updates, obligations, finalization and receipt/commit, excluding
+setup, backfill, pre-test fault injection, verification and exhaustive oracle.
+The dataset grows membership and grant heads together. No assertion that
+only the roster causes the observed unindexed receipt FK scaling.
+PYTHONPATH=src:.:tests .venv/bin/python -B docs/design-notes/calendar-read-scalability-2026-12-23/fence_checks.py
+Python 3.14.6 SQLite 3.53.2
+backfill: partial + post-install rollback; publication atomic; independently reconstructed (8, 37, 1, 6)
+unattached: warmed pre-install SQL (FK off), standalone helper, title and separate WebService refused
+two final-owner orderings OK
+attached: standalone, title at fixed epoch, pinned reader, replay + stale CAS, no-owner rejection, recurrence, completion OK
+fresh WebService connections: post-projection fault rolled back, create published owner + projection, replay stable
+savepoint, trial + double finalization, outer rollback, SQLITE_INTERRUPT and handle reuse OK
+in-memory trial copy: original factory fails closed; explicit lab reattachment succeeds, original unchanged
+grant: forced abort + omitted refresh + unchanged-epoch op deletion rejected; slots before/after revoke 37 0
+direct writes rejected 12 omitted finalizer refused; offline defects seen by oracle 4, fast-ready 4
+PRAGMA reset, unmanaged index, ANALYZE, anchor REPLACE and disabled trigger/FK handles refused
+existing handle: refused stale publication on read, write and standalone edge; no implicit recertification
+incarnation switch: reused prepared DML rejected on stale participating handle, fresh handle succeeds
+
+PYTHONPATH=src:.:tests .venv/bin/python -B docs/design-notes/calendar-read-scalability-2026-12-23/group_fence.py
+status FK indexes, roster, action, VM, all changes, slots unchanged False 1 inactive 4346 10 135
+status FK indexes, roster, action, VM, all changes, slots unchanged False 1 active 4344 10 135
+status FK indexes, roster, action, VM, all changes, slots unchanged False 100 inactive 4940 10 3204
+status FK indexes, roster, action, VM, all changes, slots unchanged False 100 active 4938 10 3204
+status FK indexes, roster, action, VM, all changes, slots unchanged False 1000 inactive 10340 10 31104
+status FK indexes, roster, action, VM, all changes, slots unchanged False 1000 active 10338 10 31104
+status FK indexes, roster, action, VM, all changes, slots unchanged True 1 inactive 1264 10 135
+status FK indexes, roster, action, VM, all changes, slots unchanged True 1 active 1262 10 135
+adopt 1 {'group': 1, 'member': 1} unchanged candidates
+4 out-of-band omissions/extras detected only by deep audit; raw group replacement and epoch bypass refused
+status FK indexes, roster, action, VM, all changes, slots unchanged True 100 inactive 1264 10 3204
+status FK indexes, roster, action, VM, all changes, slots unchanged True 100 active 1262 10 3204
+adopt 100 {'group': 1, 'member': 1} unchanged candidates
+4 out-of-band omissions/extras detected only by deep audit; raw group replacement and epoch bypass refused
+status FK indexes, roster, action, VM, all changes, slots unchanged True 1000 inactive 1264 10 31104
+status FK indexes, roster, action, VM, all changes, slots unchanged True 1000 active 1262 10 31104
+4 out-of-band omissions/extras detected only by deep audit; raw group replacement and epoch bypass refused

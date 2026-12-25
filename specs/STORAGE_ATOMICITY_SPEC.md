@@ -47,6 +47,16 @@ resolution evidence and migration checks. [Subject timezones](subject-timezones.
 retains policy authority. This delegation neither reserves a schema nor activates
 preference or scheduling behavior.
 
+The draft [calendar v2 storage leaf](application-calendar-storage.md)
+proposes the current-item, span, timezone-evidence, grant-expiry and
+authorized-neighbor indexes, write coverage and migration checks for
+[SPINE-112](application-calendar-scalability.md). It requires the
+[mandatory ownership amendment](mandatory-item-ownership.md): resolve
+all missing owners in the same offline migration transaction before
+building the indexes. Thereafter every writer commits new items with
+their owner headers and history. No online first-adoption preparation,
+schema reservation or replacement of the existing schema-25 index.
+
 ## 2. Shared persistence boundary
 
 - One canonical SQLite ledger owns coordination truth. Derived indexes and external
@@ -76,6 +86,63 @@ manifest discipline. Feature implementation must publish matching schema-version
 packaged-manifest and migration tests before activation. A draft does not reserve the
 next global schema number. Older writers must reject a newer unsupported schema.
 
+### Managed operational schema (SPINE-112, draft successor only)
+
+For existing formats the [current preflight rule](agent-command-contract.md)
+continues to permit non-colliding additions. The selected direction for
+the **next explicitly managed format** is different: Spine owns the
+entire persistent application catalog of the operational ledger, not
+only the names its commands use. Apply this across command, worker,
+web, verification and maintenance paths, not as a Calendar-only ban.
+This is a breaking storage boundary requiring a versioned migration,
+packaged inventory and operator precheck; neither a retroactive change
+to old manifests nor authority to modify any deployment.
+
+- Extend the existing release-generated inventory and ordered migrations,
+  not a second schema registry learned from the file being checked.
+  Compare the exact set of main tables, explicit indexes, triggers and
+  views, including type, binary name, owning object and stored-definition
+  fingerprint, against canonical fresh **and** upgraded layouts. Include
+  derived tables and their guards. Absence, change and unexpected presence
+  are distinct diagnostics. Unused views, auxiliary indexes and triggers
+  count even if no Spine query names them. No extension namespace.
+- Classify SQLite-generated objects separately. Match implicit uniqueness
+  and primary-key indexes by canonical parent and expected name/shape,
+  including null SQL and WITHOUT ROWID exceptions. Permit only enumerated
+  engine artifacts for a qualified layout/build (e.g. sequence metadata
+  only if required). Never exempt an entire prefix. No arbitrary virtual
+  tables, shadow objects or attached application stores. Connection-local
+  approved TEMP hooks/work tables are not part of main. Inventory and
+  control these per connection, forbid shadowing and attachment, qualify
+  their own setup costs. Migration scratch objects must not survive commit.
+- Permit absent statistics or an explicitly qualified SQLite-maintained
+  statistics profile. For the proposed non-STAT4 reader, bound stat1
+  independently of row volumes: at most one standard entry per approved
+  index and one per eligible table, with canonical targets, unique keys,
+  layout, storage classes, field lengths and numeric grammar bounded by
+  the build and index widths. Verify these offline, including stale but
+  valid statistics. Count the statistics table itself. No manual planner
+  rows, unknown stat tables or implicit STAT4 allowance. Other builds
+  require their own envelopes, not silent substitution. Controlled ANALYZE
+  or optimize capable of changing statistics requires requalification of
+  the file under maintenance exclusion; no request-side refresh. Qualify
+  empty, populated and refreshed states, not one frozen plan.
+- Before upgrading, inventory the source under its own version and
+  separately report obstacles to the destination. On unexpected objects
+  stop the upgrade, import or return to service, retain the original and
+  report bounded identifiers/categories for operator review. Never drop,
+  rename, copy through or adopt extras automatically. Keep an existing
+  predecessor on its matched code until resolved. Move independent
+  reporting storage outside main or review an explicit migration. A
+  backup of a once-compatible file is not proof of eligibility today.
+- Drain **all** holders and exclude new opens during catalog maintenance,
+  replacement or restore, including WAL sidecars. Use consistent verified
+  backups, matched binaries, fresh identity/incarnation and independent
+  reconstruction before republishing; no separate copying of a changing
+  main file. Fail closed on interruption or uncertain publication. See
+  [calendar admission and cutover](application-calendar-storage.md#8-migration-verification-and-recovery)
+  for the proposed pre-open and writer obligations. No full scans on requests.
+
 An operator-approved migration may do ledger-size-dependent work while writers are
 stopped; ordinary startup must not inherit that work. Verify a consistent backup and
 restore path before a destructive or incompatible migration. Never describe an old
@@ -90,8 +157,10 @@ qualification initiatives. Feature-local budgets and verification still apply.
 
 ### Calendar relationship index (SPINE-111)
 
-The [calendar's two disclosure checks](application-calendar-view.md#edge-scope-and-disclosure)
+The [v1 disclosure checks](application-calendar-view.md#edge-scope-and-disclosure)
 require a bounded access path, not a scan of all active relations. The
+[Calendar v2 draft](application-calendar-scalability.md#edge-scope-and-disclosure)
+keeps both checks and reuses this index for grant-only pairs. The
 [partial index](../src/spine/ledger/migrations/0025_calendar_bare_links.sql)
 `calendar_bare_relation_endpoints_idx` keys stored source, target, relation
 ID and type, in that order. Include only active rows with SQL NULL or

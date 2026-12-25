@@ -1,0 +1,101 @@
+SPINE-112 | local projection writer experiment, 2026-12-24, 4cb9152 + draft
+Run from the root (synthetic disposable WAL; no database argument):
+PYTHONPATH=src:.:tests:docs/design-notes/calendar-read-scalability-2026-12-23 .venv/bin/python -B docs/design-notes/calendar-read-scalability-2026-12-23/projection_gate.py
+PYTHONPATH=src:.:tests .venv/bin/python -B -m pytest -p no:cacheprovider -q tests/test_application_calendar_series.py tests/test_application_calendar_read.py
+
+Result: bounded mutation shapes are plausible, NOT a maintained index in Spine.
+Output below was identical in two runs on the stated local library. These are
+writer samples, NOT service-target numbers, read VM reservations, or proof of
+constant IO. Backfill: [32-row keyset batches of items, relations], then counts
+(item heads, cover blocks, pin sets, directed neighbors). Its progress callbacks
+cover the draft DDL plus build, excluding BEGIN/COMMIT and independent verification.
+For online deltas progress interval 1 counts only the lab finalizer from after
+touch enumeration through cleanup (not command, capture, or commit). WebService
+retains its own budget; no writer callback measurement there.
+
+python 3.14.6 sqlite 3.53.2
+spans 231 levels 39 largest sampled 74
+spans 129 levels 22 largest sampled 40
+backfill [1, 1] (8, 37, 1, 6) callbacks 26058 failed step rolled back; published after commit
+actual writers: title, replay, stale CAS, reschedule, detach, recurrence remove, complete, cancel, archive, relation command, standalone relation, orphan OK
+synthetic: savepoint/outer rollback, repeated preview, finalizer fault, ignored insert, opaque/inactive/retarget/delete, WAL snapshot, transfer refusal OK
+backfill [1, 1] (8, 37, 1, 6) callbacks 26058 failed step rolled back; published after commit
+drift offline detections 11
+unhooked real calls: standalone relation missing both postings; title v2 indexed as v1; epoch unchanged
+unhooked WebService factory misses new owned item; hooked unowned local task rolls back
+hooked WebService personal create, fault rollback, exact replay verified
+prior missing item/block/direction aborts; plausible counter surplus evades local check, fails deep verification
+prototype single guard: missing writer function rejected; instrumented connection succeeded
+sqlite interruption rolled back; reused handle verified
+backfill [1, 1] (9, 37, 1, 10) callbacks 26740 failed step rolled back; published after commit
+degree + 1 callbacks drop/restore/archive/edit 299 330 159 4338 edit projection writes 68 membership fan-out=0 owner-change exposure 2
+two final-owner orderings OK
+backfill [4, 7] (108, 37, 1, 406) callbacks 94348 failed step rolled back; published after commit
+degree + 100 callbacks drop/restore/archive/edit 311 342 171 4350 edit projection writes 68 membership fan-out=0 owner-change exposure 101
+two final-owner orderings OK
+backfill [32, 63] (1008, 37, 1, 4006) callbacks 708988 failed step rolled back; published after commit
+degree + 1000 callbacks drop/restore/archive/edit 311 342 171 4350 edit projection writes 68 membership fan-out=0 owner-change exposure 1001
+two final-owner orderings OK
+[(299, 330, 159, 4338), (311, 342, 171, 4350), (311, 342, 171, 4350)]
+
+How to read it
+- bootstrap() applies the three draft SQL blocks inside one exclusive synthetic
+  transaction; separate missing-owner and injected mid-build failures publish
+  nothing. Dummy readiness is invisible before commit. verify() independently
+  joins canonical heads/history, converts UTC using unixepoch, re-derives pin
+  rows from the fixture zone, recursively splits intervals instead of using
+  the greedy builder, and compares multisets including both directions and
+  foreign-key integrity. The offline oracle is intentionally catalog-sized.
+  No ownership migration, installation, or recovery protocol has been tested.
+- touch()/Hook are connection-local TEMP capture + a simulated tail after
+  _finalize_pending, not shipped code. SQL state rolls back with savepoints.
+  exercise() and drift_cases() call real handlers/ledger/WebService on copies
+  and interleave a second read-only handle across commits. Synthetic direct
+  edits model unsupported paths (opaque/retired/retarget/delete, fault injection,
+  both owner insertion orders, etc.). A changing group membership changed no
+  calendar rows. Final owner history was required. A hypothetical owner revision
+  change at degree 1,001 would invalidate 1,001 opposite-owner rows: not an
+  online operation. Transfer refusal was a test-only guard, not runtime policy.
+- At each size +n links point to each of a project and a long event. The
+  analyzed plans seek by relation_id and by covered item_id. One link changes
+  two directions; a project archive touches but does not rewrite an excluded
+  row. Editing the event rewrites its head + 33 blocks twice, not its incident
+  links. The 78/44 ceilings are from the draft decomposition (at most two
+  maximal blocks/level); sampled maxima are not the proof. Draft DDL alone:
+  +12 sqlite_schema entries including the autoindex, +12 populated stat1 rows,
+  excluding pre-existing calendar_bare_relation_endpoints_idx. No TEMP hooks
+  in this count. The separately tested persistent single-operation guard would
+  add one more schema entry if used. Permission-index objects are separate.
+
+Canonical paths inspected (src/spine; not all executed)
+- ledger/items.py:107,250,451,670,910,936,980,1012: create/details,
+  version/CAS, same-pointer archive. Also commands/facets.py:424,
+  ledger/people_authoring.py:228, commands/temporal_bindings.py and
+  services/recurring_task_children.py as item-version producers.
+  ledger/common.py:35 inserts anchors, not owner roles. An orphan is inert.
+- ledger/recurrence.py:18-225 writes sets/revisions/segments/rules/selectors,
+  additions/exclusions/overrides/lineage; :475 follower selector is distinct.
+  ledger/temporal_bindings.py (headers, revisions, retirement) affects target.
+  The lab observes header/revision inserts and detach, not arbitrary children.
+- ledger/relations.py:15 standalone and composed insert;
+  commands/core.py:3518, commands/temporal_bindings.py:276,
+  services/recurring_task_children.py:231. Relation-only writes need capture.
+- ledger/owner_mutations.py:15,24 writes header/history; web/service.py:268
+  after domain creation, web/people_schedule_service.py:80, web/provisioning.py:474
+  and services/recurring_task_children.py:223. Use final owners, not interim ones.
+- ledger/transactions.py:190-305 and ledger/mutation_state.py:130-153:
+  checked commits, nested units and mutation components lack a v2 obligation.
+  Explicit trial finalizations also occur in commands/people_candidate.py:387,
+  recurring_tasks.py:661, task_completion_authoring.py:130 and
+  subject_timezone_schedule.py:295. Exercise each actual path before release.
+
+Remaining gate: cover all supported connections and mutations or fence them
+offline, including workers, imports/maintenance and older writers. One test
+trigger blocking a missing function is not proof of correct participation.
+An access epoch cannot detect relation/title drift. Local checks do not prove
+global counters or all prior facts. Require verified cutover, prior checks,
+closed finalization and independent deep reconciliation. The classifier/oracle
+only cover these valid fixtures (UTC, UTC local instant, civil dates, undated,
+follow/evaluate, recurrent and excluded); not full temporal, malformed-data,
+concurrent-writer, replacement, cursor or interruption coverage. Re-run the
+reader's setup/prepare proof against any eventual persistent writer fences.

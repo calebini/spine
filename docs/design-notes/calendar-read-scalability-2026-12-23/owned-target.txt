@@ -1,0 +1,271 @@
+SPINE-112 | 2026-12-24 | 4cb9152 plus experiments. Isolated target.
+reader_api_bundle.py --gate owned OUT; reader_api_isolated.py --linked --target MODE SHA.
+First digest: owned, skew, location and initial writers. Second digest: writers
+again with additional command-entry and stale-publication checks, no reader
+or table/trigger/index change. Candidate schema hash and row counts identical.
+COMBINED describes the independent cost reference built in each process;
+writer-only probes omit two expiry controls and vary seven receipt indexes.
+No official successor manifest. V1 cases repeated, not new independent cases.
+
+REQ columns: phase core A/R, optional OA/OR in callbacks, setup and nested
+load markers already counted. Prep and VM span both lanes. capA/R = old
+trial, NOT approval or bound for the new plan. AUDIT uses per-statement
+max(callbacks,prepare+VM) for core incl cleanup, no double-counted tail.
+Group and meta are subsets of the callback counts.
+SHAPE: tag HTTP proofs coreA coreR optA optR prep VM delta tail coverSeeks
+coverHits fallbackRows defRows work seriesSQL bindingReads fullscan
+locationScan pointA pointR. Point caps inapplicable to mixed shapes.
+Two INACTIVE controls are diagnostic early stops, not new product limits.
+Writer status: indexed? roster status VM all-changes unchanged-slot-count.
+Separate warm writer meter; not a request reservation.
+
+--- 1owned ---
+INPUT 051416eccd9cf6250843b8330f428f40436822c7474d654f012bd166203d10cf 458 1278232
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+V1 /api/v1/application/calendar/range 6 HTTP cases passed
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 526 708 709 465 232087 25d683dc730dc5eceb647b0c1be5deda4695c7b631716431d21758b5515e98c2
+OFFLINE stat1 0
+REQ owned/18/first 200 ok 90 42771 20640 10663 687 46 4963 0 6985 67776 0 0 0 46290 27664 11207 available
+AUDIT owned/18/first core incl cleanup 42771 20640 63411 group 5468 meta 13587
+REQ owned/18/next 200 ok 90 42771 20640 10663 687 46 4963 0 6985 67776 0 0 0 46290 27664 11207 available
+AUDIT owned/18/next core incl cleanup 42771 20640 63411 group 5468 meta 13587
+REQ owned/18/reload 200 ok 90 42771 26533 10663 687 46 4963 5381 7487 67786 1 5381 0 46290 27664 11207 available
+AUDIT owned/18/reload core incl cleanup 42771 26533 69304 group 5538 meta 18976
+REFRESH 81
+REQ owned/18/stat/next 200 ok 90 43579 21150 10663 687 46 5381 0 8407 67672 0 0 0 46290 27664 11207 available
+AUDIT owned/18/stat/next core incl cleanup 43579 21150 64729 group 5608 meta 14017
+REQ owned/18/stat/first 200 ok 90 43579 21150 10663 687 46 5381 0 8407 67672 0 0 0 46290 27664 11207 available
+AUDIT owned/18/stat/first core incl cleanup 43579 21150 64729 group 5608 meta 14017
+REQ owned/18/rejected/next 200 ok 90 43579 21150 10663 687 46 5381 0 8407 67672 0 0 0 46290 27664 11207 available
+AUDIT owned/18/rejected/next core incl cleanup 43579 21150 64729 group 5608 meta 14017
+REQ owned/18/rejected/first 200 ok 90 43579 21150 10663 687 46 5381 0 8407 67672 0 0 0 46290 27664 11207 available
+AUDIT owned/18/rejected/first core incl cleanup 43579 21150 64729 group 5608 meta 14017
+REFRESH 81
+REQ owned/18/rejected-stat/next 200 ok 90 43579 21150 10663 687 46 5381 0 8407 67672 0 0 0 46290 27664 11207 available
+AUDIT owned/18/rejected-stat/next core incl cleanup 43579 21150 64729 group 5608 meta 14017
+REQ owned/18/rejected-stat/first 200 ok 90 43579 21150 10663 687 46 5381 0 8407 67672 0 0 0 46290 27664 11207 available
+AUDIT owned/18/rejected-stat/first core incl cleanup 43579 21150 64729 group 5608 meta 14017
+REQ owned/18/later/next 200 ok 90 43579 21150 10663 687 46 5381 0 8407 67672 0 0 0 46290 27664 11207 available
+AUDIT owned/18/later/next core incl cleanup 43579 21150 64729 group 5608 meta 14017
+REQ owned/18/later/first 200 ok 90 43579 21150 10663 687 46 5381 0 8407 67672 0 0 0 46290 27664 11207 available
+AUDIT owned/18/later/first core incl cleanup 43579 21150 64729 group 5608 meta 14017
+REFRESH 81
+REQ owned/18/later-stat/next 200 ok 90 44043 21614 10663 687 46 5381 0 9335 67672 0 0 0 46290 27664 11207 available
+AUDIT owned/18/later-stat/next core incl cleanup 44043 21614 65657 group 5744 meta 14017
+REQ owned/18/later-stat/first 200 ok 90 44043 21614 10663 687 46 5381 0 9335 67672 0 0 0 46290 27664 11207 available
+AUDIT owned/18/later-stat/first core incl cleanup 44043 21614 65657 group 5744 meta 14017
+REQ owned/18/pending/next 200 ok 90 44043 21614 10663 687 46 5381 0 9335 67672 0 0 0 46290 27664 11207 available
+AUDIT owned/18/pending/next core incl cleanup 44043 21614 65657 group 5744 meta 14017
+REQ owned/18/pending/first 200 ok 90 44043 21614 10663 687 46 5381 0 9335 67672 0 0 0 46290 27664 11207 available
+AUDIT owned/18/pending/first core incl cleanup 44043 21614 65657 group 5744 meta 14017
+REFRESH 81
+REQ owned/18/pending-stat/next 200 ok 90 43733 21304 10663 687 46 5381 0 8715 67672 0 0 0 46290 27664 11207 available
+AUDIT owned/18/pending-stat/next core incl cleanup 43733 21304 65037 group 5664 meta 14017
+REQ owned/18/pending-stat/first 200 ok 90 43733 21304 10663 687 46 5381 0 8715 67672 0 0 0 46290 27664 11207 available
+AUDIT owned/18/pending-stat/first core incl cleanup 43733 21304 65037 group 5664 meta 14017
+SHADOW previous/new-metadata-only 18 75244 78586 excludes group delta and interrupt
+REQ deadline/stale 409 access_changed 0 11551 0 0 0 23 5381 0 5502 6049 0 0 0 - - 0 -
+AUDIT deadline/stale core incl cleanup 11551 0 11551 group 1669 meta 9699
+REQ deadline/new 200 ok 94 44008 21467 613 613 46 5381 0 8570 58131 0 0 0 46627 27866 11966 unavailable
+AUDIT deadline/new core incl cleanup 44008 21467 65475 group 5664 meta 14017
+OFFLINE stat1 0
+REQ owned/16/first 200 ok 86 39500 18990 9598 687 46 4963 0 6815 61960 0 0 0 42772 25864 10039 available
+AUDIT owned/16/first core incl cleanup 39500 18990 58490 group 4928 meta 13587
+REQ owned/16/next 200 ok 86 39500 18990 9598 687 46 4963 0 6815 61960 0 0 0 42772 25864 10039 available
+AUDIT owned/16/next core incl cleanup 39500 18990 58490 group 4928 meta 13587
+REQ owned/16/reload 200 ok 86 39500 24975 9598 687 46 4963 5381 7409 61970 1 5381 0 42772 25864 10039 available
+AUDIT owned/16/reload core incl cleanup 39500 24975 64475 group 5026 meta 18976
+REFRESH 81
+REQ owned/16/stat/next 200 ok 86 40542 19592 9598 687 46 5381 0 8563 61856 0 0 0 42772 25864 10039 available
+AUDIT owned/16/stat/next core incl cleanup 40542 19592 60134 group 5124 meta 14017
+REQ owned/16/stat/first 200 ok 86 40542 19592 9598 687 46 5381 0 8563 61856 0 0 0 42772 25864 10039 available
+AUDIT owned/16/stat/first core incl cleanup 40542 19592 60134 group 5124 meta 14017
+REQ owned/16/private/next 200 ok 86 40542 19592 9599 687 46 5381 0 8563 61857 0 0 0 42772 25864 10039 available
+AUDIT owned/16/private/next core incl cleanup 40542 19592 60134 group 5124 meta 14017
+REQ owned/16/private/first 200 ok 86 40542 19592 9599 687 46 5381 0 8563 61857 0 0 0 42772 25864 10039 available
+AUDIT owned/16/private/first core incl cleanup 40542 19592 60134 group 5124 meta 14017
+REFRESH 81
+REQ owned/16/private-stat/next 200 ok 86 40542 19592 9599 687 46 5381 0 8563 61857 0 0 0 42772 25864 10039 available
+AUDIT owned/16/private-stat/next core incl cleanup 40542 19592 60134 group 5124 meta 14017
+REQ owned/16/private-stat/first 200 ok 86 40542 19592 9599 687 46 5381 0 8563 61857 0 0 0 42772 25864 10039 available
+AUDIT owned/16/private-stat/first core incl cleanup 40542 19592 60134 group 5124 meta 14017
+REQ owned/16/mixed/next 200 ok 86 40542 19592 9599 687 46 5381 0 8563 61857 0 0 0 42772 25864 10039 available
+AUDIT owned/16/mixed/next core incl cleanup 40542 19592 60134 group 5124 meta 14017
+REQ owned/16/mixed/first 200 ok 86 40542 19592 9599 687 46 5381 0 8563 61857 0 0 0 42772 25864 10039 available
+AUDIT owned/16/mixed/first core incl cleanup 40542 19592 60134 group 5124 meta 14017
+REFRESH 81
+REQ owned/16/mixed-stat/next 200 ok 86 40542 19592 9599 687 46 5381 0 8563 61857 0 0 0 42772 25864 10039 available
+AUDIT owned/16/mixed-stat/next core incl cleanup 40542 19592 60134 group 5124 meta 14017
+REQ owned/16/mixed-stat/first 200 ok 86 40542 19592 9599 687 46 5381 0 8563 61857 0 0 0 42772 25864 10039 available
+AUDIT owned/16/mixed-stat/first core incl cleanup 40542 19592 60134 group 5124 meta 14017
+REQ owned/16/opaque/next 200 ok 86 40542 19592 9598 687 46 5381 0 8563 61856 0 0 0 42772 25864 10039 available
+AUDIT owned/16/opaque/next core incl cleanup 40542 19592 60134 group 5124 meta 14017
+REQ owned/16/opaque/first 200 ok 86 40542 19592 9598 687 46 5381 0 8563 61856 0 0 0 42772 25864 10039 available
+AUDIT owned/16/opaque/first core incl cleanup 40542 19592 60134 group 5124 meta 14017
+REFRESH 81
+REQ owned/16/opaque-stat/next 200 ok 86 40542 19592 9598 687 46 5381 0 8563 61856 0 0 0 42772 25864 10039 available
+AUDIT owned/16/opaque-stat/next core incl cleanup 40542 19592 60134 group 5124 meta 14017
+REQ owned/16/opaque-stat/first 200 ok 86 40542 19592 9598 687 46 5381 0 8563 61856 0 0 0 42772 25864 10039 available
+AUDIT owned/16/opaque-stat/first core incl cleanup 40542 19592 60134 group 5124 meta 14017
+SHADOW previous/new-metadata-only 16 69898 73240 excludes group delta and interrupt
+OFFLINE stat1 0
+REQ issue 200 ok 86 39500 18990 9598 687 46 4963 0 6815 61960 0 0 0 42772 25864 10039 available
+AUDIT issue core incl cleanup 39500 18990 58490 group 4928 meta 13587
+REQ revoked 409 access_changed 43 39500 5951 9598 0 46 4963 0 6208 48841 0 0 0 42772 25864 10039 -
+AUDIT revoked core incl cleanup 39500 5951 45451 group 3922 meta 13587
+REQ revoked/old 409 access_changed 0 10914 0 0 0 23 4963 0 5035 5879 0 0 0 - - 0 -
+AUDIT revoked/old core incl cleanup 10914 0 10914 group 1458 meta 9275
+REQ refresh 200 ok 80 39080 18688 8726 630 46 4963 0 6800 60324 0 0 0 42261 25488 8981 available
+AUDIT refresh core incl cleanup 39080 18688 57768 group 4928 meta 13587
+REQ not-ready 503 admission_unavailable 40 39080 4302 8726 0 46 4963 0 6124 45984 0 0 0 42261 25488 8981 -
+AUDIT not-ready core incl cleanup 39080 4302 43382 group 2464 meta 13548
+COMPLETE owned {'ok': 37, 'access_changed': 3, 'admission_unavailable': 1}
+PRIVATE SCRATCH REMOVED
+
+--- 1skew ---
+INPUT 051416eccd9cf6250843b8330f428f40436822c7474d654f012bd166203d10cf 458 1278232
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+V1 /api/v1/application/calendar/range 6 HTTP cases passed
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 526 708 709 465 232087 25d683dc730dc5eceb647b0c1be5deda4695c7b631716431d21758b5515e98c2
+OFFLINE stat1 0
+REQ clean/first 200 ok 86 39500 18990 9598 687 46 4963 0 6815 61960 0 0 0 42772 25864 10039 available
+AUDIT clean/first core incl cleanup 39500 18990 58490 group 4928 meta 13587
+REQ clean/next 200 ok 86 39500 18990 9598 687 46 4963 0 6815 61960 0 0 0 42772 25864 10039 available
+AUDIT clean/next core incl cleanup 39500 18990 58490 group 4928 meta 13587
+REQ inactive1/next 200 ok 86 39606 19096 9598 687 46 4963 0 6815 62172 0 0 0 42772 25864 10039 available
+AUDIT inactive1/next core incl cleanup 39606 19096 58702 group 5140 meta 13587
+REQ inactive1/first 200 ok 86 39606 19096 9598 687 46 4963 0 6815 62172 0 0 0 42772 25864 10039 available
+AUDIT inactive1/first core incl cleanup 39606 19096 58702 group 5140 meta 13587
+PAIR slope, predicted last fit 212 77
+REQ inactive76/next 200 ok 86 47556 27046 9598 687 46 4963 0 6815 78072 0 0 0 42772 25864 10039 available
+AUDIT inactive76/next core incl cleanup 47556 27046 74602 group 21040 meta 13587
+REQ inactive76/first 200 ok 86 47556 27046 9598 687 46 4963 0 6815 78072 0 0 0 42772 25864 10039 available
+AUDIT inactive76/first core incl cleanup 47556 27046 74602 group 21040 meta 13587
+REQ inactive77/next 200 ok 86 47662 27152 9598 687 46 4963 0 6815 78284 0 0 0 42772 25864 10039 available
+AUDIT inactive77/next core incl cleanup 47662 27152 74814 group 21252 meta 13587
+REQ inactive77/first 200 ok 86 47662 27152 9598 687 46 4963 0 6815 78284 0 0 0 42772 25864 10039 available
+AUDIT inactive77/first core incl cleanup 47662 27152 74814 group 21252 meta 13587
+REQ inactive78/next 503 capacity_exceeded 83 47768 27236 9598 524 46 4963 0 6803 78338 0 -15 3 42772 25864 10039 -
+AUDIT inactive78/next core incl cleanup 47768 27251 75019 group 21464 meta 13587
+REQ inactive78/first 503 capacity_exceeded 83 47768 27236 9598 524 46 4963 0 6803 78338 0 -15 3 42772 25864 10039 -
+AUDIT inactive78/first core incl cleanup 47768 27251 75019 group 21464 meta 13587
+REQ earlier/78 503 capacity_exceeded 83 47768 26980 9598 524 46 4963 0 6803 78080 0 -13 3 42772 25864 10039 -
+AUDIT earlier/78 core incl cleanup 47768 26993 74761 group 21464 meta 13587
+REQ inactive1000/next 503 capacity_exceeded 19 75004 0 0 0 23 4963 0 5523 69489 0 -8 3 - - 0 -
+AUDIT inactive1000/next core incl cleanup 75012 0 75012 group 54458 meta 9275
+REQ inactive1000/first 503 capacity_exceeded 19 75004 0 0 0 23 4963 0 5523 69489 0 -8 3 - - 0 -
+AUDIT inactive1000/first core incl cleanup 75012 0 75012 group 54458 meta 9275
+REQ earlier/1000 503 capacity_exceeded 19 74748 0 0 0 23 4963 0 5513 69237 0 -2 3 - - 0 -
+AUDIT earlier/1000 core incl cleanup 74750 0 74750 group 54458 meta 9275
+REQ inactive1000/stat/next 503 capacity_exceeded 16 75004 0 0 0 23 5381 0 6434 68582 0 -12 3 - - 0 -
+AUDIT inactive1000/stat/next core incl cleanup 75016 0 75016 group 54507 meta 9699
+REQ inactive1000/stat/first 503 capacity_exceeded 16 75004 0 0 0 23 5381 0 6434 68582 0 -12 3 - - 0 -
+AUDIT inactive1000/stat/first core incl cleanup 75016 0 75016 group 54507 meta 9699
+COMPLETE skew {'ok': 8, 'capacity_exceeded': 8}
+PRIVATE SCRATCH REMOVED
+
+--- 1location ---
+INPUT 051416eccd9cf6250843b8330f428f40436822c7474d654f012bd166203d10cf 458 1278232
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+V1 /api/v1/application/calendar/range 6 HTTP cases passed
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 526 708 709 465 232087 25d683dc730dc5eceb647b0c1be5deda4695c7b631716431d21758b5515e98c2
+OFFLINE stat1 81
+SHAPE raw1536 200 10 13663 5360 12496 12496 5865 38150 0 0 100 2 0 2 25 165 0 3084 3084 13353 11394
+SHAPE driver1536 200 10 13663 5360 163 163 5835 13514 0 0 100 2 0 2 25 165 0 0 0 13353 11394
+LOCATION 1536 available 3084
+OFFLINE stat1 81
+SHAPE raw1537 200 10 13663 5360 12500 0 5812 25714 -3 0 100 2 0 2 25 165 0 1543 1543 13353 11394
+SHAPE driver1537 200 10 13663 5360 163 163 5835 13514 0 0 100 2 0 2 25 165 0 0 0 13353 11394
+LOCATION 1537 unavailable 1543
+COMPLETE location {}
+PRIVATE SCRATCH REMOVED
+
+--- 1writers ---
+INPUT 051416eccd9cf6250843b8330f428f40436822c7474d654f012bd166203d10cf 458 1278232
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+V1 /api/v1/application/calendar/range 6 HTTP cases passed
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 526 708 709 465 232087 25d683dc730dc5eceb647b0c1be5deda4695c7b631716431d21758b5515e98c2
+Python 3.12.3 SQLite 3.45.1
+backfill: partial + post-install rollback; publication atomic; independently reconstructed (8, 37, 1, 6)
+unattached: warmed pre-install SQL (FK off), standalone helper, title and separate WebService refused
+two final-owner orderings OK
+attached: standalone, title at fixed epoch, pinned reader, replay + stale CAS, no-owner rejection, recurrence, completion OK
+fresh WebService connections: post-projection fault rolled back, create published owner + projection, replay stable
+savepoint, trial + double finalization, outer rollback, SQLITE_INTERRUPT and handle reuse OK
+in-memory trial copy: original factory fails closed; explicit lab reattachment succeeds, original unchanged
+grant: forced abort + omitted refresh + unchanged-epoch op deletion rejected; slots before/after revoke 37 0
+direct writes rejected 12 omitted finalizer refused; offline defects seen by oracle 4, fast-ready 4
+PRAGMA reset, unmanaged index, ANALYZE, anchor REPLACE and disabled trigger/FK handles refused
+incarnation switch: reused prepared DML rejected on stale participating handle, fresh handle succeeds
+status FK indexes, roster, action, VM, all changes, slots unchanged False 1 inactive 4247 10 135
+status FK indexes, roster, action, VM, all changes, slots unchanged False 1 active 4245 10 135
+status FK indexes, roster, action, VM, all changes, slots unchanged False 100 inactive 4841 10 3204
+status FK indexes, roster, action, VM, all changes, slots unchanged False 100 active 4839 10 3204
+status FK indexes, roster, action, VM, all changes, slots unchanged False 1000 inactive 10241 10 31104
+status FK indexes, roster, action, VM, all changes, slots unchanged False 1000 active 10239 10 31104
+status FK indexes, roster, action, VM, all changes, slots unchanged True 1 inactive 1165 10 135
+status FK indexes, roster, action, VM, all changes, slots unchanged True 1 active 1163 10 135
+adopt 1 {'group': 1, 'member': 1} unchanged candidates
+4 out-of-band omissions/extras detected only by deep audit; raw group replacement and epoch bypass refused
+status FK indexes, roster, action, VM, all changes, slots unchanged True 100 inactive 1165 10 3204
+status FK indexes, roster, action, VM, all changes, slots unchanged True 100 active 1163 10 3204
+adopt 100 {'group': 1, 'member': 1} unchanged candidates
+4 out-of-band omissions/extras detected only by deep audit; raw group replacement and epoch bypass refused
+status FK indexes, roster, action, VM, all changes, slots unchanged True 1000 inactive 1165 10 31104
+status FK indexes, roster, action, VM, all changes, slots unchanged True 1000 active 1163 10 31104
+4 out-of-band omissions/extras detected only by deep audit; raw group replacement and epoch bypass refused
+COMPLETE writers {}
+PRIVATE SCRATCH REMOVED
+
+--- 2writers ---
+INPUT f97f81977527fbb490e1fc276d5411a2f7899610849d07387de90742bbed4740 458 1278549
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+V1 /api/v1/application/calendar/range 6 HTTP cases passed
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 526 708 709 465 232087 25d683dc730dc5eceb647b0c1be5deda4695c7b631716431d21758b5515e98c2
+Python 3.12.3 SQLite 3.45.1
+backfill: partial + post-install rollback; publication atomic; independently reconstructed (8, 37, 1, 6)
+unattached: warmed pre-install SQL (FK off), standalone helper, title and separate WebService refused
+two final-owner orderings OK
+attached: standalone, title at fixed epoch, pinned reader, replay + stale CAS, no-owner rejection, recurrence, completion OK
+fresh WebService connections: post-projection fault rolled back, create published owner + projection, replay stable
+savepoint, trial + double finalization, outer rollback, SQLITE_INTERRUPT and handle reuse OK
+in-memory trial copy: original factory fails closed; explicit lab reattachment succeeds, original unchanged
+grant: forced abort + omitted refresh + unchanged-epoch op deletion rejected; slots before/after revoke 37 0
+direct writes rejected 12 omitted finalizer refused; offline defects seen by oracle 4, fast-ready 4
+PRAGMA reset, unmanaged index, ANALYZE, anchor REPLACE and disabled trigger/FK handles refused
+existing handle: refused stale publication on read, write and standalone edge; no implicit recertification
+incarnation switch: reused prepared DML rejected on stale participating handle, fresh handle succeeds
+status FK indexes, roster, action, VM, all changes, slots unchanged False 1 inactive 4346 10 135
+status FK indexes, roster, action, VM, all changes, slots unchanged False 1 active 4344 10 135
+status FK indexes, roster, action, VM, all changes, slots unchanged False 100 inactive 4940 10 3204
+status FK indexes, roster, action, VM, all changes, slots unchanged False 100 active 4938 10 3204
+status FK indexes, roster, action, VM, all changes, slots unchanged False 1000 inactive 10340 10 31104
+status FK indexes, roster, action, VM, all changes, slots unchanged False 1000 active 10338 10 31104
+status FK indexes, roster, action, VM, all changes, slots unchanged True 1 inactive 1264 10 135
+status FK indexes, roster, action, VM, all changes, slots unchanged True 1 active 1262 10 135
+adopt 1 {'group': 1, 'member': 1} unchanged candidates
+4 out-of-band omissions/extras detected only by deep audit; raw group replacement and epoch bypass refused
+status FK indexes, roster, action, VM, all changes, slots unchanged True 100 inactive 1264 10 3204
+status FK indexes, roster, action, VM, all changes, slots unchanged True 100 active 1262 10 3204
+adopt 100 {'group': 1, 'member': 1} unchanged candidates
+4 out-of-band omissions/extras detected only by deep audit; raw group replacement and epoch bypass refused
+status FK indexes, roster, action, VM, all changes, slots unchanged True 1000 inactive 1264 10 31104
+status FK indexes, roster, action, VM, all changes, slots unchanged True 1000 active 1262 10 31104
+4 out-of-band omissions/extras detected only by deep audit; raw group replacement and epoch bypass refused
+COMPLETE writers {}
+PRIVATE SCRATCH REMOVED

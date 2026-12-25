@@ -1,0 +1,268 @@
+SPINE-112 | 2026-12-24 | ten-year household density | synthetic WAL only
+Selected verbatim output lines; excluded repeated setup banners, path-bearing traceback and unrelated diagnostics.
+See ../calendar-read-scalability.md#household-density-comparison for scope and interpretation.
+Per WORLD: positions are roots, older records, future pairs, add hidden edges?, ANALYZE?, access epoch.
+DENSITY: entries sum pages, measurements per request (unchanged on continuations); shared denials include attempted debits, not a successful cost.
+split is diagnostic only. no-links is explicit context_unavailable, not evidence that no links exist.
+
+Target, initial combined matrix (partial; unexpected admission refusal in 67 split, not a proof stop)
+INPUT 63c5f66c066e9a853cc54d10f11068967670ab715c9e90f87c45e0a331878a43 485 1377164
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMPILER 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 58 198124932355f50de13dd67c8422c68c00ab18c9a39c148fb2047abea2e00acd
+STAT KEYS SHA, max words/field/total ASCII values, key bytes excl enc/headers c275741cf10c1657458a49318fc862b5b133d23f119212b02f5999e469cf58e4 9 179 23914 25464
+WORLD roots past futurePairs private+opaque refreshed epoch
+DENSITY roots mode outcome entries requests observedProofs assembly release resources coreA coreR core optA optR prior linkReserve matches
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 30 2400 1 False True 97
+DENSITY 30 shared complete 48 2 96 48 48 38 25052 8954 34006 5328 1407 1260 4770 4
+DENSITY 30 split complete 48 2 96 48 48 38 25052 8954 34006 5328 1407 1260 4770 4
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 32 2400 1 False True 99
+DENSITY 32 shared complete 50 3 100 50 50 40 25336 9002 34338 5638 1473 1326 5034 4
+DENSITY 32 split complete 50 3 100 50 50 40 25336 9002 34338 5638 1473 1326 5034 4
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 33 2400 1 False True 100
+DENSITY 33 shared 503-proof 0 1 101 51 50 41 25479 8998 34477 5793 1506 1359 5166 4
+DENSITY 33 split complete 51 3 102 51 51 41 25479 9026 34505 5793 1506 1359 5166 4
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 60 2400 1 False True 127
+DENSITY 60 shared 503-proof 0 1 146 78 68 68 29312 7777 37089 10050 0 2252 8965 4
+DENSITY 60 split complete 78 4 156 78 78 68 29312 9674 38986 10050 2399 2252 8965 4
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 60 2400 1 True True 127
+DENSITY 60 shared 503-proof 0 1 146 78 68 68 29312 7777 37089 10050 0 2252 8965 4
+DENSITY 60 split complete 78 4 156 78 78 68 29312 9674 38986 10050 2399 2252 8965 4
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 60 2400 4 False True 127
+DENSITY 60 shared 503-proof 0 1 146 78 68 68 29324 7777 37101 10050 0 2252 8965 4
+DENSITY 60 split complete 78 4 156 78 78 68 29324 9686 39010 10050 2399 2252 8965 4
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 60 2400 4 True True 127
+DENSITY 60 shared 503-proof 0 1 146 78 68 68 29324 7777 37101 10050 0 2252 8965 4
+DENSITY 60 split complete 78 4 156 78 78 68 29324 9686 39010 10050 2399 2252 8965 4
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 66 2400 1 False True 133
+DENSITY 66 shared 503-proof 0 1 158 84 74 74 30164 7777 37941 11006 0 2451 9805 4
+DENSITY 66 split complete 84 4 168 84 84 74 30164 9818 39982 11006 2598 2451 9805 4
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 66 2400 4 True True 133
+DENSITY 66 shared 503-proof 0 1 158 84 74 74 30176 7777 37953 11006 0 2451 9805 4
+DENSITY 66 split complete 84 4 168 84 84 74 30176 9830 40006 11006 2598 2451 9805 4
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 67 2400 1 False True 134
+DENSITY 67 shared 503-proof 0 1 160 85 75 75 30307 7777 38084 11161 0 2484 9937 4
+AssertionError: ('family', 'admission_unavailable', ('ok', 'capacity_exceeded'))
+
+Target, partitioned, edge
+INPUT 1c8ae5fc1f13d5900eb0039924fe63e5f1011799aa071de001a5d4b1dcf92c46 485 1377239
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMPILER 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 58 198124932355f50de13dd67c8422c68c00ab18c9a39c148fb2047abea2e00acd
+STAT KEYS SHA, max words/field/total ASCII values, key bytes excl enc/headers c275741cf10c1657458a49318fc862b5b133d23f119212b02f5999e469cf58e4 9 179 23914 25464
+WORLD roots past futurePairs private+opaque refreshed epoch
+DENSITY roots mode outcome entries requests observedProofs assembly release resources coreA coreR core optA optR prior linkReserve matches
+RUNNER CPU 21.55
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 66 2400 1 False True 133
+DENSITY 66 shared 503-proof 0 1 158 84 74 74 30164 7777 37941 11006 0 2451 9805 4
+DENSITY 66 split complete 84 4 168 84 84 74 30164 9818 39982 11006 2598 2451 9805 4
+RUNNER CPU 41.05
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 66 2400 4 True True 133
+DENSITY 66 shared 503-proof 0 1 158 84 74 74 30176 7777 37953 11006 0 2451 9805 4
+DENSITY 66 split complete 84 4 168 84 84 74 30176 9830 40006 11006 2598 2451 9805 4
+RUNNER CPU 60.8
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 67 2400 1 False True 134
+DENSITY 67 shared 503-proof 0 1 160 85 75 75 30307 7777 38084 11161 0 2484 9937 4
+DENSITY 67 split complete 85 4 170 85 85 75 30307 9842 40149 11161 2631 2484 9937 4
+RUNNER CPU 80.82
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 67 2400 4 True True 134
+DENSITY 67 shared 503-proof 0 1 160 85 75 75 30319 7777 38096 11161 0 2484 9937 4
+DENSITY 67 split complete 85 4 170 85 85 75 30319 9854 40173 11161 2631 2484 9937 4
+RUNNER CPU 101.51
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 68 2400 1 False True 135
+DENSITY 68 shared 503-proof 0 1 158 84 74 74 30448 7777 38225 11039 0 2517 10069 4
+DENSITY 68 split no-links 86 4 168 84 84 74 30448 9818 40266 11039 2517 2517 10069 4
+RUNNER CPU 121.19
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 68 2400 4 True True 135
+DENSITY 68 shared 503-proof 0 1 158 84 74 74 30460 7777 38237 11039 0 2517 10069 4
+DENSITY 68 split no-links 86 4 168 84 84 74 30460 9830 40290 11039 2517 2517 10069 4
+DENSITY DONE 30 requests including refusals
+COMPLETE density-edge {}
+PRIVATE SCRATCH REMOVED
+
+Target, partitioned, stretch
+INPUT 1c8ae5fc1f13d5900eb0039924fe63e5f1011799aa071de001a5d4b1dcf92c46 485 1377239
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMPILER 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 58 198124932355f50de13dd67c8422c68c00ab18c9a39c148fb2047abea2e00acd
+STAT KEYS SHA, max words/field/total ASCII values, key bytes excl enc/headers c275741cf10c1657458a49318fc862b5b133d23f119212b02f5999e469cf58e4 9 179 23914 25464
+WORLD roots past futurePairs private+opaque refreshed epoch
+DENSITY roots mode outcome entries requests observedProofs assembly release resources coreA coreR core optA optR prior linkReserve matches
+RUNNER CPU 21.34
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 80 2400 1 False True 147
+DENSITY 80 shared 503-proof 0 1 100 96 4 86 32152 5214 37366 2914 0 2914 11193 0
+DENSITY 80 split no-links 98 5 192 96 96 86 32152 10106 42258 2914 2914 2914 11193 0
+RUNNER CPU 45.54
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 80 2400 1 True True 147
+DENSITY 80 shared 503-proof 0 1 100 96 4 86 32152 5214 37366 2914 0 2914 11193 0
+DENSITY 80 split no-links 98 5 192 96 96 86 32152 10106 42258 2914 2914 2914 11193 0
+RUNNER CPU 70.33
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 80 2400 4 False True 147
+DENSITY 80 shared 503-proof 0 1 100 96 4 86 32164 5214 37378 2914 0 2914 11193 0
+DENSITY 80 split no-links 98 5 192 96 96 86 32164 10118 42282 2914 2914 2914 11193 0
+RUNNER CPU 94.99
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+WORLD 80 2400 4 True True 147
+DENSITY 80 shared 503-proof 0 1 100 96 4 86 32164 5214 37378 2914 0 2914 11193 0
+DENSITY 80 split no-links 98 5 192 96 96 86 32164 10118 42282 2914 2914 2914 11193 0
+DENSITY DONE 24 requests including refusals
+COMPLETE density-stretch {}
+PRIVATE SCRATCH REMOVED
+
+Local proxy, initial combined matrix
+INPUT 63c5f66c066e9a853cc54d10f11068967670ab715c9e90f87c45e0a331878a43 485 1377164
+BUILD arm64 3.14.6 3.53.2 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 STAT4 1 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMPILER 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 53 eb5adf666918a0d3135b95fff3a8dff9eddd0d74e66a4125c117d732a45790cc
+STAT KEYS SHA, max words/field/total ASCII values, key bytes excl enc/headers c275741cf10c1657458a49318fc862b5b133d23f119212b02f5999e469cf58e4 9 179 23914 25464
+WORLD roots past futurePairs private+opaque refreshed epoch
+DENSITY roots mode outcome entries requests observedProofs assembly release resources coreA coreR core optA optR prior linkReserve matches
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 30 2400 1 False False 97
+DENSITY 30 shared complete 48 2 96 48 48 38 24330 8872 33202 5342 1408 1270 4770 4
+DENSITY 30 split complete 48 2 96 48 48 38 24330 8872 33202 5342 1408 1270 4770 4
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 30 2400 1 True False 97
+DENSITY 30 shared complete 48 2 96 48 48 38 24330 8872 33202 5342 1408 1270 4770 4
+DENSITY 30 split complete 48 2 96 48 48 38 24330 8872 33202 5342 1408 1270 4770 4
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 30 2400 4 False False 97
+DENSITY 30 shared complete 48 2 96 48 48 38 24342 8884 33226 5342 1408 1270 4770 4
+DENSITY 30 split complete 48 2 96 48 48 38 24342 8884 33226 5342 1408 1270 4770 4
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 30 2400 4 True False 97
+DENSITY 30 shared complete 48 2 96 48 48 38 24342 8884 33226 5342 1408 1270 4770 4
+DENSITY 30 split complete 48 2 96 48 48 38 24342 8884 33226 5342 1408 1270 4770 4
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 32 2400 1 False False 99
+DENSITY 32 shared complete 50 3 100 50 50 40 24624 8920 33544 5652 1474 1336 5034 4
+DENSITY 32 split complete 50 3 100 50 50 40 24624 8920 33544 5652 1474 1336 5034 4
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 32 2400 1 True False 99
+DENSITY 32 shared complete 50 3 100 50 50 40 24624 8920 33544 5652 1474 1336 5034 4
+DENSITY 32 split complete 50 3 100 50 50 40 24624 8920 33544 5652 1474 1336 5034 4
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 32 2400 4 False False 99
+DENSITY 32 shared complete 50 3 100 50 50 40 24636 8932 33568 5652 1474 1336 5034 4
+DENSITY 32 split complete 50 3 100 50 50 40 24636 8932 33568 5652 1474 1336 5034 4
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 32 2400 4 True False 99
+DENSITY 32 shared complete 50 3 100 50 50 40 24636 8932 33568 5652 1474 1336 5034 4
+DENSITY 32 split complete 50 3 100 50 50 40 24636 8932 33568 5652 1474 1336 5034 4
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 33 2400 1 False False 100
+DENSITY 33 shared 503-proof 0 1 101 51 50 41 24772 8916 33688 5807 1507 1369 5166 4
+DENSITY 33 split complete 51 3 102 51 51 41 24772 8944 33716 5807 1507 1369 5166 4
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 33 2400 1 True False 100
+DENSITY 33 shared 503-proof 0 1 101 51 50 41 24772 8916 33688 5807 1507 1369 5166 4
+DENSITY 33 split complete 51 3 102 51 51 41 24772 8944 33716 5807 1507 1369 5166 4
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 33 2400 4 False False 100
+DENSITY 33 shared 503-proof 0 1 101 51 50 41 24784 8928 33712 5807 1507 1369 5166 4
+DENSITY 33 split complete 51 3 102 51 51 41 24784 8956 33740 5807 1507 1369 5166 4
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 33 2400 4 True False 100
+DENSITY 33 shared 503-proof 0 1 101 51 50 41 24784 8928 33712 5807 1507 1369 5166 4
+DENSITY 33 split complete 51 3 102 51 51 41 24784 8956 33740 5807 1507 1369 5166 4
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 60 2400 1 False False 127
+DENSITY 60 shared 503-proof 0 1 146 78 68 68 28740 7706 36446 10064 0 2262 8965 4
+DENSITY 60 split complete 78 4 156 78 78 68 28740 9592 38332 10064 2400 2262 8965 4
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 60 2400 1 True False 127
+DENSITY 60 shared 503-proof 0 1 146 78 68 68 28740 7706 36446 10064 0 2262 8965 4
+DENSITY 60 split complete 78 4 156 78 78 68 28740 9592 38332 10064 2400 2262 8965 4
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 60 2400 4 False False 127
+DENSITY 60 shared 503-proof 0 1 146 78 68 68 28752 7706 36458 10064 0 2262 8965 4
+DENSITY 60 split complete 78 4 156 78 78 68 28752 9604 38356 10064 2400 2262 8965 4
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 60 2400 4 True False 127
+DENSITY 60 shared 503-proof 0 1 146 78 68 68 28752 7706 36458 10064 0 2262 8965 4
+DENSITY 60 split complete 78 4 156 78 78 68 28752 9604 38356 10064 2400 2262 8965 4
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 80 2400 1 False False 147
+DENSITY 80 shared 503-proof 0 1 100 96 4 86 31680 5188 36868 2924 0 2924 11193 0
+DENSITY 80 split no-links 98 5 192 96 96 86 31680 10024 41704 2924 2924 2924 11193 0
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 80 2400 1 True False 147
+DENSITY 80 shared 503-proof 0 1 100 96 4 86 31680 5188 36868 2924 0 2924 11193 0
+DENSITY 80 split no-links 98 5 192 96 96 86 31680 10024 41704 2924 2924 2924 11193 0
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 80 2400 4 False False 147
+DENSITY 80 shared 503-proof 0 1 100 96 4 86 31692 5188 36880 2924 0 2924 11193 0
+DENSITY 80 split no-links 98 5 192 96 96 86 31692 10036 41728 2924 2924 2924 11193 0
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 80 2400 4 True False 147
+DENSITY 80 shared 503-proof 0 1 100 96 4 86 31692 5188 36880 2924 0 2924 11193 0
+DENSITY 80 split no-links 98 5 192 96 96 86 31692 10036 41728 2924 2924 2924 11193 0
+DENSITY DONE 100 requests including refusals
+COMPLETE density {}
+PRIVATE SCRATCH REMOVED
+
+Local proxy, edge
+INPUT 1c8ae5fc1f13d5900eb0039924fe63e5f1011799aa071de001a5d4b1dcf92c46 485 1377239
+BUILD arm64 3.14.6 3.53.2 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 STAT4 1 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMPILER 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 53 eb5adf666918a0d3135b95fff3a8dff9eddd0d74e66a4125c117d732a45790cc
+STAT KEYS SHA, max words/field/total ASCII values, key bytes excl enc/headers c275741cf10c1657458a49318fc862b5b133d23f119212b02f5999e469cf58e4 9 179 23914 25464
+WORLD roots past futurePairs private+opaque refreshed epoch
+DENSITY roots mode outcome entries requests observedProofs assembly release resources coreA coreR core optA optR prior linkReserve matches
+RUNNER CPU 10.32
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 66 2400 1 False False 133
+DENSITY 66 shared 503-proof 0 1 158 84 74 74 29622 7706 37328 11020 0 2461 9805 4
+DENSITY 66 split complete 84 4 168 84 84 74 29622 9736 39358 11020 2599 2461 9805 4
+RUNNER CPU 18.43
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 66 2400 4 True False 133
+DENSITY 66 shared 503-proof 0 1 158 84 74 74 29634 7706 37340 11020 0 2461 9805 4
+DENSITY 66 split complete 84 4 168 84 84 74 29634 9748 39382 11020 2599 2461 9805 4
+RUNNER CPU 26.44
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 67 2400 1 False False 134
+DENSITY 67 shared 503-proof 0 1 160 85 75 75 29770 7706 37476 11175 0 2494 9937 4
+DENSITY 67 split complete 85 4 170 85 85 75 29770 9760 39530 11175 2632 2494 9937 4
+RUNNER CPU 34.42
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 67 2400 4 True False 134
+DENSITY 67 shared 503-proof 0 1 160 85 75 75 29782 7706 37488 11175 0 2494 9937 4
+DENSITY 67 split complete 85 4 170 85 85 75 29782 9772 39554 11175 2632 2494 9937 4
+RUNNER CPU 42.39
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 68 2400 1 False False 135
+DENSITY 68 shared 503-proof 0 1 158 84 74 74 29916 7706 37622 11049 0 2527 10069 4
+DENSITY 68 split no-links 86 4 168 84 84 74 29916 9736 39652 11049 2527 2527 10069 4
+RUNNER CPU 50.16
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+WORLD 68 2400 4 True False 135
+DENSITY 68 shared 503-proof 0 1 158 84 74 74 29928 7706 37634 11049 0 2527 10069 4
+DENSITY 68 split no-links 86 4 168 84 84 74 29928 9748 39676 11049 2527 2527 10069 4
+DENSITY DONE 30 requests including refusals
+COMPLETE density-edge {}
+PRIVATE SCRATCH REMOVED

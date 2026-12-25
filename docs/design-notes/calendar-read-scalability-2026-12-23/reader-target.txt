@@ -1,0 +1,93 @@
+SPINE-112 / Cortext1 system Python / isolated synthetic WAL SQL replay / 2026-12-24
+Input zip SHA-256 9477ac231b0074c682bca12d4a1f07a485ce6f0f629bcc78bacbbe40ffee6efd (ephemeral; no fixture images retained).
+One successful corrected run. See design note for scope, failed first attempt and field definitions.
+Compacted output: omit 21 repeated 'pending' plan summaries (exact matches to 'plain' after tag change),
+and 82 Python 3.12 DeprecationWarnings (?1 through ?41 sequence bindings at the two diagnostic EXPLAIN lines).
+All measured ROW lines retained. Plans are representative excerpts, not complete bytecode.
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0
+OPTIONS ATOMIC_INTRINSICS=1 COMPILER=gcc-13.3.0 DEFAULT_AUTOVACUUM DEFAULT_CACHE_SIZE=-2000 DEFAULT_FILE_FORMAT=4 DEFAULT_JOURNAL_SIZE_LIMIT=-1 DEFAULT_MMAP_SIZE=0 DEFAULT_PAGE_SIZE=4096 DEFAULT_PCACHE_INITSZ=20 DEFAULT_RECURSIVE_TRIGGERS DEFAULT_SECTOR_SIZE=4096 DEFAULT_SYNCHRONOUS=2 DEFAULT_WAL_AUTOCHECKPOINT=1000 DEFAULT_WAL_SYNCHRONOUS=2 DEFAULT_WORKER_THREADS=0 DIRECT_OVERFLOW_READ ENABLE_COLUMN_METADATA ENABLE_DBSTAT_VTAB ENABLE_FTS3 ENABLE_FTS3_PARENTHESIS ENABLE_FTS3_TOKENIZER ENABLE_FTS4 ENABLE_FTS5 ENABLE_LOAD_EXTENSION ENABLE_MATH_FUNCTIONS ENABLE_PREUPDATE_HOOK ENABLE_RTREE ENABLE_SESSION ENABLE_STMTVTAB ENABLE_UNLOCK_NOTIFY ENABLE_UPDATE_DELETE_LIMIT HAVE_ISNAN LIKE_DOESNT_MATCH_BLOBS MALLOC_SOFT_LIMIT=1024 MAX_ATTACHED=10 MAX_COLUMN=2000 MAX_COMPOUND_SELECT=500 MAX_DEFAULT_PAGE_SIZE=32768 MAX_EXPR_DEPTH=1000 MAX_FUNCTION_ARG=127 MAX_LENGTH=1000000000 MAX_LIKE_PATTERN_LENGTH=50000 MAX_MMAP_SIZE=0x7fff0000 MAX_PAGE_COUNT=0xfffffffe MAX_PAGE_SIZE=65536 MAX_SCHEMA_RETRY=25 MAX_SQL_LENGTH=1000000000 MAX_TRIGGER_DEPTH=1000 MAX_VARIABLE_NUMBER=250000 MAX_VDBE_OP=250000000 MAX_WORKER_THREADS=8 MUTEX_PTHREADS SECURE_DELETE SOUNDEX SYSTEM_MALLOC TEMP_STORE=1 THREADSAFE=1 USE_URI
+ROW k variant page n grants local_proofs local_status local_links stat1 A R OA OR setup load prep VM replan delta tail cap status gaps python
+ROW 2 plain first 31 3 80 ok available 0 15958 6149 3162 886 46 4207 723 21225 0 0 0 33575 - - same
+ROW 2 plain next 31 3 80 ok available 0 15958 6149 3162 886 46 4207 723 21225 0 0 0 33575 - - same
+ROW 2 seed first 31 3 80 ok available 71 16381 6248 3162 886 46 4575 1049 21053 0 0 0 33575 - - same
+ROW 2 seed next 31 3 80 ok available 71 16381 6248 3162 886 46 4575 1049 21053 0 0 0 33575 - - same
+ROW 2 deadline stale 32 4 0 access_changed - 71 7953 0 0 0 23 4575 75 3303 0 0 0 34114 - - same
+ROW 2 deadline refresh 32 4 84 ok available 71 16653 6408 3861 919 46 4575 1064 22202 0 0 0 34114 - - same
+WAL 2 checked, FK clean, max MiB 2.32
+ROW 11 plain first 31 3 98 ok available 0 30122 13043 10541 886 46 4207 1476 48909 0 0 0 57474 - - same
+ROW 11 plain next 31 3 98 ok available 0 30122 13043 10541 886 46 4207 1476 48909 0 0 0 57474 - - same
+ROW 11 seed first 31 3 98 ok available 71 30761 13358 10541 886 46 4575 2234 48737 0 0 0 57474 - - same
+ROW 11 seed next 31 3 98 ok available 71 30761 13358 10541 886 46 4575 2234 48737 0 0 0 57474 - - same
+WAL 11 checked, FK clean, max MiB 2.32
+ROW 12 plain first 31 3 100 ok unavailable 0 31674 13809 779 779 46 4207 1398 41436 0 0 0 60101 - - same
+ROW 12 plain next 31 3 100 ok unavailable 0 31674 13809 779 779 46 4207 1398 41436 0 0 0 60101 - - same
+ROW 12 seed first 31 3 100 ok unavailable 71 32337 14148 779 779 46 4575 2204 41264 0 0 0 60101 - - same
+ROW 12 seed next 31 3 100 ok unavailable 71 32337 14148 779 779 46 4575 2204 41264 0 0 0 60101 - - same
+WAL 12 checked, FK clean, max MiB 2.32
+ROW 13 plain first 31 3 101 capacity_exceeded - 0 33275 14575 779 723 46 4207 1494 43651 0 0 0 62792 - - same
+ROW 13 seed first 31 3 101 capacity_exceeded - 71 33962 14938 779 723 46 4575 2348 43479 0 0 0 62792 - - same
+WAL 13 checked, FK clean, max MiB 2.32
+PLAN plain member SELECT ref FROM ob_slot W {'SeekGE': 1, 'IdxGT': 1, 'Next': 1} SEARCH ob_slot USING PRIMARY KEY (kind=? AND who=? AND level=? AND slot<?)
+PLAN plain member WITH chosen(id) AS (VALUE {'Yield': 18, 'SeekGE': 4, 'IdxGT': 4} CO-ROUTINE chosen; SCAN 17 CONSTANT ROWS; SCAN c; SEARCH a USING INDEX sqlite_autoindex_subject_memberships_1 (membership_id=?) LEFT-JOIN; SEARCH r USING INDEX sqlite_autoindex_subject_membership_revisions_1 (membership_id=? AND revision=?) LEFT-JOIN; SEARCH g USING INDEX sqlite_autoindex_subject_groups_1 (group_id=?) LEFT-JOIN; SEARCH h USING COVERING INDEX sqlite_autoindex_adopted_access_groups_1 (group_id=?) LEFT-JOIN
+PLAN plain member SELECT slot FROM ob_slot  {'IdxGT': 1, 'Next': 1} SEARCH ob_slot USING PRIMARY KEY (kind=? AND who=? AND level=? AND slot>?)
+PLAN plain grant WITH driver(level,slot) A {'Yield': 40, 'SeekGE': 1, 'IdxGT': 1, 'Next': 1} CO-ROUTINE driver; SCAN 39 CONSTANT ROWS; SCAN d; SEARCH p USING PRIMARY KEY (kind=? AND who=? AND level=? AND slot=?)
+PLAN plain grant SELECT slot FROM ob_slot  {'IdxGT': 1, 'Next': 1} SEARCH ob_slot USING PRIMARY KEY (kind=? AND who=? AND level=? AND slot>?)
+PLAN plain grant WITH chosen(id) AS (VALUE {'Yield': 4, 'SeekGE': 4, 'IdxGT': 4, 'Next': 1} CO-ROUTINE chosen; SCAN 3 CONSTANT ROWS; SCAN c; SEARCH a USING INDEX sqlite_autoindex_access_grants_1 (grant_id=?) LEFT-JOIN; SEARCH r USING INDEX sqlite_autoindex_access_grant_revisions_1 (grant_id=? AND revision=?) LEFT-JOIN; SEARCH o USING INDEX sqlite_autoindex_item_access_owners_1 (item_id=?) LEFT-JOIN; CORRELATED SCALAR SUBQUERY 4; SEARCH op USING COVERING INDEX sqlite_autoindex_access_grant_operations_1 (grant_id=? AND revision=?)
+PLAN plain ranges WITH q(k,o,l) AS (VALUES  {'Yield': 19, 'SeekGE': 1, 'IdxGT': 1, 'Next': 1} CO-ROUTINE q; SCAN 18 CONSTANT ROWS; SCAN q; SEARCH c USING PRIMARY KEY (owner_kind=? AND owner_id=? AND lane=?)
+PLAN plain ranges WITH q(k,o,l,p,b,a,z) AS  {'Yield': 19, 'SeekGE': 1, 'Next': 1} CO-ROUTINE q; SCAN 18 CONSTANT ROWS; SCAN q; SEARCH c USING COVERING INDEX calendar_start (owner_kind=? AND owner_id=? AND lane=? AND pin_key=? AND basis=? AND lo>? AND lo<?)
+PLAN plain ranges WITH q(k,o,l,p,b,d,j) AS  {'Yield': 101, 'SeekGE': 1, 'IdxGT': 1, 'Next': 1} CO-ROUTINE q; SCAN 100 CONSTANT ROWS; SCAN q; SEARCH c USING PRIMARY KEY (owner_kind=? AND owner_id=? AND lane=? AND pin_key=? AND basis=? AND level=? AND block=?)
+PLAN plain ranges WITH q(id) AS (VALUES (?) {'Yield': 21, 'SeekGE': 3, 'IdxGT': 3} CO-ROUTINE q; SCAN 20 CONSTANT ROWS; SCAN q; SEARCH a USING INDEX sqlite_autoindex_item_access_owners_1 (item_id=?); SEARCH c USING PRIMARY KEY (item_id=?); SEARCH i USING INDEX sqlite_autoindex_coordination_items_1 (item_id=?)
+PLAN plain roots WITH drive(id) AS (VALUES {'Yield': 21, 'SeekGE': 9, 'IdxGT': 9, 'Next': 4} CO-ROUTINE drive; SCAN 20 CONSTANT ROWS; SCAN keys; SEARCH i USING INDEX sqlite_autoindex_coordination_items_1 (item_id=?); SEARCH v USING INDEX sqlite_autoindex_coordination_item_versions_1 (item_id=? AND version=?); SEARCH e USING INDEX sqlite_autoindex_event_details_1 (item_id=? AND version=?) LEFT-JOIN; SEARCH t USING INDEX sqlite_autoindex_task_details_1 (item_id=? AND version=?) LEFT-JOIN; SEARCH b USING INDEX relative_temporal_bindings_active_target_unique (target_item_id=? AND target_anchor_role=?) LEFT-JOIN; CORRELATED SCALAR SUBQUERY 22; SEARCH rs USING COVERING INDEX calendar_seed_source (source_item_id=?); CORRELATED SCALAR SUBQUERY 21; SEARCH d USING COVERING INDEX calendar_event_seed (item_id=? AND start_anchor_id=?); CORRELAT
+PLAN plain people SELECT * FROM (SELECT ite {'SeekGE': 20, 'IdxGT': 20, 'Yield': 40, 'Next': 20} COMPOUND QUERY; LEFT-MOST SUBQUERY; CO-ROUTINE (subquery-1); SEARCH item_subject_roles USING INDEX sqlite_autoindex_item_subject_roles_2 (item_id=? AND version=?); SCAN (subquery-1); UNION ALL; CO-ROUTINE (subquery-3); SCAN (subquery-3); CO-ROUTINE (subquery-5); SCAN (subquery-5); CO-ROUTINE (subquery-7); SCAN (subquery-7); CO-ROUTINE (subquery-9); SCAN (subquery-9); CO-ROUTINE (subquery-11); SCAN (subquery-11); CO-ROUTINE (subquery-13); SCAN (subquery-13); CO-ROUTINE (subquery-15); SCAN (subquery-15); CO-ROUTINE (subquery-17); SCAN (subquery-17); CO-ROUTINE (subquery-19); SCAN (subquery-19); CO-ROUTINE (subquery-21); SCAN (subquery-21); CO-ROUTINE (subquery-23); SCAN (subquery-23); CO-ROUTINE (subquery-25); SCAN (subquery-25); CO-ROUTINE (
+PLAN plain people WITH persons(id) AS (VALU {'Yield': 5, 'SeekGE': 1, 'IdxGT': 1} CO-ROUTINE persons; SCAN 4 CONSTANT ROWS; SCAN persons; SEARCH subjects USING COVERING INDEX sqlite_autoindex_subjects_1 (subject_id=?)
+PLAN plain shared SELECT ref FROM ob_slot W {'SeekGE': 1, 'IdxGT': 1, 'Next': 1} SEARCH ob_slot USING PRIMARY KEY (kind=? AND who=? AND level=? AND slot<?)
+PLAN plain shared WITH chosen(id) AS (VALUE {'Yield': 2, 'SeekGE': 4, 'IdxGT': 4} CO-ROUTINE chosen; SCAN CONSTANT ROW; SCAN c; SEARCH a USING INDEX sqlite_autoindex_subject_memberships_1 (membership_id=?) LEFT-JOIN; SEARCH r USING INDEX sqlite_autoindex_subject_membership_revisions_1 (membership_id=? AND revision=?) LEFT-JOIN; SEARCH g USING INDEX sqlite_autoindex_subject_groups_1 (group_id=?) LEFT-JOIN; SEARCH h USING COVERING INDEX sqlite_autoindex_adopted_access_groups_1 (group_id=?) LEFT-JOIN
+PLAN plain shared SELECT slot FROM ob_slot  {'IdxGT': 1, 'Next': 1} SEARCH ob_slot USING PRIMARY KEY (kind=? AND who=? AND level=? AND slot>?)
+PLAN plain shared WITH chosen(gid,person) A {'Yield': 55, 'SeekGE': 1, 'IdxGT': 1, 'Next': 1} CO-ROUTINE chosen; SCAN 54 CONSTANT ROWS; SCAN c; SEARCH m USING INDEX subject_memberships_group_status_idx (group_id=? AND status=? AND subject_id=?)
+PLAN plain owner WITH q(id,k,o,s) AS (VALU {'Yield': 101, 'SeekGE': 1, 'IdxGT': 1, 'Next': 1} CO-ROUTINE q; SCAN 100 CONSTANT ROWS; SCAN q; SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=? AND side=?)
+PLAN plain pair WITH q(s,t) AS (VALUES (? {'Yield': 41, 'SeekGE': 1, 'IdxGT': 1, 'Next': 1} CO-ROUTINE q; SCAN 40 CONSTANT ROWS; SCAN q; SEARCH r USING INDEX calendar_bare_relation_endpoints_idx (source_item_id=? AND target_item_id=?)
+PLAN plain verify WITH q(id) AS (VALUES (?) {'Yield': 3, 'SeekGE': 3, 'IdxGT': 3, 'Next': 2} CO-ROUTINE q; SCAN 2 CONSTANT ROWS; SCAN q; SEARCH r USING INDEX sqlite_autoindex_coordination_item_relations_1 (relation_id=?); SEARCH s USING INDEX sqlite_autoindex_item_access_owners_1 (item_id=?); SEARCH t USING INDEX sqlite_autoindex_item_access_owners_1 (item_id=?)
+PLAN plain release WITH drive(id) AS (VALUES {'Yield': 21, 'SeekGE': 2, 'IdxGT': 2} CO-ROUTINE drive; SCAN 20 CONSTANT ROWS; SCAN d; SEARCH a USING INDEX sqlite_autoindex_item_access_owners_1 (item_id=?); SEARCH i USING INDEX sqlite_autoindex_coordination_items_1 (item_id=?)
+ROW 18 plain first 20 3 90 ok available 0 39516 18141 10663 687 46 4207 1946 62854 0 0 0 73954 - - same
+ROW 18 plain next 20 3 90 ok available 0 39516 18141 10663 687 46 4207 1946 62854 0 0 0 73954 - - same
+ROW 18 reload first 20 3 90 ok available 0 39516 23201 10663 687 46 4207 2422 62863 1 4575 0 73954 - - -
+ROW 18 seed first 20 3 90 ok available 71 40247 18624 10663 687 46 4575 2898 62748 0 0 0 73954 - - same
+ROW 18 seed next 20 3 90 ok available 71 40247 18624 10663 687 46 4575 2898 62748 0 0 0 73954 - - same
+ROW 18 rejected-prior first 20 3 90 ok available 71 40247 18624 10663 687 46 4575 2898 62748 0 0 0 73954 - - same
+ROW 18 rejected-prior next 20 3 90 ok available 71 40247 18624 10663 687 46 4575 2898 62748 0 0 0 73954 - - same
+ROW 18 rejected first 20 3 90 ok available 71 40247 18624 10663 687 46 4575 2898 62748 0 0 0 73954 - - same
+ROW 18 rejected next 20 3 90 ok available 71 40247 18624 10663 687 46 4575 2898 62748 0 0 0 73954 - - same
+ROW 18 later-prior first 20 3 90 ok available 71 40247 18624 10663 687 46 4575 2898 62748 0 0 0 73954 - - same
+ROW 18 later-prior next 20 3 90 ok available 71 40247 18624 10663 687 46 4575 2898 62748 0 0 0 73954 - - same
+ROW 18 later first 20 3 90 ok available 71 40685 19062 10663 687 46 4575 3774 62748 0 0 0 73954 - - same
+ROW 18 later next 20 3 90 ok available 71 40685 19062 10663 687 46 4575 3774 62748 0 0 0 73954 - - same
+ROW 18 pending-prior first 20 3 90 ok available 71 40685 19062 10663 687 46 4575 3774 62748 0 0 0 73954 - - same
+ROW 18 pending-prior next 20 3 90 ok available 71 40685 19062 10663 687 46 4575 3774 62748 0 0 0 73954 - - same
+ROW 18 pending first 20 3 90 ok available 71 40385 18762 10663 687 46 4575 3174 62748 0 0 0 73954 - - same
+ROW 18 pending next 20 3 90 ok available 71 40385 18762 10663 687 46 4575 3174 62748 0 0 0 73954 - - same
+ROW 18 deadline stale 21 4 0 access_changed - 71 9175 0 0 0 23 4575 81 4519 0 0 0 74493 - - same
+ROW 18 deadline refresh 21 4 94 ok unavailable 71 40660 18925 613 613 46 4575 3029 53207 0 0 0 74493 - - same
+WAL 18 checked, FK clean, max MiB 7.35
+ROW 19 plain first 20 3 92 ok unavailable 0 41068 18907 11076 580 46 4207 1982 65442 0 0 0 76581 - - same
+ROW 19 plain next 20 3 92 ok unavailable 0 41068 18907 11076 580 46 4207 1982 65442 0 0 0 76581 - - same
+ROW 19 seed first 20 3 92 ok unavailable 71 41823 19414 11076 580 46 4575 2982 65336 0 0 0 76581 - - same
+ROW 19 seed next 20 3 92 ok unavailable 71 41823 19414 11076 580 46 4575 2982 65336 0 0 0 76581 - - same
+WAL 19 checked, FK clean, max MiB 2.25
+ROW 16 plain first 20 3 86 ok available 0 36363 16609 9598 687 46 4207 1776 57274 0 0 0 68636 - - same
+ROW 16 plain next 20 3 86 ok available 0 36363 16609 9598 687 46 4207 1776 57274 0 0 0 68636 - - same
+ROW 16 seed first 20 3 86 ok available 71 37312 17168 9598 687 46 4575 3022 57168 0 0 0 68636 - - same
+ROW 16 seed next 20 3 86 ok available 71 37312 17168 9598 687 46 4575 3022 57168 0 0 0 68636 - - same
+ROW 16 private-prior first 20 3 86 ok available 71 37312 17168 9599 687 46 4575 3022 57169 0 0 0 68636 - - same
+ROW 16 private-prior next 20 3 86 ok available 71 37312 17168 9599 687 46 4575 3022 57169 0 0 0 68636 - - same
+ROW 16 private first 20 3 86 ok available 71 37312 17168 9599 687 46 4575 3022 57169 0 0 0 68636 - - same
+ROW 16 private next 20 3 86 ok available 71 37312 17168 9599 687 46 4575 3022 57169 0 0 0 68636 - - same
+ROW 16 mixed-prior first 20 3 86 ok available 71 37312 17168 9599 687 46 4575 3022 57169 0 0 0 68636 - - same
+ROW 16 mixed-prior next 20 3 86 ok available 71 37312 17168 9599 687 46 4575 3022 57169 0 0 0 68636 - - same
+ROW 16 mixed first 20 3 86 ok available 71 37312 17168 9599 687 46 4575 3022 57169 0 0 0 68636 - - same
+ROW 16 mixed next 20 3 86 ok available 71 37312 17168 9599 687 46 4575 3022 57169 0 0 0 68636 - - same
+ROW 16 opaque-prior first 20 3 86 ok available 71 37312 17168 9598 687 46 4575 3022 57168 0 0 0 68636 - - same
+ROW 16 opaque-prior next 20 3 86 ok available 71 37312 17168 9598 687 46 4575 3022 57168 0 0 0 68636 - - same
+ROW 16 opaque first 20 3 86 ok available 71 37312 17168 9598 687 46 4575 3022 57168 0 0 0 68636 - - same
+ROW 16 opaque next 20 3 86 ok available 71 37312 17168 9598 687 46 4575 3022 57168 0 0 0 68636 - - same
+WAL 16 checked, FK clean, max MiB 18.28
+CLEAN private scratch removed

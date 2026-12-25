@@ -4,8 +4,8 @@ Status: **Superseded before rollout** by [application calendar v2](application-c
 on 2026-12-20 (SPINE-112). Ratified v1.0.0 on 2026-12-12 (SPINE-111);
 the [v1 routes](application-calendar-contracts.md) exist in the local
 0.17.0/schema-25 backend. This document preserves the predecessor rules.
-For new work, apply the [v2 replacements](application-calendar-scalability.md#which-rules-govern-v2)
-before using any inherited rule or acceptance case below.
+For new work use the [consolidated Calendar v2 draft](application-calendar-scalability.md#which-rules-govern-v2).
+The rules and examples below describe v1 only.
 
 ## 1. What one query must answer
 

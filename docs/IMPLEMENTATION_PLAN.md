@@ -9,24 +9,125 @@ see [validation](TZDB_COMPATIBILITY_VALIDATION.md) and [operations](TZDB_COMPATI
 
 
 Role: Roadmap rationale and delivery history; current task status lives in [BACKLOG.md](BACKLOG.md)
-Last updated: 2026-12-20 (application calendar contract supersession)
+Last updated: 2026-12-25 (SPINE-112 Calendar v2 readiness)
 
 This is a non-normative delivery plan. The specifications and machine-readable contracts remain authoritative.
 
+## Calendar v2 design (SPINE-112)
+
+**Sole adoption target, not ratified or implemented.** Start with the
+[consolidated Calendar v2 draft](../specs/application-calendar-scalability.md)
+and [physical storage and indexing draft](../specs/application-calendar-storage.md).
+The 2026-12-20 decision supersedes unreleased Calendar v1, not
+[Decision 0008](../specs/decisions/0008-application-api-boundary.md) or
+the independent reads v2 API used by Kinflow. [SPINE-112](BACKLOG.md#spine-112--calendar-reads-fail-as-accessible-history-grows)
+still blocks 0.17.0 rollout and client adoption.
+
+**Browsing contract draft (2026-12-24).** [Assemble once and recheck
+disclosure](../specs/application-calendar-scalability.md#4-snapshot-consistency-and-current-disclosure).
+Compare the complete logical result on continuation, not unrelated history.
+Remove calendar owner stamps, not owner revisions or mandatory access fences.
+Offer only primary location, people and links as optional context at launch.
+Deferred reminder evidence and command eligibility do not change core
+actionability or existing detail APIs. No new consistency modes or services.
+
+**[Current disposition and evidence](design-notes/calendar-read-scalability.md#ratification-readiness).**
+Use owner-scoped range and neighbor seeks and test transactional indexes
+of eligible grant and membership facts. The group-key-only alternative
+failed at fixed rights. Recheck current contributors, directory proof
+and transitions in both snapshots on [one private connection](../specs/application-calendar-storage.md#request-lifetime).
+No cached permission answers, background propagation or separate service.
+Keep individual membership writes incremental. Separate provisioning
+validation from [operation-based maintenance](../specs/application-calendar-storage.md#group-changes-and-preflight)
+for activation, deactivation, first adoption and bulk changes; no size cutoff.
+
+The [isolated generation trial](design-notes/calendar-read-scalability.md#generation-integrity-trial)
+supports cooperating exclusion, not file custody or cursor continuity
+across replacement. Fence old proofs separately. **Planner decision
+(2026-12-24):** guard each affected group's net final active set at
+100 including pending starts at plan and locked apply. Preserve swaps,
+owner, access and replay checks. Review existing excess separately
+offline with explicit authority, without automatic repair. Defer larger
+online rosters. No maintenance threshold. The [fixed inventory trial](design-notes/calendar-read-scalability.md#fixed-inventory-cost-trial)
+charges current target memberships in addition to label proofs. The
+[parallel cost trials](design-notes/calendar-read-scalability.md#parallel-cost-gates)
+favor testing a compact ordered point lookup over two ranges. Compare
+distributed and concentrated future starts without discounting misses;
+certify plan selection through statistics changes. Protect the writer
+planner before wide rows, reserve spill and rollback, and distinguish
+busy from maintenance. Show independent recovery of canonical invariants
+and derived data.
+
+**Family scope selected (2026-12-24).** Apply [both decisions](design-notes/calendar-read-scalability.md#family-release-proposal)
+to the draft. Require structural bounds, generation custody, all-writer
+participation, safe refusal and feasible household headroom before
+design approval. [Resource governance](../specs/architecture.md#resource-governance)
+revises the assurance method: qualify the combined package before
+activation with enforced limits and targeted plan, privacy, overload
+and recovery checks, including setup, release, cancellation, writer
+failure and cleanup. Neither universal opcode/WAL forecasts nor passing
+lab responses alone establish safety.
+The [targeted household month](design-notes/calendar-read-scalability.md#household-acceptance-trial)
+passed at limit 24 with four proof rows remaining at peak. The
+[density trial](design-notes/calendar-read-scalability.md#household-density-comparison)
+found a whole-range refusal at 33 items in that fixture. **2026-12-25:
+split selected for Calendar v2 only.** Require 100 non-transferable
+proof rows per transaction, 200 maximum, unchanged 100-resource union.
+Encode the exception in successor agreements before implementation;
+the existing aggregate ceiling remains binding for existing contracts.
+Use [combined-direction owner seeks](design-notes/calendar-read-scalability.md#combined-direction-household-trial)
+for the 80-item engineering check. The isolated trial returned all 98
+entries and all three links at 98 proofs per transaction, with no change
+to the link index, visibility or SQL limits. Retain the full HTTP matrix,
+writer coverage and independent recovery obligations.
+
+**Ownership prerequisite (2026-12-23).** [All new items must have an owner](../specs/mandatory-item-ownership.md)
+at commit. Define successor local authoring inputs and replay fixtures;
+reuse existing web and generated-task owner sources. Upgrade all writers
+together. Resolve pre-existing gaps from an approved per-ledger mapping
+in the offline migration before indexing. This removes the runtime
+preparation and publication protocol for high-degree items. Successor
+machine contracts and fixtures follow design ratification; no schema
+version is allocated by this draft.
+
+### Calendar v2 reuse and replacement
+
+This inventory maps the existing backend to the draft, not a second
+implementation or a work authorization. Keep the [earlier failures](design-notes/calendar-read-scalability.md#snapshot-and-disclosure-recheck)
+as negative controls. The revised plans address specific cases, not the
+entire supported envelope.
+Follow the [two cost and privacy gates](../specs/application-calendar-storage.md#72-remaining-proof-gate).
+Preserve the other ceilings and predecessor evidence.
+
+| Area | Reuse | Revise or retire for v2 |
+|---|---|---|
+| Range and time | [Placement](../src/spine/web/calendar_placement.py), [recurrence](../src/spine/web/calendar_series.py), occurrence identity and unplaced coverage | Replace catalog-first discovery in [calendar_read](../src/spine/web/calendar_read.py) with authorized indexed candidates and conservative evaluation. Rebind schema validation to v2. |
+| Context | [People and directory checks](../src/spine/web/calendar_people.py), [location disclosure](../src/spine/web/calendar_evidence.py) and directed edges | Narrow [sections](../src/spine/web/calendar_sections.py) to the three launch keys. Replace [all-pairs discovery](../src/spine/web/calendar_links.py) with owner seeks and grant-only pairs. Permit authorized project/collection summaries, never container roots. |
+| Paging | [Page sizing](../src/spine/web/calendar_packing.py), shared proof quotas, identity and expiry fences | Replace the [second assembly](../src/spine/web/calendar_pages.py) and [inventory proof](../src/spine/web/calendar_proof.py) with targeted release checks and full result comparison on continuation. Replace the [cursor domain](../src/spine/web/calendar_cursor.py); no conversion. |
+| Storage | [Schema-25 bare-link index](../src/spine/ledger/migrations/0025_calendar_bare_links.sql) and [migration regressions](../tests/test_calendar_index_migration.py) | After design approval, add the offline ownership cutover, derived indexes, atomic maintenance and rollback checks. No online first-ownership preparation. |
+| Machine package | [Admission](../src/spine/web/calendar_contracts.py), [asset verification](../scripts/sync_web_contracts.py) and [HTTP tests](../tests/test_calendar_http.py) | Define distinct v2 registry, schemas, cursor rules, hashes, fixtures and pins. At cutover replace [declarations](../src/spine/__init__.py), packaged family and [both routes](../src/spine/web/http.py) together. No parallel registration or fallback. |
+
+Keep v1 fixtures and tests as evidence of what the predecessor did, not
+automatic v2 acceptance criteria. Retain true overflow, privacy and
+revocation cases. Reverse two expectations in the successor tests: the
+[101-item, one-hit read](../tests/test_application_calendar_read.py) must
+succeed for proven misses, and an [unrelated rename](../tests/test_calendar_pages.py)
+alone must not invalidate a cursor. Pair these with real overflows,
+changed off-page results and access-epoch changes. Recheck the
+[fixed-month regressions](design-notes/calendar-read-scalability.md)
+against the successor routes before considering adoption.
+
 ## Application API and calendar range (SPINE-111)
 
-**Successor selected 2026-12-20 (SPINE-112).** [Calendar v2](../specs/application-calendar-scalability.md)
-supersedes the unreleased calendar v1 family. The CAL1–5 record below
-describes the local predecessor, not rollout instructions. Keep one
-calendar implementation at cutover and leave independent reads unchanged.
-Next define storage, indexing and write bounds, then review and ratify the
-design before producing the successor machine contracts and fixtures.
+**Historical record — Calendar v1 only.** The ratification, original
+instructions, measurements and CAL1–5 results below describe the local
+0.17.0/schema-25 backend. They are not v2 requirements or release approval.
 
 The [architecture](../specs/architecture.md#application-facing-queries-and-commands)
 and [Decision 0008](../specs/decisions/0008-application-api-boundary.md) put
 shared query assembly and mutation orchestration inside the existing backend.
-Start with the [calendar range](../specs/application-calendar-view.md) because
-the current Plan client joins a catalog, individual schedules and agenda pages.
+The [v1 range](../specs/application-calendar-view.md) was chosen because
+the original Plan client joined a catalog, individual schedules and agenda pages.
 The independent-read preview already avoids much of that work. Preserve its
 privacy protections and prove earlier-start overlap rather than rebuilding
 the existing API or requiring a matching write endpoint for every view.
@@ -59,6 +160,9 @@ under complete and unavailable context. This is not a measured Kinflow trace
 or a backend capacity result. No runtime or consumer behavior changed.
 
 ### Calendar backend slices
+
+**Historical v1 instructions and exit evidence.** For current work see
+[Calendar v2 reuse and replacement](#calendar-v2-reuse-and-replacement).
 
 Use the [acceptance examples](../specs/application-calendar-view.md#6-acceptance-examples)
 and ratified fixtures as independent oracles. Exercise the real read path on
@@ -255,7 +359,10 @@ looks up authorized neighbors without pairing roots with all owned
 history. V1 explicitly requires catalog-first overflow, so this change
 requires the [successor contract](../specs/application-calendar-scalability.md#8-contract-transition-and-release-evidence).
 
-**Separate Kinflow adoption gate.** Before switching clients, measure both
+## Kinflow adoption gate
+
+**Separate from backend release.** Apply the [client adoption check](../specs/application-calendar-scalability.md#separate-client-adoption-check)
+only to the successor after the SPINE-112 blocker is cleared. Before switching clients, measure both
 requests and render-ready output for the 40-activity case with people and
 links. After selection and discovery, expect one call at limit 50 versus
 four at limit 10, with identical placement, order, defer, responsibility

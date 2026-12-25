@@ -1,0 +1,208 @@
+SPINE-112 | 2026-12-24 | 4cb9152 plus lab. Synthetic SQLite WAL only.
+reader_api_bundle.py --gate eligibility OUT, then reader_api_isolated.py
+--linked MODE eligibility SHA and separately --linked MODE incremental SHA
+with OUT on stdin, as in the accompanying note. No installed v2 route.
+The filtered control and precomputed variant have separate guards/catalogs.
+The old trial capA/R fields are diagnostic, NOT v2 reservations. REQ setup
+and prepare/VM breakdowns overlap the A/R core and OA/OR optional callback
+counts. AUDIT = sum by transaction of per-statement max(callbacks, prep+VM)
+in the core lane incl cleanup. Earlier-stop diagnostics are old control only.
+The second matrix checks writers; not additional HTTP requests.
+WRITE columns: starting active heads, operation, posting prefix rows,
+distinct keys, slot mutations, extra structural units used/reserved,
+warm full operation progress callbacks, all SQLite changes (incl triggers).
+REFUSE columns: active heads, operation, trial units available, callbacks,
+changes. These units are neither VM steps nor product ceilings.
+First adoption alone promotes directory -> member rows. Reused grant IDs
+occupy separate lanes. Extra END history rows are not active heads.
+MODE --local; local STAT4 proxy, no ANALYZE.
+
+--- eligibility ---
+INPUT 4680c23ae3c8000b3e6e9d5064eb221db8416b4aeb8eef2e3f19b7e8c68e5d61 459 1283462
+BUILD arm64 3.14.6 3.53.2 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 STAT4 1 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+V1 /api/v1/application/calendar/range 6 HTTP cases passed
+Original filtered join (unchanged writer)
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 526 708 709 465 232087 25d683dc730dc5eceb647b0c1be5deda4695c7b631716431d21758b5515e98c2
+OFFLINE stat1 0
+REQ clean/first 200 ok 86 39509 18993 9592 681 46 4963 0 6841 61934 0 0 0 42772 25864 10039 available
+AUDIT clean/first core incl cleanup 39509 18993 58502 group 4928 meta 13587
+REQ clean/next 200 ok 86 39509 18993 9592 681 46 4963 0 6841 61934 0 0 0 42772 25864 10039 available
+AUDIT clean/next core incl cleanup 39509 18993 58502 group 4928 meta 13587
+REQ inactive1/next 200 ok 86 39615 19099 9592 681 46 4963 0 6841 62146 0 0 0 42772 25864 10039 available
+AUDIT inactive1/next core incl cleanup 39615 19099 58714 group 5140 meta 13587
+REQ inactive1/first 200 ok 86 39615 19099 9592 681 46 4963 0 6841 62146 0 0 0 42772 25864 10039 available
+AUDIT inactive1/first core incl cleanup 39615 19099 58714 group 5140 meta 13587
+PAIR slope, predicted last fit 212 77
+REQ inactive76/next 200 ok 86 47565 27049 9592 681 46 4963 0 6841 78046 0 0 0 42772 25864 10039 available
+AUDIT inactive76/next core incl cleanup 47565 27049 74614 group 21040 meta 13587
+REQ inactive76/first 200 ok 86 47565 27049 9592 681 46 4963 0 6841 78046 0 0 0 42772 25864 10039 available
+AUDIT inactive76/first core incl cleanup 47565 27049 74614 group 21040 meta 13587
+REQ inactive77/next 200 ok 86 47671 27155 9592 681 46 4963 0 6841 78258 0 0 0 42772 25864 10039 available
+AUDIT inactive77/next core incl cleanup 47671 27155 74826 group 21252 meta 13587
+REQ inactive77/first 200 ok 86 47671 27155 9592 681 46 4963 0 6841 78258 0 0 0 42772 25864 10039 available
+AUDIT inactive77/first core incl cleanup 47671 27155 74826 group 21252 meta 13587
+REQ inactive78/next 503 capacity_exceeded 83 47777 27227 9592 524 46 4963 0 6829 78293 0 -2 3 42772 25864 10039 -
+AUDIT inactive78/next core incl cleanup 47777 27229 75006 group 21464 meta 13587
+REQ inactive78/first 503 capacity_exceeded 83 47777 27227 9592 524 46 4963 0 6829 78293 0 -2 3 42772 25864 10039 -
+AUDIT inactive78/first core incl cleanup 47777 27229 75006 group 21464 meta 13587
+REQ earlier/78 503 capacity_exceeded 83 47777 26971 9592 524 46 4963 0 6829 78039 0 -4 3 42772 25864 10039 -
+AUDIT earlier/78 core incl cleanup 47777 26975 74752 group 21464 meta 13587
+REQ inactive1000/next 503 capacity_exceeded 19 75004 0 0 0 23 4963 0 5523 69491 0 -10 3 - - 0 -
+AUDIT inactive1000/next core incl cleanup 75014 0 75014 group 54458 meta 9275
+REQ inactive1000/first 503 capacity_exceeded 19 75004 0 0 0 23 4963 0 5523 69491 0 -10 3 - - 0 -
+AUDIT inactive1000/first core incl cleanup 75014 0 75014 group 54458 meta 9275
+REQ earlier/1000 503 capacity_exceeded 19 74748 0 0 0 23 4963 0 5513 69239 0 -4 3 - - 0 -
+AUDIT earlier/1000 core incl cleanup 74752 0 74752 group 54458 meta 9275
+Precomputed lanes
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 526 708 709 465 232273 2841ff54932a40230311843598207dc203f09af99b29cb01805fefe5b512a64d
+OFFLINE stat1 0
+REQ lanes/0/first 200 ok 86 38434 17918 9592 681 46 4963 0 6765 59860 0 0 0 42772 25864 10039 available
+AUDIT lanes/0/first core incl cleanup 38434 17918 56352 group 0 meta 13587
+REQ lanes/0/next 200 ok 86 38434 17918 9592 681 46 4963 0 6765 59860 0 0 0 42772 25864 10039 available
+AUDIT lanes/0/next core incl cleanup 38434 17918 56352 group 0 meta 13587
+REQ lanes/77/next 200 ok 86 38434 17918 9592 681 46 4963 0 6765 59860 0 0 0 42772 25864 10039 available
+AUDIT lanes/77/next core incl cleanup 38434 17918 56352 group 0 meta 13587
+REQ lanes/77/first 200 ok 86 38434 17918 9592 681 46 4963 0 6765 59860 0 0 0 42772 25864 10039 available
+AUDIT lanes/77/first core incl cleanup 38434 17918 56352 group 0 meta 13587
+REQ lanes/78/next 200 ok 86 38434 17918 9592 681 46 4963 0 6765 59860 0 0 0 42772 25864 10039 available
+AUDIT lanes/78/next core incl cleanup 38434 17918 56352 group 0 meta 13587
+REQ lanes/78/first 200 ok 86 38434 17918 9592 681 46 4963 0 6765 59860 0 0 0 42772 25864 10039 available
+AUDIT lanes/78/first core incl cleanup 38434 17918 56352 group 0 meta 13587
+REQ lanes/1000/next 200 ok 86 38434 17918 9592 681 46 4963 0 6765 59860 0 0 0 42772 25864 10039 available
+AUDIT lanes/1000/next core incl cleanup 38434 17918 56352 group 0 meta 13587
+REQ lanes/1000/first 200 ok 86 38434 17918 9592 681 46 4963 0 6765 59860 0 0 0 42772 25864 10039 available
+AUDIT lanes/1000/first core incl cleanup 38434 17918 56352 group 0 meta 13587
+REQ lanes/group-race 409 access_changed 43 38434 5645 9592 0 46 4963 0 6177 47494 0 0 0 42772 25864 10039 -
+AUDIT lanes/group-race core incl cleanup 38434 5645 44079 group 0 meta 13587
+REQ lanes/group-stale 409 access_changed 0 10608 0 0 0 23 4963 0 5016 5592 0 0 0 - - 0 -
+AUDIT lanes/group-stale core incl cleanup 10608 0 10608 group 0 meta 9275
+REQ lanes/removed/first 200 ok 84 36833 17152 9047 681 46 4963 0 6653 57060 0 0 0 40981 24964 9431 available
+AUDIT lanes/removed/first core incl cleanup 36833 17152 53985 group 0 meta 13587
+REQ lanes/removed/next 200 ok 84 36833 17152 9047 681 46 4963 0 6653 57060 0 0 0 40981 24964 9431 available
+AUDIT lanes/removed/next core incl cleanup 36833 17152 53985 group 0 meta 13587
+REQ lanes/restored-stale 409 access_changed 0 10684 0 0 0 23 4963 0 5016 5668 0 0 0 - - 0 -
+AUDIT lanes/restored-stale core incl cleanup 10684 0 10684 group 0 meta 9275
+REQ lanes/restored/first 200 ok 86 38434 17918 9592 681 46 4963 0 6765 59860 0 0 0 42772 25864 10039 available
+AUDIT lanes/restored/first core incl cleanup 38434 17918 56352 group 0 meta 13587
+REQ lanes/restored/next 200 ok 86 38434 17918 9592 681 46 4963 0 6765 59860 0 0 0 42772 25864 10039 available
+AUDIT lanes/restored/next core incl cleanup 38434 17918 56352 group 0 meta 13587
+REQ lanes/deadline 409 access_changed 0 10684 0 0 0 23 4963 0 5016 5668 0 0 0 - - 0 -
+AUDIT lanes/deadline core incl cleanup 10684 0 10684 group 0 meta 9275
+REQ lanes/fresh 200 ok 90 38711 18078 10437 714 46 4963 0 6771 61169 0 0 0 43109 26066 10927 available
+AUDIT lanes/fresh core incl cleanup 38711 18078 56789 group 0 meta 13587
+COMPLETE eligibility {'ok': 21, 'capacity_exceeded': 6, 'access_changed': 4}
+PRIVATE SCRATCH REMOVED
+
+--- incremental ---
+INPUT 4680c23ae3c8000b3e6e9d5064eb221db8416b4aeb8eef2e3f19b7e8c68e5d61 459 1283462
+BUILD arm64 3.14.6 3.53.2 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 STAT4 1 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 526 708 709 465 232273 2841ff54932a40230311843598207dc203f09af99b29cb01805fefe5b512a64d
+OFFLINE stat1 0
+REFUSE 10 adopt-create 79 418 0 changes
+WRITE 10 adopt-create 10 11 21 78 80 6422 35
+OFFLINE stat1 0
+REFUSE 10 adopt-revoke 79 438 0 changes
+WRITE 10 adopt-revoke 10 10 19 72 80 6156 33
+ADOPTION combined with create or revoke, refusals, exact deltas and replay OK
+OFFLINE stat1 0
+WRITE 10 adoption 10 10 20 73 80 6196 34
+WRITE 10 off 10 10 10 63 64 4546 20
+GUARDS legacy function, missing reservation, adoption fault, forced drift, interrupt after 3 slots, WAL old/new OK
+WRITE 10 on 9 9 9 57 58 4172 19
+INACTIVE public plan refused; synthetic end not resurrected, no permissions, grant or future start
+OFFLINE stat1 0
+WRITE 10 adoption 10 10 20 73 80 6199 34
+WRITE 10 create 0 1 1 7 8 2056 11
+REFUSE 11 grew-before-apply 64 204 0 changes
+REFUSE 11 grew-before-apply 64 200 0 changes
+NOTICE simulation only: maintenance_required; operation=deactivate; target=fan; applied=false; next=request operator maintenance review
+PLAN roster grew before apply, refused twice, rename no prefix, mismatched intent rolled back
+OFFLINE stat1 0
+PATH SELECT SEARCH g USING INDEX sqlite_autoindex_subject_groups_1 (group_id=?) SEARCH a USING COVERING INDEX sqlite_autoindex_adopted_access_groups_1 (group_id=?) LEFT-JOIN SEARCH o USING PRIMARY KEY (gid=?) LEFT-JOIN
+PATH SELECT SEARCH subject_memberships USING INDEX subject_memberships_group_status_idx (group_id=? AND status=?)
+PATH WITH CO-ROUTINE chosen SCAN CONSTANT ROW SCAN c SEARCH a USING INDEX sqlite_autoindex_subject_memberships_1 (membership_id=?) LEFT-JOIN SEARCH r USING INDEX sqlite_autoindex_subject_membership_revisions_1 (membership_id=? AND revision=?) LEFT-JOIN SEARCH g USING INDEX sqlite_autoindex_subject_groups_1 (group_id=?) LEFT-JOIN SEARCH h USING COVERING INDEX sqlite_autoindex_adopted_access_groups_1 (group_id=?) LEFT-JOIN
+PATH SELECT SEARCH ob_slot USING COVERING INDEX ob_delta (ref=? AND kind=?)
+PATH DELETE SEARCH ob_slot USING COVERING INDEX ob_delta (ref=? AND kind=? AND who=? AND level=? AND slot=?)
+PATH INSERT
+REFUSE 1000 small-envelope 64 211 0 changes
+SYNTHETIC end only at 1000+1000, visits/keys/changes/writer callbacks 0 1 1 1412
+OFFLINE stat1 0
+REFUSE 1 off 9 151 0 changes
+WRITE 1 off 1 1 1 9 10 1743 11
+WRITE 1 on 1 1 1 9 10 1710 11
+REFUSE 1 adoption 16 264 0 changes
+WRITE 1 adoption 1 1 2 10 17 2382 16
+WRITE 1 adopted-off 1 1 1 9 10 1729 11
+WRITE 1 adopted-on 1 1 1 9 10 1692 11
+WRITE 1 create 0 1 1 7 8 1822 11
+WRITE 1 revoke 0 1 1 7 8 2000 11
+OFFLINE stat1 0
+REFUSE 10 off 63 205 0 changes
+WRITE 10 off 10 10 10 63 64 4632 20
+WRITE 10 on 10 10 10 63 64 4572 20
+REFUSE 10 adoption 79 435 0 changes
+WRITE 10 adoption 10 10 20 73 80 6189 34
+WRITE 10 adopted-off 10 10 10 63 64 4546 20
+WRITE 10 adopted-on 10 10 10 63 64 4482 20
+WRITE 10 role 0 1 0 6 8 2126 10
+WRITE 10 create 0 1 1 7 8 2055 11
+WRITE 10 revoke 0 1 1 7 8 2232 11
+OFFLINE stat1 0
+REFUSE 77 off 465 607 0 changes
+WRITE 77 off 77 77 77 465 466 26139 87
+WRITE 77 on 77 77 77 465 466 25878 87
+REFUSE 77 adoption 548 1708 0 changes
+WRITE 77 adoption 77 77 154 542 549 34530 168
+WRITE 77 adopted-off 77 77 77 465 466 25517 87
+WRITE 77 adopted-on 77 77 77 465 466 25252 87
+WRITE 77 role 0 1 0 6 8 3868 10
+WRITE 77 create 0 1 1 7 8 3797 11
+WRITE 77 revoke 0 1 1 7 8 3974 11
+OFFLINE stat1 0
+REFUSE 78 off 471 613 0 changes
+WRITE 78 off 78 78 78 471 472 26460 88
+WRITE 78 on 78 78 78 471 472 26196 88
+REFUSE 78 adoption 555 1727 0 changes
+WRITE 78 adoption 78 78 156 549 556 34953 170
+WRITE 78 adopted-off 78 78 78 471 472 25830 88
+WRITE 78 adopted-on 78 78 78 471 472 25562 88
+WRITE 78 role 0 1 0 6 8 3894 10
+WRITE 78 create 0 1 1 7 8 3823 11
+WRITE 78 revoke 0 1 1 7 8 4000 11
+OFFLINE stat1 0
+REFUSE 100 off 603 745 0 changes
+WRITE 100 off 100 100 100 603 604 33522 110
+WRITE 100 on 100 100 100 603 604 33192 110
+REFUSE 100 adoption 709 2145 0 changes
+WRITE 100 adoption 100 100 200 703 710 44259 214
+WRITE 100 adopted-off 100 100 100 603 604 32716 110
+WRITE 100 adopted-on 100 100 100 603 604 32382 110
+WRITE 100 role 0 1 0 6 8 4466 10
+WRITE 100 create 0 1 1 7 8 4395 11
+EXISTING 100 -> 101 successful create, new revoke refused capacity_exceeded
+OFFLINE stat1 0
+REFUSE 1000 off 6003 6145 0 changes
+WRITE 1000 off 1000 1000 1000 6003 6004 322422 1010
+WRITE 1000 on 1000 1000 1000 6003 6004 319392 1010
+EXISTING capacity_exceeded before adoption 1000
+OFFLINE stat1 0
+ENDED history 1000
+REFUSE 10 off 63 205 0 changes
+WRITE 10 off 10 10 10 63 64 4632 20
+WRITE 10 on 10 10 10 63 64 4572 20
+REFUSE 10 adoption 79 435 0 changes
+WRITE 10 adoption 10 10 20 73 80 6189 34
+WRITE 10 adopted-off 10 10 10 63 64 4546 20
+WRITE 10 adopted-on 10 10 10 63 64 4482 20
+WRITE 10 role 0 1 0 6 8 2126 10
+WRITE 10 create 0 1 1 7 8 2055 11
+WRITE 10 revoke 0 1 1 7 8 2232 11
+COMPLETE incremental {}
+PRIVATE SCRATCH REMOVED

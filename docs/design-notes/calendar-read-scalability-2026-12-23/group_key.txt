@@ -1,0 +1,68 @@
+SPINE-112 / group key experiment / main 4cb9152 plus drafts
+PYTHONPATH=src:.:tests .venv/bin/python -B docs/design-notes/calendar-read-scalability-2026-12-23/group_key.py
+
+Local fixture only. Two experiments, not timings or bounds for the combined manifest.
+
+1. Real status upserts on synthetic WAL using an intercepted finalizer
+   for the *known* group. Canonical mutation, one gate refresh in the
+   transaction, keyed verification and all command work on the warm
+   writer included in the progress callbacks (interval 1). The independent
+   oracle, reconstruction and D-02 proof checks run outside the meter.
+   n=1/100/1000: five changes total per status flip and exact equality of
+   all slot sets. No member refresh in the status hook. Real adoption also
+   sets the one selected role. The 1000-member case uses a counterfactual
+   adoption after the current planner refused; no cap or policy change.
+   Checked group-gated grant, caller future start and active role, directory
+   evidence with/without adoption, inactivation/reactivation, membership
+   ending while inactive, then non-resurrection, and a rolled-back adoption
+   flag defect. Generation is a positive change counter, not a reconstruction
+   proof of every prior increment or an authorization credential. These are
+   not the costs of durable triggers; see separate combined fence results.
+
+2. HTTP control with the Option B reader, plus one og_group table and
+   candidate slots (no durable fence; that is tested separately). Linked
+   local library, fresh requests on same WAL, unchanged statistics, 20
+   roots/16 keys, first page, seed includes overlapping grants, three label
+   targets and a known first pending caller start. Tied control adds 1000
+   adopted groups at that same future start: seek once per lane and bound
+   the directory start query strictly before the known adopted start.
+   Then add disabled groups with active caller and target heads at AT;
+   each has an adoption row. Counterfactual worlds hold epoch fixed; not
+   authorization to omit epoch advances in real writes. Rights, D-02
+   evidence, deadlines, labels and projected IDs checked equal by exhaustive
+   truth. Every successful page matches the baseline including cursor.
+   93 -> 94 disabled groups flips success to HTTP 503. Each added group
+   costs 53 callbacks x 2 current-lane probes x 2 phases. Hidden rejects
+   bypass returned-row LIMIT; query VM guard interrupts (plus rollback).
+   The 1000 case already stops in assembly. This is a caller-membership
+   skew failure, not a failure caused by arbitrary private group IDs.
+   Do not ratify a group-only invalidation scheme based on flat status
+   writes. A keyed group check still needs a bounded way to skip disabled
+   and wrong-lane prefixes. No higher ceiling or rights change assumed.
+
+REQ fields as cost_gate.py; old trial capA/R do not cover the new lookup.
+Group meter sums all og_group query callbacks across both phases.
+
+linked SQLite 3.53.2
+real adoption 1 one explicit head, VM 4071
+real inactive 1 all changes 5 VM 422
+real active 1 all changes 5 VM 420
+real inactive 1 all changes 5 VM 422
+real adoption 100 one explicit head, VM 7239
+real inactive 100 all changes 5 VM 422
+real active 100 all changes 5 VM 420
+real inactive 100 all changes 5 VM 422
+real adoption refused 1000 hypothetical gate+adoption only VM 132
+real inactive 1000 all changes 5 VM 422
+real active 1000 all changes 5 VM 420
+real inactive 1000 all changes 5 VM 422
+REQ base 200 ok 86 37459 17692 9592 681 46 4214 0 6092 59332 0 0 0 42772 25864 10039 available
+group base core 55151 group meter 4928
+REQ tied 200 ok 86 37459 17692 9592 681 46 4214 0 6092 59332 0 0 0 42772 25864 10039 available
+group tied core 55151 group meter 4928
+REQ inactive93 200 ok 86 47317 27550 9592 681 46 4214 0 6092 79048 0 0 0 42772 25864 10039 available
+group inactive93 core 74867 group meter 24644
+REQ inactive94 503 capacity_exceeded 83 47423 27581 9592 524 46 4214 0 6080 79046 0 -6 3 42772 25864 10039 -
+group inactive94 core 75001 group meter 24856
+REQ inactive1000 503 capacity_exceeded 19 75004 0 0 0 23 4214 0 4854 70154 0 -4 3 - - 0 -
+group inactive1000 core 75001 group meter 54458

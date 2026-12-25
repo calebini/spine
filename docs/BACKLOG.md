@@ -1,6 +1,6 @@
 # Spine Backlog
 
-Last updated: 2026-12-21
+Last updated: 2026-12-25
 
 This is the single work queue for Spine development. The
 [implementation plan](IMPLEMENTATION_PLAN.md) explains roadmap direction and delivery
@@ -43,23 +43,269 @@ replaces unreleased SPINE-111 calendar v1 as the sole adoption target.
 Detailed design under review; no v2 implementation or activation. The
 independent-read API used by Kinflow is unaffected.
 
+**[Current readiness assessment](design-notes/calendar-read-scalability.md#ratification-readiness)**
+is the review entry point. The observations below are chronological;
+later trials supersede earlier diagnoses only for the cases retested.
+
+**[Split proof and combined-direction trial](design-notes/calendar-read-scalability.md#combined-direction-household-trial)
+(2026-12-25, draft only):** Adopt 100 proofs for each of assembly and
+release, no borrowing. Keep the 100-resource union and other ceilings.
+The existing authorized owner prefix covers both directions: 800 → 480
+seeks, no new index. Ten-year synthetic Cortext1 trial: all 98 entries
+from 80 items across five pages with complete context, 98 proofs per phase,
+42,330 core steps at peak. Hidden pressure, 99/100/101 proof edges,
+stale cursors, between-snapshot revocation and optional overflow checked.
+202 tests and 504 subtests passed. No successor wire or runtime change.
+
+**[Resource governance](../specs/architecture.md#resource-governance)
+(2026-12-24, draft):** Require structural bounds, operational containment
+and qualification on supported workloads, not universal SQLite forecasts.
+The [ten-year density comparison](design-notes/calendar-read-scalability.md#household-density-comparison)
+hit the shared 100-proof stop at 32 items and refused 33. Isolated
+100-per-phase trial: complete at 60; all 98 entries at 80 but links
+unavailable. The decision above retains both authorization checks. No change to
+shared contracts, deployed limits or the [§7.2 hold](../specs/application-calendar-storage.md#72-remaining-proof-gate).
+
+**[Family scope](design-notes/calendar-read-scalability.md#family-release-proposal)
+(2026-12-24, both decisions selected for the draft):** Target five/ten
+years of household history. Keep structural bounds and feasibility before
+design approval; require exact packaged certification before activation.
+Classify roster maintenance by operation. No ratification, runtime or budget change.
+
+**[Targeted household trial](design-notes/calendar-read-scalability.md#household-acceptance-trial)
+(2026-12-24):** 26 isolated Cortext1 requests and 24 local controls
+passed. 44 / 48 entries with 0, 1,200 and 2,400 older records retained
+88 / 96 proofs and 260 / 300 neighbor probes. Peak pressure: 34,030
+measured core; hidden edges and tied starts did not change results or
+availability. Stale roster projection stayed flat; individual, atomic
+swap and forced maintenance checks passed in the v4 lab. Samples only,
+not the complete matrix or §7.2 reservation. 121 focused tests passed.
+
 **Evidence:** With the same 30 visible group activities and one link,
 16 older items made links unavailable when people were also requested.
 At 19 older items even the basic month returned HTTP 503. See the
 [assessment and measurements](design-notes/calendar-read-scalability.md).
 
-**Next:** Specify storage and indexing, including transactional maintenance,
-bounded owner changes, probe cost reservations, migration and rollback.
-Review the design before preparing the [successor machine contracts and
+**Design progress (2026-12-20):** Supersession checkpoint `34dcca3`.
+[Storage and indexing draft](../specs/application-calendar-storage.md)
+covers range and neighbor seeks, writer obligations, adoption, recovery
+and verification. No storage change or new performance result.
+
+**Query experiment complete (2026-12-23):** [Probes, evidence and limits](design-notes/calendar-read-scalability.md#query-experiment-2026-12-23).
+Reproduced v1 +16/+19. Fixed-month range/neighbor work stayed flat through
+1,000 items on the tested paths. After ANALYZE, cold opens exposed a
+private-only capacity difference. Two fresh transactions on one private
+connection passed this control, not a general proof. Grant transitions
+can exceed the core budget with no effective grants. Close the
+[remaining SQL proof gate](../specs/application-calendar-storage.md#72-remaining-proof-gate)
+before ratification. No runtime change or release clearance.
+
+**Linked context selected (2026-12-23):** [Assessment](design-notes/calendar-read-scalability.md#projects-and-collections-calendar-v2-assessment)
+incorporated into the [v2 draft](../specs/application-calendar-scalability.md#linked-endpoint-kinds).
+Only events and tasks can be roots. Authorized project/collection endpoints
+require explicit null detail status. Include the two-absent-detail summary
+path in the SQL proof and successor fixtures. Integrated qualification remains open.
+
+**Ownership direction selected (2026-12-23):** [Require an owner at creation](../specs/mandatory-item-ownership.md)
+on every writer, including local CLI. [One offline cutover](../specs/application-calendar-storage.md#5-ownership-cutover)
+assigns existing unowned items using explicit operator mappings before
+building the indexes. No ongoing first-adoption job or publication key.
+Draft only: no owner assignments, migration approval or runtime changes.
+
+**Neighbor cost recheck complete (2026-12-23):** [Disposable evidence](design-notes/calendar-read-scalability.md#owned-neighbor-recheck).
+The four-key owner seek fits 10 fixed + 14 per key + 9 per hit on the
+checked SQLite programs. Forty fixed-calendar runs through 1,000 items,
+6,000 native cases, pressure controls and 6,400 isolated summary cases
+passed. Keep the two private status columns separate until validation;
+the previous CASE masked stray detail. No release clearance.
+
+**Read plan selected (2026-12-23):** [One private connection per request](../specs/application-calendar-storage.md#request-lifetime),
+two independently admitted transactions. [Bound grant lookup work](../specs/application-calendar-storage.md#bounded-item-grants)
+across the subject and direct groups. Proposed expiry indexes skip old
+grants; count remaining rows before filtering, not just effective matches.
+No new sharing quota or permission subsystem.
+Draft only; prior measurements do not qualify the combined plan.
+
+**Connection and grant validation (2026-12-23):** [Disposable results](design-notes/calendar-read-scalability.md#connection-and-grant-validation).
+All 40 fixed-month requests passed through 1,000 items. **Privacy gate
+failed:** five versus six future shares flipped the 40-root case from a
+page to 503 without changing rights or deadline. Ordered per-grantee
+starts moved the failure to 44 roots. Private links alone could also
+exhaust the core budget after ANALYZE at nine owner keys. No ratification.
+
+**Snapshot and disclosure draft rechecked (2026-12-24):** Apply the
+[architectural doctrine](../specs/architecture.md#who-owns-each-guarantee):
+one bounded assembly, fresh targeted release checks, result-scoped
+continuation, no owner change stamps, and only primary location, people
+and links as optional launch context. [Disposable results](design-notes/calendar-read-scalability.md#snapshot-and-disclosure-recheck)
+held the fixed personal and group months through 1,000 items. **Privacy
+gate still fails:** the proof boundary moved to seven/eight future shares
+at 40 roots and one/two winners at 46. With nine keys and 200 pending
+memberships, private links alone still tipped the core VM guard. No
+ratification, runtime changes or release clearance.
+
+**Consolidated logical draft (2026-12-24):** [Calendar v2](../specs/application-calendar-scalability.md)
+now defines the range, wire requirements and acceptance cases without
+inheriting v1. The [reuse inventory](IMPLEMENTATION_PLAN.md#calendar-v2-reuse-and-replacement)
+separates reusable backend work from historical CAL1–5 instructions.
+The two privacy failures above remain open; no new performance evidence.
+
+**[Option B experiment](design-notes/calendar-read-scalability.md#option-b-permission-experiment)
+(2026-12-24):** Disposable transactional eligibility postings separate
+current rights from the next deadline. Reproduced both prior failures;
+46/40-root pairs now hold at 98/86 proofs. Of 150 new requests, controls
+still expose a D-02 cursor difference at a fixed aggregate deadline and
+an 11-key statistics-dependent VM refusal without adding private links.
+Candidate only; no change to limits, proof semantics or rollout hold.
+
+**[Option B setup and paging](design-notes/calendar-read-scalability.md#setup-and-paging-follow-up)
+(2026-12-24):** Offline controls reproduced the 11-key failure. A single
+manifest scan per admission and pinned seeks moved the stock-build
+failures to 18 keys (permissions) and 16 (private/opaque links).
+A separate non-STAT4 reader with fixed reservations passed the tested
+privacy pairs through 30 roots/19 keys, not a portable bound. First
+pending membership changes D-02 evidence: stale refusal required;
+unchanged evidence preserved paging. No proof change or release clearance.
+
+**[Option B WAL reader and maintenance](design-notes/calendar-read-scalability.md#wal-reader-and-maintenance)
+(2026-12-24):** With overlapping grants and four label identities the local
+Python reader still refused after rejected grants (20 roots/18 keys) or
+private links (20/16) alone changed statistics. The alternate build held
+these pairs, not a target qualification. Synthetic atomic backfill and
+seven drift checks passed; epoch alone misses bypasses and group writes
+scale with fan-out. Cortext1 build not available offline. Hold remains.
+
+**[Cortext1 system SQLite replay](design-notes/calendar-read-scalability.md#cortext1-system-sqlite-replay)
+(2026-12-24):** 55 synthetic WAL SQL traces matched on system Python
+3.12.3 / SQLite 3.45.1. Both pressure pairs fit; peak core 62,717.
+The 20/19 diagnostic still exceeds the trial reservation. No service
+access or full HTTP harness; no library change indicated. Hold remains.
+
+**[Integrated HTTP experiment](design-notes/calendar-read-scalability.md#service-interpreter-http-experiment)
+(2026-12-24):** Service Python/SQLite parity verified. Candidate v1 Flask
+path with experimental Option B reads on private synthetic WAL: 154
+POSTs, 132 successes and 22 expected refusals. Both pressure pairs held;
+release denied revoked access and changed labels. Peak accepted core
+59,747; tightest successful trial reservation 74,493/75,000. No deployed
+requests, shipping v2 route or general bound. Hold remains.
+
+**[Cost and maintenance disposition](design-notes/calendar-read-scalability.md#cost-and-maintenance-disposition)
+(2026-12-24):** Offline checks complete; **both gates fail qualification**.
+On the service interpreter the 450-object lab plus permission guards
+fit sampled reloads (20 roots/18 keys: 63,556 core), not a final bound.
+Directory and interrupt accounting, cold metadata and file replacement
+need closure. Private location cliff reproduced; keyed alternative held.
+Local writer probes found cross-connection and epoch bypasses; group
+status still fans out by roster. No product limit, contract or runtime change.
+
+**[Deployment compatibility check](design-notes/calendar-read-scalability.md#deployed-catalog-compatibility)
+(2026-12-24):** Production 371/371 and staging 404/404 required objects
+matched their respective installed manifests. No persistent extras or
+observed dependency on them. Non-current files excluded; no rule change.
+
+**[Managed schema and writer trial](design-notes/calendar-read-scalability.md#managed-schema-and-writer-experiment)
+(2026-12-24):** [Successor-only inventory](../specs/STORAGE_ATOMICITY_SPEC.md#managed-operational-schema-spine-112-draft-successor-only)
+drafted; earlier compatibility preserved. Persistent lab guards caught
+tested stale and absent writers. On isolated Cortext1 WAL with receipt
+indexes, group deactivation held at 1,264 steps through 1,000 members
+without roster updates. **Read gate fails:** 77 → 78 inactive groups for
+one caller changed both pages from 74,814 core steps to 503 at unchanged
+rights/deadline. Cleanup reached 75,019. No ratification or runtime change.
+
+**[SPINE-112 group maintenance notice](../specs/application-calendar-storage.md#spine-112-group-maintenance-notice)
+(2026-12-24):** Captured conditional requirements and acceptance cases:
+immediate actionable plan/refusal feedback with apply recheck; a durable,
+private, retry-safe operator signal usable by Pulse for an actual
+unattended block. No plan or read alerts. The later family decision
+selects operation classes, not a threshold. Format and activation remain
+open; 78 inactive groups was a read regression.
+
+**[Precomputed membership eligibility](design-notes/calendar-read-scalability.md#precomputed-membership-eligibility)
+(2026-12-24):** Isolated target replay held both pages at 56,340 core
+steps (57,510 after ANALYZE), 86 proofs, through 1,000 inactive groups.
+Incremental member postings, atomic group updates and bounded refusal
+passed the trial. Existing provisioning separately allowed 100 → 101
+active heads then refused revoke. The trial considered a dynamic cutoff;
+the later family decision uses operation classes instead. Hold remains.
+
+**[Provisioning boundary and automatic work decision](design-notes/calendar-read-scalability.md#provisioning-boundary-and-automatic-work-decision)
+(2026-12-24):** Isolated Cortext1 confirmed v1–v4 allowed 100 → 101 then
+blocked even revoke; v1 reached 199. Net-batch prevention passed. Limited
+reduction cannot repair every excess. v3/v4 unchanged-role first adoption
+also passed plan but failed apply. One shared posting allowance worked
+across two adoptions; status refusal stayed at 220 apply callbacks at
+100 and 1,000 heads, excluding setup. No production cutoff or rollout.
+
+**Readiness investigation (2026-12-24): not ready to ratify.** On isolated
+target WAL, exact pair seeks removed a second, independent 100/101
+directory-row paging cliff. A schema-change control cost 75,007 even
+on refusal; an early tripwire caught that case, not replacement in
+general. Writer probes corrected first-adoption prediction in the lab
+and exposed invalid canonical states that a posting audit alone missed.
+Equal VM counts did not bound WAL. No approved cutoff or policy change.
+
+**[Generation check](design-notes/calendar-read-scalability.md#generation-integrity-trial)
+(2026-12-24):** Cooperating processes excluded maintenance through
+rollback and physical close, including SQLITE_BUSY, on synthetic
+Cortext1 WAL. Replacement needs a cursor fence as well as a new
+ticket. Refreshed pressure pair: 66,723 / 67,055 core on both pages.
+Partial opcode bounds only; no custody, policy or release clearance.
+
+**Planner decision (Caleb, 2026-12-24; design only):** At plan and
+locked apply, validate the net final set of each affected group against
+the current 100 active-head capacity, including pending starts. Preserve
+valid swaps, owner, authority and replay checks. Review existing excess
+offline only with explicit authority, never automatically trim, revoke
+or repair. Defer larger online rosters. Not a quota or maintenance trigger.
+
+**[Fixed inventory cost check](design-notes/calendar-read-scalability.md#fixed-inventory-cost-trial)
+(2026-12-24):** Count current directory memberships in addition to
+label proofs. The earlier generation control needs 138, not 100.
+Stale ANALYZE could turn a named index into a scan. Two-sided
+directory seeks passed the isolated target trials (64 successful
+pages, 11 expected refusals). At 100 proofs, 1 vs 1,001 concentrated
+future starts cost 65,661 vs 65,937 core after refresh. Conditional
+subtotals only; 48,720 reserved for the counted programs leaves
+26,280 for all unproved terms in that fixture, not a full price.
+Two full-group adoptions needed
+one pooled allowance; identical callbacks did not bound WAL growth.
+Keep design unratified and 0.17.0 held.
+
+**[Parallel cost gates](design-notes/calendar-read-scalability.md#parallel-cost-gates)
+(2026-12-24):** Same target inventory, separate synthetic WAL trials.
+Distributed future starts split availability for the two-range reader
+at the diagnostic guard. The compact point pilot served both pages
+through 19 labels and 100 proofs (68,639 vs 70,517 core). Its partial
+price plus measured residual still projects 75,137 vs 74,711: no safe
+reservation. Stale roster reads scanned ended history; a 1,632-credit
+paired adoption spent 140,112 vs 185,432 WAL bytes at identical callback
+counts. Interrupted seal left 177,192 bytes but no commit. Keep both
+gates open. No automatic maintenance cutoff, ratification or rollout.
+
+**Next:**
+Retain the [combined-direction controls](design-notes/calendar-read-scalability.md#combined-direction-household-trial).
+Check structural work and safe refusal, including
+compact seeks, cold setup, release, planner projection before wide reads,
+journal spill and rollback. Close the design portion of the
+[two proof gates](../specs/application-calendar-storage.md#72-remaining-proof-gate):
+review ownership, cutover, directory custody, all participating openers,
+writer coverage, independent recovery and operation-based maintenance.
+Before activation qualify the exact packaged inventory, including
+compilation, early stops, cancellation and close. Rerun first and
+continuation pages at actual admission boundaries.
+Ratify the detailed design
+before preparing the [successor machine contracts and
 fixtures](../specs/application-calendar-scalability.md#8-contract-transition-and-release-evidence).
 Do not treat a higher ceiling or smaller client pages as the fix.
 
 **Clear when:** Permanent personal and group regressions pass with the same
 30 visible items, assignment and link through 1,000 accessible items.
 Demonstrate bounded work as unrelated history grows, including the private
-history control. Verify overlap, recurrence, unplaced items, fresh access
+history control. Prove atomic ownership across writers, complete offline
+mapping, rollback and old-writer refusal. Verify overlap, recurrence, unplaced items, fresh access
 checks, privacy and pagination against the
-[release criteria](design-notes/calendar-read-scalability.md#release-criteria).
+[v2 release criteria](../specs/application-calendar-scalability.md#gates-before-activation).
+[Kinflow adoption](IMPLEMENTATION_PLAN.md#kinflow-adoption-gate) is a separate check.
 
 ## Selected internal architecture work
 

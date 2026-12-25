@@ -1,0 +1,123 @@
+SPINE-112 / eligibility maintenance experiment / 4cb9152 plus local labs
+Run from the root, with the checkout's existing dependencies and assertions on:
+PYTHONPATH=src:.:tests .venv/bin/python -B docs/design-notes/calendar-read-scalability-2026-12-23/writer_gate.py
+PYTHONPATH=src:.:tests .venv/bin/python -B docs/design-notes/calendar-read-scalability-2026-12-23/reader_maintenance.py
+
+Scope: ob_slot only. Local, synthetic, independent of target reader costs.
+The candidate schema and interception of LedgerConnection finalization are
+lab substitutes. The existing permission engine, provisioning, owner writes
+and subject_group.upsert run in-process. No listener or notifications.
+Use the base tests' disposable WAL fixtures except the manual recurring page,
+which uses the existing in-memory command fixture. Not a shipping manifest,
+migration, sealed production writer, HTTP deployment or recovery proof.
+
+Dependencies traced in src/spine at this checkpoint:
+- web/provisioning.py:403 _apply_operation handles membership create, set,
+  revoke, first group adoption (440-468), item adoption (474), grant create,
+  operations and revoke (483-507). web/history.py:19 record copies grant
+  history dynamically. Common provisioner tested through v1; other versions
+  using this function are not individually exercised here. For example
+  web/timezone_provisioning.py:88 delegates, but a timezone or catalog
+  grant is not an item posting. Account, route and non-item permission
+  changes must still preserve access epoch and canonical proofs.
+- commands/core.py:430 subject_group.upsert can change status independently
+  of provisioning. ledger/supporting.py:248 new group insertion ordinarily
+  has no prior members. Migration 0013's web_group_status_changed advances
+  epoch but knows nothing of ob_slot. Group activity/adoption changes
+  affect all active membership heads, not grants to an inactive group:
+  the read selects grant lanes through currently usable groups. Subject
+  activity, labels, credentials and D-02 proof stay separate live checks.
+- ledger/owner_mutations.py:11 insert_item_owner requires revision 1;
+  record_item_owner_history and verify_item_owner protect the accompanying
+  history. Tested callers: provisioning as above, web/service.py:268,
+  web/people_schedule_service.py:80, services/recurring_task_children.py:223.
+  The two web writers ran create and replay via their service methods on
+  separate connections; the people fixture used constructor defaults, not
+  public HTTP selection/cursor setup. No online transfer command assumed.
+  The owner revision fan-out below is deliberately hypothetical.
+- Access state: ledger/ownership.py, ledger/owner_mutations.py,
+  web/ownership_provisioning.py and web/provisioning.py, plus the 0013
+  status triggers. A changed epoch alone is neither a list of touches
+  nor a completeness proof. Old databases without a seal, offline rebuilds
+  (e.g. grants and membership DDL in 0013/17/24), restores and promotions
+  require separate admission controls; no real upgrade was run.
+
+Mechanism and limits:
+- reader_maintenance.backfill: exclusive transaction, tested abort/restart,
+  keyset batches, compare canonical header/history, operations, active group,
+  adoption and owner revision using recursive interval cover independent of
+  the greedy writer. Exact per-reference postings plus paged physical count;
+  independently reran reader_maintenance.py with byte-identical output,
+  including all seven drift injections (reader-maintenance.txt). Initial
+  reconstruction precedes guard installation; no online cutover is modeled.
+- Finalizer calls the existing checked finalizer, then processes SQL touches
+  keyed by lane and identity. The readiness check requires a clean marker
+  AND epoch equality. Deferred FK prevents committing unresolved touches
+  on conforming connections; direct posting writes require a test-only
+  function guard. The reader must check the seal *in each snapshot*; these
+  extra checks are not part of previous read-cost evidence. With FK off, a
+  missed update commits but leaves a marker: an epoch-only check is unsafe.
+  Unsupported raw group REPLACE defeated a status-only trigger; expanded
+  insert/update/delete guards reject that case. No defense claimed against
+  disabled/dropped guards, forged state or corrupted files. Per-touch
+  verification cannot discover arbitrary prior drift. A true rebuild and
+  independent check are needed after guard loss or a suspect restore.
+- Extra to the earlier Option B layout: experimental lab_gate +1 schema
+  row/+1 stat1; wg_* +29 schema rows (2 tables, 27 triggers), +0 stat1 on
+  a clean ANALYZE, +1 possible with nonempty wg_dirty. Observed locally,
+  not a target manifest. No stat4 ceiling derived.
+- For each eligible grant interval, at most two maximal tiles per level
+  across 39 levels plus the independent start = <=79 rows. A replacement
+  can touch <=158 rows (delete old + insert new); membership <=2. These
+  are posting counts, not statements or VM reservations. Group and owner
+  dependency probes use the existing group/status and resource indexes.
+  SQL staging and transaction length scale with affected heads; only
+  head batch size is bounded by 32. The 100-member pre-state plan check
+  in web/provisioning.py:153 is not a storage invariant: membership 101
+  succeeded and the next plan failed. Group status writes bypass that
+  planner. This test does not introduce a cap or assert a writer budget.
+- Gate remains open: require durable every-writer coverage, coherent
+  reader admission, bounded group-change strategy or demonstrated writer
+  envelope, cutover/restore and crash qualification plus new read-cost
+  proof for the complete layout. No blanket prohibition or weakened
+  permission checks follow from these observations.
+
+Captured stdout (writer_gate.py; warm writer VM samples, not portable bounds):
+SQLite 3.53.2 local WAL, warm writer progress callbacks at interval 1
+memory only: real manual recurring page created six child owners and advanced epoch once
+subject_memberships heads batches max_heads slots max_slots total_vm max_batch_vm 7 1 7 5 5 948 937
+access_grants heads batches max_heads slots max_slots total_vm max_batch_vm 1007 32 32 128 98 164792 6167
+verify_vm full_tx_vm 109410 275158
+ungated: real group status change commits stale slots; moved epoch made prior seal unusable
+status-only barrier counterexample: unsupported raw group replacement bypassed epoch and dirty flag
+subject_memberships heads batches max_heads slots max_slots total_vm max_batch_vm 7 1 7 5 5 948 937
+access_grants heads batches max_heads slots max_slots total_vm max_batch_vm 1007 32 32 128 98 164792 6167
+verify_vm full_tx_vm 109410 275158
+persistent extra objects 29
+omitted posting rejected by independent verify; interrupted flush rolled back without a lingering queue
+provision: post-verify fault rolled back canonical facts, epoch, receipts and slots; old WAL reader stable; fresh reader saw new rows; replay unchanged; both revocations exact
+provision: membership create+adoption, admin role update, end and original item-owner insertion exact
+savepoint trial rollback incl. finalizer, ignored insert, epoch-less mutation refusal, reusable connection verified
+real adoption 1 members slots VM peak batch 1 2 4567 1
+real inactive 1 members slots VM peak batch 1 1 4093 1
+real active 1 members slots VM peak batch 1 1 4131 1
+hypothetical owner revision 1 grants slots VM peak batch 1 30 1659 1
+both real web writers: schedule.create owner insertion advanced epoch once; replay exact
+FK on: no-finalizer command, no-epoch operation deletion, direct posting deletion and group replacement rejected
+FK off: epoch-only admitted missing update; dirty latch and independent reconstruction refused (discard this fixture)
+subject_memberships heads batches max_heads slots max_slots total_vm max_batch_vm 106 4 32 104 32 14889 4505
+access_grants heads batches max_heads slots max_slots total_vm max_batch_vm 1106 35 32 3098 960 285458 39021
+verify_vm full_tx_vm 221031 521386
+real adoption 100 members slots VM peak batch 100 200 42543 32
+real inactive 100 members slots VM peak batch 100 100 32962 32
+real active 100 members slots VM peak batch 100 100 36861 32
+hypothetical owner revision 100 grants slots VM peak batch 100 3000 115805 32
+existing 100-member group admitted member 101; next real membership plan refused capacity_exceeded
+guard stat1 clean, dirty (rolled back), prior lab_gate 0 1 1
+subject_memberships heads batches max_heads slots max_slots total_vm max_batch_vm 1006 32 32 1004 32 141589 4505
+access_grants heads batches max_heads slots max_slots total_vm max_batch_vm 2006 63 32 30098 960 1382442 39021
+verify_vm full_tx_vm 1367502 2891541
+real membership plan rejected 1000
+real inactive 1000 members slots VM peak batch 1000 1000 299614 32
+real active 1000 members slots VM peak batch 1000 1000 336614 32
+hypothetical owner revision 1000 grants slots VM peak batch 1000 30000 1153445 32

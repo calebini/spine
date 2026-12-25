@@ -162,6 +162,13 @@ Together with the identifiers above, this is the closed implemented command set.
 
 ## 4. Common Request, Output, and Error Rules
 
+**Draft successor only:** [Mandatory item ownership](mandatory-item-ownership.md)
+requires one explicit access scope for every new item, including local
+`event.create`, `task.create`, `schedule.create` and `schedule.related_task.create`.
+The admitting contract binds the scope to intent and replay. Existing
+web envelopes and recurring rules already supply it. Do not add a flag
+to frozen requests or treat a supplied actor as a default owner.
+
 The accepted [trusted-local ownership bootstrap](local-ownership-bootstrap.md)
 defines the native ownership state projection and
 `spine.trusted-web-provisioning.v3` successor for the existing two local provisioning
@@ -367,6 +374,11 @@ The authority for expected SQLite objects is one immutable compiled manifest wit
 The manifest MUST be generated or reviewed from the same canonical schema and ordered migration corpus shipped by the runtime, checked in or compiled with that runtime, and covered by tests proving that both fresh initialization and every supported migration path produce the same manifest fingerprints on every supported SQLite runtime. It is not derived from the target ledger at startup. Routine preflight reads only the `sqlite_schema` rows for the constant-size required manifest and compares exact object type, name, and definition fingerprint. Required objects are ordered for comparison and diagnostics by `object_type`, then `name`.
 
 A missing required name, a required name stored under the wrong SQLite object type, a null definition, or a definition-hash mismatch fails command preflight with `ok=false`, the resolved `command`, `error.code=invalid_request`, `error.field=db`, a stable message identifying the mismatch category plus object type and name, and CLI exit `3`. Additional tables, indexes, or triggers whose names do not collide with a required manifest name are ignored; they are neither Spine authority nor a preflight failure. A colliding extra object is necessarily a type or definition mismatch and fails. Thus definition drift is detected without scanning domain rows, while extra operator or adapter schema objects remain outside Spine authority.
+
+This remains the implemented rule through schema 25. The proposed
+[managed operational schema](STORAGE_ATOMICITY_SPEC.md#managed-operational-schema-spine-112-draft-successor-only)
+requires a successor inventory and compatibility tests before tightening
+admission. It does not change current command results or error contracts.
 
 ### 5.4 Write Safety And Worker Admission Failure
 

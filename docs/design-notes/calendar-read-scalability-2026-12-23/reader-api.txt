@@ -1,0 +1,112 @@
+SPINE-112 · 2026-12-24 · integrated calendar lab, synthetic-only
+Candidate at 4cb9152 plus lab and uncommitted storage draft; not installed service code.
+V1 = unmodified in-process HTTP suite; ROW = experimental substituted readers on the real v1 Flask route.
+One ROW per pair (identical responses, SQL/bindings, statement callback totals and row counts);
+python/ and linked/ rows are independent controls on freshly generated identical scenarios.
+A = assembly, R = final check. Setup and preparation included; reserve shown only when computed.
+coreCap is the trial total; linkCap is the assembly link admission test, NOT actual VM usage.
+early = no success-shape bound. callbacks = Python-only (no native breakdown, not a measured zero).
+Counters, limits, substitutions, initial harness issues and reproduction: ../calendar-read-scalability.md
+
+--target access
+INPUT 4c6fa8be86996164c26114eb3300e6efb3351ff28b5c8fd58d4f0d6052205bda 423 1119411
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+V1 /api/v1/application/calendar/range 6 HTTP cases passed
+ROW tag HTTP result links proofs coreA coreR optA optR setup load prep vm replan delta coreCap linkCap issues
+ROW personal/first 200 ok available 66 13706 4801 1501 679 46 4207 607 15873 0 0 29713 1021 -
+ROW personal/next 200 ok available 66 13706 4801 1501 679 46 4207 607 15873 0 0 29713 1021 -
+ROW personal/full 200 ok available 66 13706 4801 1501 679 46 4207 607 15873 0 0 29713 1021 -
+ROW personal/stats/next 200 ok available 66 14008 4808 1501 679 46 4540 749 15707 0 0 29713 1021 -
+ROW personal/stats/first 200 ok available 66 14008 4808 1501 679 46 4540 749 15707 0 0 29713 1021 -
+ROW personal/stats/full 200 ok available 66 14008 4808 1501 679 46 4540 749 15707 0 0 29713 1021 -
+ROW group11/first 200 ok available 98 30122 13043 10541 886 46 4207 1476 48909 0 0 57474 10847 -
+ROW group11/next 200 ok available 98 30122 13043 10541 886 46 4207 1476 48909 0 0 57474 10847 -
+ROW group11/full 200 ok available 98 30122 13043 10541 886 46 4207 1476 48909 0 0 57474 10847 -
+ROW group11/stats/next 200 ok available 98 30761 13358 10541 886 46 4575 2234 48737 0 0 57474 10847 -
+ROW group11/stats/first 200 ok available 98 30761 13358 10541 886 46 4575 2234 48737 0 0 57474 10847 -
+ROW group12/first 200 ok unavailable 100 31674 13809 779 779 46 4207 1398 41436 0 0 60101 11578 -
+ROW group12/next 200 ok unavailable 100 31674 13809 779 779 46 4207 1398 41436 0 0 60101 11578 -
+ROW group12/full 200 ok unavailable 100 31674 13809 779 779 46 4207 1398 41436 0 0 60101 11578 -
+ROW group12/stats/next 200 ok unavailable 100 32337 14148 779 779 46 4575 2204 41264 0 0 60101 11578 -
+ROW group12/stats/first 200 ok unavailable 100 32337 14148 779 779 46 4575 2204 41264 0 0 60101 11578 -
+ROW group13/plain 503 capacity_exceeded - 101 33275 14575 779 723 46 4207 1494 43651 0 0 62792 12494 -
+ROW group13/stats 503 capacity_exceeded - 101 33962 14938 779 723 46 4575 2348 43479 0 0 62792 12494 -
+ROW group19/plain 503 capacity_exceeded - 42 39931 0 0 0 23 4207 1033 34691 0 0 76581 0 -
+ROW group19/stats 503 capacity_exceeded - 42 40664 0 0 0 23 4575 1511 34578 0 0 76581 0 -
+ROW group18/first 200 ok available 90 39516 18141 10663 687 46 4207 1946 62854 0 0 73954 11207 -
+ROW group18/next 200 ok available 90 39516 18141 10663 687 46 4207 1946 62854 0 0 73954 11207 -
+ROW group18/full 200 ok available 90 39516 18141 10663 687 46 4207 1946 62854 0 0 73954 11207 -
+ROW group18/stats/next 200 ok available 90 40247 18624 10663 687 46 4575 2898 62748 0 0 73954 11207 -
+ROW group18/stats/first 200 ok available 90 40247 18624 10663 687 46 4575 2898 62748 0 0 73954 11207 -
+ROW rejected/prior/next 200 ok available 90 40247 18624 10663 687 46 4575 2898 62748 0 0 73954 11207 -
+ROW rejected/prior/first 200 ok available 90 40247 18624 10663 687 46 4575 2898 62748 0 0 73954 11207 -
+ROW rejected/stats/next 200 ok available 90 40247 18624 10663 687 46 4575 2898 62748 0 0 73954 11207 -
+ROW rejected/stats/first 200 ok available 90 40247 18624 10663 687 46 4575 2898 62748 0 0 73954 11207 -
+ROW rejected/stats/full 200 ok available 90 40247 18624 10663 687 46 4575 2898 62748 0 0 73954 11207 -
+ROW later/prior/next 200 ok available 90 40247 18624 10663 687 46 4575 2898 62748 0 0 73954 11207 -
+ROW later/prior/first 200 ok available 90 40247 18624 10663 687 46 4575 2898 62748 0 0 73954 11207 -
+ROW later/stats/next 200 ok available 90 40685 19062 10663 687 46 4575 3774 62748 0 0 73954 11207 -
+ROW later/stats/first 200 ok available 90 40685 19062 10663 687 46 4575 3774 62748 0 0 73954 11207 -
+ROW later/stats/full 200 ok available 90 40685 19062 10663 687 46 4575 3774 62748 0 0 73954 11207 -
+ROW pending/prior/next 200 ok available 90 40685 19062 10663 687 46 4575 3774 62748 0 0 73954 11207 -
+ROW pending/prior/first 200 ok available 90 40685 19062 10663 687 46 4575 3774 62748 0 0 73954 11207 -
+ROW pending/stats/next 200 ok available 90 40385 18762 10663 687 46 4575 3174 62748 0 0 73954 11207 -
+ROW pending/stats/first 200 ok available 90 40385 18762 10663 687 46 4575 3174 62748 0 0 73954 11207 -
+ROW pending/stats/full 200 ok available 90 40385 18762 10663 687 46 4575 3174 62748 0 0 73954 11207 -
+ROW group18/p0 200 ok available 90 40385 18762 10663 687 46 4575 3174 62748 0 0 73954 11207 -
+ROW group18/p7 200 ok available 90 40385 18762 10663 687 46 4575 3174 62748 0 0 73954 11207 -
+ROW group18/p14 200 ok available 90 40385 18762 10663 687 46 4575 3174 62748 0 0 73954 11207 -
+ROW deadline/stale 409 access_changed - 0 9175 0 0 0 23 4575 81 4519 0 0 - 0 early
+ROW deadline/fresh 200 ok unavailable 94 40660 18925 613 613 46 4575 3029 53207 0 0 74493 11966 -
+DONE {'python': 45, 'linked': 45, 'capacity_exceeded': 4, 'access_changed': 1}
+WARN DeprecationWarning 63 distinct sites
+PRIVATE SCRATCH REMOVED
+
+--target links
+INPUT 4c6fa8be86996164c26114eb3300e6efb3351ff28b5c8fd58d4f0d6052205bda 423 1119411
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+V1 /api/v1/application/calendar/range 6 HTTP cases passed
+ROW tag HTTP result links proofs coreA coreR optA optR setup load prep vm replan delta coreCap linkCap issues
+ROW group16/first 200 ok available 86 36363 16609 9598 687 46 4207 1776 57274 0 0 68636 10039 -
+ROW group16/next 200 ok available 86 36363 16609 9598 687 46 4207 1776 57274 0 0 68636 10039 -
+ROW group16/full 200 ok available 86 36363 16609 9598 687 46 4207 1776 57274 0 0 68636 10039 -
+ROW group16/stats/next 200 ok available 86 37312 17168 9598 687 46 4575 3022 57168 0 0 68636 10039 -
+ROW group16/stats/first 200 ok available 86 37312 17168 9598 687 46 4575 3022 57168 0 0 68636 10039 -
+ROW private/prior/next 200 ok available 86 37312 17168 9599 687 46 4575 3022 57169 0 0 68636 10039 -
+ROW private/prior/first 200 ok available 86 37312 17168 9599 687 46 4575 3022 57169 0 0 68636 10039 -
+ROW private/stats/next 200 ok available 86 37312 17168 9599 687 46 4575 3022 57169 0 0 68636 10039 -
+ROW private/stats/first 200 ok available 86 37312 17168 9599 687 46 4575 3022 57169 0 0 68636 10039 -
+ROW private/stats/full 200 ok available 86 37312 17168 9599 687 46 4575 3022 57169 0 0 68636 10039 -
+ROW mixed/prior/next 200 ok available 86 37312 17168 9599 687 46 4575 3022 57169 0 0 68636 10039 -
+ROW mixed/prior/first 200 ok available 86 37312 17168 9599 687 46 4575 3022 57169 0 0 68636 10039 -
+ROW mixed/stats/next 200 ok available 86 37312 17168 9599 687 46 4575 3022 57169 0 0 68636 10039 -
+ROW mixed/stats/first 200 ok available 86 37312 17168 9599 687 46 4575 3022 57169 0 0 68636 10039 -
+ROW mixed/stats/full 200 ok available 86 37312 17168 9599 687 46 4575 3022 57169 0 0 68636 10039 -
+ROW opaque/prior/next 200 ok available 86 37312 17168 9598 687 46 4575 3022 57168 0 0 68636 10039 -
+ROW opaque/prior/first 200 ok available 86 37312 17168 9598 687 46 4575 3022 57168 0 0 68636 10039 -
+ROW opaque/stats/next 200 ok available 86 37312 17168 9598 687 46 4575 3022 57168 0 0 68636 10039 -
+ROW opaque/stats/first 200 ok available 86 37312 17168 9598 687 46 4575 3022 57168 0 0 68636 10039 -
+ROW opaque/stats/full 200 ok available 86 37312 17168 9598 687 46 4575 3022 57168 0 0 68636 10039 -
+ROW group16/p0 200 ok available 86 37312 17168 9598 687 46 4575 3022 57168 0 0 68636 10039 -
+ROW group16/p7 200 ok available 86 37312 17168 9598 687 46 4575 3022 57168 0 0 68636 10039 -
+ROW group16/p14 200 ok available 86 37312 17168 9598 687 46 4575 3022 57168 0 0 68636 10039 -
+ROW python/issue 200 ok available 80 16381 6248 3162 886 46 0 0 0 0 0 33575 2795 callbacks
+ROW tamper 400 invalid_request - 0 7953 0 0 0 23 4575 75 3303 0 0 - 0 early
+ROW cross_account 409 access_changed - 0 8027 0 0 0 23 4575 75 3377 0 0 - 0 early
+ROW unknown 403 identity_unavailable - 0 7700 0 0 0 23 4575 19 3106 0 0 - 0 early
+ROW python/revoke 409 access_changed - 40 16381 3378 3162 0 46 0 0 0 0 0 33575 2795 callbacks
+ROW python/old 409 access_changed - 0 7953 0 0 0 23 0 0 0 0 0 - 0 callbacks
+ROW python/fresh 200 ok available 74 15967 5946 2456 829 46 0 0 0 0 0 32688 1909 callbacks
+ROW python/rename 409 access_changed - 74 15967 5946 2456 761 46 0 0 0 0 0 32688 1909 callbacks
+ROW python/renamed 200 ok available 74 15967 5946 2456 829 46 0 0 0 0 0 32688 1909 callbacks
+ROW linked/issue 200 ok available 80 16381 6248 3162 886 46 4575 1049 21053 0 0 33575 2795 -
+ROW linked/revoke 409 access_changed - 40 16381 3378 3162 0 46 4575 763 17583 0 0 33575 2795 -
+ROW linked/old 409 access_changed - 0 7953 0 0 0 23 4575 75 3303 0 0 - 0 early
+ROW linked/fresh 200 ok available 74 15967 5946 2456 829 46 4575 1034 19589 0 0 32688 1909 -
+ROW linked/rename 409 access_changed - 74 15967 5946 2456 761 46 4575 1023 19532 0 0 32688 1909 -
+ROW linked/renamed 200 ok available 74 15967 5946 2456 829 46 4575 1034 19589 0 0 32688 1909 -
+DONE {'python': 32, 'linked': 32, 'invalid_request': 1, 'access_changed': 7, 'identity_unavailable': 1}
+WARN DeprecationWarning 63 distinct sites
+PRIVATE SCRATCH REMOVED

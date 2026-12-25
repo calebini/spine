@@ -1,0 +1,35 @@
+SPINE-112 | 2026-12-24 | 4cb9152 plus local experimental files
+Reproduction (repository root on local Mac, no network):
+PYTHONPATH=src .venv/bin/python -W error -u -B docs/design-notes/calendar-read-scalability-2026-12-23/schema_envelope.py
+
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+local inspector SQLite/STAT4 3.53.2 1
+local ANALYZE proxy SQLite/STAT4 3.51.0 0
+orphaned sqlite_sequence after extension removal: old accepts; candidate refuses
+imports: current accepts four extra kinds and six stat faults; both reject missing and changed index; TEMP shadow refused
+sample connection policy: two handles denied 10 each; allowed zero-row canonical UPDATE
+pre-open gate: clean + 51 stat1 rows admitted; missing/drained/stale ticket refused
+outside writer: same-inode view escaped identity; offline review withheld readiness, preserved object
+detached generation: replacement refused before SQLite open; not an ABA/concurrent-open proof
+local STAT4 catalog not admitted as stat1-only
+
+Interpretation:
+- Independent migrated schema 25 control only, not the combined successor.
+  Persistent objects checked by exact type, name, parent, definition against
+  the clean build cross-checked with all published SHA-256 expectations;
+  SQLite-generated null-SQL indexes are compared separately from that manifest.
+  TEMP writer artifacts are checked against the clean connection, never main.
+  One stat1 key per table or index is a permissive ceiling for rowid tables,
+  not a plan bound; WITHOUT ROWID needs its own table-key encoding.
+- Only a clean absent/stat1-only catalog is considered by this trial. The local
+  non-STAT4 generator and separate inspector are proxies, not target results.
+  No conclusion on trustworthiness of numeric estimates, hidden-data cost,
+  or coverage of all SQLite statistics forms. The six injected stat faults are
+  a duplicate, unknown table, wrong index parent, excessive length, wrong arity
+  and out-of-range value. Rejection is not cleanup.
+- Generation and path/inode gates are in-process models. Cold loads are not
+  avoided by inspecting sqlite_schema inside a request. Exclusive maintenance,
+  custody of WAL family + namespace, invalidation on restore and guard coverage
+  across every actual writer must hold independently. Schema qualification here
+  omits migration/integrity/projection checks and does not prove a SQL budget.
+  The sample authorizer is deliberately narrower than a working application.

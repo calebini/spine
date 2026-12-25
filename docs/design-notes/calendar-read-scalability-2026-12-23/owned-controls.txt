@@ -1,0 +1,68 @@
+neighbor_vm.py
+SQLite 3.53.2
+empty False cold 4200 cases 900 max prepare 15 max VM 1310 min slack 1 SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=? AND side=?)
+empty True cold 15186 cases 900 max prepare 15 max VM 1310 min slack 1 SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=? AND side=?)
+mixed False cold 4200 cases 2100 max prepare 15 max VM 9443 min slack 1 SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=? AND side=?)
+mixed True cold 20010 cases 2100 max prepare 15 max VM 9443 min slack 1 SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=? AND side=?)
+
+neighbor_controls.py
+witness False 2526 1 0
+witness False 2731 2 0
+witness False 2732 2 1
+witness True 2526 1 0
+witness True 2731 2 0
+witness True 2732 2 1
+boundary False empty -1 45682 1612 2525
+boundary False empty 0 45682 1612 2525
+boundary False empty 1 45682 5872 2525
+boundary False private -1 45682 1612 2525
+boundary False private 0 45682 1612 2525
+boundary False private 1 45682 5872 2525
+boundary False opaque -1 45682 1612 2525
+boundary False opaque 0 45682 1612 2525
+boundary False opaque 1 45682 5872 2525
+skew,subject_group,1000,40,80,90,42,45682,6040,164,320,4,4428,5462,1612,47686
+boundary True empty -1 58808 2156 2525
+boundary True empty 0 58808 2156 2525
+boundary True empty 1 58808 6416 2525
+boundary True private -1 62772 2156 2525
+boundary True private 0 62772 2156 2525
+boundary True private 1 62772 6416 2525
+boundary True opaque -1 62772 2156 2525
+boundary True opaque 0 62772 2156 2525
+boundary True opaque 1 62772 6416 2525
+skew-stats,subject_group,1000,40,80,90,42,62772,6584,164,320,4,4428,5462,2156,64492
+
+container_cost.py
+3.53.2 ANALYZE False
+driver/halt 16 79 null guards [70, 74]
+Init InitCoroutine Variable Yield EndCoroutine Integer OpenRead OpenRead OpenRead IfEmpty OpenRead OpenRead OpenRead OpenRead OpenRead InitCoroutine Yield Copy IsNull Affinity SeekGE IdxGT DeferredSeek Copy IsNull Column Affinity SeekGE IdxGT DeferredSeek Column Column Ne Column Column Ne Integer Column IsNull Column Affinity SeekGE IdxGT DeferredSeek Integer Integer Column IsNull Column Affinity SeekGE IdxGT DeferredSeek Integer Column Column Column Column Cast Column Column Ne Column Goto Ne Column Goto Null ResultRow DecrJumpZero IfPos NullRow NullRow Goto IfPos NullRow NullRow Goto Goto Halt Transaction String8 String8 Goto
+width 1 a-0 prepare 15 VM 77
+width 1 z-499 prepare 15 VM 77
+width 100 a-0 prepare 15 VM 5720
+width 100 z-499 prepare 15 VM 5720
+strict False F,K,H (20, 67, 0) cells 1600 max prepare 15
+driver/halt 16 73 null guards [64, 68]
+Init InitCoroutine Variable Yield EndCoroutine Integer OpenRead OpenRead OpenRead IfEmpty OpenRead OpenRead OpenRead OpenRead OpenRead InitCoroutine Yield Copy IsNull Affinity SeekGE IdxGT DeferredSeek Copy IsNull Column Affinity SeekGE IdxGT DeferredSeek Column Column Ne Column Column Ne Integer Column IsNull Column Affinity SeekGE IdxGT DeferredSeek Integer Integer Column IsNull Column Affinity SeekGE IdxGT DeferredSeek Integer Column Column Column Column Cast Column Column Column ResultRow DecrJumpZero IfPos NullRow NullRow Goto IfPos NullRow NullRow Goto Goto Halt Transaction Goto
+width 1 a-0 prepare 15 VM 73
+width 1 z-499 prepare 15 VM 73
+width 100 a-0 prepare 15 VM 5518
+width 100 z-499 prepare 15 VM 5518
+strict True F,K,H (18, 61, 0) cells 1600 max prepare 15
+malformed container: CASE masks stray event, strict pair exposes mismatch; rolled back
+3.53.2 ANALYZE True
+driver/halt 16 73 null guards [64, 68]
+Init InitCoroutine Variable Yield EndCoroutine Integer OpenRead OpenRead OpenRead IfEmpty OpenRead OpenRead OpenRead OpenRead OpenRead InitCoroutine Yield Copy IsNull Affinity SeekGE IdxGT DeferredSeek Column IsNull Column Affinity SeekGE IdxGT DeferredSeek Integer Column IsNull Column Affinity SeekGE IdxGT DeferredSeek Integer Integer Column IsNull Column Affinity SeekGE IdxGT DeferredSeek Integer Column Column Column Column Cast Column Column Ne Column Goto Ne Column Goto Null ResultRow DecrJumpZero IfPos NullRow NullRow Goto IfPos NullRow NullRow Goto Goto Halt Transaction String8 String8 Goto
+width 1 a-0 prepare 15 VM 71
+width 1 z-499 prepare 15 VM 71
+width 100 a-0 prepare 15 VM 5120
+width 100 z-499 prepare 15 VM 5120
+strict False F,K,H (20, 67, 0) cells 1600 max prepare 15
+driver/halt 16 67 null guards [58, 62]
+Init InitCoroutine Variable Yield EndCoroutine Integer OpenRead OpenRead OpenRead IfEmpty OpenRead OpenRead OpenRead OpenRead OpenRead InitCoroutine Yield Copy IsNull Affinity SeekGE IdxGT DeferredSeek Column IsNull Column Affinity SeekGE IdxGT DeferredSeek Integer Column IsNull Column Affinity SeekGE IdxGT DeferredSeek Integer Integer Column IsNull Column Affinity SeekGE IdxGT DeferredSeek Integer Column Column Column Column Cast Column Column Column ResultRow DecrJumpZero IfPos NullRow NullRow Goto IfPos NullRow NullRow Goto Goto Halt Transaction Goto
+width 1 a-0 prepare 15 VM 67
+width 1 z-499 prepare 15 VM 67
+width 100 a-0 prepare 15 VM 4918
+width 100 z-499 prepare 15 VM 4918
+strict True F,K,H (18, 61, 0) cells 1600 max prepare 15
+malformed container: CASE masks stray event, strict pair exposes mismatch; rolled back

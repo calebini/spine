@@ -4,6 +4,11 @@ Status: Accepted — application API boundary v1.0.0, ratified 2026-12-12 (SPINE
 This decision governs queries and commands. The first accepted use case is a
 read; ratifying the architecture does not activate a route or authorize writes.
 
+> **Applicability (2026-12-24):** The boundary remains accepted. The
+> calendar example below records the original v1 design. For new calendar
+> work use the [Calendar v2 draft](../application-calendar-scalability.md).
+> SPINE-112 supersedes that example, not this decision.
+
 ## Context
 
 Kinflow's original Plan view enumerates items, loads schedules individually and

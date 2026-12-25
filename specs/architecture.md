@@ -1,19 +1,63 @@
 # Spine Architecture
 
-Status: Draft v0.2.5
+Status: Draft v0.2.6
 Scope: Component boundaries, module posture, and runtime relationships
 
 ## 1. Architectural Doctrine
 
-Spine stores coordination truth.
+Spine is a **scheduling and coordination operating system**. Kinflow is a
+family planner built on it. Family workflows are one use of the shared
+coordination model, not the definition of that model
+([Decision 0001](decisions/0001-kinflow-is-donor-not-foundation.md)).
 
-Tickerd keeps time.
+Spine stores coordination truth. Tickerd keeps time. The governance authority
+governs boundary crossing. Adapters touch the outside world. Applications,
+local agents and dashboards consume Spine facts and propose actions; none
+replaces the ledger.
 
-The governance authority governs boundary crossing.
+### Who owns each guarantee?
 
-Adapters touch the outside world.
+| Layer | Responsibility |
+|---|---|
+| Kernel invariants | Spine preserves canonical identity and history, atomic mutations, applicable access and disclosure checks, safe command replay and recorded attempts before external writes. No application may waive these protections. |
+| Service guarantees | Spine defines and enforces what each operation promises: for example, which instant a read represents, how long a page remains usable, what a delivery result proves and how bounded work fails. Different operations can warrant different guarantees. |
+| Product policy | Applications choose among supported operations and decide how to collect intent, suggest defaults, refresh views and present results. Kinflow can suggest a family calendar; Spine validates the requested owner and determines access. |
 
-Local agents and dashboards consume Spine truth or propose candidate actions; they do not replace Spine as the ledger.
+Different products may need different guarantees. Choose the operation
+whose contract meets the use case. As in [Decision 0008](decisions/0008-application-api-boundary.md),
+the same operation makes the same promises to equally authorized clients.
+An application cannot bypass a check by naming itself, falling back to a
+weaker read or treating a displayed capability as permission to act.
+
+For example, distinguish **which state a view represents** from **whether
+the caller may still see it** and **whether an edit may proceed**. Kinflow
+can decide when to refresh its calendar. Spine controls disclosure and
+rechecks authority and applicable version preconditions at edit time.
+
+When designing an operation, name the failure it must prevent before choosing
+the mechanism. A stronger guarantee for one operation does not automatically
+become a kernel invariant. Existing operation contracts govern until explicitly
+revised; this distinction introduces no selectable consistency mode.
+
+### Resource governance
+
+Separate the result Spine owes the caller from the cost of obtaining it.
+Use [four layers of assurance](operational-resilience.md#resource-assurance):
+
+| Layer | What must hold |
+|---|---|
+| Correctness | Authorization, disclosure, atomicity, replay, temporal meaning and recovery hold even under pressure. No partial result disguised as success. |
+| Structural bounds | Bound inputs, intermediate sets, fan-out, expansion and outputs. A page limit cannot excuse a scan of unrelated history. |
+| Operational containment | Limit execution, memory, waits, retries and storage exposure. Detect exhaustion, stop safely and preserve cleanup and operator visibility. |
+| Performance | Define supported workloads and exercise them on the supported build. Regressions block that release; measurements are not worst-case proofs. |
+
+For each hard counter identify the failure it prevents, why existing
+controls are insufficient and how to verify enforcement. A proxy for
+cost need not be a permanent product constraint. Retire it only after
+its independent protections have replacements and affected contracts
+explicitly change. No client chooses a lighter profile. Database-specific
+instruction counts and journal behavior belong in storage qualification,
+not the meaning of an item or who may read it.
 
 ## 2. Boundary Summary
 
@@ -137,6 +181,11 @@ In `observe_only` mode, the adapter MUST inspect or report eligible work without
 In `active` mode, the adapter MAY process eligible work through an explicit processor. The adapter MUST start the work before invoking the processor and MUST persist the processor outcome as Spine work lifecycle state. Any external write MUST pass through Spine side-effect attempt accounting and any required governance-authority approval.
 
 ### 4.1 Ledger Verification Boundary
+
+**Version boundary:** the admission rule below describes current formats
+through schema 25. [SPINE-112 proposes a managed successor](STORAGE_ATOMICITY_SPEC.md#managed-operational-schema-spine-112-draft-successor-only)
+with exact persistent inventory and bounded SQLite metadata. It is not
+an active preflight requirement.
 
 Interactive commands and runtime workers require fast admission to a current ledger, not an implicit forensic examination of the whole database. Their startup preflight is therefore a bounded structural check over file access, SQLite open behavior, the exact ledger-schema version, the schema-versioned object manifest, and the compiled contract requirements of the resolved operation. Its work MUST be independent of domain-row count and database-file size. Worker readiness MUST NOT depend on a cold-cache scan of historical coordination, notification, work, attempt, receipt, or audit data.
 

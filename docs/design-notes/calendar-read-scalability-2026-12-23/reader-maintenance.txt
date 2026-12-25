@@ -1,0 +1,45 @@
+SQLite 3.53.2 WAL head batch 32
+subject_memberships heads batches max_heads slots max_slots total_vm max_batch_vm 7 1 7 5 5 948 937
+access_grants heads batches max_heads slots max_slots total_vm max_batch_vm 1007 32 32 128 98 164792 6167
+verify_vm full_tx_vm 109410 275158
+adopt heads slot_changes writer_vm 1 2 346
+inactive heads slot_changes writer_vm 1 1 379
+active heads slot_changes writer_vm 1 1 400
+owner-fence heads slot_changes writer_vm 1 30 875
+rollback old_snapshot new_snapshot revocation end revision operation verified; edit_vm 4444
+double bypass: epoch gate alone admits, deep check rejects; rolled back
+subject_memberships heads batches max_heads slots max_slots total_vm max_batch_vm 106 4 32 104 32 14889 4505
+access_grants heads batches max_heads slots max_slots total_vm max_batch_vm 1106 35 32 3098 960 285458 39021
+verify_vm full_tx_vm 221031 521386
+adopt heads slot_changes writer_vm 100 200 16046
+inactive heads slot_changes writer_vm 100 100 12613
+active heads slot_changes writer_vm 100 100 14812
+owner-fence heads slot_changes writer_vm 100 3000 53408
+rollback old_snapshot new_snapshot revocation end revision operation verified; edit_vm 4444
+double bypass: epoch gate alone admits, deep check rejects; rolled back
+subject_memberships heads batches max_heads slots max_slots total_vm max_batch_vm 1006 32 32 1004 32 141589 4505
+access_grants heads batches max_heads slots max_slots total_vm max_batch_vm 2006 63 32 30098 960 1382442 39021
+verify_vm full_tx_vm 1367502 2891541
+seek: SEARCH subject_memberships USING COVERING INDEX sqlite_autoindex_subject_memberships_1 (membership_id>?)
+seek: SEARCH access_grants USING COVERING INDEX sqlite_autoindex_access_grants_1 (grant_id>?)
+seek: SEARCH ob_slot USING PRIMARY KEY ((kind,who,level,slot,ref)>(?,?,?,?,?))
+seek: SEARCH subject_memberships USING INDEX subject_memberships_group_status_idx (group_id=? AND status=?)
+seek: SEARCH access_grants USING INDEX access_grants_resource (resource_kind=? AND resource_id=? AND status=?)
+seek: SEARCH ob_slot USING COVERING INDEX ob_delta (ref=? AND kind=?)
+seek: SEARCH ob_slot USING COVERING INDEX ob_delta (ref=? AND kind=?)
+seek: SEARCH ob_slot USING COVERING INDEX ob_delta (ref=? AND kind=?)
+seek: SEARCH ob_slot USING COVERING INDEX ob_delta (ref=? AND kind=?)
+rejected start
+rejected interval
+rejected membership
+rejected missing
+rejected extra
+rejected orphan
+rejected stale-head
+extreme_rolled_back heads slots refresh_only_vm 32 2400 89026
+adopt heads slot_changes writer_vm 1000 2000 158667
+inactive heads slot_changes writer_vm 1000 1000 123734
+active heads slot_changes writer_vm 1000 1000 145733
+owner-fence heads slot_changes writer_vm 1000 30000 530913
+rollback old_snapshot new_snapshot revocation end revision operation verified; edit_vm 4444
+double bypass: epoch gate alone admits, deep check rejects; rolled back

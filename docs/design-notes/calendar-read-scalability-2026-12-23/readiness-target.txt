@@ -1,0 +1,448 @@
+SPINE-112 | 2026-12-24 | 4cb9152 + local drafts/lab | isolated synthetic WAL only
+R1 base. R2 adds cookie stress. R3 preliminary reuse (no cookie in effect).
+R4 current reuse with cookie and two directory sizes. See design note for scope.
+
+R1 read-ready
+INPUT ee08ed021f559e7eac1bcbe36c3cfd52de5a7441669dc14f67ebe98b0e703099 501 1356221
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+OFFLINE stat1 0
+REQ prior-100/first 200 ok 100 19683 12186 935 434 46 4970 0 5536 27702 0 0 0 15928 12872 847 available
+DETAIL prior-100 first 19683 12186 31869 pair 0 0 hits 100 100 reloads 0 tail 0
+REQ exact-100/first 200 ok 100 23452 15955 935 434 46 4970 0 9952 30824 0 0 0 15928 12872 847 available
+DETAIL exact-100 first 23452 15955 39407 pair 444 12870 hits 3 3 reloads 0 tail 0
+REQ prior-100/next 200 ok 100 19683 12186 935 434 46 4970 0 5536 27702 0 0 0 15928 12872 847 available
+DETAIL prior-100 next 19683 12186 31869 pair 0 0 hits 100 100 reloads 0 tail 0
+REQ exact-100/next 200 ok 100 23452 15955 935 434 46 4970 0 9952 30824 0 0 0 15928 12872 847 available
+DETAIL exact-100 next 23452 15955 39407 pair 444 12870 hits 3 3 reloads 0 tail 0
+REQ prior-101/first 503 admission_unavailable 47 19691 0 271 0 23 4970 0 5302 14660 0 0 0 15928 12872 0 -
+DETAIL prior-101 first 19691 0 19691 pair 0 0 hits 101 reloads 0 tail 0
+REQ exact-101/first 200 ok 100 23455 15958 935 434 46 4970 0 9952 30830 0 0 0 15928 12872 847 available
+DETAIL exact-101 first 23455 15958 39413 pair 444 12876 hits 3 3 reloads 0 tail 0
+REQ prior-101/next 503 admission_unavailable 47 19691 0 271 0 23 4970 0 5302 14660 0 0 0 15928 12872 0 -
+DETAIL prior-101 next 19691 0 19691 pair 0 0 hits 101 reloads 0 tail 0
+REQ exact-101/next 200 ok 100 23455 15958 935 434 46 4970 0 9952 30830 0 0 0 15928 12872 847 available
+DETAIL exact-101 next 23455 15958 39413 pair 444 12876 hits 3 3 reloads 0 tail 0
+REQ ties1000-plain/first 200 ok 100 23455 15958 935 434 46 4970 0 9952 30830 0 0 0 15928 12872 847 available
+DETAIL ties1000-plain first 23455 15958 39413 pair 444 12876 hits 3 3 reloads 0 tail 0
+REQ ties1000-plain/next 200 ok 100 23455 15958 935 434 46 4970 0 9952 30830 0 0 0 15928 12872 847 available
+DETAIL ties1000-plain next 23455 15958 39413 pair 444 12876 hits 3 3 reloads 0 tail 0
+stat1 82
+REQ ties1000-stat/first 200 ok 100 26410 18526 935 434 46 5393 0 15495 30810 0 0 0 15928 12872 847 available
+DETAIL ties1000-stat first 26410 18526 44936 pair 444 17760 hits 3 3 reloads 0 tail 0
+REQ ties1000-stat/next 200 ok 100 26410 18526 935 434 46 5393 0 15495 30810 0 0 0 15928 12872 847 available
+DETAIL ties1000-stat next 26410 18526 44936 pair 444 17760 hits 3 3 reloads 0 tail 0
+REQ duplicate-current 503 admission_unavailable 47 17593 0 271 0 23 5393 0 5852 12012 0 0 0 15928 12872 0 -
+PAIR truth and pages equal incl exact D-02; duplicate current refused
+OFFLINE stat1 0
+REQ actual-proof-excess 503 capacity_exceeded 101 23517 16020 935 271 46 4970 0 10060 30683 0 0 0 15928 12872 847 -
+OFFLINE stat1 0
+SHADOW k14 44617 29427 74044
+PAIR VM only 43 21
+REQ k14/clean/first 200 ok 82 37064 18168 8533 687 46 4970 0 8244 56208 0 0 0 39254 24064 8871 available
+DETAIL k14/clean first 37064 18168 55232 pair 168 5016 hits 15 15 reloads 0 tail 0
+REQ k14/clean/next 200 ok 82 37064 18168 8533 687 46 4970 0 8244 56208 0 0 0 39254 24064 8871 available
+DETAIL k14/clean next 37064 18168 55232 pair 168 5016 hits 15 15 reloads 0 tail 0
+REFRESH 82
+PAIR VM only 43 21
+REQ k14/real/first 200 ok 82 37755 18556 8533 687 46 5393 0 9427 56104 0 0 0 39254 24064 8871 available
+DETAIL k14/real first 37755 18556 56311 pair 168 5016 hits 15 15 reloads 0 tail 0
+REQ k14/real/next 200 ok 82 37755 18556 8533 687 46 5393 0 9427 56104 0 0 0 39254 24064 8871 available
+DETAIL k14/real next 37755 18556 56311 pair 168 5016 hits 15 15 reloads 0 tail 0
+DENSE 466
+PAIR VM only 43 21
+REQ k14/dense/first 200 ok 82 39295 18176 8533 687 46 7313 0 10587 56104 0 0 0 39254 24064 8871 available
+DETAIL k14/dense first 39295 18176 57471 pair 168 5016 hits 15 15 reloads 0 tail 0
+REQ k14/dense/next 200 ok 82 39295 18176 8533 687 46 7313 0 10587 56104 0 0 0 39254 24064 8871 available
+DETAIL k14/dense next 39295 18176 57471 pair 168 5016 hits 15 15 reloads 0 tail 0
+PAIR VM only 43 21
+REQ k14/churn/first 200 ok 82 39295 25491 8533 687 46 7313 7313 10587 56106 1 7313 0 39254 24064 8871 available
+DETAIL k14/churn first 39295 25491 64786 pair 168 5016 hits 15 15 reloads 1 tail 0
+REQ k14/churn/next 200 ok 82 39295 25491 8533 687 46 7313 7313 10587 56106 1 7313 0 39254 24064 8871 available
+DETAIL k14/churn next 39295 25491 64786 pair 168 5016 hits 15 15 reloads 1 tail 0
+REQ interrupt/first 503 capacity_exceeded 17 30004 0 0 0 23 7313 0 7993 22024 0 -13 3 - - 0 -
+DETAIL interrupt first 30017 0 30017 pair 0 0 hits 0 reloads 0 tail 3
+REQ interrupt/next 503 capacity_exceeded 17 30004 0 0 0 23 7313 0 7993 22024 0 -13 3 - - 0 -
+DETAIL interrupt next 30017 0 30017 pair 0 0 hits 0 reloads 0 tail 3
+OFFLINE stat1 0
+SHADOW k15 46573 30556 77129
+PAIR VM only 43 21
+REQ k15/clean/first 200 ok 84 38745 19063 9053 687 46 4970 0 8422 59126 0 0 0 40981 24964 9431 available
+DETAIL k15/clean first 38745 19063 57808 pair 180 5372 hits 16 16 reloads 0 tail 0
+REQ k15/clean/next 200 ok 84 38745 19063 9053 687 46 4970 0 8422 59126 0 0 0 40981 24964 9431 available
+DETAIL k15/clean next 38745 19063 57808 pair 180 5372 hits 16 16 reloads 0 tail 0
+REFRESH 82
+PAIR VM only 43 21
+REQ k15/real/first 200 ok 84 39460 19475 9053 687 46 5393 0 9653 59022 0 0 0 40981 24964 9431 available
+DETAIL k15/real first 39460 19475 58935 pair 180 5372 hits 16 16 reloads 0 tail 0
+REQ k15/real/next 200 ok 84 39460 19475 9053 687 46 5393 0 9653 59022 0 0 0 40981 24964 9431 available
+DETAIL k15/real next 39460 19475 58935 pair 180 5372 hits 16 16 reloads 0 tail 0
+DENSE 466
+PAIR VM only 43 21
+REQ k15/dense/first 200 ok 84 40976 19071 9053 687 46 7313 0 10765 59022 0 0 0 40981 24964 9431 available
+DETAIL k15/dense first 40976 19071 60047 pair 180 5372 hits 16 16 reloads 0 tail 0
+REQ k15/dense/next 200 ok 84 40976 19071 9053 687 46 7313 0 10765 59022 0 0 0 40981 24964 9431 available
+DETAIL k15/dense next 40976 19071 60047 pair 180 5372 hits 16 16 reloads 0 tail 0
+OFFLINE stat1 0
+SHADOW k18 52569 33943 86512
+PAIR VM only 43 21
+REQ k18/clean/first 200 ok 90 43886 21748 10663 687 46 4970 0 9064 67920 0 0 0 46290 27664 11207 available
+DETAIL k18/clean first 43886 21748 65634 pair 216 6440 hits 19 19 reloads 0 tail 0
+REQ k18/clean/next 200 ok 90 43886 21748 10663 687 46 4970 0 9064 67920 0 0 0 46290 27664 11207 available
+DETAIL k18/clean next 43886 21748 65634 pair 216 6440 hits 19 19 reloads 0 tail 0
+PAIR VM only 43 21
+REQ k18/pressure/first 200 ok 90 43886 21748 10663 687 46 4970 0 9064 67920 0 0 0 46290 27664 11207 available
+DETAIL k18/pressure first 43886 21748 65634 pair 216 6440 hits 19 19 reloads 0 tail 0
+REQ k18/pressure/next 200 ok 90 43886 21748 10663 687 46 4970 0 9064 67920 0 0 0 46290 27664 11207 available
+DETAIL k18/pressure next 43886 21748 65634 pair 216 6440 hits 19 19 reloads 0 tail 0
+REFRESH 82
+PAIR VM only 43 21
+REQ k18/real/first 200 ok 90 44811 22370 10663 687 46 5393 0 10715 67816 0 0 0 46290 27664 11207 available
+DETAIL k18/real first 44811 22370 67181 pair 216 6440 hits 19 19 reloads 0 tail 0
+REQ k18/real/next 200 ok 90 44811 22370 10663 687 46 5393 0 10715 67816 0 0 0 46290 27664 11207 available
+DETAIL k18/real next 44811 22370 67181 pair 216 6440 hits 19 19 reloads 0 tail 0
+DENSE 466
+PAIR VM only 43 21
+REQ k18/dense/first 200 ok 90 46117 21756 10663 687 46 7313 0 11407 67816 0 0 0 46290 27664 11207 available
+DETAIL k18/dense first 46117 21756 67873 pair 216 6440 hits 19 19 reloads 0 tail 0
+REQ k18/dense/next 200 ok 90 46117 21756 10663 687 46 7313 0 11407 67816 0 0 0 46290 27664 11207 available
+DETAIL k18/dense next 46117 21756 67873 pair 216 6440 hits 19 19 reloads 0 tail 0
+PAIR VM only 43 21
+REQ k18/churn/first 503 capacity_exceeded 87 46117 28887 10663 524 46 7313 7313 11335 67546 1 7310 3 46290 27664 11207 -
+DETAIL k18/churn first 46117 28890 75007 pair 210 6259 hits 19 18 reloads 1 tail 3
+DIAGNOSTIC refusal churn stop 75001 cleanup 3
+REQ k18/churn/next 503 capacity_exceeded 87 46117 28887 10663 524 46 7313 7313 11335 67546 1 7310 3 46290 27664 11207 -
+DETAIL k18/churn next 46117 28890 75007 pair 210 6259 hits 19 18 reloads 1 tail 3
+DIAGNOSTIC refusal churn stop 75001 cleanup 3
+OFFLINE stat1 0
+SHADOW k9 36339 24062 60401
+PAIR VM only 43 21
+REQ k9/clean/first 200 ok 92 30031 13933 8634 868 46 4970 0 7338 46128 0 0 0 32121 19844 8791 available
+DETAIL k9/clean first 30031 13933 43964 pair 108 3236 hits 10 10 reloads 0 tail 0
+REQ k9/clean/next 200 ok 92 30031 13933 8634 868 46 4970 0 7338 46128 0 0 0 32121 19844 8791 available
+DETAIL k9/clean next 30031 13933 43964 pair 108 3236 hits 10 10 reloads 0 tail 0
+PAIR VM only 43 21
+REQ k9/pressure/first 200 ok 92 30031 13933 8635 868 46 4970 0 7338 46129 0 0 0 32121 19844 8791 available
+DETAIL k9/pressure first 30031 13933 43964 pair 108 3236 hits 10 10 reloads 0 tail 0
+REQ k9/pressure/next 200 ok 92 30031 13933 8635 868 46 4970 0 7338 46129 0 0 0 32121 19844 8791 available
+DETAIL k9/pressure next 30031 13933 43964 pair 108 3236 hits 10 10 reloads 0 tail 0
+REFRESH 82
+PAIR VM only 43 21
+REQ k9/real/first 200 ok 92 30684 14201 8635 868 46 5393 0 8423 45965 0 0 0 32121 19844 8791 available
+DETAIL k9/real first 30684 14201 44885 pair 108 3236 hits 10 10 reloads 0 tail 0
+REQ k9/real/next 200 ok 92 30684 14201 8635 868 46 5393 0 8423 45965 0 0 0 32121 19844 8791 available
+DETAIL k9/real next 30684 14201 44885 pair 108 3236 hits 10 10 reloads 0 tail 0
+DENSE 466
+PAIR VM only 43 21
+REQ k9/dense/first 200 ok 92 32202 13941 8635 868 46 7313 0 9681 45965 0 0 0 32121 19844 8791 available
+DETAIL k9/dense first 32202 13941 46143 pair 108 3236 hits 10 10 reloads 0 tail 0
+REQ k9/dense/next 200 ok 92 32202 13941 8635 868 46 7313 0 9681 45965 0 0 0 32121 19844 8791 available
+DETAIL k9/dense next 32202 13941 46143 pair 108 3236 hits 10 10 reloads 0 tail 0
+REQ deadline 409 access_changed 0 12514 0 0 0 23 7313 0 7366 5148 0 0 0 - - 0 -
+REQ renewed 200 ok 96 32484 14111 9498 901 46 7313 0 9696 47298 0 0 0 32458 20046 9822 available
+COMPLETE read-ready {'ok': 41, 'admission_unavailable': 3, 'capacity_exceeded': 5, 'access_changed': 1}
+PRIVATE SCRATCH REMOVED
+
+R1 write-ready
+INPUT ee08ed021f559e7eac1bcbe36c3cfd52de5a7441669dc14f67ebe98b0e703099 501 1356221
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+LOCKED case credits keyAllowance setup apply afterInterrupt WALbytes
+OFFLINE stat1 0
+DATA width ended 7 0
+PREFIX SEARCH subject_memberships USING INDEX subject_memberships_group_status_idx (group_id=? AND status=?)
+WARM sizes callbacks/opcode-bound(delta) miss/one/limit/end 14/15+15*0(-1) 27/15+15*1(-3) 162/15+15*10(-3) 164/15+15*10(-1)
+WARM ids callbacks/opcode-bound(delta) miss/one/limit/end 14/15+6*0(-1) 18/15+6*1(-3) 72/15+6*10(-3) 74/15+6*10(-1)
+LOCKED busy 77 140 36751 3 - 0
+LOCKED interrupt-prefix 77 140 36751 147 3 0
+LOCKED interrupt-seal 77 140 36751 4574 0 0
+LOCKED rows 76 140 36751 311 - 0
+LOCKED wide 77 139 36751 313 - 0
+LOCKED commit 77 140 36751 4749 - 53592
+OFFLINE stat1 0
+DATA width ended 7 1000
+LOCKED rows 76 140 36751 311 - 0
+LOCKED wide 77 139 36751 313 - 0
+LOCKED commit 77 140 36751 4749 - 53592
+OFFLINE stat1 0
+DATA width ended 8192 0
+LOCKED rows 76 16510 36751 311 - 0
+LOCKED wide 77 16509 36751 313 - 0
+LOCKED commit 77 16510 36751 4749 - 90672
+STATUS 10 fixed heads; pooled credits and key byte gates held; callbacks do not price WAL
+COMPLETE write-ready {}
+PRIVATE SCRATCH REMOVED
+
+R1 recovery-ready
+INPUT ee08ed021f559e7eac1bcbe36c3cfd52de5a7441669dc14f67ebe98b0e703099 501 1356221
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+OFFLINE stat1 0
+PREDICT v 3 first same-role: 79 refused, 80 rollback/retry; one epoch and head advance, 10 lane moves, stale denied, retained/replay OK
+OFFLINE stat1 0
+PREDICT v 4 first same-role: 79 refused, 80 rollback/retry; one epoch and head advance, 10 lane moves, stale denied, retained/replay OK
+OFFLINE stat1 0
+RECOVERY invalid head + missing posting fools slot comparison alone; canonical guard refused
+RECOVERY 199 preserved, missing/surplus + wrong group rebuilt; rollback stayed withdrawn, stale refused, fresh OK
+OFFLINE stat1 0
+RECOVERY duplicate active subject independently refused despite exact slots
+COMPLETE recovery-ready {}
+PRIVATE SCRATCH REMOVED
+
+R2 read-fence
+INPUT 79df0b5a8aabc99cf6c41156829448876f9ed7bb3889651bee83d28f7845a2ff 502 1360987
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+OFFLINE stat1 0
+REQ cookie-baseline/first 200 ok 90 46124 21763 10663 687 60 7313 0 11407 67830 0 0 0 46290 27664 11207 available
+DETAIL cookie-baseline first 46124 21763 67887 pair 216 6440 hits 19 19 reloads 0 tail 0
+REQ cookie-churn/first 503 admission_unavailable 45 46124 36 10663 0 60 7313 0 9634 47189 0 0 0 46290 27664 11207 -
+DETAIL cookie-churn first 46124 36 46160 pair 108 3220 hits 19 0 reloads 0 tail 0
+PAIR max VM excess vs program -1 peak prepare 10 cookie debit 14
+REQ cookie-baseline/next 200 ok 90 46124 21763 10663 687 60 7313 0 11407 67830 0 0 0 46290 27664 11207 available
+DETAIL cookie-baseline next 46124 21763 67887 pair 216 6440 hits 19 19 reloads 0 tail 0
+REQ cookie-churn/next 503 admission_unavailable 45 46124 36 10663 0 60 7313 0 9634 47189 0 0 0 46290 27664 11207 -
+DETAIL cookie-churn next 46124 36 46160 pair 108 3220 hits 19 0 reloads 0 tail 0
+PAIR max VM excess vs program -1 peak prepare 10 cookie debit 14
+REQ cookie-return/next 200 ok 90 46124 21763 10663 687 60 7313 0 11407 67830 0 0 0 46290 27664 11207 available
+DETAIL cookie-return next 46124 21763 67887 pair 216 6440 hits 19 19 reloads 0 tail 0
+OFFLINE stat1 0
+PAIR conditional reserve (31375, 28319)
+STAT real 82
+PAIR VM only 43 21
+REQ old-100/first 200 ok 94 19829 11945 935 434 60 5393 0 6143 27000 0 0 0 15928 12872 847 available
+DETAIL old-100 first 19829 11945 31774 pair 0 0 hits 100 100 reloads 0 tail 0
+REQ tight-100-real/first 200 ok 94 23211 15327 935 434 60 5393 0 10199 29708 0 0 0 15928 12872 847 available
+DETAIL tight-100-real first 23211 15327 38538 pair 408 11880 hits 3 3 reloads 0 tail 0
+PAIR max VM excess vs program -1 peak prepare 10 cookie debit 14
+REQ old-100/next 200 ok 94 19829 11945 935 434 60 5393 0 6143 27000 0 0 0 15928 12872 847 available
+DETAIL old-100 next 19829 11945 31774 pair 0 0 hits 100 100 reloads 0 tail 0
+REQ tight-100-real/next 200 ok 94 23211 15327 935 434 60 5393 0 10199 29708 0 0 0 15928 12872 847 available
+DETAIL tight-100-real next 23211 15327 38538 pair 408 11880 hits 3 3 reloads 0 tail 0
+PAIR max VM excess vs program -1 peak prepare 10 cookie debit 14
+STAT dense 466
+PAIR VM only 43 21
+REQ tight-100-dense/first 200 ok 94 25039 15235 935 434 60 7313 0 11935 29708 0 0 0 15928 12872 847 available
+DETAIL tight-100-dense first 25039 15235 40274 pair 408 11880 hits 3 3 reloads 0 tail 0
+PAIR max VM excess vs program -1 peak prepare 10 cookie debit 14
+REQ tight-100-dense/next 200 ok 94 25039 15235 935 434 60 7313 0 11935 29708 0 0 0 15928 12872 847 available
+DETAIL tight-100-dense next 25039 15235 40274 pair 408 11880 hits 3 3 reloads 0 tail 0
+PAIR max VM excess vs program -1 peak prepare 10 cookie debit 14
+STAT real 82
+PAIR VM only 43 21
+REQ old-101/first 503 admission_unavailable 44 19837 0 271 0 30 5393 0 5817 14291 0 0 0 15928 12872 0 -
+DETAIL old-101 first 19837 0 19837 pair 0 0 hits 101 reloads 0 tail 0
+REQ tight-101-real/first 200 ok 94 23214 15330 935 434 60 5393 0 10199 29714 0 0 0 15928 12872 847 available
+DETAIL tight-101-real first 23214 15330 38544 pair 408 11886 hits 3 3 reloads 0 tail 0
+PAIR max VM excess vs program -1 peak prepare 10 cookie debit 14
+REQ old-101/next 503 admission_unavailable 44 19837 0 271 0 30 5393 0 5817 14291 0 0 0 15928 12872 0 -
+DETAIL old-101 next 19837 0 19837 pair 0 0 hits 101 reloads 0 tail 0
+REQ tight-101-real/next 200 ok 94 23214 15330 935 434 60 5393 0 10199 29714 0 0 0 15928 12872 847 available
+DETAIL tight-101-real next 23214 15330 38544 pair 408 11886 hits 3 3 reloads 0 tail 0
+PAIR max VM excess vs program -1 peak prepare 10 cookie debit 14
+STAT dense 466
+PAIR VM only 43 21
+REQ tight-101-dense/first 200 ok 94 25042 15238 935 434 60 7313 0 11935 29714 0 0 0 15928 12872 847 available
+DETAIL tight-101-dense first 25042 15238 40280 pair 408 11886 hits 3 3 reloads 0 tail 0
+PAIR max VM excess vs program -1 peak prepare 10 cookie debit 14
+REQ tight-101-dense/next 200 ok 94 25042 15238 935 434 60 7313 0 11935 29714 0 0 0 15928 12872 847 available
+DETAIL tight-101-dense next 25042 15238 40280 pair 408 11886 hits 3 3 reloads 0 tail 0
+PAIR max VM excess vs program -1 peak prepare 10 cookie debit 14
+STAT real 82
+PAIR VM only 43 21
+REQ tight-1101-real/first 200 ok 94 25484 17600 935 434 60 5393 0 14739 29714 0 0 0 15928 12872 847 available
+DETAIL tight-1101-real first 25484 17600 43084 pair 408 16374 hits 3 3 reloads 0 tail 0
+PAIR max VM excess vs program -1 peak prepare 21 cookie debit 14
+REQ tight-1101-real/next 200 ok 94 25484 17600 935 434 60 5393 0 14739 29714 0 0 0 15928 12872 847 available
+DETAIL tight-1101-real next 25484 17600 43084 pair 408 16374 hits 3 3 reloads 0 tail 0
+PAIR max VM excess vs program -1 peak prepare 21 cookie debit 14
+STAT dense 466
+PAIR VM only 43 21
+REQ tight-1101-dense/first 200 ok 94 25042 15238 935 434 60 7313 0 11935 29714 0 0 0 15928 12872 847 available
+DETAIL tight-1101-dense first 25042 15238 40280 pair 408 11886 hits 3 3 reloads 0 tail 0
+PAIR max VM excess vs program -1 peak prepare 10 cookie debit 14
+REQ tight-1101-dense/next 200 ok 94 25042 15238 935 434 60 7313 0 11935 29714 0 0 0 15928 12872 847 available
+DETAIL tight-1101-dense next 25042 15238 40280 pair 408 11886 hits 3 3 reloads 0 tail 0
+PAIR max VM excess vs program -1 peak prepare 10 cookie debit 14
+REQ changed-D02 409 access_changed 47 25045 0 935 0 30 7313 0 9709 16271 0 0 0 15928 12872 847 -
+REQ same-second-D02 409 access_changed 94 25045 15241 935 434 60 7313 0 11935 29720 0 0 0 15928 12872 847 -
+REQ new-D02/first 200 ok 94 25045 15241 935 434 60 7313 0 11935 29720 0 0 0 15928 12872 847 available
+DETAIL new-D02 first 25045 15241 40286 pair 408 11892 hits 3 3 reloads 0 tail 0
+D02 same rights and deadline; real change to set invalidated continuation
+COMPLETE read-fence {'ok': 18, 'admission_unavailable': 4, 'access_changed': 2}
+PRIVATE SCRATCH REMOVED
+
+R3 read-reuse
+INPUT 90b09f0f82993a1e7f93ca8120fc153e342a55301234cbe0ff1517cd42497ea3 503 1362857
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+OFFLINE stat1 0
+STAT 82
+PAIR VM only 43 21
+REQ k18/1/shared/first 200 ok 90 44676 22235 10663 687 46 5393 0 10439 67822 0 0 0 46290 27664 11207 available
+DETAIL k18/1/shared first 44676 22235 66911 pair 216 6446 hits 19 19 reloads 0 tail 0
+PHASE 1 positive preps 108 total 1080 peak 10
+PHASE 2 positive preps 108 total 1080 peak 10
+PAIR max VM excess vs program -1 peak prepare 10 cookie debit 0
+REQ k18/1/shared/next 200 ok 90 44676 22235 10663 687 46 5393 0 10439 67822 0 0 0 46290 27664 11207 available
+DETAIL k18/1/shared next 44676 22235 66911 pair 216 6446 hits 19 19 reloads 0 tail 0
+PHASE 1 positive preps 108 total 1080 peak 10
+PHASE 2 positive preps 108 total 1080 peak 10
+PAIR max VM excess vs program -1 peak prepare 10 cookie debit 0
+REQ k18/1/once/first 200 ok 90 43616 21175 10663 687 46 5393 0 8319 67822 0 0 0 46290 27664 11207 available
+DETAIL k18/1/once first 43616 21175 64791 pair 216 4326 hits 19 19 reloads 0 tail 0
+PHASE 1 positive preps 2 total 20 peak 10
+PHASE 2 positive preps 2 total 20 peak 10
+PAIR max VM excess vs program -1 peak prepare 10 cookie debit 0
+REQ k18/1/once/next 200 ok 90 43616 21175 10663 687 46 5393 0 8319 67822 0 0 0 46290 27664 11207 available
+DETAIL k18/1/once next 43616 21175 64791 pair 216 4326 hits 19 19 reloads 0 tail 0
+PHASE 1 positive preps 2 total 20 peak 10
+PHASE 2 positive preps 2 total 20 peak 10
+PAIR max VM excess vs program -1 peak prepare 10 cookie debit 0
+STAT 82
+PAIR VM only 43 21
+REQ k18/1001/shared/first 200 ok 90 46326 23885 10663 687 46 5393 0 13739 67822 0 0 0 46290 27664 11207 available
+DETAIL k18/1001/shared first 46326 23885 70211 pair 216 9470 hits 19 19 reloads 0 tail 0
+PHASE 1 positive preps 108 total 2592 peak 24
+PHASE 2 positive preps 108 total 2592 peak 24
+PAIR max VM excess vs program -1 peak prepare 24 cookie debit 0
+REQ k18/1001/shared/next 200 ok 90 46326 23885 10663 687 46 5393 0 13739 67822 0 0 0 46290 27664 11207 available
+DETAIL k18/1001/shared next 46326 23885 70211 pair 216 9470 hits 19 19 reloads 0 tail 0
+PHASE 1 positive preps 108 total 2592 peak 24
+PHASE 2 positive preps 108 total 2592 peak 24
+PAIR max VM excess vs program -1 peak prepare 24 cookie debit 0
+REQ k18/1001/once/first 200 ok 90 43782 21341 10663 687 46 5393 0 8651 67822 0 0 0 46290 27664 11207 available
+DETAIL k18/1001/once first 43782 21341 65123 pair 216 4382 hits 19 19 reloads 0 tail 0
+PHASE 1 positive preps 2 total 48 peak 24
+PHASE 2 positive preps 2 total 48 peak 24
+PAIR max VM excess vs program -1 peak prepare 24 cookie debit 0
+REQ k18/1001/once/next 200 ok 90 43782 21341 10663 687 46 5393 0 8651 67822 0 0 0 46290 27664 11207 available
+DETAIL k18/1001/once next 43782 21341 65123 pair 216 4382 hits 19 19 reloads 0 tail 0
+PHASE 1 positive preps 2 total 48 peak 24
+PHASE 2 positive preps 2 total 48 peak 24
+PAIR max VM excess vs program -1 peak prepare 24 cookie debit 0
+REQ expired 409 access_changed 0 11306 0 0 0 23 5393 0 5474 5832 0 0 0 - - 0 -
+REQ ambiguous 503 admission_unavailable 44 42001 0 542 0 23 5393 0 7158 35385 0 0 0 46627 27866 0 -
+COMPLETE read-reuse {'ok': 8, 'access_changed': 1, 'admission_unavailable': 1}
+PRIVATE SCRATCH REMOVED
+
+R4 read-reuse
+INPUT 7f8a2879f9afe4e1db2c5aff7012c4e9a5521a77b6dc3a55dde6ef10c6ab5a41 503 1363064
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+OFFLINE stat1 0
+STAT 82
+PAIR VM only 43 21
+REQ k18+d0/1/once/first 200 ok 90 43623 21182 10663 687 60 5393 0 8319 67836 0 0 0 46290 27664 11207 available
+DETAIL k18+d0/1/once first 43623 21182 64805 pair 216 4326 hits 19 19 reloads 0 tail 0
+PHASE 1 positive preps 2 total 20 peak 10
+PHASE 2 positive preps 2 total 20 peak 10
+PAIR max VM excess vs program -1 peak prepare 10 cookie debit 14
+REQ k18+d0/1/once/next 200 ok 90 43623 21182 10663 687 60 5393 0 8319 67836 0 0 0 46290 27664 11207 available
+DETAIL k18+d0/1/once next 43623 21182 64805 pair 216 4326 hits 19 19 reloads 0 tail 0
+PHASE 1 positive preps 2 total 20 peak 10
+PHASE 2 positive preps 2 total 20 peak 10
+PAIR max VM excess vs program -1 peak prepare 10 cookie debit 14
+REQ k18+d0/1/shared/first 200 ok 90 44683 22242 10663 687 60 5393 0 10439 67836 0 0 0 46290 27664 11207 available
+DETAIL k18+d0/1/shared first 44683 22242 66925 pair 216 6446 hits 19 19 reloads 0 tail 0
+PHASE 1 positive preps 108 total 1080 peak 10
+PHASE 2 positive preps 108 total 1080 peak 10
+PAIR max VM excess vs program -1 peak prepare 10 cookie debit 14
+REQ k18+d0/1/shared/next 200 ok 90 44683 22242 10663 687 60 5393 0 10439 67836 0 0 0 46290 27664 11207 available
+DETAIL k18+d0/1/shared next 44683 22242 66925 pair 216 6446 hits 19 19 reloads 0 tail 0
+PHASE 1 positive preps 108 total 1080 peak 10
+PHASE 2 positive preps 108 total 1080 peak 10
+PAIR max VM excess vs program -1 peak prepare 10 cookie debit 14
+STAT 82
+PAIR VM only 43 21
+REQ k18+d0/1001/once/first 200 ok 90 43789 21348 10663 687 60 5393 0 8651 67836 0 0 0 46290 27664 11207 available
+DETAIL k18+d0/1001/once first 43789 21348 65137 pair 216 4382 hits 19 19 reloads 0 tail 0
+PHASE 1 positive preps 2 total 48 peak 24
+PHASE 2 positive preps 2 total 48 peak 24
+PAIR max VM excess vs program -1 peak prepare 24 cookie debit 14
+REQ k18+d0/1001/once/next 200 ok 90 43789 21348 10663 687 60 5393 0 8651 67836 0 0 0 46290 27664 11207 available
+DETAIL k18+d0/1001/once next 43789 21348 65137 pair 216 4382 hits 19 19 reloads 0 tail 0
+PHASE 1 positive preps 2 total 48 peak 24
+PHASE 2 positive preps 2 total 48 peak 24
+PAIR max VM excess vs program -1 peak prepare 24 cookie debit 14
+REQ k18+d0/1001/shared/first 200 ok 90 46333 23892 10663 687 60 5393 0 13739 67836 0 0 0 46290 27664 11207 available
+DETAIL k18+d0/1001/shared first 46333 23892 70225 pair 216 9470 hits 19 19 reloads 0 tail 0
+PHASE 1 positive preps 108 total 2592 peak 24
+PHASE 2 positive preps 108 total 2592 peak 24
+PAIR max VM excess vs program -1 peak prepare 24 cookie debit 14
+REQ k18+d0/1001/shared/next 200 ok 90 46333 23892 10663 687 60 5393 0 13739 67836 0 0 0 46290 27664 11207 available
+DETAIL k18+d0/1001/shared next 46333 23892 70225 pair 216 9470 hits 19 19 reloads 0 tail 0
+PHASE 1 positive preps 108 total 2592 peak 24
+PHASE 2 positive preps 108 total 2592 peak 24
+PAIR max VM excess vs program -1 peak prepare 24 cookie debit 14
+REQ expired 409 access_changed 0 11313 0 0 0 30 5393 0 5474 5839 0 0 0 - - 0 -
+REQ ambiguous 503 admission_unavailable 44 42008 0 542 0 30 5393 0 7158 35392 0 0 0 46627 27866 0 -
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+OFFLINE stat1 0
+STAT 82
+PAIR VM only 43 21
+REQ k18+d5/1/once/first 200 ok 100 44563 22122 10663 687 60 5393 0 8319 69716 0 0 0 46290 27664 11207 available
+DETAIL k18+d5/1/once first 44563 22122 66685 pair 276 5406 hits 19 19 reloads 0 tail 0
+PHASE 1 positive preps 2 total 20 peak 10
+PHASE 2 positive preps 2 total 20 peak 10
+PAIR max VM excess vs program -1 peak prepare 10 cookie debit 14
+REQ k18+d5/1/once/next 200 ok 100 44563 22122 10663 687 60 5393 0 8319 69716 0 0 0 46290 27664 11207 available
+DETAIL k18+d5/1/once next 44563 22122 66685 pair 276 5406 hits 19 19 reloads 0 tail 0
+PHASE 1 positive preps 2 total 20 peak 10
+PHASE 2 positive preps 2 total 20 peak 10
+PAIR max VM excess vs program -1 peak prepare 10 cookie debit 14
+REQ k18+d5/1/shared/first 200 ok 100 45923 23482 10663 687 60 5393 0 11039 69716 0 0 0 46290 27664 11207 available
+DETAIL k18+d5/1/shared first 45923 23482 69405 pair 276 8126 hits 19 19 reloads 0 tail 0
+PHASE 1 positive preps 138 total 1380 peak 10
+PHASE 2 positive preps 138 total 1380 peak 10
+PAIR max VM excess vs program -1 peak prepare 10 cookie debit 14
+REQ k18+d5/1/shared/next 200 ok 100 45923 23482 10663 687 60 5393 0 11039 69716 0 0 0 46290 27664 11207 available
+DETAIL k18+d5/1/shared next 45923 23482 69405 pair 276 8126 hits 19 19 reloads 0 tail 0
+PHASE 1 positive preps 138 total 1380 peak 10
+PHASE 2 positive preps 138 total 1380 peak 10
+PAIR max VM excess vs program -1 peak prepare 10 cookie debit 14
+STAT 82
+PAIR VM only 43 21
+REQ k18+d5/1001/once/first 200 ok 100 44729 22288 10663 687 60 5393 0 8651 69716 0 0 0 46290 27664 11207 available
+DETAIL k18+d5/1001/once first 44729 22288 67017 pair 276 5462 hits 19 19 reloads 0 tail 0
+PHASE 1 positive preps 2 total 48 peak 24
+PHASE 2 positive preps 2 total 48 peak 24
+PAIR max VM excess vs program -1 peak prepare 24 cookie debit 14
+REQ k18+d5/1001/once/next 200 ok 100 44729 22288 10663 687 60 5393 0 8651 69716 0 0 0 46290 27664 11207 available
+DETAIL k18+d5/1001/once next 44729 22288 67017 pair 276 5462 hits 19 19 reloads 0 tail 0
+PHASE 1 positive preps 2 total 48 peak 24
+PHASE 2 positive preps 2 total 48 peak 24
+PAIR max VM excess vs program -1 peak prepare 24 cookie debit 14
+REQ k18+d5/1001/shared/first 200 ok 100 47993 25552 10663 687 60 5393 0 15179 69716 0 0 0 46290 27664 11207 available
+DETAIL k18+d5/1001/shared first 47993 25552 73545 pair 276 11990 hits 19 19 reloads 0 tail 0
+PHASE 1 positive preps 138 total 3312 peak 24
+PHASE 2 positive preps 138 total 3312 peak 24
+PAIR max VM excess vs program -1 peak prepare 24 cookie debit 14
+REQ k18+d5/1001/shared/next 200 ok 100 47993 25552 10663 687 60 5393 0 15179 69716 0 0 0 46290 27664 11207 available
+DETAIL k18+d5/1001/shared next 47993 25552 73545 pair 276 11990 hits 19 19 reloads 0 tail 0
+PHASE 1 positive preps 138 total 3312 peak 24
+PHASE 2 positive preps 138 total 3312 peak 24
+PAIR max VM excess vs program -1 peak prepare 24 cookie debit 14
+REQ expired 409 access_changed 0 11313 0 0 0 30 5393 0 5474 5839 0 0 0 - - 0 -
+REQ ambiguous 503 admission_unavailable 49 42998 0 542 0 30 5393 0 7158 36382 0 0 0 46627 27866 0 -
+COMPLETE read-reuse {'ok': 16, 'access_changed': 2, 'admission_unavailable': 2}
+PRIVATE SCRATCH REMOVED

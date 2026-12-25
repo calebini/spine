@@ -1,0 +1,26 @@
+Local SQLite 3.53.2, synthetic, no ANALYZE. No writes during requests.
+PYTHONPATH=src:.:tests .venv/bin/python -B docs/design-notes/calendar-read-scalability-2026-12-23/lane_contrast.py
+
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 526 708 709 465 232087 25d683dc730dc5eceb647b0c1be5deda4695c7b631716431d21758b5515e98c2
+OFFLINE stat1 0
+REQ join/0/first 200 ok 86 39509 18993 9592 681 46 4963 0 6841 61934 0 0 0 42772 25864 10039 available
+AUDIT join/0/first core incl cleanup 39509 18993 58502 group 4928 meta 13587
+REQ join/0/next 200 ok 86 39509 18993 9592 681 46 4963 0 6841 61934 0 0 0 42772 25864 10039 available
+AUDIT join/0/next core incl cleanup 39509 18993 58502 group 4928 meta 13587
+REQ precomputed/0/next 200 ok 86 38434 17918 9592 681 46 4963 0 6765 59860 0 0 0 42772 25864 10039 available
+AUDIT precomputed/0/next core incl cleanup 38434 17918 56352 group 0 meta 13587
+REQ precomputed/0/first 200 ok 86 38434 17918 9592 681 46 4963 0 6765 59860 0 0 0 42772 25864 10039 available
+AUDIT precomputed/0/first core incl cleanup 38434 17918 56352 group 0 meta 13587
+OFFLINE stat1 0
+REQ join/1000 503 capacity_exceeded 19 75004 0 0 0 23 4963 0 5523 69491 0 -10 3 - - 0 -
+AUDIT join/1000 core incl cleanup 75014 0 75014 group 54458 meta 9275
+REQ precomputed/1000/first 200 ok 86 38434 17918 9592 681 46 4963 0 6765 59860 0 0 0 42772 25864 10039 available
+AUDIT precomputed/1000/first core incl cleanup 38434 17918 56352 group 0 meta 13587
+REQ precomputed/1000/next 200 ok 86 38434 17918 9592 681 46 4963 0 6765 59860 0 0 0 42772 25864 10039 available
+AUDIT precomputed/1000/next core incl cleanup 38434 17918 56352 group 0 meta 13587
+precomputed control: equal core, rights, D-02 and first + second entries
+OFFLINE stat1 0
+offline extra indexes; request opens 755 0
+offline extra indexes; request opens 1360 0
+offline extra indexes; request opens 2110 0

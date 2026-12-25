@@ -1,0 +1,74 @@
+3.53.2 without statistics
+first schema read: prepare, (rows, step ticks, VM, reprepare, scan) x 2 (4228, (1, 9, 9, 0, 0), (1, 9, 9, 0, 0))
+original check ['SCAN CONSTANT ROW', 'SCAN q', 'SEARCH a USING INDEX sqlite_autoindex_item_access_owners_1 (item_id=?)', 'SEARCH c USING PRIMARY KEY (item_id=?)', 'SEARCH i USING INDEX sqlite_autoindex_coordination_items_1 (item_id=?)'] (3, (1, 51, 51, 0, 0), (1, 51, 51, 0, 0))
+candidate check ['SCAN CONSTANT ROW', 'SCAN q', 'SEARCH a USING INDEX sqlite_autoindex_item_access_owners_1 (item_id=?)', 'SEARCH c USING PRIMARY KEY (item_id=?)', 'SEARCH i USING INDEX sqlite_autoindex_coordination_items_1 (item_id=?)'] (3, (1, 51, 51, 0, 0), (1, 51, 51, 0, 0))
+original verify ['SCAN CONSTANT ROW', 'SCAN q', 'SEARCH r USING INDEX sqlite_autoindex_coordination_item_relations_1 (relation_id=?)', 'SEARCH s USING INDEX sqlite_autoindex_item_access_owners_1 (item_id=?)', 'SEARCH t USING INDEX sqlite_autoindex_item_access_owners_1 (item_id=?)'] (68, (1, 53, 53, 0, 0), (1, 53, 53, 0, 0))
+candidate verify ['SCAN CONSTANT ROW', 'SCAN q', 'SEARCH r USING INDEX sqlite_autoindex_coordination_item_relations_1 (relation_id=?)', 'SEARCH s USING INDEX sqlite_autoindex_item_access_owners_1 (item_id=?)', 'SEARCH t USING INDEX sqlite_autoindex_item_access_owners_1 (item_id=?)'] (11, (1, 53, 53, 0, 0), (1, 53, 53, 0, 0))
+original bound LIMIT (68, (1, 121, 53, 1, 0), (1, 53, 53, 0, 0))
+original summary ['SCAN CONSTANT ROW', 'SCAN q', 'SEARCH i USING INDEX sqlite_autoindex_coordination_items_1 (item_id=?)', 'SEARCH v USING INDEX sqlite_autoindex_coordination_item_versions_1 (item_id=? AND version=?)', 'SEARCH e USING INDEX sqlite_autoindex_event_details_1 (item_id=? AND version=?) LEFT-JOIN', 'SEARCH t USING INDEX sqlite_autoindex_task_details_1 (item_id=? AND version=?) LEFT-JOIN'] (17, (1, 74, 74, 0, 0), (1, 74, 74, 0, 0))
+candidate summary ['SCAN CONSTANT ROW', 'SCAN q', 'SEARCH i USING INDEX sqlite_autoindex_coordination_items_1 (item_id=?)', 'SEARCH v USING INDEX sqlite_autoindex_coordination_item_versions_1 (item_id=? AND version=?)', 'SEARCH e USING INDEX sqlite_autoindex_event_details_1 (item_id=? AND version=?) LEFT-JOIN', 'SEARCH t USING INDEX sqlite_autoindex_task_details_1 (item_id=? AND version=?) LEFT-JOIN'] (15, (1, 74, 74, 0, 0), (1, 74, 74, 0, 0))
+original owner ['SCAN CONSTANT ROW', 'SCAN q', 'SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=? AND side=? AND publication<?)'] (30, (1, 35, 35, 0, 0), (1, 35, 35, 0, 0))
+candidate owner ['SCAN CONSTANT ROW', 'SCAN q', 'SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=? AND side=? AND publication<?)'] (30, (1, 36, 36, 0, 0), (1, 36, 36, 0, 0))
+shape n prepare_max VM(before hit after) VM(hit LIMIT 1); first and last widths
+stamp 1 3 30 27 30 23
+stamp 100 3 2010 1710 2010 23
+directory 1 6 21 30 21 26
+directory 100 6 1110 2010 1110 26
+evaluate 1 10 21 25 21 21
+evaluate 100 10 1110 1510 1110 21
+fallback 1 16 23 27 23 23
+fallback 100 16 1310 1710 1310 23
+start 1 41 33 37 29 33
+start 100 41 2310 2710 1910 33
+cover 1 39 29 33 29 29
+cover 100 39 1910 2310 1910 29
+check 1 3 23 51 23 48
+check 100 3 815 3615 815 48
+owner 1 30 28 36 23 32
+owner 100 30 1810 2610 1310 32
+pair 1 9 20 29 20 25
+pair 100 9 911 1811 911 25
+verify 1 11 27 53 27 50
+verify 100 11 819 3419 819 50
+summary 1 15 28 74 28 69
+summary 100 15 820 5420 820 69
+summary-task 1 15 28 75 28 70
+summary-task 100 15 820 5520 820 70
+candidate cells 4800 max prepare 41 fullscan/sort/autoindex/reprepare all zero
+3.53.2 after ANALYZE
+first schema read: prepare, (rows, step ticks, VM, reprepare, scan) x 2 (7501, (1, 9, 9, 0, 0), (1, 9, 9, 0, 0))
+original check ['SCAN CONSTANT ROW', 'SCAN q', 'SCAN a', 'SEARCH c USING PRIMARY KEY (item_id=?)', 'SCAN i'] (3, (1, 57, 57, 0, 2), (1, 57, 57, 0, 2))
+candidate check ['SCAN CONSTANT ROW', 'SCAN q', 'SEARCH a USING INDEX sqlite_autoindex_item_access_owners_1 (item_id=?)', 'SEARCH c USING PRIMARY KEY (item_id=?)', 'SEARCH i USING INDEX sqlite_autoindex_coordination_items_1 (item_id=?)'] (3, (1, 51, 51, 0, 0), (1, 51, 51, 0, 0))
+original verify ['SCAN CONSTANT ROW', 'SCAN q', 'SEARCH r USING INDEX sqlite_autoindex_coordination_item_relations_1 (relation_id=?)', 'SCAN s', 'SCAN t'] (68, (1, 63, 63, 0, 2), (1, 63, 63, 0, 2))
+candidate verify ['SCAN CONSTANT ROW', 'SCAN q', 'SEARCH r USING INDEX sqlite_autoindex_coordination_item_relations_1 (relation_id=?)', 'SEARCH s USING INDEX sqlite_autoindex_item_access_owners_1 (item_id=?)', 'SEARCH t USING INDEX sqlite_autoindex_item_access_owners_1 (item_id=?)'] (11, (1, 53, 53, 0, 0), (1, 53, 53, 0, 0))
+original bound LIMIT (68, (1, 131, 63, 1, 2), (1, 63, 63, 0, 2))
+original summary ['SCAN CONSTANT ROW', 'SCAN q', 'SCAN i', 'SCAN v', 'SCAN e LEFT-JOIN', 'SCAN t LEFT-JOIN'] (17, (1, 76, 76, 0, 2), (1, 76, 76, 0, 2))
+candidate summary ['SCAN CONSTANT ROW', 'SCAN q', 'SEARCH i USING INDEX sqlite_autoindex_coordination_items_1 (item_id=?)', 'SEARCH v USING INDEX sqlite_autoindex_coordination_item_versions_1 (item_id=? AND version=?)', 'SEARCH e USING INDEX sqlite_autoindex_event_details_1 (item_id=? AND version=?) LEFT-JOIN', 'SEARCH t USING INDEX sqlite_autoindex_task_details_1 (item_id=? AND version=?) LEFT-JOIN'] (15, (1, 68, 68, 0, 0), (1, 68, 68, 0, 0))
+original owner ['SCAN CONSTANT ROW', 'SCAN q', 'SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=? AND side=? AND publication<?)'] (30, (1, 65, 35, 1, 0), (1, 35, 35, 0, 0))
+candidate owner ['SCAN CONSTANT ROW', 'SCAN q', 'SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=? AND side=? AND publication<?)'] (30, (1, 36, 36, 0, 0), (1, 36, 36, 0, 0))
+shape n prepare_max VM(before hit after) VM(hit LIMIT 1); first and last widths
+stamp 1 3 30 27 30 23
+stamp 100 3 2010 1710 2010 23
+directory 1 6 21 30 21 26
+directory 100 6 1110 2010 1110 26
+evaluate 1 10 21 25 21 21
+evaluate 100 10 1110 1510 1110 21
+fallback 1 16 23 27 23 23
+fallback 100 16 1310 1710 1310 23
+start 1 41 33 37 29 33
+start 100 41 2310 2710 1910 33
+cover 1 39 29 33 29 29
+cover 100 39 1910 2310 1910 29
+check 1 3 23 51 23 48
+check 100 3 815 3615 815 48
+owner 1 30 28 36 23 32
+owner 100 30 1810 2610 1310 32
+pair 1 9 20 29 20 25
+pair 100 9 911 1811 911 25
+verify 1 11 27 53 27 50
+verify 100 11 819 3419 819 50
+summary 1 15 28 68 28 63
+summary 100 15 820 4820 820 63
+summary-task 1 15 28 69 28 64
+summary-task 100 15 820 4920 820 64
+candidate cells 4800 max prepare 41 fullscan/sort/autoindex/reprepare all zero

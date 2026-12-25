@@ -1,0 +1,58 @@
+controls.py (record rows use v2.csv columns)
+versions 1 legacy 43708 source-first 43120
+versions 100 legacy 44698 source-first 43120
+versions 1000 legacy 53698 source-first 43120
+versions 5000 legacy capacity_exceeded source-first 43120
+grants,subject,30,30,64,76,33,46002,6158,82,372,8,4982,6630,1176,47938
+empty-range,subject_group,0,0,0,8,0,36524,0,164,0,0,0,0,0,38046
+empty-range,subject_group,1000,0,0,8,0,36530,0,164,0,0,0,0,0,38050
+proof overflow 1 55 +46
+proof overflow 100 55 +46
+dense 390 195 14964
+empty -1 806 0 3165
+empty 0 806 0 3165
+empty 1 806 2160 3165
+private -1 806 0 3165
+private 0 806 0 3165
+private 1 806 2940 3165
+opaque -1 806 0 3165
+opaque 0 806 0 3165
+opaque 1 806 2940 3165
+pending -1 806 0 3165
+pending 0 806 0 3165
+pending 1 806 2960 3165
+authorized,subject_group,41,40,80,90,42,50060,7700,164,320,4,6088,6742,1612,52064
+pages 1 30 complete
+pages 10 3 complete
+pages 50 1 complete
+pages 100 1 complete
+
+ranges.py (two isolated blocks per size)
+6 valid 1448 fallback 63 5
+6 valid 1448 fallback 63 5
+300 valid 1448 fallback 264 46
+300 valid 1448 fallback 264 46
+1000 valid 1448 fallback 264 46
+1000 valid 1448 fallback 264 46
+
+grant_control.py (isolated SQL, two snapshots)
+3.14.6 3.53.2
+active_headers scenario effective_grants current_vm_two expiry_vm_two split_vm_two
+0 expired 0 122 98 140
+0 future 0 122 98 140
+1 expired 0 134 98 176
+1 future 0 258 228 264
+1 start-inclusive 1 256 226 266
+100 expired 0 1520 98 176
+100 future 0 12336 11514 1254
+300 expired 0 4320 98 176
+300 future 0 36736 34314 3254
+500 expired 0 7120 98 176
+500 future 0 61136 57114 5254
+access_grants_subject SEARCH g USING INDEX access_grants_subject (grantee_subject_id=? AND status=? AND resource_kind=?) | CORRELATED SCALAR SUBQUERY 1 | SEARCH a USING INDEX sqlite_autoindex_item_access_owners_1 (item_id=?) | SEARCH o EXISTS USING COVERING INDEX sqlite_autoindex_access_grant_operations_1 (grant_id=? AND revision=? AND operation=?)
+probe_expiry SEARCH g USING INDEX probe_expiry (grantee_subject_id=? AND resource_kind=? AND <expr>>?) | CORRELATED SCALAR SUBQUERY 1 | SEARCH a USING INDEX sqlite_autoindex_item_access_owners_1 (item_id=?) | SEARCH o EXISTS USING COVERING INDEX sqlite_autoindex_access_grant_operations_1 (grant_id=? AND revision=? AND operation=?)
+split SEARCH g USING INDEX probe_expiry (grantee_subject_id=? AND resource_kind=? AND <expr>>?) | SEARCH o EXISTS USING COVERING INDEX sqlite_autoindex_access_grant_operations_1 (grant_id=? AND revision=? AND operation=?) | SEARCH a EXISTS USING INDEX sqlite_autoindex_item_access_owners_1 (item_id=?)
+split SEARCH g USING INDEX probe_start (grantee_subject_id=? AND resource_kind=? AND starts_at_utc>?) | SEARCH o EXISTS USING COVERING INDEX sqlite_autoindex_access_grant_operations_1 (grant_id=? AND revision=? AND operation=?) | SEARCH a EXISTS USING INDEX sqlite_autoindex_item_access_owners_1 (item_id=?)
+1000 expired 0 14120 98 176
+1000 future 0 122136 114114 10254
+1001 one-open 1 14250 224 266

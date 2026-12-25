@@ -10,6 +10,11 @@ The explicit trusted-local `spine.schedule-create.v6` selector uses the
 It inherits ordinary scheduling from the people-enabled v4 lane, not the
 repeat-until-complete extension. Earlier selectors retain their own time rules.
 
+**Successor design only:** [Mandatory ownership](mandatory-item-ownership.md)
+requires the builder and create path to agree on the item access scope.
+Local creation will commit ownership with the item; web creation keeps
+its outer owner scope. No current selector gains a request field here.
+
 ## 1. Purpose
 
 `schedule.create` is Spine's high-level authoring command for the common operator intent “create this event or task and remind this recipient.” It accepts one normalized request, creates the item and its initial notification-policy set, optionally establishes recurrence provenance, optionally materializes a bounded notification horizon, and returns one deterministic composite receipt.

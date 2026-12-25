@@ -1,0 +1,245 @@
+SPINE-112 | 2026-12-25 | combined directions | synthetic WAL only
+Selected verbatim lines by matrix; see ../calendar-read-scalability.md#combined-direction-household-trial for interpretation.
+CASE: mode, future pairs, add private+opaque links?, number of additional visible links, process CPU so far.
+WORLD: roots, historical items, future pairs, hidden edges?, ANALYZE?, access epoch.
+READ: scope totals (entries/pages/unique links); then per-request metrics, equal over pages for that read.
+BOUNDARY / DENY: fan or expected code, then same metrics starting at proofsA. An attempted charge can exceed capacity.
+Each proof world first obtained a pre-transition cursor. Revocation starts with a successful cursor as well.
+Each INPUT is the measured bundle SHA-256, file count and bytes. Different lab snapshots, not release pins.
+
+
+Target: full household
+INPUT 5d2106efb1065eecdf6c77ee66cdedb2f1baedbcd8f69f81665ec7234613124d 486 1381724
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+READ plan roots entries pages links edges proofsA proofsR resources core optA optR probes matches prior reserved measured maxOwnerPrepare
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMPILER 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 58 198124932355f50de13dd67c8422c68c00ab18c9a39c148fb2047abea2e00acd
+CASE prefix 1 False 0 CPU 20.4
+WORLD 80 2400 1 False True 147
+PLAN SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=?) drivers=1,20,100 limits=1,1001
+READ three 80 98 5 full 3 98 98 88 42306 8303 3061 480 4 2914 7077 5389 9
+CASE prefix 1 True 0 CPU 40.64
+WORLD 80 2400 1 True True 147
+PLAN SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=?) drivers=1,20,100 limits=1,1001
+READ three 80 98 5 full 3 98 98 88 42306 8303 3061 480 4 2914 7077 5389 9
+CASE prefix 4 False 0 CPU 61.47
+WORLD 80 2400 4 False True 147
+PLAN SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=?) drivers=1,20,100 limits=1,1001
+READ three 80 98 5 full 3 98 98 88 42330 8303 3061 480 4 2914 7077 5389 9
+CASE prefix 4 True 0 CPU 83.65
+WORLD 80 2400 4 True True 147
+PLAN SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=?) drivers=1,20,100 limits=1,1001
+READ three 80 98 5 full 3 98 98 88 42330 8303 3061 480 4 2914 7077 5389 9
+PREFIX DONE 20 requests including refusals
+COMPLETE prefix {}
+PRIVATE SCRATCH REMOVED
+
+Target: optional limit
+INPUT 393c77f3b72e1671edc503b89bfa719499b3a07ef7d0edbb154be8c66f9ca617 486 1381875
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+READ plan roots entries pages links edges proofsA proofsR resources core optA optR probes matches prior reserved measured maxOwnerPrepare
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMPILER 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 58 198124932355f50de13dd67c8422c68c00ab18c9a39c148fb2047abea2e00acd
+CASE prefix-edge 1 False 41 CPU 20.67
+WORLD 80 2400 1 False True 147
+PLAN SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=?) drivers=1,20,100 limits=1,1001
+READ three 80 98 5 full 44 98 98 88 42306 10681 4700 480 86 2914 9538 7767 9
+CASE prefix-edge 4 True 41 CPU 43.82
+WORLD 80 2400 4 True True 147
+PLAN SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=?) drivers=1,20,100 limits=1,1001
+READ three 80 98 5 full 44 98 98 88 42330 10681 4700 480 86 2914 9538 7767 9
+CASE prefix-edge 1 False 42 CPU 66.81
+WORLD 80 2400 1 False True 147
+PLAN SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=?) drivers=1,20,100 limits=1,1001
+READ three 80 98 5 no-links 0 96 96 86 42258 8783 2914 480 88 2914 9598 5869 9
+CASE prefix-edge 4 True 42 CPU 87.1
+WORLD 80 2400 4 True True 147
+PLAN SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=?) drivers=1,20,100 limits=1,1001
+READ three 80 98 5 no-links 0 96 96 86 42282 8783 2914 480 88 2914 9598 5869 9
+PREFIX DONE 20 requests including refusals
+COMPLETE prefix-edge {}
+PRIVATE SCRATCH REMOVED
+
+Target: membership transitions; 99+101 is explicit release fault injection
+INPUT a635a0e7d7369cd904bc33e44c05e7fb3fceb875dea38c7ff13e52f814e3c7d2 486 1382417
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+READ plan roots entries pages links edges proofsA proofsR resources core optA optR probes matches prior reserved measured maxOwnerPrepare
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMPILER 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 58 198124932355f50de13dd67c8422c68c00ab18c9a39c148fb2047abea2e00acd
+CASE prefix-proof 1 True 0 CPU 20.56
+WORLD 80 2400 1 True True 147
+PLAN SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=?) drivers=1,20,100 limits=1,1001
+DENY access_changed 0 - 0 10430 0 0 0 0 0 0 0 0
+BOUNDARY 1 99 99 88 42348 8303 3061 480 4 2914 7077 5389 9
+BOUNDARY 1 99 99 88 42348 8303 3061 480 4 2914 7077 5389 9
+DENY capacity_exceeded 99 101 88 42348 8303 3061 480 4 2914 7077 5389 9
+CASE prefix-proof 2 True 0 CPU 37.17
+WORLD 80 2400 2 True True 147
+PLAN SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=?) drivers=1,20,100 limits=1,1001
+DENY access_changed 0 - 0 10430 0 0 0 0 0 0 0 0
+BOUNDARY 2 100 100 88 42398 8303 3061 480 4 2914 7077 5389 9
+BOUNDARY 2 100 100 88 42398 8303 3061 480 4 2914 7077 5389 9
+CASE prefix-proof 3 True 0 CPU 50.16
+WORLD 80 2400 3 True True 147
+PLAN SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=?) drivers=1,20,100 limits=1,1001
+DENY access_changed 0 - 0 10430 0 0 0 0 0 0 0 0
+DENY capacity_exceeded 101 - 87 32223 8173 0 480 4 2914 7077 5259 9
+PREFIX DONE 12 requests including refusals
+COMPLETE prefix-proof {}
+PRIVATE SCRATCH REMOVED
+
+Target: two grants revoked between snapshots; old cursor
+INPUT a635a0e7d7369cd904bc33e44c05e7fb3fceb875dea38c7ff13e52f814e3c7d2 486 1382417
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+READ plan roots entries pages links edges proofsA proofsR resources core optA optR probes matches prior reserved measured maxOwnerPrepare
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMPILER 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 58 198124932355f50de13dd67c8422c68c00ab18c9a39c148fb2047abea2e00acd
+CASE prefix-revoke 4 True 0 CPU 20.53
+WORLD 80 2400 4 True True 147
+PLAN SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=?) drivers=1,20,100 limits=1,1001
+DENY access_changed 98 0 88 37021 8303 0 480 4 2914 7077 5389 9
+DENY access_changed 0 - 0 10430 0 0 0 0 0 0 0 0
+PREFIX DONE 3 requests including refusals
+COMPLETE prefix-revoke {}
+PRIVATE SCRATCH REMOVED
+
+Target: prior cutoff and combined-direction comparison
+INPUT a635a0e7d7369cd904bc33e44c05e7fb3fceb875dea38c7ff13e52f814e3c7d2 486 1382417
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+READ plan roots entries pages links edges proofsA proofsR resources core optA optR probes matches prior reserved measured maxOwnerPrepare
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMPILER 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 58 198124932355f50de13dd67c8422c68c00ab18c9a39c148fb2047abea2e00acd
+CASE prefix-compare 1 False 0 CPU 20.18
+WORLD 67 2400 1 False True 134
+READ four 67 85 4 full 3 85 85 75 40149 11161 2631 670 4 2484 9937 8677 15
+READ three 67 85 4 full 3 85 85 75 40149 7048 2631 402 4 2484 6041 4564 9
+CASE prefix-compare 4 True 0 CPU 50.43
+WORLD 68 2400 4 True True 135
+READ four 68 86 4 no-links 0 84 84 74 40290 11039 2517 680 4 2517 10069 8522 15
+READ three 68 86 4 full 3 86 86 76 40338 7143 2664 408 4 2517 6117 4626 9
+PREFIX DONE 16 requests including refusals
+COMPLETE prefix-compare {}
+PRIVATE SCRATCH REMOVED
+
+Local proxy: full household
+INPUT a635a0e7d7369cd904bc33e44c05e7fb3fceb875dea38c7ff13e52f814e3c7d2 486 1382417
+BUILD arm64 3.14.6 3.53.2 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 STAT4 1 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+READ plan roots entries pages links edges proofsA proofsR resources core optA optR probes matches prior reserved measured maxOwnerPrepare
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMPILER 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 53 eb5adf666918a0d3135b95fff3a8dff9eddd0d74e66a4125c117d732a45790cc
+CASE prefix 1 False 0 CPU 10.55
+WORLD 80 2400 1 False False 147
+PLAN SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=?) drivers=1,20,100 limits=1,1001
+READ three 80 98 5 full 3 98 98 88 41752 8317 3062 480 4 2924 7077 5393 9
+CASE prefix 1 True 0 CPU 19.47
+WORLD 80 2400 1 True False 147
+PLAN SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=?) drivers=1,20,100 limits=1,1001
+READ three 80 98 5 full 3 98 98 88 41752 8317 3062 480 4 2924 7077 5393 9
+CASE prefix 4 False 0 CPU 28.32
+WORLD 80 2400 4 False False 147
+PLAN SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=?) drivers=1,20,100 limits=1,1001
+READ three 80 98 5 full 3 98 98 88 41776 8317 3062 480 4 2924 7077 5393 9
+CASE prefix 4 True 0 CPU 37.09
+WORLD 80 2400 4 True False 147
+PLAN SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=?) drivers=1,20,100 limits=1,1001
+READ three 80 98 5 full 3 98 98 88 41776 8317 3062 480 4 2924 7077 5393 9
+PREFIX DONE 20 requests including refusals
+COMPLETE prefix {}
+PRIVATE SCRATCH REMOVED
+
+Local proxy: optional limit
+INPUT a635a0e7d7369cd904bc33e44c05e7fb3fceb875dea38c7ff13e52f814e3c7d2 486 1382417
+BUILD arm64 3.14.6 3.53.2 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 STAT4 1 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+READ plan roots entries pages links edges proofsA proofsR resources core optA optR probes matches prior reserved measured maxOwnerPrepare
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMPILER 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 53 eb5adf666918a0d3135b95fff3a8dff9eddd0d74e66a4125c117d732a45790cc
+CASE prefix-edge 1 False 41 CPU 10.59
+WORLD 80 2400 1 False False 147
+PLAN SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=?) drivers=1,20,100 limits=1,1001
+READ three 80 98 5 full 44 98 98 88 41752 10531 4537 480 86 2924 9538 7607 9
+CASE prefix-edge 4 True 41 CPU 20.51
+WORLD 80 2400 4 True False 147
+PLAN SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=?) drivers=1,20,100 limits=1,1001
+READ three 80 98 5 full 44 98 98 88 41776 10531 4537 480 86 2924 9538 7607 9
+CASE prefix-edge 1 False 42 CPU 30.35
+WORLD 80 2400 1 False False 147
+PLAN SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=?) drivers=1,20,100 limits=1,1001
+READ three 80 98 5 no-links 0 96 96 86 41704 8793 2924 480 88 2924 9598 5869 9
+CASE prefix-edge 4 True 42 CPU 39.05
+WORLD 80 2400 4 True False 147
+PLAN SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=?) drivers=1,20,100 limits=1,1001
+READ three 80 98 5 no-links 0 96 96 86 41728 8793 2924 480 88 2924 9598 5869 9
+PREFIX DONE 20 requests including refusals
+COMPLETE prefix-edge {}
+PRIVATE SCRATCH REMOVED
+
+Local proxy: membership transitions; 99+101 is explicit release fault injection
+INPUT a635a0e7d7369cd904bc33e44c05e7fb3fceb875dea38c7ff13e52f814e3c7d2 486 1382417
+BUILD arm64 3.14.6 3.53.2 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 STAT4 1 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+READ plan roots entries pages links edges proofsA proofsR resources core optA optR probes matches prior reserved measured maxOwnerPrepare
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMPILER 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 53 eb5adf666918a0d3135b95fff3a8dff9eddd0d74e66a4125c117d732a45790cc
+CASE prefix-proof 1 True 0 CPU 10.59
+WORLD 80 2400 1 True False 147
+PLAN SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=?) drivers=1,20,100 limits=1,1001
+DENY access_changed 0 - 0 9808 0 0 0 0 0 0 0 0
+BOUNDARY 1 99 99 88 41794 8317 3062 480 4 2924 7077 5393 9
+BOUNDARY 1 99 99 88 41794 8317 3062 480 4 2924 7077 5393 9
+DENY capacity_exceeded 99 101 88 41794 8317 3062 480 4 2924 7077 5393 9
+CASE prefix-proof 2 True 0 CPU 17.97
+WORLD 80 2400 2 True False 147
+PLAN SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=?) drivers=1,20,100 limits=1,1001
+DENY access_changed 0 - 0 9808 0 0 0 0 0 0 0 0
+BOUNDARY 2 100 100 88 41844 8317 3062 480 4 2924 7077 5393 9
+BOUNDARY 2 100 100 88 41844 8317 3062 480 4 2924 7077 5393 9
+CASE prefix-proof 3 True 0 CPU 23.66
+WORLD 80 2400 3 True False 147
+PLAN SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=?) drivers=1,20,100 limits=1,1001
+DENY access_changed 0 - 0 9808 0 0 0 0 0 0 0 0
+DENY capacity_exceeded 101 - 87 31751 8174 0 480 4 2924 7077 5250 9
+PREFIX DONE 12 requests including refusals
+COMPLETE prefix-proof {}
+PRIVATE SCRATCH REMOVED
+
+Local proxy: two grants revoked between snapshots; old cursor
+INPUT 5d2106efb1065eecdf6c77ee66cdedb2f1baedbcd8f69f81665ec7234613124d 486 1381724
+BUILD arm64 3.14.6 3.53.2 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 STAT4 1 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+READ plan roots entries pages links edges proofsA proofsR resources core optA optR probes matches prior reserved measured maxOwnerPrepare
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMPILER 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 53 eb5adf666918a0d3135b95fff3a8dff9eddd0d74e66a4125c117d732a45790cc
+CASE prefix-revoke 4 True 0 CPU 10.32
+WORLD 80 2400 4 True False 147
+PLAN SEARCH n USING PRIMARY KEY (root_id=? AND owner_kind=? AND owner_id=?) drivers=1,20,100 limits=1,1001
+DENY access_changed 98 0 88 36530 8317 0 480 4 2924 7077 5393 9
+DENY access_changed 0 - 0 9808 0 0 0 0 0 0 0 0
+PREFIX DONE 3 requests including refusals
+COMPLETE prefix-revoke {}
+PRIVATE SCRATCH REMOVED
+
+Local proxy: prior cutoff and combined-direction comparison
+INPUT a635a0e7d7369cd904bc33e44c05e7fb3fceb875dea38c7ff13e52f814e3c7d2 486 1382417
+BUILD arm64 3.14.6 3.53.2 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 STAT4 1 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+READ plan roots entries pages links edges proofsA proofsR resources core optA optR probes matches prior reserved measured maxOwnerPrepare
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMPILER 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 53 eb5adf666918a0d3135b95fff3a8dff9eddd0d74e66a4125c117d732a45790cc
+CASE prefix-compare 1 False 0 CPU 10.57
+WORLD 67 2400 1 False False 134
+READ four 67 85 4 full 3 85 85 75 39530 11175 2632 670 4 2494 9937 8681 15
+READ three 67 85 4 full 3 85 85 75 39530 7062 2632 402 4 2494 6041 4568 9
+CASE prefix-compare 4 True 0 CPU 23.69
+WORLD 68 2400 4 True False 135
+READ four 68 86 4 no-links 0 84 84 74 39676 11049 2527 680 4 2527 10069 8522 15
+READ three 68 86 4 full 3 86 86 76 39724 7157 2665 408 4 2527 6117 4630 9
+PREFIX DONE 16 requests including refusals
+COMPLETE prefix-compare {}
+PRIVATE SCRATCH REMOVED

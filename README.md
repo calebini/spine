@@ -191,9 +191,10 @@ verified sign-in and browser write controls remain separate work. Existing local
 and worker privileges are unchanged.
 [Provision and operate the backend](docs/TRUSTED_WEB_OPERATIONS.md).
 
-For new calendar integrations, follow the [calendar v2 design](specs/application-calendar-scalability.md).
-Do not adopt the unreleased v1 calendar routes. Existing clients can keep
-using independent reads; their v2 version is separate from calendar v2.
+For calendar design work, start with the [consolidated Calendar v2 draft](specs/application-calendar-scalability.md).
+Neither that draft nor the unreleased v1 calendar routes are ready for
+integration. Existing clients can keep using independent reads; their v2
+version is separate from Calendar v2.
 
 Spine 0.6.0 adds independent authorized v2 schedule, occurrence and agenda reads,
 with selected-identity capability discovery, explicit optional-context/time
@@ -435,7 +436,10 @@ matters.
 
 ## Architecture and Boundaries
 
-Spine is deliberately narrower than an “agent operating system.”
+Spine is a **scheduling and coordination operating system**, not a general
+agent runtime. Kinflow is the family planner built on it. The
+[architectural doctrine](specs/architecture.md#who-owns-each-guarantee)
+separates shared invariants, operation-specific guarantees and product policy.
 
 | Component | Owns |
 |---|---|

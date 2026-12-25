@@ -1,12 +1,13 @@
 # Spine Overview
 
-Status: Draft v0.3.0
+Status: Draft v0.3.1
 Scope: Canonical coordination ledger and planning fabric
 Created: 2026-05-31
 
 ## 1. Purpose
 
-Spine provides a deterministic source of truth for personal coordination.
+Spine provides a deterministic source of truth for scheduling and coordination
+across applications. Kinflow applies that shared model to family planning.
 
 It records what should be true about plans, obligations, relationships, work, state transitions, projections, decisions, and side effects. External tools may render, enrich, deliver, or execute from that truth, but they must not become canonical authorities.
 
@@ -38,7 +39,10 @@ External systems MUST NOT be the authority for canonical item state, notificatio
 
 ## 3. Product Shape
 
-Spine is not merely an event scheduler. It is a general coordination core with type-specific profiles.
+Spine is a general coordination core with type-specific profiles. The
+[architectural doctrine](architecture.md#who-owns-each-guarantee) distinguishes
+what every application can rely on, what a particular operation promises and
+what the application decides.
 
 The initial expected profiles are:
 

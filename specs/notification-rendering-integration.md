@@ -159,6 +159,13 @@ application, policy presentation, materialization, audit and receipt.
 
 ### 3.3 Fresh trusted-local creation and explicit adoption
 
+**Scope after the proposed [ownership cutover](mandatory-item-ownership.md):**
+the ownerless flow below and in RI-03 describes the predecessor. For
+successor local creates, step 1 also commits the access owner; omit step 2.
+Keep ordinary-only fresh creation, explicit selection and disclosure in
+step 3, and the same scheduler-interleaving and delivery safeguards.
+Ownership alone never selects or approves a rendering.
+
 This slice does not add an owner input or ownership establishment to the trusted-local
 schedule-create command. Fresh trusted-local creation is therefore **ordinary-only**:
 a definition selection fails `rendering_disclosure_unavailable` before any durable

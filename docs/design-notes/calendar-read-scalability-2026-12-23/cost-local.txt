@@ -1,0 +1,84 @@
+SPINE-112 | selected local control lines only | 4cb9152 + draft lab, 2026-12-24
+Local linked Python 3.14.6 / SQLite 3.53.2 WITH STAT4. Not target results.
+Reproduce via cost_gate.run with the matrix names below. UNDER compares
+a local phase to a no-STAT4 sensitivity estimate, not the runtime meter.
+Summary counters are assertions about lab outcomes, not a qualification pass.
+
+fixed:
+COMPLETE fixed {'ok': 52, 'capacity_exceeded': 2}
+
+cost:
+REQ cold/reprepare 503 capacity_exceeded 63 39525 35479 10657 0 46 4207 20583 6378 58710 1 20573 3 46290 27664 11207 -
+REQ extra/empty/first 503 capacity_exceeded 63 65871 9133 10657 0 46 26245 0 28097 57567 0 -3 3 46290 27664 11207 -
+STOP 75001 cleanup 3 last [('WITH driver(level,', 582, 557), ('ROLLBACK', 3, 3)]
+REQ extra/empty/next 503 capacity_exceeded 63 65871 9133 10657 0 46 26245 0 28097 57567 0 -3 3 46290 27664 11207 -
+STOP 75001 cleanup 3 last [('WITH driver(level,', 582, 557), ('ROLLBACK', 3, 3)]
+REQ extra/one/first 503 capacity_exceeded 18 75004 0 0 0 23 54935 0 55939 19065 0 0 3 - - 0 -
+STOP 75001 cleanup 3 last [('WITH driver(level,', 200, 172), ('ROLLBACK', 3, 3)]
+REQ extra/one/next 503 capacity_exceeded 18 75004 0 0 0 23 54935 0 55939 19065 0 0 3 - - 0 -
+STOP 75001 cleanup 3 last [('WITH driver(level,', 200, 172), ('ROLLBACK', 3, 3)]
+COMPLETE cost {'ok': 8, 'capacity_exceeded': 10}
+
+shape:
+SHAPE 1536-raw 200 10 18073 4015 12498 12498 11585 35499 0 0 100 2 0 2 25 165 0 3084 3084 13353 11394
+SHAPE 1536-driver 200 10 18073 4015 165 165 11555 10863 0 0 100 2 0 2 25 165 0 0 0 13353 11394
+SHAPE 1537-raw 200 10 18073 4015 12500 0 11532 23061 -5 0 100 2 0 2 25 165 0 1543 1543 13353 11394
+SHAPE 1537-driver 200 10 18073 4015 165 165 11555 10863 0 0 100 2 0 2 25 165 0 0 0 13353 11394
+PAIR raw location cliff at this boundary True
+MATCH epoch, proof count, driver budgets, rights + deadline, full driver result including hash
+
+endpoint:
+CONTAINER 0 optional bytes incl standalone 2592 match/verified/missing 4 3 2
+CONTAINER 1 optional bytes incl standalone 2592 match/verified/missing 4 3 2
+COMPLETE endpoint {'ok': 7, 'access_changed': 3}
+
+race:
+IDENTITY reused detached snapshot; second path check detects this swap, not ABA
+LOCK standalone busy 30 ms; elapsed 44.7 callbacks 6
+VDBE verify 19 41 0 90 101 2 2 11
+VDBE verify 19 41 0 90 101 2 2 11
+COMPLETE race {'ok': 4, 'admission_unavailable': 2, 'access_changed': 1}
+
+seal:
+VDBE verify 19 41 0 90 101 2 2 11
+VDBE verify 19 41 0 90 101 2 2 11
+REQ seal/18/cold 200 ok 90 39938 18333 10657 681 46 4431 0 6405 63204 0 0 0 46290 27664 11207 available
+REQ seal/18/reload 503 capacity_exceeded 63 39938 35066 10657 0 46 4431 20948 6523 58197 1 20941 3 46290 27664 11207 -
+REQ seal/18/stats/first 503 capacity_exceeded 87 56823 18181 10657 524 46 20948 0 23862 62334 0 -11 3 46290 27664 11207 -
+REQ seal/18/stats/next 503 capacity_exceeded 87 56823 18181 10657 524 46 20948 0 23862 62334 0 -11 3 46290 27664 11207 -
+REQ cleanup/755 503 capacity_exceeded 18 75000 0 0 0 23 54930 0 55935 19078 0 -13 3 - - 0 -
+STOP 755 callbacks 75000 charged core 74997 tail 3 last [(1, 'WITH driver(level,', 172, 157), (1, 'ROLLBACK', 3, 3)]
+AUDIT 755 nonnegative VM/prep residual 13
+REQ cleanup/1360 503 admission_unavailable 0 84981 0 0 0 23 74971 0 74971 10010 0 0 9984 - - 0 -
+STOP 1360 callbacks 84981 charged core 74997 tail 9984 last [(1, 'SELECT type,name,s', 84952, 9981), (1, 'ROLLBACK', 3, 3)]
+AUDIT 1360 nonnegative VM/prep residual 0
+REQ early/1360 503 capacity_exceeded 0 74748 0 0 0 23 74719 0 74719 29 0 0 3 - - 0 -
+EARLY 1360 incl tail/max of both meters 74748 stop phase 1
+SHADOW multi/10 old 28800 changed 18251 15195 33446 pairs,rows (36, 14) (36, 14)
+UNDER multi/10 0 26320 18251
+SHADOW multi/31 old 28800 changed 22010 18954 40964 pairs,rows (99, 35) (99, 35)
+UNDER multi/31 0 29469 22010
+SHADOW multi/32 old 28800 changed 22240 19184 41424 pairs,rows (102, 36) (102, 36)
+UNDER multi/32 0 29615 22240
+SHADOW multi/35 old 28800 changed 22777 19721 42498 pairs,rows (111, 39) (111, 39)
+UNDER multi/35 0 30002 22777
+SHADOW budget/31/12 old 60101 changed 38132 23175 61307 pairs,rows (36, 14) (36, 14)
+UNDER budget/31/12 0 47988 38132
+SHADOW budget/20/16 old 68636 changed 43403 26495 69898 pairs,rows (48, 18) (48, 18)
+UNDER budget/20/16 0 52948 43403
+SHADOW budget/20/18 old 73954 changed 46935 28309 75244 pairs,rows (54, 20) (54, 20)
+UNDER budget/20/18 0 56269 46935
+COMPLETE seal {'ok': 18, 'admission_unavailable': 3, 'capacity_exceeded': 6}
+
+edges:
+DENSE 0 matches 204 links 102 prior 0 verification 3732
+VERIFY 0 hit 11 3630 3619 old 4264 trial 4564
+VERIFY 0 miss 11 830 819 old 4264 trial 4564
+DENSE 1 matches 204 links 102 prior 0 verification 3732
+VERIFY 1 hit 11 3630 3619 old 4264 trial 4564
+VERIFY 1 miss 11 830 819 old 4264 trial 4564
+REQ deadline/issue 200 ok 90 56269 18632 10657 681 46 20583 0 23507 62732 0 0 0 46290 27664 11207 available
+REQ deadline/stale 409 access_changed 0 25184 0 0 0 23 20583 0 20658 4526 0 0 0 - - 0 -
+REQ deadline/refresh 503 capacity_exceeded 91 56540 18464 613 542 46 20583 0 23361 52812 0 -14 3 46627 27866 11966 -
+CONTROL {'python': 9, 'linked': 9, 'invalid_request': 1, 'access_changed': 7, 'identity_unavailable': 1}
+COMPLETE edges {'ok': 5, 'access_changed': 1, 'capacity_exceeded': 1}

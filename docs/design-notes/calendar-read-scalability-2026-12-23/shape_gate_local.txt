@@ -1,0 +1,56 @@
+SPINE-112 shapes, local WAL controls only (not Cortext1). Python 3.14.6;
+SQLite 3.53.2, STAT4=1, 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24.
+From the repository, L=docs/design-notes/calendar-read-scalability-2026-12-23
+PYTHONPATH=src:.:tests:$L .venv/bin/python -B $L/shape_gate.py
+PYTHONPATH=src:.:tests:$L .venv/bin/python -B $L/shape_gate_pressure.py
+
+Cold linked reader_api experiment, actual Flask/v1 request, occurrence loader,
+pager, placement, follow-source and inline-location proof. Substituted range
+and direct fixture posts, exact known UTC pin directory, admission/Option B
+and targeted disclosure paths, including a same-epoch protected binding
+recheck. Final manifest, real TZ loss/repinning, seed ambiguity, multi-hop
+dependencies, change of location permissions and variable receipt depth not
+qualified. Fallback branches explicitly into the civil partition even with
+valid UTC evidence. The two cover hits are UTC/civil carry, no end-at-start
+or start-at-end. Three daily occurrences + two spans over two pages, one
+final unplaced task, defer-only omitted. Binding source lies outside window;
+the task enters it only with a grant. A source edit before release refuses
+the result and creates no proof; fresh stale placement is generic unplaced.
+
+proofs vs 100; coreA+R vs 75000, optA and optR vs 12500 each. PREP+VM+delta
+is all callbacks including tail; interrupt at 12500 is five short of the
+statement VM counter on that raw refusal. Never count that as compliant.
+fullscan excludes manifest. pointA/R is the narrower UTC-point hypothesis,
+not a valid admission bound here. Named range terms checked post hoc with
+Meter.query; neither this nor the previous successful point samples prove a
+whole-request reservation. The driver variant feeds unique authorized roots
+via VALUES and pins item/location key paths, not receipt fan-out. The RAW
+variant leaves v1 location SQL unchanged. Adding only one private historical
+item at fixed epoch, visible facts, rights, deadline and proof count crosses
+the raw optional threshold after stale ANALYZE. No universal cliff location
+or cross-build inference. New indexed driver matches full results across
+the pair. No production code, contract, budget or sharing changes.
+
+SHAPE tag HTTP proofs coreA coreR optA optR prep VM delta tail coverSeeks coverHits fallbackRows defRows work seriesSQL bindingReads fullscan locationScan pointA pointR
+SHAPE mixed 200 10 11162 4003 173 173 4629 10882 0 0 100 2 0 2 25 165 0 0 0 13353 11394
+SHAPE first 200 10 11162 4003 173 173 4629 10882 0 0 100 2 0 2 25 165 0 0 0 13353 11394
+SHAPE raw 200 10 18073 4015 210 210 11585 10923 0 0 100 2 0 2 25 165 0 12 12 13353 11394
+SHAPE next 200 10 18073 4015 165 165 11555 10863 0 0 100 2 0 2 25 165 0 0 0 13353 11394
+SHAPE fallback 200 11 17075 4015 165 165 11571 9849 0 0 39 1 2 2 25 165 0 0 0 13516 11422
+SHAPE raw-private 200 10 18073 4015 1010 1010 11585 12523 0 0 100 2 0 2 25 165 0 212 212 13353 11394
+SHAPE seek-private 200 10 18073 4015 165 165 11555 10863 0 0 100 2 0 2 25 165 0 0 0 13353 11394
+SHAPE hidden 200 4 9291 3934 0 0 4527 8698 0 0 39 0 0 0 0 0 0 0 0 12864 11310
+SHAPE supported 200 8 9828 4331 0 0 4579 9580 0 0 39 0 0 0 0 0 2 0 0 13201 11512
+SHAPE binding-change 409 8 9828 4331 0 0 4579 9580 0 0 39 0 0 0 0 0 2 0 0 13201 11512
+SHAPE stale 200 8 9828 4100 0 0 4561 9367 0 0 39 0 0 0 0 0 1 0 0 13201 11512
+
+PAIR linked 3.53.2 fixed local boundary; raw outcome on other builds observational
+SHAPE tag HTTP proofs coreA coreR optA optR prep VM delta tail coverSeeks coverHits fallbackRows defRows work seriesSQL bindingReads fullscan locationScan pointA pointR
+SHAPE 1536-raw 200 10 18073 4015 12498 12498 11585 35499 0 0 100 2 0 2 25 165 0 3084 3084 13353 11394
+SHAPE 1536-driver 200 10 18073 4015 165 165 11555 10863 0 0 100 2 0 2 25 165 0 0 0 13353 11394
+PAIR 1536 epoch 46 raw available rawLocationScans 3084 driver available
+SHAPE 1537-raw 200 10 18073 4015 12500 0 11532 23061 -5 0 100 2 0 2 25 165 0 1543 1543 13353 11394
+SHAPE 1537-driver 200 10 18073 4015 165 165 11555 10863 0 0 100 2 0 2 25 165 0 0 0 13353 11394
+PAIR 1537 epoch 46 raw unavailable rawLocationScans 1543 driver available
+PAIR raw location cliff at this boundary True
+MATCH epoch, proof count, driver budgets, rights + deadline, full driver result including hash

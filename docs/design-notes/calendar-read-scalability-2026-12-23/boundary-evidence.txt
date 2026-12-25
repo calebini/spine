@@ -1,0 +1,123 @@
+SPINE-112 | 2026-12-24 | 4cb9152 + local drafts/lab | synthetic WAL only
+--gate boundary; private scratch; no real service, ledger or policy change.
+Reader header is from the common harness; these are command trials, not HTTP requests.
+COLD callbacks: fresh handle/setup, preview, apply through commit/refusal/rollback,
+receipt replay (successful cases only), close. Not bounds. Credits are test inputs.
+
+Cortext1 isolated target / boundary
+INPUT 4594b02d6d3f6e116cb690b122fedf730bd162da3c6baffe77aa1642e34f406a 498 1344082
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 526 708 709 465 232273 2841ff54932a40230311843598207dc203f09af99b29cb01805fefe5b512a64d
+CURRENT 1 100->101 success; revoke and role refused; replay OK
+CURRENT 2 100->101 success; revoke and role refused; replay OK
+CURRENT 3 100->101 success; revoke and role refused; replay OK
+CURRENT 4 100->101 success; revoke and role refused; replay OK
+CURRENT v1 100+99=199, 100 references, subsequent revoke refused
+OFFLINE stat1 0
+NET v1-4 growth refused, stale/actor/hash guards, 99->100, v4 exchange, handoff, revoke, mixed net growth, replay OK
+OFFLINE stat1 0
+REDUCE v4 101->100 post-slot rollback, retry, receipt replay, normal 100->99 OK
+OFFLINE stat1 0
+OFFLINE stat1 0
+OFFLINE stat1 0
+REDUCE 102 ->100 refs 5 warm apply callbacks 13835
+OFFLINE stat1 0
+REDUCE 149 ->100 refs 99 warm apply callbacks 59612
+OFFLINE stat1 0
+OFFLINE stat1 0
+REDUCE refused owner, role, growth, stale revision, duplicate subject, unadopted, excess survivors and 50 revokes
+CURRENT 3 first adoption via unchanged role plan OK, apply domain_conflict; role change applied
+CURRENT 4 first adoption via unchanged role plan OK, apply domain_conflict; role change applied
+COMPLETE boundary {}
+PRIVATE SCRATCH REMOVED
+
+Cortext1 isolated target / threshold
+INPUT 4594b02d6d3f6e116cb690b122fedf730bd162da3c6baffe77aa1642e34f406a 498 1344082
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 526 708 709 465 232273 2841ff54932a40230311843598207dc203f09af99b29cb01805fefe5b512a64d
+OFFLINE stat1 0
+POOL v4 [80] one less refused plan/apply, unchanged on retry; exact fit, replay, direct edit 8
+OFFLINE stat1 0
+POOL v4 [24, 45] one less refused plan/apply, unchanged on retry; exact fit, replay, direct edit 8
+COLD n credits case setup preview apply replay close (progress callbacks only)
+OFFLINE stat1 0
+COLD 10 63 excess 36726 198 214 0 0
+COLD 10 64 abort 36726 1586 4394 0 0
+COLD 10 64 commit 36726 1586 4548 214 0
+OFFLINE stat1 0
+COLD 100 64 excess 36726 204 220 0 0
+COLD 100 604 abort 36726 13826 32564 0 0
+COLD 100 604 commit 36726 13826 32718 214 0
+OFFLINE stat1 0
+COLD 1000 64 excess 36726 204 220 0 0
+COLD 1000 6004 abort 36726 136226 314264 0 0
+COLD 1000 6004 commit 36726 136226 314418 214 0
+OFFLINE stat1 0
+STATUS 10 fit then future join, 11 refused twice at apply; no change, ask for maintenance review
+COMPLETE threshold {}
+PRIVATE SCRATCH REMOVED
+
+Local control / boundary
+INPUT 4594b02d6d3f6e116cb690b122fedf730bd162da3c6baffe77aa1642e34f406a 498 1344082
+BUILD arm64 3.14.6 3.53.2 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 STAT4 1 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 526 708 709 465 232273 2841ff54932a40230311843598207dc203f09af99b29cb01805fefe5b512a64d
+CURRENT 1 100->101 success; revoke and role refused; replay OK
+CURRENT 2 100->101 success; revoke and role refused; replay OK
+CURRENT 3 100->101 success; revoke and role refused; replay OK
+CURRENT 4 100->101 success; revoke and role refused; replay OK
+CURRENT v1 100+99=199, 100 references, subsequent revoke refused
+OFFLINE stat1 0
+NET v1-4 growth refused, stale/actor/hash guards, 99->100, v4 exchange, handoff, revoke, mixed net growth, replay OK
+OFFLINE stat1 0
+REDUCE v4 101->100 post-slot rollback, retry, receipt replay, normal 100->99 OK
+OFFLINE stat1 0
+OFFLINE stat1 0
+OFFLINE stat1 0
+REDUCE 102 ->100 refs 5 warm apply callbacks 13835
+OFFLINE stat1 0
+REDUCE 149 ->100 refs 99 warm apply callbacks 59612
+OFFLINE stat1 0
+OFFLINE stat1 0
+REDUCE refused owner, role, growth, stale revision, duplicate subject, unadopted, excess survivors and 50 revokes
+CURRENT 3 first adoption via unchanged role plan OK, apply domain_conflict; role change applied
+CURRENT 4 first adoption via unchanged role plan OK, apply domain_conflict; role change applied
+COMPLETE boundary {}
+PRIVATE SCRATCH REMOVED
+
+Local control / threshold
+INPUT 4594b02d6d3f6e116cb690b122fedf730bd162da3c6baffe77aa1642e34f406a 498 1344082
+BUILD arm64 3.14.6 3.53.2 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 STAT4 1 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 526 708 709 465 232273 2841ff54932a40230311843598207dc203f09af99b29cb01805fefe5b512a64d
+OFFLINE stat1 0
+POOL v4 [80] one less refused plan/apply, unchanged on retry; exact fit, replay, direct edit 8
+OFFLINE stat1 0
+POOL v4 [24, 45] one less refused plan/apply, unchanged on retry; exact fit, replay, direct edit 8
+COLD n credits case setup preview apply replay close (progress callbacks only)
+OFFLINE stat1 0
+COLD 10 63 excess 36726 199 215 0 0
+COLD 10 64 abort 36726 1587 4392 0 0
+COLD 10 64 commit 36726 1587 4546 214 0
+OFFLINE stat1 0
+COLD 100 64 excess 36726 205 221 0 0
+COLD 100 604 abort 36726 13827 32562 0 0
+COLD 100 604 commit 36726 13827 32716 214 0
+OFFLINE stat1 0
+COLD 1000 64 excess 36726 205 221 0 0
+COLD 1000 6004 abort 36726 136227 314262 0 0
+COLD 1000 6004 commit 36726 136227 314416 214 0
+OFFLINE stat1 0
+STATUS 10 fit then future join, 11 refused twice at apply; no change, ask for maintenance review
+COMPLETE threshold {}
+PRIVATE SCRATCH REMOVED

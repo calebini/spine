@@ -1,0 +1,349 @@
+SPINE-112 | disposable candidate HTTP experiments | Cortext1 system-linked service Python
+2026-12-24, 4cb9152 + local lab. See ../calendar-read-scalability.md, Cost and maintenance disposition.
+Target stdout by independent run; zip hashes identify that run, not a released package.
+Subsequent lab-only edits include formatting, added matrix choices, opt-in pre-step
+interruption check, batched directory pairs and assertion handling for local STAT4 diagnostics.
+REQ: A/R core and OA/OR optional include cleanup; setup and load are subsets, not additions.
+prep+VM+delta = callbacks. load includes nested work at reprepare. capA/R = OLD trial.
+TERM = heuristic statement grouping, not a safe charge by component. Use member+shared
+together (auxiliary membership checks may be counted as member). SHADOW = sensitivity only.
+SHAPE: pointA/R are deliberately inapplicable UTC-point comparators. ROW: earlier API format.
+Counters include negative controls, not additional production requests or shipping admission.
+
+--- fixed ---
+INPUT 7bc3c08efa0ea84d1de03cd134aaee1f25de3c378974413f7fb488e43a696a78 424 1122201
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+REQ ties/40/5/both/first 200 ok 86 17072 5881 3009 862 46 4575 0 5763 21061 0 0 0 20948 13302 2469 available
+REQ ties/40/5/both/next 200 ok 86 17072 5881 3009 862 46 4575 0 5763 21061 0 0 0 20948 13302 2469 available
+REQ ties/40/5/links/first 200 ok 84 16931 5740 2215 68 46 4575 0 5371 19583 0 0 0 20948 13302 2469 available
+REQ ties/40/5/links/next 200 ok 84 16931 5740 2215 68 46 4575 0 5371 19583 0 0 0 20948 13302 2469 available
+REQ ties/40/6/both/next 200 ok 86 17072 5881 3009 862 46 4575 0 5763 21061 0 0 0 20948 13302 2469 available
+REQ ties/40/6/both/first 200 ok 86 17072 5881 3009 862 46 4575 0 5763 21061 0 0 0 20948 13302 2469 available
+REQ ties/40/6/links/next 200 ok 84 16931 5740 2215 68 46 4575 0 5371 19583 0 0 0 20948 13302 2469 available
+REQ ties/40/6/links/first 200 ok 84 16931 5740 2215 68 46 4575 0 5371 19583 0 0 0 20948 13302 2469 available
+REQ ties/40/7/both/next 200 ok 86 17072 5881 3009 862 46 4575 0 5763 21061 0 0 0 20948 13302 2469 available
+REQ ties/40/7/both/first 200 ok 86 17072 5881 3009 862 46 4575 0 5763 21061 0 0 0 20948 13302 2469 available
+REQ ties/40/7/links/next 200 ok 84 16931 5740 2215 68 46 4575 0 5371 19583 0 0 0 20948 13302 2469 available
+REQ ties/40/7/links/first 200 ok 84 16931 5740 2215 68 46 4575 0 5371 19583 0 0 0 20948 13302 2469 available
+REQ ties/40/8/both/next 200 ok 86 17072 5881 3009 862 46 4575 0 5763 21061 0 0 0 20948 13302 2469 available
+REQ ties/40/8/both/first 200 ok 86 17072 5881 3009 862 46 4575 0 5763 21061 0 0 0 20948 13302 2469 available
+REQ ties/40/8/links/next 200 ok 84 16931 5740 2215 68 46 4575 0 5371 19583 0 0 0 20948 13302 2469 available
+REQ ties/40/8/links/first 200 ok 84 16931 5740 2215 68 46 4575 0 5371 19583 0 0 0 20948 13302 2469 available
+REQ ties/40/1001/both/next 200 ok 86 17098 5907 3009 862 46 4575 0 5815 21061 0 0 0 20948 13302 2469 available
+REQ ties/40/1001/both/first 200 ok 86 17098 5907 3009 862 46 4575 0 5815 21061 0 0 0 20948 13302 2469 available
+REQ ties/40/1001/links/next 200 ok 84 16951 5760 2215 68 46 4575 0 5411 19583 0 0 0 20948 13302 2469 available
+REQ ties/40/1001/links/first 200 ok 84 16951 5760 2215 68 46 4575 0 5411 19583 0 0 0 20948 13302 2469 available
+REQ ties/46/1/both/first 200 ok 98 17762 5869 3429 970 46 4575 0 5495 22535 0 0 0 21926 13470 2805 available
+REQ ties/46/1/both/next 200 ok 98 17762 5869 3429 970 46 4575 0 5495 22535 0 0 0 21926 13470 2805 available
+REQ ties/46/1/links/first 200 ok 96 17658 5765 2527 68 46 4575 0 5141 20877 0 0 0 21926 13470 2805 available
+REQ ties/46/1/links/next 200 ok 96 17658 5765 2527 68 46 4575 0 5141 20877 0 0 0 21926 13470 2805 available
+REQ ties/46/2/both/next 200 ok 98 17816 5923 3429 970 46 4575 0 5595 22543 0 0 0 21926 13470 2805 available
+REQ ties/46/2/both/first 200 ok 98 17816 5923 3429 970 46 4575 0 5595 22543 0 0 0 21926 13470 2805 available
+REQ ties/46/2/links/next 200 ok 96 17700 5807 2527 68 46 4575 0 5217 20885 0 0 0 21926 13470 2805 available
+REQ ties/46/2/links/first 200 ok 96 17700 5807 2527 68 46 4575 0 5217 20885 0 0 0 21926 13470 2805 available
+REQ ties/46/1001/both/next 200 ok 98 17944 6051 3429 970 46 4575 0 5851 22543 0 0 0 21926 13470 2805 available
+REQ ties/46/1001/both/first 200 ok 98 17944 6051 3429 970 46 4575 0 5851 22543 0 0 0 21926 13470 2805 available
+REQ ties/46/1001/links/next 200 ok 96 17797 5904 2527 68 46 4575 0 5411 20885 0 0 0 21926 13470 2805 available
+REQ ties/46/1001/links/first 200 ok 96 17797 5904 2527 68 46 4575 0 5411 20885 0 0 0 21926 13470 2805 available
+REQ ties/47/1/both/first 200 ok 100 17903 5893 3499 988 46 4575 0 5501 22782 0 0 0 22089 13498 2861 available
+REQ ties/47/1/both/next 200 ok 100 17903 5893 3499 988 46 4575 0 5501 22782 0 0 0 22089 13498 2861 available
+REQ ties/47/1/links/first 200 ok 98 17799 5789 2579 68 46 4575 0 5141 21094 0 0 0 22089 13498 2861 available
+REQ ties/47/1/links/next 200 ok 98 17799 5789 2579 68 46 4575 0 5141 21094 0 0 0 22089 13498 2861 available
+REQ ties/47/2/both/next 200 ok 100 17957 5947 3499 988 46 4575 0 5601 22790 0 0 0 22089 13498 2861 available
+REQ ties/47/2/both/first 200 ok 100 17957 5947 3499 988 46 4575 0 5601 22790 0 0 0 22089 13498 2861 available
+REQ ties/47/2/links/next 200 ok 98 17841 5831 2579 68 46 4575 0 5217 21102 0 0 0 22089 13498 2861 available
+REQ ties/47/2/links/first 200 ok 98 17841 5831 2579 68 46 4575 0 5217 21102 0 0 0 22089 13498 2861 available
+REQ ties/48/1/both 503 capacity_exceeded 101 18044 4647 3569 0 46 4575 0 5311 20949 0 0 0 22252 13526 2917 -
+REQ ties/48/1/links/first 200 ok 100 17940 5813 2631 68 46 4575 0 5141 21311 0 0 0 22252 13526 2917 available
+REQ ties/48/1/links/next 200 ok 100 17940 5813 2631 68 46 4575 0 5141 21311 0 0 0 22252 13526 2917 available
+REQ ties/48/2/both 503 capacity_exceeded 101 18098 4689 3569 0 46 4575 0 5399 20957 0 0 0 22252 13526 2917 -
+REQ ties/48/2/links/next 200 ok 100 17982 5855 2631 68 46 4575 0 5217 21319 0 0 0 22252 13526 2917 available
+REQ ties/48/2/links/first 200 ok 100 17982 5855 2631 68 46 4575 0 5217 21319 0 0 0 22252 13526 2917 available
+REQ nine/base/first 200 ok 80 26646 11006 7868 681 46 4545 0 6620 39581 0 0 0 31599 19322 7981 available
+REQ nine/base/next 200 ok 80 26646 11006 7868 681 46 4545 0 6620 39581 0 0 0 31599 19322 7981 available
+REQ nine/private/next 200 ok 80 26646 11006 7869 681 46 4545 0 6620 39582 0 0 0 31599 19322 7981 available
+REQ nine/private/first 200 ok 80 26646 11006 7869 681 46 4545 0 6620 39582 0 0 0 31599 19322 7981 available
+REQ nine/mixed/next 200 ok 80 26646 11006 7869 681 46 4545 0 6620 39582 0 0 0 31599 19322 7981 available
+REQ nine/mixed/first 200 ok 80 26646 11006 7869 681 46 4545 0 6620 39582 0 0 0 31599 19322 7981 available
+REQ nine/opaque/next 200 ok 80 26646 11006 7868 681 46 4545 0 6620 39581 0 0 0 31599 19322 7981 available
+REQ nine/opaque/first 200 ok 80 26646 11006 7868 681 46 4545 0 6620 39581 0 0 0 31599 19322 7981 available
+COMPLETE fixed {'ok': 52, 'capacity_exceeded': 2}
+PRIVATE SCRATCH REMOVED
+
+--- cost ---
+INPUT ecca40e8e50df09fe2eeb37673d68b980f7f15b636b7cda28d72d8973cc32ddc 425 1124763
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+MANIFEST compiled,trial,total,stat1Ceiling,hash 405 418 600 450 1aa8f0dbcb4d08eef266ed8d40d0bfc99bee75b152965d6fe5123e412fc45941
+PLUS ['calendar_cover', 'calendar_cover_item', 'calendar_evaluate', 'calendar_event_seed', 'calendar_item', 'calendar_neighbor', 'calendar_projection', 'calendar_seed_source', 'calendar_start', 'calendar_task_seed', 'calendar_zone_set', 'ob_delta', 'ob_slot']
+REQ cold/first 200 ok 90 39516 18141 10663 687 46 4207 0 6153 62854 0 0 0 46290 27664 11207 available
+TERM cold 1 common=7404/9852 grant=11985/13722 member=1378/1562 ranges=15477/16698 roots=2184/2536 shared=1088/1920 excess {}
+TERM cold 2 common=3197/9852 grant=11985/13722 member=1378/1562 release=493/608 shared=1088/1920 excess {}
+REQ cold/next 200 ok 90 39516 18141 10663 687 46 4207 0 6153 62854 0 0 0 46290 27664 11207 available
+REQ cold/reprepare 200 ok 90 39516 23201 10663 687 46 4207 4575 6629 62863 1 4575 0 46290 27664 11207 available
+TERM reload 1 common=7404/9852 grant=11985/13722 member=1378/1562 ranges=15477/16698 roots=2184/2536 shared=1088/1920 excess {}
+TERM reload 2 common=7781/9852 grant=12417/13722 member=1400/1562 release=493/608 shared=1110/1920 excess {}
+RELOAD schema/stat1 601 71
+REQ proxy/expanded 200 ok 90 40651 18784 10663 687 46 4819 0 7717 63068 0 0 0 46290 27664 11207 available
+TERM expanded 1 common=8183/9852 grant=12417/13722 member=1400/1562 ranges=15477/16698 roots=2064/2536 shared=1110/1920 excess {}
+TERM expanded 2 common=3364/9852 grant=12417/13722 member=1400/1562 release=493/608 shared=1110/1920 excess {}
+REQ proxy/reload 200 ok 90 40651 18784 10663 687 46 4819 0 7717 63068 0 0 0 46290 27664 11207 available
+TERM reload 1 common=8183/9852 grant=12417/13722 member=1400/1562 ranges=15477/16698 roots=2064/2536 shared=1110/1920 excess {}
+TERM reload 2 common=3364/9852 grant=12417/13722 member=1400/1562 release=493/608 shared=1110/1920 excess {}
+EXTRAS empty 1389 75
+REQ extra/empty/first 200 ok 90 49723 22564 10663 687 46 10111 0 13009 70628 0 0 0 46290 27664 11207 available
+TERM empty 1 common=17255/9852 grant=12417/13722 member=1400/1562 ranges=15477/16698 roots=2064/2536 shared=1110/1920 excess {'common': 7403}
+TERM empty 2 common=7144/9852 grant=12417/13722 member=1400/1562 release=493/608 shared=1110/1920 excess {}
+REQ extra/empty/next 200 ok 90 49723 22564 10663 687 46 10111 0 13009 70628 0 0 0 46290 27664 11207 available
+TERM empty 1 common=17255/9852 grant=12417/13722 member=1400/1562 ranges=15477/16698 roots=2064/2536 shared=1110/1920 excess {'common': 7403}
+TERM empty 2 common=7144/9852 grant=12417/13722 member=1400/1562 release=493/608 shared=1110/1920 excess {}
+EXTRAS one 1389 830
+REQ extra/one/first 503 capacity_exceeded 86 53498 21506 10663 524 46 13886 0 16740 69451 0 0 3 46290 27664 11207 -
+STOP 75001 cleanup 3 last [('WITH chosen(id) AS', 5, 0), ('ROLLBACK', 3, 3)]
+TERM one 1 common=21030/9852 grant=12417/13722 member=1400/1562 ranges=15477/16698 roots=2064/2536 shared=1110/1920 excess {'common': 11178}
+TERM one 2 common=7144/9852 grant=12417/13722 member=1400/1562 release=493/608 shared=52/1920 excess {}
+REQ extra/one/next 503 capacity_exceeded 86 53498 21506 10663 524 46 13886 0 16740 69451 0 0 3 46290 27664 11207 -
+STOP 75001 cleanup 3 last [('WITH chosen(id) AS', 5, 0), ('ROLLBACK', 3, 3)]
+TERM one 1 common=21030/9852 grant=12417/13722 member=1400/1562 ranges=15477/16698 roots=2064/2536 shared=1110/1920 excess {'common': 11178}
+TERM one 2 common=7144/9852 grant=12417/13722 member=1400/1562 release=493/608 shared=52/1920 excess {}
+REQ active/2/42 200 ok 100 18129 11175 531 229 46 4575 0 5458 24606 0 0 0 22551 19630 461 available
+TERM contrib 1 common=7779/9852 grant=7488/8860 member=202/250 ranges=1934/2343 roots=579/766 shared=147/480 excess {}
+TERM contrib 2 common=3204/9852 grant=7488/8860 member=202/250 release=134/188 shared=147/480 excess {}
+REQ active/2/99 503 capacity_exceeded 2 8835 0 0 0 23 4575 0 4710 4125 0 0 0 - - 0 -
+TERM contrib 1 common=7779/9852 grant=854/18778 member=202/250 excess {}
+TERM contrib 2  excess {}
+REQ active/2/100 503 capacity_exceeded 2 8835 0 0 0 23 4575 0 4710 4125 0 0 0 - - 0 -
+TERM contrib 1 common=7779/9852 grant=854/18952 member=202/250 excess {}
+TERM contrib 2  excess {}
+REQ active/18/3 200 ok 54 37547 17674 2636 229 46 4575 0 7270 50816 0 0 0 43845 27244 2749 available
+TERM contrib 1 common=7779/9852 grant=12413/13722 member=1397/1562 ranges=14853/16023 roots=579/766 shared=526/1920 excess {}
+TERM contrib 2 common=3204/9852 grant=12413/13722 member=1397/1562 release=134/188 shared=526/1920 excess {}
+REQ active/18/6 200 ok 60 37982 18109 2636 229 46 4575 0 7270 51686 0 0 0 44367 27766 2749 available
+TERM contrib 1 common=7779/9852 grant=12848/14244 member=1397/1562 ranges=14853/16023 roots=579/766 shared=526/1920 excess {}
+TERM contrib 2 common=3204/9852 grant=12848/14244 member=1397/1562 release=134/188 shared=526/1920 excess {}
+REQ directory/1 200 ok 32 12843 5777 935 434 46 4575 0 5313 14676 0 0 0 15928 12872 847 available
+TERM directory 1 common=7779/9852 grant=1777/2074 member=355/250 ranges=1970/2388 roots=678/884 shared=284/480 excess {'member': 105}
+TERM directory 2 common=3204/9852 grant=1777/2074 member=355/250 release=157/216 shared=284/480 excess {'member': 105}
+REQ directory/9 200 ok 48 13875 6809 935 434 46 4575 0 5313 16740 0 0 0 15928 12872 847 available
+TERM directory 1 common=7779/9852 grant=1777/2074 member=955/250 ranges=1970/2388 roots=678/884 shared=716/480 excess {'member': 705, 'shared': 236}
+TERM directory 2 common=3204/9852 grant=1777/2074 member=955/250 release=157/216 shared=716/480 excess {'member': 705, 'shared': 236}
+REQ directory/10 200 ok 50 14004 6938 935 434 46 4575 0 5313 16998 0 0 0 15928 12872 847 available
+TERM directory 1 common=7779/9852 grant=1777/2074 member=1030/250 ranges=1970/2388 roots=678/884 shared=770/480 excess {'member': 780, 'shared': 290}
+TERM directory 2 common=3204/9852 grant=1777/2074 member=1030/250 release=157/216 shared=770/480 excess {'member': 780, 'shared': 290}
+REQ directory/101 503 capacity_exceeded 11 12878 0 271 0 23 4575 0 4956 8193 0 0 0 15928 12872 0 -
+TERM directory 1 common=7779/9852 grant=1777/2074 member=184/250 ranges=1970/2388 roots=678/884 shared=490/480 excess {'shared': 10}
+TERM directory 2  excess {}
+COMPLETE cost {'ok': 13, 'capacity_exceeded': 5}
+PRIVATE SCRATCH REMOVED
+
+--- shape ---
+INPUT 889710891a9c07469b3450bb244dd8acd2221b5effa093e492e9aff5031a4eca 428 1137428
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+SHAPE tag HTTP proofs coreA coreR optA optR prep VM delta tail coverSeeks coverHits fallbackRows defRows work seriesSQL bindingReads fullscan locationScan pointA pointR
+SHAPE mixed 200 10 11154 4000 171 171 4611 10885 0 0 100 2 0 2 25 166 0 0 0 13353 11394
+SHAPE first 200 10 11154 4000 171 171 4611 10885 0 0 100 2 0 2 25 166 0 0 0 13353 11394
+SHAPE raw 200 10 11554 4007 208 208 5059 10918 0 0 100 2 0 2 25 165 0 12 12 13353 11394
+SHAPE next 200 10 11554 4007 163 163 5029 10858 0 0 100 2 0 2 25 165 0 0 0 13353 11394
+SHAPE fallback 200 11 10557 4007 163 163 5045 9845 0 0 39 1 2 2 25 165 0 0 0 13516 11422
+SHAPE raw-private 200 10 11554 4007 1008 1008 5059 12518 0 0 100 2 0 2 25 165 0 212 212 13353 11394
+SHAPE seek-private 200 10 11554 4007 163 163 5029 10858 0 0 100 2 0 2 25 165 0 0 0 13353 11394
+SHAPE hidden 200 4 9272 3932 0 0 4509 8695 0 0 39 0 0 0 0 0 0 0 0 12864 11310
+SHAPE supported 200 8 9811 4330 0 0 4561 9580 0 0 39 0 0 0 0 0 2 0 0 13201 11512
+SHAPE binding-change 409 8 9811 4330 0 0 4561 9580 0 0 39 0 0 0 0 0 2 0 0 13201 11512
+SHAPE stale 200 8 9811 4098 0 0 4543 9366 0 0 39 0 0 0 0 0 1 0 0 13201 11512
+PAIR linked 3.45.1 fixed local boundary; raw outcome on other builds observational
+SHAPE tag HTTP proofs coreA coreR optA optR prep VM delta tail coverSeeks coverHits fallbackRows defRows work seriesSQL bindingReads fullscan locationScan pointA pointR
+SHAPE 1536-raw 200 10 11554 4007 12496 12496 5059 35494 0 0 100 2 0 2 25 165 0 3084 3084 13353 11394
+SHAPE 1536-driver 200 10 11554 4007 163 163 5029 10858 0 0 100 2 0 2 25 165 0 0 0 13353 11394
+PAIR 1536 epoch 46 raw available rawLocationScans 3084 driver available
+SHAPE 1537-raw 200 10 11554 4007 12500 0 5006 23058 -3 0 100 2 0 2 25 165 0 1543 1543 13353 11394
+SHAPE 1537-driver 200 10 11554 4007 163 163 5029 10858 0 0 100 2 0 2 25 165 0 0 0 13353 11394
+PAIR 1537 epoch 46 raw unavailable rawLocationScans 1543 driver available
+PAIR raw location cliff at this boundary True
+MATCH epoch, proof count, driver budgets, rights + deadline, full driver result including hash
+PRIVATE SCRATCH REMOVED
+
+--- endpoint ---
+INPUT f4e3932320dd87bc1e1aa7f8ec472222f1691d23cf10754009fed16feebbac41 426 1127441
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+REQ endpoint/0/all 200 ok 20 11560 4978 720 146 46 4207 0 4656 12748 0 0 0 15417 12496 1095 available
+CONTAINER 0 optional bytes incl standalone 2592 match/verified/missing 4 3 2
+REQ endpoint/0/first 200 ok 20 11560 4978 720 146 46 4207 0 4656 12748 0 0 0 15417 12496 1095 available
+REQ endpoint/0/next 200 ok 20 11560 4978 720 146 46 4207 0 4656 12748 0 0 0 15417 12496 1095 available
+REQ endpoint/1/all 200 ok 20 11943 5023 708 146 46 4575 0 5100 12720 0 0 0 15417 12496 1095 available
+CONTAINER 1 optional bytes incl standalone 2592 match/verified/missing 4 3 2
+REQ endpoint/1/first 200 ok 20 11943 5023 708 146 46 4575 0 5100 12720 0 0 0 15417 12496 1095 available
+REQ endpoint/1/next 200 ok 20 11943 5023 708 146 46 4575 0 5100 12720 0 0 0 15417 12496 1095 available
+REQ endpoint/edge-lost 409 access_changed 20 11943 5023 708 122 46 4575 0 5100 12696 0 0 0 15417 12496 1095 -
+REQ endpoint/revoke 409 access_changed 10 11943 3363 710 0 46 4575 0 4995 11021 0 0 0 15417 12496 1095 -
+REQ endpoint/stale 409 access_changed 0 7938 0 0 0 23 4575 0 4640 3298 0 0 0 - - 0 -
+REQ endpoint/refresh 200 ok 16 11767 4837 502 109 46 4575 0 5075 12140 0 0 0 15243 12322 727 available
+COMPLETE endpoint {'ok': 7, 'access_changed': 3}
+PRIVATE SCRATCH REMOVED
+
+--- race ---
+INPUT ff1707a5fb0fdc42d695d6e9f45d18e539da4235416d320283b4bf47cace6df1 426 1127271
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+REQ identity/first 200 ok 16 11488 4872 531 229 46 4207 0 4718 12402 0 0 0 15243 12322 461 available
+REQ identity/unguarded 200 ok 16 11488 4872 531 229 46 4207 0 4718 12402 0 0 0 15243 12322 461 available
+REQ identity/guard 503 admission_unavailable 8 11488 3063 531 0 46 4207 0 4543 10539 0 0 0 15243 12322 461 -
+REQ identity/fresh 409 access_changed 0 7551 0 0 0 23 4207 0 4260 3291 0 0 0 - - 0 -
+IDENTITY reused detached snapshot; second path check detects this swap, not ABA
+REQ writer/clean 200 ok 30 12283 5549 935 434 46 4207 0 4761 14440 0 0 0 15928 12872 847 available
+REQ writer/pending 200 ok 30 12283 5549 935 434 46 4207 0 4761 14440 0 0 0 15928 12872 847 available
+LOCK standalone busy 30 ms; elapsed 31.5 callbacks 6
+REQ manifest/missing 503 admission_unavailable 15 12283 7232 935 0 46 4207 4200 4569 11681 1 4200 0 15928 12872 847 -
+[preliminary opcode diagnostics superseded by seal below]
+COMPLETE race {'ok': 4, 'admission_unavailable': 2, 'access_changed': 1}
+PRIVATE SCRATCH REMOVED
+
+--- seal ---
+INPUT d4d063c4f62f673d84f2ae44c92437d76c9520100139103d7ef82289452cebb0 447 1222760
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+VDBE linked 3.45.1 conditional fixed + perKey*K + perHit*H; grants H<=2K eligible / 5K defensive
+VDBE name fixed perKey perHit sampleVM cap K H samplePrepOutside
+VDBE plain missing []
+VDBE grants 18 156 11 418 552 3 6 8
+VDBE labels 11 13 13 184 193 9 5 6
+VDBE members 17 0 5 27 27 0 2 14
+VDBE owner 10 14 9 582 625 42 3 15
+VDBE pair 11 10 10 147 161 14 1 9
+VDBE point 10 16 5 605 644 39 2 15
+VDBE recheck 15 96 0 157 207 2 2 6
+VDBE start 17 0 5 20 22 0 1 14
+VDBE verify 17 45 0 96 107 2 2 11
+VDBE analyzed missing []
+VDBE grants 18 156 11 418 552 3 6 8
+VDBE labels 11 13 13 184 193 9 5 6
+VDBE members 17 0 5 27 27 0 2 25
+VDBE owner 10 14 9 582 625 42 3 15
+VDBE pair 11 10 10 147 161 14 1 9
+VDBE point 10 16 5 605 644 39 2 28
+VDBE recheck 15 96 0 157 207 2 2 6
+VDBE start 17 0 5 20 22 0 1 25
+VDBE verify 17 45 0 96 107 2 2 11
+MANIFEST compiled,trial,total,stat1Ceiling,hash 405 450 632 455 32b51284f0e0f8c04d8c68e9db5fcb8864f72b9ed1e5378fbc990f54a0d477c1
+PLUS ['calendar_cover', 'calendar_cover_item', 'calendar_evaluate', 'calendar_event_seed', 'calendar_item', 'calendar_neighbor', 'calendar_projection', 'calendar_seed_source', 'calendar_start', 'calendar_task_seed', 'calendar_zone_set', 'lab_gate', 'ob_delta', 'ob_slot', 'pilot_grants_group', 'pilot_grants_subject', 'wg_access_grant_operations_DELETE', 'wg_access_grant_operations_INSERT', 'wg_access_grant_operations_UPDATE', 'wg_access_grant_revisions_DELETE', 'wg_access_grant_revisions_INSERT', 'wg_access_grant_revisions_UPDATE', 'wg_access_grants_DELETE', 'wg_access_grants_INSERT', 'wg_access_grants_UPDATE', 'wg_adopted_access_groups_DELETE', 'wg_adopted_access_groups_INSERT', 'wg_adopted_access_groups_UPDATE', 'wg_dirty', 'wg_empty', 'wg_item_access_owners_DELETE', 'wg_item_access_owners_INSERT', 'wg_item_access_owners_UPDATE', 'wg_posting_DELETE', 'wg_posting_INSERT', 'wg_posting_UPDATE', 'wg_subject_groups_DELETE', 'wg_subject_groups_INSERT', 'wg_subject_groups_UPDATE', 'wg_subject_membership_revisions_DELETE', 'wg_subject_membership_revisions_INSERT', 'wg_subject_membership_revisions_UPDATE', 'wg_subject_memberships_DELETE', 'wg_subject_memberships_INSERT', 'wg_subject_memberships_UPDATE']
+REQ seal/16/cold 200 ok 86 36775 16797 9598 687 46 4431 0 6209 57648 0 0 0 42772 25864 10039 available
+REQ seal/16/reload 200 ok 86 36775 22048 9598 687 46 4431 4814 6637 57657 1 4814 0 42772 25864 10039 available
+TERM seal/reload 1 common=7816/9852 grant=10703/12266 member=1226/1398 ranges=13856/14980 roots=2184/2536 shared=990/1740 excess {}
+TERM seal/reload 2 common=8208/9852 grant=11087/12266 member=1248/1398 release=493/608 shared=1012/1740 excess {}
+REQ seal/16/stats/first 200 ok 86 37473 17232 9598 687 46 4814 0 7448 57542 0 0 0 42772 25864 10039 available
+TERM seal/stats 1 common=8206/9852 grant=11087/12266 member=1248/1398 ranges=13856/14980 roots=2064/2536 shared=1012/1740 excess {}
+TERM seal/stats 2 common=3392/9852 grant=11087/12266 member=1248/1398 release=493/608 shared=1012/1740 excess {}
+REQ seal/16/stats/next 200 ok 86 37473 17232 9598 687 46 4814 0 7448 57542 0 0 0 42772 25864 10039 available
+TERM seal/stats 1 common=8206/9852 grant=11087/12266 member=1248/1398 ranges=13856/14980 roots=2064/2536 shared=1012/1740 excess {}
+TERM seal/stats 2 common=3392/9852 grant=11087/12266 member=1248/1398 release=493/608 shared=1012/1740 excess {}
+REQ seal/16/bypass 503 admission_unavailable 43 37473 3259 9598 0 46 4814 0 6379 43951 0 0 0 42772 25864 10039 -
+REQ seal/16/dirty 503 admission_unavailable 0 8073 0 0 0 23 4814 0 4815 3258 0 0 0 - - 0 -
+MANIFEST compiled,trial,total,stat1Ceiling,hash 405 450 632 455 32b51284f0e0f8c04d8c68e9db5fcb8864f72b9ed1e5378fbc990f54a0d477c1
+PLUS ['calendar_cover', 'calendar_cover_item', 'calendar_evaluate', 'calendar_event_seed', 'calendar_item', 'calendar_neighbor', 'calendar_projection', 'calendar_seed_source', 'calendar_start', 'calendar_task_seed', 'calendar_zone_set', 'lab_gate', 'ob_delta', 'ob_slot', 'pilot_grants_group', 'pilot_grants_subject', 'wg_access_grant_operations_DELETE', 'wg_access_grant_operations_INSERT', 'wg_access_grant_operations_UPDATE', 'wg_access_grant_revisions_DELETE', 'wg_access_grant_revisions_INSERT', 'wg_access_grant_revisions_UPDATE', 'wg_access_grants_DELETE', 'wg_access_grants_INSERT', 'wg_access_grants_UPDATE', 'wg_adopted_access_groups_DELETE', 'wg_adopted_access_groups_INSERT', 'wg_adopted_access_groups_UPDATE', 'wg_dirty', 'wg_empty', 'wg_item_access_owners_DELETE', 'wg_item_access_owners_INSERT', 'wg_item_access_owners_UPDATE', 'wg_posting_DELETE', 'wg_posting_INSERT', 'wg_posting_UPDATE', 'wg_subject_groups_DELETE', 'wg_subject_groups_INSERT', 'wg_subject_groups_UPDATE', 'wg_subject_membership_revisions_DELETE', 'wg_subject_membership_revisions_INSERT', 'wg_subject_membership_revisions_UPDATE', 'wg_subject_memberships_DELETE', 'wg_subject_memberships_INSERT', 'wg_subject_memberships_UPDATE']
+REQ seal/18/cold 200 ok 90 39928 18329 10663 687 46 4431 0 6379 63228 0 0 0 46290 27664 11207 available
+REQ seal/18/reload 200 ok 90 39928 23628 10663 687 46 4431 4814 6855 63237 1 4814 0 46290 27664 11207 available
+TERM seal/reload 1 common=7816/9852 grant=11985/13722 member=1378/1562 ranges=15477/16698 roots=2184/2536 shared=1088/1920 excess {}
+TERM seal/reload 2 common=8208/9852 grant=12417/13722 member=1400/1562 release=493/608 shared=1110/1920 excess {}
+REQ seal/18/stats/first 200 ok 90 40674 18812 10663 687 46 4814 0 7714 63122 0 0 0 46290 27664 11207 available
+TERM seal/stats 1 common=8206/9852 grant=12417/13722 member=1400/1562 ranges=15477/16698 roots=2064/2536 shared=1110/1920 excess {}
+TERM seal/stats 2 common=3392/9852 grant=12417/13722 member=1400/1562 release=493/608 shared=1110/1920 excess {}
+REQ seal/18/stats/next 200 ok 90 40674 18812 10663 687 46 4814 0 7714 63122 0 0 0 46290 27664 11207 available
+TERM seal/stats 1 common=8206/9852 grant=12417/13722 member=1400/1562 ranges=15477/16698 roots=2064/2536 shared=1110/1920 excess {}
+TERM seal/stats 2 common=3392/9852 grant=12417/13722 member=1400/1562 release=493/608 shared=1110/1920 excess {}
+REQ seal/18/bypass 503 admission_unavailable 45 40674 3259 10663 0 46 4814 0 6539 48057 0 0 0 46290 27664 11207 -
+REQ seal/18/dirty 503 admission_unavailable 0 8073 0 0 0 23 4814 0 4815 3258 0 0 0 - - 0 -
+MANIFEST compiled,trial,total,stat1Ceiling,hash 405 450 632 455 32b51284f0e0f8c04d8c68e9db5fcb8864f72b9ed1e5378fbc990f54a0d477c1
+PLUS ['calendar_cover', 'calendar_cover_item', 'calendar_evaluate', 'calendar_event_seed', 'calendar_item', 'calendar_neighbor', 'calendar_projection', 'calendar_seed_source', 'calendar_start', 'calendar_task_seed', 'calendar_zone_set', 'lab_gate', 'ob_delta', 'ob_slot', 'pilot_grants_group', 'pilot_grants_subject', 'wg_access_grant_operations_DELETE', 'wg_access_grant_operations_INSERT', 'wg_access_grant_operations_UPDATE', 'wg_access_grant_revisions_DELETE', 'wg_access_grant_revisions_INSERT', 'wg_access_grant_revisions_UPDATE', 'wg_access_grants_DELETE', 'wg_access_grants_INSERT', 'wg_access_grants_UPDATE', 'wg_adopted_access_groups_DELETE', 'wg_adopted_access_groups_INSERT', 'wg_adopted_access_groups_UPDATE', 'wg_dirty', 'wg_empty', 'wg_item_access_owners_DELETE', 'wg_item_access_owners_INSERT', 'wg_item_access_owners_UPDATE', 'wg_posting_DELETE', 'wg_posting_INSERT', 'wg_posting_UPDATE', 'wg_subject_groups_DELETE', 'wg_subject_groups_INSERT', 'wg_subject_groups_UPDATE', 'wg_subject_membership_revisions_DELETE', 'wg_subject_membership_revisions_INSERT', 'wg_subject_membership_revisions_UPDATE', 'wg_subject_memberships_DELETE', 'wg_subject_memberships_INSERT', 'wg_subject_memberships_UPDATE']
+REQ cleanup/755 503 capacity_exceeded 86 53521 21479 10663 0 46 13881 0 16645 69018 0 0 3 46290 27664 11207 -
+STOP 755 callbacks 85663 charged core 74997 tail 3 last [(2, 'WITH drive(id) AS ', 490, 488), (2, 'ROLLBACK', 3, 3)]
+AUDIT 755 nonnegative VM/prep residual 0
+REQ early/755 503 capacity_exceeded 86 53521 21227 10663 0 46 13881 0 16645 68778 0 -12 3 46290 27664 11207 -
+EARLY 755 incl tail/max of both meters 74760 stop phase 2
+REQ cleanup/1360 503 capacity_exceeded 45 63806 11194 10663 0 46 21141 0 22916 62769 0 -22 3 46290 27664 11207 -
+STOP 1360 callbacks 85663 charged core 74997 tail 3 last [(2, 'WITH chosen(id) AS', 914, 930), (2, 'ROLLBACK', 3, 3)]
+AUDIT 1360 nonnegative VM/prep residual 22
+REQ early/1360 503 capacity_exceeded 45 63806 10942 10663 0 46 21141 0 22916 62556 0 -61 3 46290 27664 11207 -
+EARLY 1360 incl tail/max of both meters 74809 stop phase 2
+REQ cleanup/2110 503 capacity_exceeded 41 75000 0 0 0 23 30141 0 31599 43408 0 -7 3 - - 0 -
+STOP 2110 callbacks 75000 charged core 74997 tail 3 last [(1, 'WITH drive(id) AS ', 1618, 1577), (1, 'ROLLBACK', 3, 3)]
+AUDIT 2110 nonnegative VM/prep residual 7
+REQ early/2110 503 capacity_exceeded 41 74748 0 0 0 23 30141 0 31599 43174 0 -25 3 - - 0 -
+EARLY 2110 incl tail/max of both meters 74773 stop phase 1
+REQ multi/10 200 ok 50 14004 6938 935 434 46 4575 0 5313 16998 0 0 0 15928 12872 847 available
+TERM multi/10 1 common=7779/9852 grant=1777/2074 member=1030/250 ranges=1970/2388 roots=678/884 shared=770/480 excess {'member': 780, 'shared': 290}
+TERM multi/10 2 common=3204/9852 grant=1777/2074 member=1030/250 release=157/216 shared=770/480 excess {'member': 780, 'shared': 290}
+SHADOW multi/10 old 28800 changed 18251 15195 33446 pairs,rows (36, 14) (36, 14)
+REQ multi/31 200 ok 92 16713 9647 935 434 46 4575 0 5313 22416 0 0 0 15928 12872 847 available
+TERM multi/31 1 common=7779/9852 grant=1777/2074 member=2605/250 ranges=1970/2388 roots=678/884 shared=1904/480 excess {'member': 2355, 'shared': 1424}
+TERM multi/31 2 common=3204/9852 grant=1777/2074 member=2605/250 release=157/216 shared=1904/480 excess {'member': 2355, 'shared': 1424}
+SHADOW multi/31 old 28800 changed 22010 18954 40964 pairs,rows (99, 35) (99, 35)
+REQ multi/32 200 ok 94 16859 9793 935 434 46 4575 0 5325 22696 0 0 0 15928 12872 847 available
+TERM multi/32 1 common=7779/9852 grant=1777/2074 member=2680/250 ranges=1970/2388 roots=678/884 shared=1975/480 excess {'member': 2430, 'shared': 1495}
+TERM multi/32 2 common=3204/9852 grant=1777/2074 member=2680/250 release=157/216 shared=1975/480 excess {'member': 2430, 'shared': 1495}
+SHADOW multi/32 old 28800 changed 22240 19184 41424 pairs,rows (102, 36) (102, 36)
+REQ multi/35 200 ok 100 17246 10180 935 434 46 4575 0 5325 23470 0 0 0 15928 12872 847 available
+TERM multi/35 1 common=7779/9852 grant=1777/2074 member=2905/250 ranges=1970/2388 roots=678/884 shared=2137/480 excess {'member': 2655, 'shared': 1657}
+TERM multi/35 2 common=3204/9852 grant=1777/2074 member=2905/250 release=157/216 shared=2137/480 excess {'member': 2655, 'shared': 1657}
+SHADOW multi/35 old 28800 changed 22777 19721 42498 pairs,rows (111, 39) (111, 39)
+REQ multi/36 503 capacity_exceeded 101 17375 10309 935 271 46 4575 0 5313 23577 0 0 0 15928 12872 847 -
+REQ budget/31/12 200 ok 100 32337 14148 779 779 46 4575 0 6779 41264 0 0 0 37529 22572 11578 unavailable
+SHADOW budget/31/12 old 60101 changed 38132 23175 61307 pairs,rows (36, 14) (36, 14)
+REQ budget/31/12/check0 200 ok 100 32337 14148 779 779 46 4575 0 6779 41264 0 0 0 37529 22572 11578 unavailable
+REQ budget/31/12/check1 200 ok 100 32337 14148 779 779 46 4575 0 6779 41264 0 0 0 37529 22572 11578 unavailable
+REQ budget/20/16 200 ok 86 37046 17044 9598 687 46 4575 0 7207 57168 0 0 0 42772 25864 10039 available
+SHADOW budget/20/16 old 68636 changed 43403 26495 69898 pairs,rows (48, 18) (48, 18)
+REQ budget/20/16/check0 200 ok 86 37046 17044 9598 687 46 4575 0 7207 57168 0 0 0 42772 25864 10045 available
+REQ budget/20/16/check1 200 ok 86 37046 17044 9598 687 46 4575 0 7207 57168 0 0 0 42772 25864 10045 available
+REQ budget/20/18 200 ok 90 40247 18624 10663 687 46 4575 0 7473 62748 0 0 0 46290 27664 11207 available
+SHADOW budget/20/18 old 73954 changed 46935 28309 75244 pairs,rows (54, 20) (54, 20)
+REQ budget/20/18/check0 200 ok 90 40247 18624 10663 687 46 4575 0 7473 62748 0 0 0 46290 27664 11213 available
+REQ budget/20/18/check1 200 ok 90 40247 18624 10663 687 46 4575 0 7473 62748 0 0 0 46290 27664 11213 available
+COMPLETE seal {'ok': 21, 'admission_unavailable': 4, 'capacity_exceeded': 7}
+PRIVATE SCRATCH REMOVED
+
+--- edges ---
+INPUT ba23603486cbde882e361f23296dd3460a0e4ee37afa39112b7eceedbdefe0f3 425 1124064
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+REQ edge/self 200 ok 84 16529 5608 2271 106 46 4207 0 4631 19883 0 0 0 20948 13302 2535 available
+REQ edge/dense/0 200 ok 84 16529 5608 8099 4134 46 4207 0 4653 29717 0 0 0 20948 13302 8899 available
+DENSE 0 matches 204 links 102 prior 0 verification 4134
+VERIFY 0 hit 11 4028 4017 old 4264 trial 4564
+VERIFY 0 miss 11 828 817 old 4264 trial 4564
+REQ edge/dense/1 200 ok 84 16776 5615 8099 4134 46 4545 0 5133 29491 0 0 0 20948 13302 8899 available
+DENSE 1 matches 204 links 102 prior 0 verification 4134
+VERIFY 1 hit 11 4028 4017 old 4264 trial 4564
+VERIFY 1 miss 11 828 817 old 4264 trial 4564
+REQ edge/overflow 200 ok 84 16776 5615 5405 0 46 4545 0 5089 22707 0 0 0 20948 13302 13939 unavailable
+REQ deadline/issue 200 ok 90 40247 18624 10663 687 46 4575 0 7473 62748 0 0 0 46290 27664 11207 available
+REQ deadline/stale 409 access_changed 0 9169 0 0 0 23 4575 0 4650 4519 0 0 0 - - 0 -
+REQ deadline/refresh 200 ok 94 40519 18784 613 613 46 4575 0 7328 53201 0 0 0 46627 27866 11966 unavailable
+ROW python/issue 200 ok available 80 16381 6248 3162 886 46 0 0 0 0 0 33575 2795 callbacks
+ROW tamper 400 invalid_request - 0 7953 0 0 0 23 4575 75 3303 0 0 - 0 early
+ROW cross_account 409 access_changed - 0 8027 0 0 0 23 4575 75 3377 0 0 - 0 early
+ROW unknown 403 identity_unavailable - 0 7700 0 0 0 23 4575 19 3106 0 0 - 0 early
+ROW python/revoke 409 access_changed - 40 16381 3378 3162 0 46 0 0 0 0 0 33575 2795 callbacks
+ROW python/old 409 access_changed - 0 7953 0 0 0 23 0 0 0 0 0 - 0 callbacks
+ROW python/fresh 200 ok available 74 15967 5946 2456 829 46 0 0 0 0 0 32688 1909 callbacks
+ROW python/rename 409 access_changed - 74 15967 5946 2456 761 46 0 0 0 0 0 32688 1909 callbacks
+ROW python/renamed 200 ok available 74 15967 5946 2456 829 46 0 0 0 0 0 32688 1909 callbacks
+ROW linked/issue 200 ok available 80 16381 6248 3162 886 46 4575 1049 21053 0 0 33575 2795 -
+ROW linked/revoke 409 access_changed - 40 16381 3378 3162 0 46 4575 763 17583 0 0 33575 2795 -
+ROW linked/old 409 access_changed - 0 7953 0 0 0 23 4575 75 3303 0 0 - 0 early
+ROW linked/fresh 200 ok available 74 15967 5946 2456 829 46 4575 1034 19589 0 0 32688 1909 -
+ROW linked/rename 409 access_changed - 74 15967 5946 2456 761 46 4575 1023 19532 0 0 32688 1909 -
+ROW linked/renamed 200 ok available 74 15967 5946 2456 829 46 4575 1034 19589 0 0 32688 1909 -
+CONTROL {'python': 9, 'linked': 9, 'invalid_request': 1, 'access_changed': 7, 'identity_unavailable': 1}
+COMPLETE edges {'ok': 6, 'access_changed': 1}
+WARN DeprecationWarning 63 distinct sites
+PRIVATE SCRATCH REMOVED

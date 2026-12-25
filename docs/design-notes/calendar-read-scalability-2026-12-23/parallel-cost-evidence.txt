@@ -1,0 +1,475 @@
+SPINE-112 · 2026-12-24 · parallel cost controls, synthetic only.
+Selected final target traces (not local smoke counts); case timers are observations.
+See calendar-read-scalability.md: Parallel cost gates. Bundles per run; no source or installations retained on target.
+BOUND: k j world(a/b) stat algorithm continuation served proofs assembly release sum corePrep optional pairVM tail pairCap partialBoth remainingPairVM.
+PARTIAL: execution subtotal versus measured unpriced execution and load/prepare/callback excess; not an admission price.
+Schema-library check:
+
+(3, 12, 3) 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1
+options 58 198124932355f50de13dd67c8422c68c00ab18c9a39c148fb2047abea2e00acd
+sqlite3.h absent
+libsqlite3.so.0 fa6d79b17cd5245e288746e4de641e1b75bae90e56aa6287866030efb55a59ba
+sqlite3.c absent
+packaged-source paths 0 0
+SQLite archive source 0
+
+----- cold-envelope -----
+INPUT 15445ffd3c3263e99c25b72e9ee82185e8e76b129938cc916a28ddd2dc0653f9 478 1343797
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMPILER 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 58 198124932355f50de13dd67c8422c68c00ab18c9a39c148fb2047abea2e00acd
+STAT KEYS SHA, max words/field/total ASCII values, key bytes excl enc/headers c275741cf10c1657458a49318fc862b5b133d23f119212b02f5999e469cf58e4 9 179 23914 25464
+OFFLINE stat1 0
+OPEN SQLite result 14 ['before-open', 'failed-open-closed']
+OPEN attachment withdrawn ['before-open', 'failed-open-closed']
+LOAD plain 709 0 prep 4973 3 delta 4970 residual 7 exec 25 25 profile [(b'SELECT membership_id FROM subject_memberships INDEXED BY ready_pairs WHE', 25), (b'SELECT membership_id FROM subject_memberships INDEXED BY ready_pairs WHE', 25)]
+CUT plain 1 prep/callback/vm/tail 1 1 0 0
+CUT plain 2486 prep/callback/vm/tail 2486 2486 0 0
+CUT plain 4972 prep/callback/vm/tail 4972 4972 0 0
+LOAD real 710 82 prep 5396 3 delta 5393 residual 13 exec 25 25 profile [(b'SELECT membership_id FROM subject_memberships INDEXED BY ready_pairs WHE', 25), (b'SELECT membership_id FROM subject_memberships INDEXED BY ready_pairs WHE', 25)]
+CUT real 1 prep/callback/vm/tail 1 1 0 0
+CUT real 2698 prep/callback/vm/tail 2698 2698 0 0
+CUT real 5395 prep/callback/vm/tail 5395 5395 0 0
+LOAD wide 710 466 prep 7315 2 delta 7313 residual 13 exec 86 86 profile [(b'SELECT membership_id FROM subject_memberships INDEXED BY ready_pairs WHE', 86), (b'SELECT membership_id FROM subject_memberships INDEXED BY ready_pairs WHE', 86)]
+CUT wide 1 prep/callback/vm/tail 1 1 0 0
+CUT wide 3657 prep/callback/vm/tail 3657 3657 0 0
+CUT wide 7314 prep/callback/vm/tail 7314 7314 0 0
+LOAD zero 710 466 prep 7316 3 delta 7313 residual 13 exec 25 25 profile [(b'SELECT membership_id FROM subject_memberships INDEXED BY ready_pairs WHE', 25), (b'SELECT membership_id FROM subject_memberships INDEXED BY ready_pairs WHE', 25)]
+CUT zero 1 prep/callback/vm/tail 1 1 0 0
+CUT zero 3658 prep/callback/vm/tail 3658 3658 0 0
+CUT zero 7315 prep/callback/vm/tail 7315 7315 0 0
+LOAD skew 710 466 prep 7316 3 delta 7313 residual 13 exec 25 25 profile [(b'SELECT membership_id FROM subject_memberships INDEXED BY ready_pairs WHE', 25), (b'SELECT membership_id FROM subject_memberships INDEXED BY ready_pairs WHE', 25)]
+CUT skew 1 prep/callback/vm/tail 1 1 0 0
+CUT skew 3658 prep/callback/vm/tail 3658 3658 0 0
+CUT skew 7315 prep/callback/vm/tail 7315 7315 0 0
+LOAD ones 710 466 prep 7316 3 delta 7313 residual 13 exec 25 25 profile [(b'SELECT membership_id FROM subject_memberships INDEXED BY ready_pairs WHE', 25), (b'SELECT membership_id FROM subject_memberships INDEXED BY ready_pairs WHE', 25)]
+CUT ones 1 prep/callback/vm/tail 1 1 0 0
+CUT ones 3658 prep/callback/vm/tail 3658 3658 0 0
+CUT ones 7315 prep/callback/vm/tail 7315 7315 0 0
+BYPASS 0 [(15, 15, 0), (25, 25, 0), (15, 15, 0), (19, 19, 0)] step/end/reprepare/charged/vm 100 0 1 7342 19
+BYPASS 1 [(15, 15, 0), (25, 25, 0), (15, 15, 0), (19, 19, 0)] step/end/reprepare/charged/vm 1 17 0 2 2
+COMPLETE cold-envelope {}
+PRIVATE SCRATCH REMOVED
+
+----- read-envelope -----
+INPUT 36d5230bd1de3d5f1c1c1f06e3b12b5fd2c8e5a587f8a8d734e5efa05da767b7 479 1352049
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMPILER 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 58 198124932355f50de13dd67c8422c68c00ab18c9a39c148fb2047abea2e00acd
+STAT KEYS SHA, max words/field/total ASCII values, key bytes excl enc/headers c275741cf10c1657458a49318fc862b5b133d23f119212b02f5999e469cf58e4 9 179 23914 25464
+OFFLINE stat1 0
+TERMS 4 a plain {'point': (16, 9, 16), True: (25, 34, 16), False: None}
+BOUND 18 4 a plain point 0 1 100 40910 20494 61404 6639 4171 4538 0 2945 43276 0
+BOUND 18 4 a plain point 1 1 100 40910 20494 61404 6639 4171 4538 0 2945 43276 0
+BOUND 18 4 a plain ordered 0 1 100 42536 22120 64656 6635 4171 7794 0 8284 53954 0
+BOUND 18 4 a plain ordered 1 1 100 42536 22120 64656 6635 4171 7794 0 8284 53954 0
+BOUND 18 4 a plain two 0 1 100 46063 25647 71710 6643 4171 14840 0 11911 61208 0
+BOUND 18 4 a plain two 1 1 100 46063 25647 71710 6643 4171 14840 0 11911 61208 0
+TERMS 4 a real {'point': (16, 9, 16), True: (25, 34, 16), False: None}
+BOUND 18 4 a real point 0 1 100 41781 20978 62759 8014 4171 4538 0 2945 43276 0
+BOUND 18 4 a real point 1 1 100 41781 20978 62759 8014 4171 4538 0 2945 43276 0
+BOUND 18 4 a real ordered 0 1 100 43407 22604 66011 8010 4171 7794 0 8284 53954 0
+BOUND 18 4 a real ordered 1 1 100 43407 22604 66011 8010 4171 7794 0 8284 53954 0
+BOUND 18 4 a real two 0 1 100 46934 26131 73065 8018 4171 14840 0 11911 61208 0
+BOUND 18 4 a real two 1 1 100 46934 26131 73065 8018 4171 14840 0 11911 61208 0
+TERMS 4 b plain {'point': (16, 9, 16), True: (25, 34, 16), False: None}
+BOUND 18 4 b plain point 0 1 100 41198 20782 61980 6639 4171 5114 0 2945 43276 0
+BOUND 18 4 b plain point 1 1 100 41198 20782 61980 6639 4171 5114 0 2945 43276 0
+BOUND 18 4 b plain ordered 0 1 100 44480 24064 68544 6635 4171 11682 0 8284 53954 0
+BOUND 18 4 b plain ordered 1 1 100 44480 24064 68544 6635 4171 11682 0 8284 53954 0
+BOUND 18 4 b plain two 0 0 91 48295 26623 74918 6643 4008 18048 3 11911 61208 1256
+BOUND 18 4 b plain two 1 0 91 48295 26623 74918 6643 4008 18048 3 11911 61208 1256
+TERMS 4 b real {'point': (16, 9, 16), True: (25, 34, 16), False: None}
+BOUND 18 4 b real point 0 1 100 41851 21048 62899 7578 4171 5114 0 2945 43276 0
+BOUND 18 4 b real point 1 1 100 41851 21048 62899 7578 4171 5114 0 2945 43276 0
+BOUND 18 4 b real ordered 0 1 100 45133 24330 69463 7574 4171 11682 0 8284 53954 0
+BOUND 18 4 b real ordered 1 1 100 45133 24330 69463 7574 4171 11682 0 8284 53954 0
+BOUND 18 4 b real two 0 0 89 48948 25958 74906 7582 4008 17117 3 11911 61208 2168
+BOUND 18 4 b real two 1 0 89 48948 25958 74906 7582 4008 17117 3 11911 61208 2168
+OFFLINE stat1 0
+TERMS 7 a plain {'point': (16, 9, 16), True: (25, 34, 16), False: None}
+BOUND 18 7 a plain point 0 1 100 41645 21229 62874 6639 4363 6008 0 3950 45286 0
+BOUND 18 7 a plain point 1 1 100 41645 21229 62874 6639 4363 6008 0 3950 45286 0
+BOUND 18 7 a plain ordered 0 1 100 43742 23326 67068 6635 4363 10206 0 11320 60026 0
+BOUND 18 7 a plain ordered 1 1 100 43742 23326 67068 6635 4363 10206 0 11320 60026 0
+BOUND 18 7 a plain two 0 0 88 48862 26042 74904 6643 4200 18034 3 16594 70574 2404
+BOUND 18 7 a plain two 1 0 88 48862 26042 74904 6643 4200 18034 3 16594 70574 2404
+TERMS 7 a real {'point': (16, 9, 16), True: (25, 34, 16), False: None}
+BOUND 18 7 a real point 0 1 100 42516 21713 64229 8014 4363 6008 0 3950 45286 0
+BOUND 18 7 a real point 1 1 100 42516 21713 64229 8014 4363 6008 0 3950 45286 0
+BOUND 18 7 a real ordered 0 1 100 44613 23810 68423 8010 4363 10206 0 11320 60026 0
+BOUND 18 7 a real ordered 1 1 100 44613 23810 68423 8010 4363 10206 0 11320 60026 0
+BOUND 18 7 a real two 0 0 88 49733 25176 74909 8018 4200 16684 3 16594 70574 3754
+BOUND 18 7 a real two 1 0 88 49733 25176 74909 8018 4200 16684 3 16594 70574 3754
+TERMS 7 b plain {'point': (16, 9, 16), True: (25, 34, 16), False: None}
+BOUND 18 7 b plain point 0 1 100 42149 21733 63882 6639 4363 7016 0 3950 45286 0
+BOUND 18 7 b plain point 1 1 100 42149 21733 63882 6639 4363 7016 0 3950 45286 0
+BOUND 18 7 b plain ordered 0 1 100 47144 26728 73872 6635 4363 17010 0 11320 60026 0
+BOUND 18 7 b plain ordered 1 1 100 47144 26728 73872 6635 4363 17010 0 11320 60026 0
+BOUND 18 7 b plain two 0 0 84 52768 22159 74927 6643 4200 18057 3 16594 70574 10191
+BOUND 18 7 b plain two 1 0 84 52768 22159 74927 6643 4200 18057 3 16594 70574 10191
+TERMS 7 b real {'point': (16, 9, 16), True: (25, 34, 16), False: None}
+BOUND 18 7 b real point 0 1 100 42802 21999 64801 7578 4363 7016 0 3950 45286 0
+BOUND 18 7 b real point 1 1 100 42802 21999 64801 7578 4363 7016 0 3950 45286 0
+BOUND 18 7 b real ordered 0 1 100 47797 26994 74791 7574 4363 17010 0 11320 60026 0
+BOUND 18 7 b real ordered 1 1 100 47797 26994 74791 7574 4363 17010 0 11320 60026 0
+BOUND 18 7 b real two 0 0 83 53421 21488 74909 7582 4200 17120 3 16594 70574 11130
+BOUND 18 7 b real two 1 0 83 53421 21488 74909 7582 4200 17120 3 16594 70574 11130
+OFFLINE stat1 0
+TERMS 8 a plain {'point': (16, 9, 16), True: (25, 34, 16), False: None}
+BOUND 18 8 a plain point 0 1 100 41890 21474 63364 6639 4427 6498 0 4285 45956 0
+BOUND 18 8 a plain point 1 1 100 41890 21474 63364 6639 4427 6498 0 4285 45956 0
+BOUND 18 8 a plain ordered 0 1 100 44144 23728 67872 6635 4427 11010 0 12332 62050 0
+BOUND 18 8 a plain ordered 1 1 100 44144 23728 67872 6635 4427 11010 0 12332 62050 0
+BOUND 18 8 a plain two 0 0 88 49795 25124 74919 6643 4264 18049 3 18155 73696 4255
+BOUND 18 8 a plain two 1 0 88 49795 25124 74919 6643 4264 18049 3 18155 73696 4255
+TERMS 8 a real {'point': (16, 9, 16), True: (25, 34, 16), False: None}
+BOUND 18 8 a real point 0 1 100 42761 21958 64719 8014 4427 6498 0 4285 45956 0
+BOUND 18 8 a real point 1 1 100 42761 21958 64719 8014 4427 6498 0 4285 45956 0
+BOUND 18 8 a real ordered 0 1 100 45015 24212 69227 8010 4427 11010 0 12332 62050 0
+BOUND 18 8 a real ordered 1 1 100 45015 24212 69227 8010 4427 11010 0 12332 62050 0
+BOUND 18 8 a real two 0 0 88 50666 24239 74905 8018 4264 16680 3 18155 73696 5605
+BOUND 18 8 a real two 1 0 88 50666 24239 74905 8018 4264 16680 3 18155 73696 5605
+TERMS 8 b plain {'point': (16, 9, 16), True: (25, 34, 16), False: None}
+BOUND 18 8 b plain point 0 1 100 42466 22050 64516 6639 4427 7650 0 4285 45956 0
+BOUND 18 8 b plain point 1 1 100 42466 22050 64516 6639 4427 7650 0 4285 45956 0
+BOUND 18 8 b plain ordered 0 0 88 48032 26894 74926 6635 4264 18064 3 12332 62050 722
+BOUND 18 8 b plain ordered 1 0 88 48032 26894 74926 6635 4264 18064 3 12332 62050 722
+BOUND 18 8 b plain two 0 0 82 54259 20652 74911 6643 4264 18041 3 18155 73696 13189
+BOUND 18 8 b plain two 1 0 82 54259 20652 74911 6643 4264 18041 3 18155 73696 13189
+TERMS 8 b real {'point': (16, 9, 16), True: (25, 34, 16), False: None}
+BOUND 18 8 b real point 0 1 100 43119 22316 65435 7578 4427 7650 0 4285 45956 0
+BOUND 18 8 b real point 1 1 100 43119 22316 65435 7578 4427 7650 0 4285 45956 0
+BOUND 18 8 b real ordered 0 0 88 48685 26230 74915 7574 4264 17134 3 12332 62050 1652
+BOUND 18 8 b real ordered 1 0 88 48685 26230 74915 7574 4264 17134 3 12332 62050 1652
+BOUND 18 8 b real two 0 0 81 54912 20037 74949 7582 4264 17160 3 18155 73696 14070
+BOUND 18 8 b real two 1 0 81 54912 20037 74949 7582 4264 17160 3 18155 73696 14070
+OFFLINE stat1 0
+TERMS 8 a plain {'point': (16, 9, 16), True: (25, 34, 16), False: None}
+PARTIAL 8 priced 45956 unpriced execution 15839 load+prep+excess 6639 diagnostic room 6566
+BOUND 18 8 a plain point 0 1 100 41890 21474 63364 6639 4427 6498 0 4285 45956 0
+BOUND 18 8 a plain point 1 1 100 41890 21474 63364 6639 4427 6498 0 4285 45956 0
+TERMS 8 a real {'point': (16, 9, 16), True: (25, 34, 16), False: None}
+PARTIAL 8 priced 45956 unpriced execution 15807 load+prep+excess 8014 diagnostic room 5223
+BOUND 18 8 a real point 0 1 100 42761 21958 64719 8014 4427 6498 0 4285 45956 0
+BOUND 18 8 a real point 1 1 100 42761 21958 64719 8014 4427 6498 0 4285 45956 0
+TERMS 8 b plain {'point': (16, 9, 16), True: (25, 34, 16), False: None}
+PARTIAL 8 priced 45956 unpriced execution 15839 load+prep+excess 6639 diagnostic room 6566
+BOUND 18 8 b plain point 0 1 100 42466 22050 64516 6639 4427 7650 0 4285 45956 0
+BOUND 18 8 b plain point 1 1 100 42466 22050 64516 6639 4427 7650 0 4285 45956 0
+TERMS 8 b real {'point': (16, 9, 16), True: (25, 34, 16), False: None}
+PARTIAL 8 priced 45956 unpriced execution 15807 load+prep+excess 7578 diagnostic room 5659
+BOUND 18 8 b real point 0 1 100 43119 22316 65435 7578 4427 7650 0 4285 45956 0
+BOUND 18 8 b real point 1 1 100 43119 22316 65435 7578 4427 7650 0 4285 45956 0
+OFFLINE stat1 0
+TERMS 16 a plain {'point': (16, 9, 16), True: (25, 34, 16), False: None}
+PARTIAL 16 priced 51316 unpriced execution 15839 load+prep+excess 6639 diagnostic room 1206
+BOUND 18 16 a plain point 0 1 100 43850 23434 67284 6639 4939 10418 0 6965 51316 0
+BOUND 18 16 a plain point 1 1 100 43850 23434 67284 6639 4939 10418 0 6965 51316 0
+TERMS 16 a real {'point': (16, 9, 16), True: (25, 34, 16), False: None}
+PARTIAL 16 priced 51316 unpriced execution 15807 load+prep+excess 8014 diagnostic room -137
+BOUND 18 16 a real point 0 1 100 44721 23918 68639 8014 4939 10418 0 6965 51316 0
+BOUND 18 16 a real point 1 1 100 44721 23918 68639 8014 4939 10418 0 6965 51316 0
+TERMS 16 b plain {'point': (16, 9, 16), True: (25, 34, 16), False: None}
+PARTIAL 16 priced 51316 unpriced execution 15839 load+prep+excess 6639 diagnostic room 1206
+BOUND 18 16 b plain point 0 1 100 45002 24586 69588 6639 4939 12722 0 6965 51316 0
+BOUND 18 16 b plain point 1 1 100 45002 24586 69588 6639 4939 12722 0 6965 51316 0
+TERMS 16 b real {'point': (16, 9, 16), True: (25, 34, 16), False: None}
+PARTIAL 16 priced 51316 unpriced execution 15807 load+prep+excess 7588 diagnostic room 289
+BOUND 18 16 b real point 0 1 100 45660 24857 70517 7588 4939 12722 0 6965 51316 0
+BOUND 18 16 b real point 1 1 100 45660 24857 70517 7588 4939 12722 0 6965 51316 0
+COMPLETE read-envelope {'ok': 64, 'capacity_exceeded': 24}
+WARN DeprecationWarning 9 distinct sites
+PRIVATE SCRATCH REMOVED
+
+----- point-envelope -----
+INPUT a640a5bcae487aae9296c8d725e9141b32bdc7553bf97a03b53dd0dfbe5acc2b 480 1352259
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMPILER 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 58 198124932355f50de13dd67c8422c68c00ab18c9a39c148fb2047abea2e00acd
+STAT KEYS SHA, max words/field/total ASCII values, key bytes excl enc/headers c275741cf10c1657458a49318fc862b5b133d23f119212b02f5999e469cf58e4 9 179 23914 25464
+TRIAL tag cursor proofs upper(A,R,optional) prep reprepare tail directory_hits
+SHAPE ties 6 18 0 proof demand 100 directory pairs/phase 54
+OFFLINE stat1 0
+STATE ties/a/cold 0
+TRIAL ties/a/cold 0 100 39933 19517 3915 6755 0 0 19 19
+TRIAL ties/a/cold 1 100 39933 19517 3915 6755 0 0 19 19
+STATE ties/a/real 82
+TRIAL ties/a/real 0 100 40804 20001 3915 8130 0 0 19 19
+TRIAL ties/a/real 1 100 40804 20001 3915 8130 0 0 19 19
+OUTER FILL point terms 16 9 16 manifest-only (other programs unqualified)
+STATE ties/a/ones 466
+TRIAL ties/a/ones/manifest-only 0 0 11634 0 0 7313 0 0 0
+OUTER FILL point terms 16 9 16 manifest-only (other programs unqualified)
+STATE ties/a/zero 466
+TRIAL ties/a/zero/manifest-only 0 0 11634 0 0 7313 0 0 0
+OUTER FILL point terms 16 9 16 manifest-only (other programs unqualified)
+STATE ties/a/skew 466
+TRIAL ties/a/skew/manifest-only 0 0 11634 0 0 7313 0 0 0
+POINT NOT CERTIFIED 466 ['SCAN subject_memberships USING COVERING INDEX ready_pairs', 'USE TEMP B-TREE FOR RIGHT PART OF ORDER BY']
+STATE ties/a/wide 466
+TRIAL ties/a/wide/manifest-only 0 0 11634 0 0 7313 0 0 0
+STATE ties/a/real 82
+TRIAL ties/a/real 0 100 40804 20001 3915 8130 0 0 19 19
+TRIAL ties/a/real 1 100 40804 20001 3915 8130 0 0 19 19
+STATE ties/b/cold 0
+TRIAL ties/b/cold/stale 1 0 10873 0 0 5023 0 0 0
+TRIAL ties/b/cold 0 100 39933 19517 3915 6755 0 0 19 19
+TRIAL ties/b/cold 1 100 39933 19517 3915 6755 0 0 19 19
+STATE ties/b/real 82
+TRIAL ties/b/real 0 100 40947 20144 3915 8416 0 0 19 19
+TRIAL ties/b/real 1 100 40947 20144 3915 8416 0 0 19 19
+OUTER FILL point terms 16 9 16 manifest-only (other programs unqualified)
+STATE ties/b/ones 466
+TRIAL ties/b/ones/manifest-only 0 0 11634 0 0 7313 0 0 0
+OUTER FILL point terms 16 9 16 manifest-only (other programs unqualified)
+STATE ties/b/zero 466
+TRIAL ties/b/zero/manifest-only 0 0 11634 0 0 7313 0 0 0
+OUTER FILL point terms 16 9 16 manifest-only (other programs unqualified)
+STATE ties/b/skew 466
+TRIAL ties/b/skew/manifest-only 0 0 11634 0 0 7313 0 0 0
+POINT NOT CERTIFIED 466 ['SCAN subject_memberships USING COVERING INDEX ready_pairs', 'USE TEMP B-TREE FOR RIGHT PART OF ORDER BY']
+STATE ties/b/wide 466
+TRIAL ties/b/wide/manifest-only 0 0 11634 0 0 7313 0 0 0
+STATE ties/b/real 82
+TRIAL ties/b/real 0 100 40947 20144 3915 8416 0 0 19 19
+TRIAL ties/b/real 1 100 40947 20144 3915 8416 0 0 19 19
+TRIAL ties/b/real/1 1 0 237 0 0 201 0 3 0
+TRIAL ties/b/real/2 1 50 40947 238 3481 7141 0 3 19 0
+TRIAL ties/b/real/late 1 96 40947 20123 3752 8404 0 3 19 18
+TRIAL ties/b/real/busy-close 1 100 40947 20144 3915 8416 0 0 19 19
+TRIAL ties/b/real/close 1 100 40947 20144 3915 8416 0 0 19 19
+TRIAL ties/b/real/revoke 1 50 40947 5939 3481 7222 0 0 19 0
+SHAPE raw 6 2 32 proof demand 100 directory pairs/phase 102
+OFFLINE stat1 0
+RAW current + future 100
+STATE raw/a/cold 0
+TRIAL raw/a/cold 0 100 18802 11305 1369 5524 0 0 3 3
+TRIAL raw/a/cold 1 100 18802 11305 1369 5524 0 0 3 3
+STATE raw/a/real 82
+TRIAL raw/a/real 0 100 19289 11405 1369 6131 0 0 3 3
+TRIAL raw/a/real 1 100 19289 11405 1369 6131 0 0 3 3
+RAW current + future 101
+STATE raw/b/cold 0
+TRIAL raw/b/cold/stale 1 0 9657 0 0 5023 0 0 0
+TRIAL raw/b/cold 0 100 18802 11305 1369 5524 0 0 3 3
+TRIAL raw/b/cold 1 100 18802 11305 1369 5524 0 0 3 3
+STATE raw/b/real 82
+TRIAL raw/b/real 0 100 19289 11405 1369 6131 0 0 3 3
+TRIAL raw/b/real 1 100 19289 11405 1369 6131 0 0 3 3
+OFFLINE stat1 0
+TRIAL base30/a/cold 0 96 28214 12111 8549 6233 0 0 8 8
+TRIAL base30/a/cold 1 96 28214 12111 8549 6233 0 0 8 8
+TRIAL base30/a/real 0 96 28897 12454 8549 7423 0 0 8 8
+TRIAL base30/a/real 1 96 28897 12454 8549 7423 0 0 8 8
+TRIAL base30/b/cold 0 96 28214 12111 8550 6233 0 0 8 8
+TRIAL base30/b/cold 1 96 28214 12111 8550 6233 0 0 8 8
+TRIAL base30/b/real 0 96 28897 12454 8550 7423 0 0 8 8
+TRIAL base30/b/real 1 96 28897 12454 8550 7423 0 0 8 8
+OFFLINE stat1 0
+TRIAL base46/a/cold 0 100 19626 7204 4399 5748 0 0 1 1
+TRIAL base46/a/cold 1 100 19626 7204 4399 5748 0 0 1 1
+TRIAL base46/a/real 0 100 19918 7212 4399 6308 0 0 1 1
+TRIAL base46/a/real 1 100 19918 7212 4399 6308 0 0 1 1
+TRIAL base46/b/cold 0 100 19630 7208 4399 5748 0 0 1 1
+TRIAL base46/b/cold 1 100 19630 7208 4399 5748 0 0 1 1
+TRIAL base46/b/real 0 100 19977 7266 4399 6413 0 0 1 1
+TRIAL base46/b/real 1 100 19977 7266 4399 6413 0 0 1 1
+SHAPE inactive 20 11 0 proof demand 100 directory pairs/phase 33
+OFFLINE stat1 0
+STATE inactive/a/cold 0
+TRIAL inactive/a/cold 0 100 30829 14340 7635 6348 0 0 12 12
+TRIAL inactive/a/cold 1 100 30829 14340 7635 6348 0 0 12 12
+STATE inactive/a/real 82
+TRIAL inactive/a/real 0 100 31448 14656 7635 7387 0 0 12 12
+TRIAL inactive/a/real 1 100 31448 14656 7635 7387 0 0 12 12
+STATE inactive/b/cold 0
+TRIAL inactive/b/cold/stale 1 0 10341 0 0 5023 0 0 0
+TRIAL inactive/b/cold 0 100 30829 14340 7635 6348 0 0 12 12
+TRIAL inactive/b/cold 1 100 30829 14340 7635 6348 0 0 12 12
+STATE inactive/b/real 82
+TRIAL inactive/b/real 0 100 31448 14656 7635 7387 0 0 12 12
+TRIAL inactive/b/real 1 100 31448 14656 7635 7387 0 0 12 12
+SHAPE reject 6 18 0 proof demand 100 directory pairs/phase 54
+OFFLINE stat1 0
+STATE reject/a/cold 0
+TRIAL reject/a/cold 0 100 39929 19513 3915 6755 0 0 19 19
+TRIAL reject/a/cold 1 100 39929 19513 3915 6755 0 0 19 19
+STATE reject/a/real 82
+TRIAL reject/a/real 0 100 40800 19997 3915 8130 0 0 19 19
+TRIAL reject/a/real 1 100 40800 19997 3915 8130 0 0 19 19
+STATE reject/b/cold 0
+TRIAL reject/b/cold/stale 1 0 10873 0 0 5023 0 0 0
+TRIAL reject/b/cold 0 100 39929 19513 3915 6755 0 0 19 19
+TRIAL reject/b/cold 1 100 39929 19513 3915 6755 0 0 19 19
+STATE reject/b/real 82
+TRIAL reject/b/real 0 100 40938 20135 3915 8406 0 0 19 19
+TRIAL reject/b/real 1 100 40938 20135 3915 8406 0 0 19 19
+COMPLETE point-envelope {'ok': 52, 'admission_unavailable': 10, 'invalid_request': 4, 'capacity_exceeded': 3, 'access_changed': 1}
+WARN DeprecationWarning 6 distinct sites
+PRIVATE SCRATCH REMOVED
+
+----- seam-envelope -----
+INPUT e691e0d67c52b0b411cc500d428913172d79a9642ded8b55baef2e352a4f5647 484 1365876
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMPILER 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 58 198124932355f50de13dd67c8422c68c00ab18c9a39c148fb2047abea2e00acd
+STAT KEYS SHA, max words/field/total ASCII values, key bytes excl enc/headers c275741cf10c1657458a49318fc862b5b133d23f119212b02f5999e469cf58e4 9 179 23914 25464
+DISTRIBUTION 1 stale ordered (25, 34, 16) 23 61 ['SEARCH subject_memberships USING COVERING INDEX ready_pairs ((group_id,status,subject_id,starts_at_utc)>(?,?,?,?) AND (group_id,status,subject_id)<(?,?,?))']
+DISTRIBUTION 1 stale point (16, 9, 16) 21 30 ['SEARCH subject_memberships USING COVERING INDEX ready_pairs (group_id=? AND status=? AND subject_id=?)']
+DISTRIBUTION 1 refresh ordered (25, 34, 16) 23 61 ['SEARCH subject_memberships USING COVERING INDEX ready_pairs ((group_id,status,subject_id,starts_at_utc)>(?,?,?,?) AND (group_id,status,subject_id)<(?,?,?))']
+DISTRIBUTION 1 refresh point (16, 9, 16) 26 35 ['SEARCH subject_memberships USING COVERING INDEX ready_pairs (group_id=? AND status=? AND subject_id=?)']
+DISTRIBUTION 1000 stale ordered (25, 34, 16) 23 61 ['SEARCH subject_memberships USING COVERING INDEX ready_pairs ((group_id,status,subject_id,starts_at_utc)>(?,?,?,?) AND (group_id,status,subject_id)<(?,?,?))']
+DISTRIBUTION 1000 stale point (16, 9, 16) 26 35 ['SEARCH subject_memberships USING COVERING INDEX ready_pairs (group_id=? AND status=? AND subject_id=?)']
+DISTRIBUTION 1000 refresh ordered (25, 34, 16) 23 61 ['SEARCH subject_memberships USING COVERING INDEX ready_pairs ((group_id,status,subject_id,starts_at_utc)>(?,?,?,?) AND (group_id,status,subject_id)<(?,?,?))']
+DISTRIBUTION 1000 refresh point (16, 9, 16) 26 35 ['SEARCH subject_memberships USING COVERING INDEX ready_pairs (group_id=? AND status=? AND subject_id=?)']
+DISTRIBUTION 10000 stale ordered (25, 34, 16) 23 61 ['SEARCH subject_memberships USING COVERING INDEX ready_pairs ((group_id,status,subject_id,starts_at_utc)>(?,?,?,?) AND (group_id,status,subject_id)<(?,?,?))']
+DISTRIBUTION 10000 stale point (16, 9, 16) 26 35 ['SEARCH subject_memberships USING COVERING INDEX ready_pairs (group_id=? AND status=? AND subject_id=?)']
+DISTRIBUTION 10000 refresh ordered (25, 34, 16) 23 61 ['SEARCH subject_memberships USING COVERING INDEX ready_pairs ((group_id,status,subject_id,starts_at_utc)>(?,?,?,?) AND (group_id,status,subject_id)<(?,?,?))']
+DISTRIBUTION 10000 refresh point (16, 9, 16) 26 35 ['SEARCH subject_memberships USING COVERING INDEX ready_pairs (group_id=? AND status=? AND subject_id=?)']
+OFFLINE stat1 0
+REQ endpoint/0/all 200 ok 20 13661 6316 720 146 60 4970 0 5419 15424 0 0 0 15417 12496 1095 available
+CONTAINER 0 optional bytes incl standalone 2592 match/verified/missing 4 3 2
+REQ endpoint/0/first 200 ok 20 13661 6316 720 146 60 4970 0 5419 15424 0 0 0 15417 12496 1095 available
+REQ endpoint/0/next 200 ok 20 13661 6316 720 146 60 4970 0 5419 15424 0 0 0 15417 12496 1095 available
+REQ endpoint/1/all 200 ok 20 14095 6362 708 146 60 5388 0 5913 15398 0 0 0 15417 12496 1095 available
+CONTAINER 1 optional bytes incl standalone 2592 match/verified/missing 4 3 2
+REQ endpoint/1/first 200 ok 20 14095 6362 708 146 60 5388 0 5913 15398 0 0 0 15417 12496 1095 available
+REQ endpoint/1/next 200 ok 20 14095 6362 708 146 60 5388 0 5913 15398 0 0 0 15417 12496 1095 available
+PRIVATE 0
+OFFLINE stat1 0
+PHASES times [(13255, 9368, 5220, 3), (5338, 4398, 78, 3)] [171, 171] reprepare 0
+SHAPE mixed 200 10 13255 5338 171 171 5374 13561 0 0 100 2 0 2 25 166 0 0 0 13353 11394
+PHASES times [(13255, 9368, 5220, 3), (5338, 4398, 78, 3)] [171, 171] reprepare 0
+SHAPE first 200 10 13255 5338 171 171 5374 13561 0 0 100 2 0 2 25 166 0 0 0 13353 11394
+PHASES times [(13681, 9817, 5663, 3), (5346, 4404, 78, 3)] [208, 208] reprepare 0
+SHAPE raw 200 10 13681 5346 208 208 5847 13596 0 0 100 2 0 2 25 165 0 12 12 13353 11394
+PHASES times [(13681, 9817, 5663, 3), (5346, 4404, 78, 3)] [163, 163] reprepare 0
+SHAPE next 200 10 13681 5346 163 163 5817 13536 0 0 100 2 0 2 25 165 0 0 0 13353 11394
+PHASES times [(12684, 9817, 5679, 3), (5346, 4404, 78, 3)] [163, 163] reprepare 0
+SHAPE fallback 200 11 12684 5346 163 163 5833 12523 0 0 39 1 2 2 25 165 0 0 0 13516 11422
+PRIVATE 1536
+OFFLINE stat1 0
+PHASES times [(13255, 9368, 5220, 3), (5338, 4398, 78, 3)] [171, 171] reprepare 0
+SHAPE mixed 200 10 13255 5338 171 171 5374 13561 0 0 100 2 0 2 25 166 0 0 0 13353 11394
+PHASES times [(13255, 9368, 5220, 3), (5338, 4398, 78, 3)] [171, 171] reprepare 0
+SHAPE first 200 10 13255 5338 171 171 5374 13561 0 0 100 2 0 2 25 166 0 0 0 13353 11394
+PHASES times [(13823, 9817, 5805, 3), (5346, 4404, 78, 3)] [188, 188] reprepare 0
+SHAPE raw 200 10 13823 5346 188 188 5989 13556 0 0 100 2 0 2 25 165 0 0 0 13353 11394
+PHASES times [(13823, 9817, 5805, 3), (5346, 4404, 78, 3)] [163, 163] reprepare 0
+SHAPE next 200 10 13823 5346 163 163 5959 13536 0 0 100 2 0 2 25 165 0 0 0 13353 11394
+PHASES times [(12849, 9817, 5844, 3), (5346, 4404, 78, 3)] [163, 163] reprepare 0
+SHAPE fallback 200 11 12849 5346 163 163 5998 12523 0 0 39 1 2 2 25 165 0 0 0 13516 11422
+PRIVATE 1537
+OFFLINE stat1 0
+PHASES times [(13255, 9368, 5220, 3), (5338, 4398, 78, 3)] [171, 171] reprepare 0
+SHAPE mixed 200 10 13255 5338 171 171 5374 13561 0 0 100 2 0 2 25 166 0 0 0 13353 11394
+PHASES times [(13255, 9368, 5220, 3), (5338, 4398, 78, 3)] [171, 171] reprepare 0
+SHAPE first 200 10 13255 5338 171 171 5374 13561 0 0 100 2 0 2 25 166 0 0 0 13353 11394
+PHASES times [(13823, 9817, 5805, 3), (5346, 4404, 78, 3)] [188, 188] reprepare 0
+SHAPE raw 200 10 13823 5346 188 188 5989 13556 0 0 100 2 0 2 25 165 0 0 0 13353 11394
+PHASES times [(13823, 9817, 5805, 3), (5346, 4404, 78, 3)] [163, 163] reprepare 0
+SHAPE next 200 10 13823 5346 163 163 5959 13536 0 0 100 2 0 2 25 165 0 0 0 13353 11394
+PHASES times [(12849, 9817, 5844, 3), (5346, 4404, 78, 3)] [163, 163] reprepare 0
+SHAPE fallback 200 11 12849 5346 163 163 5998 12523 0 0 39 1 2 2 25 165 0 0 0 13516 11422
+PRIVATE pair equal pinned continuation + proofs
+COMPLETE seam-envelope {'ok': 6}
+WARN DeprecationWarning 12 distinct sites
+PRIVATE SCRATCH REMOVED
+
+----- write-envelope -----
+INPUT 1f266f77b06ba850816a379fd5d6e521c94a2e59c036f732fb8c418ddca4f1a1 504 1370417
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+COMMAND phases (callbacks): setup admit prefix reserve write publish seal finish tail close
+OFFLINE stat1 0
+COMMAND 7-revoke-plan ok 36751 35643 40 175 0 77 0 3 0 0 total 72689 postInterrupt - submitted 136 rosterBytes 1400 0 credits 9 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 1992 177431
+COMMAND 7-grow capacity_exceeded 36751 35600 0 0 0 0 0 0 0 0 total 72351 postInterrupt - submitted 127 rosterBytes 1400 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 1156 43268
+COMMAND 7-peer-plan ok 36751 35643 40 175 0 77 0 3 0 0 total 72689 postInterrupt - submitted 136 rosterBytes 1400 0 credits 9 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 1132 44032
+COMMAND 7-busy0 environment_failure 36751 18231 0 0 0 0 0 0 0 0 total 54982 postInterrupt - submitted 109 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 23 0 1253 36786
+COMMAND 7-busy4 environment_failure 36751 18231 0 0 0 0 0 0 0 0 total 54982 postInterrupt - submitted 109 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 5259 0 2012 40957
+COMMAND 7-revoke ok 36751 35671 40 175 945 423 173 3 0 0 total 74181 postInterrupt - submitted 170 rosterBytes 1400 0 credits 9 walBytes/distinct/marks 82432 20 1 us begin/lockedUpper/close/all 24 19641 1365 55875
+COMMAND 7-stale access_changed 36751 34163 0 0 0 0 0 0 0 0 total 70914 postInterrupt - submitted 125 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 28 9467 1224 47600
+COMMAND 7-replay ok 36751 18350 0 0 0 77 0 3 0 0 total 55181 postInterrupt - submitted 115 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 23 2088 1167 37440
+COMMAND 7-status-short Wide 36751 103 1545 0 0 0 0 0 0 0 total 38399 postInterrupt - submitted 102 rosterBytes 0 1386 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 21 1115 1163 23229
+COMMAND 7-status ok 36751 103 1542 13525 617 17978 173 3 0 0 total 70692 postInterrupt - submitted 626 rosterBytes 0 1386 credits 700 walBytes/distinct/marks 74192 18 1 us begin/lockedUpper/close/all 15 19142 1201 41340
+OFFLINE stat1 0
+COMMAND 8192-revoke-plan ok 36751 35643 40 175 0 77 0 3 0 0 total 72689 postInterrupt - submitted 136 rosterBytes 17770 0 credits 9 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 1492 60550
+COMMAND 8192-revoke ok 36751 35671 40 175 945 423 173 3 0 0 total 74181 postInterrupt - submitted 170 rosterBytes 17770 0 credits 9 walBytes/distinct/marks 82432 20 1 us begin/lockedUpper/close/all 32 24790 1552 69914
+COMMAND 8192-status-short Wide 36751 103 1545 0 0 0 0 0 0 0 total 38399 postInterrupt - submitted 102 rosterBytes 0 17756 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 19 1483 1494 29691
+COMMAND 8192-status ok 36751 103 1542 13525 617 17978 173 3 0 0 total 70692 postInterrupt - submitted 626 rosterBytes 0 17756 credits 700 walBytes/distinct/marks 107152 26 1 us begin/lockedUpper/close/all 23 27732 1703 60704
+DIRECT stock planner key bytes 1400 17770
+OFFLINE stat1 0
+CONTROL width/cache8/refreshed 7 False False
+COMMAND pair-7-short Blocked 36751 37071 3116 0 0 0 0 0 0 0 total 76938 postInterrupt - submitted 142 rosterBytes 2800 2786 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 1091 48263
+COMMAND pair-7-plan ok 36751 37071 3115 28241 0 77 0 3 0 0 total 105258 postInterrupt - submitted 550 rosterBytes 2800 2800 credits 1632 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 1208 61431
+COMMAND pair-7-short-locked Blocked 36751 37099 3116 0 0 0 0 0 0 0 total 76966 postInterrupt - submitted 144 rosterBytes 2800 2786 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 23 16408 1141 51350
+COMMAND pair-7-byte-locked Wide 36751 37099 3118 0 0 0 0 0 0 0 total 76968 postInterrupt - submitted 144 rosterBytes 2800 2800 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 22 15616 1109 49816
+COMMAND pair-7-adopt ok 36751 37099 3115 28241 1904 52229 345 3 0 0 total 159687 postInterrupt - submitted 1404 rosterBytes 2800 2800 credits 1632 walBytes/distinct/marks 140112 34 1 us begin/lockedUpper/close/all 22 57718 1344 91791
+COMMAND pair-7-replay ok 36751 18350 0 0 0 77 0 3 0 0 total 55181 postInterrupt - submitted 115 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 22 2089 1158 37874
+OFFLINE stat1 0
+CONTROL width/cache8/refreshed 8192 False False
+COMMAND pair-8192-short Blocked 36751 37071 3116 0 0 0 0 0 0 0 total 76938 postInterrupt - submitted 142 rosterBytes 19170 2786 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 1586 68006
+COMMAND pair-8192-plan ok 36751 37071 3115 28241 0 77 0 3 0 0 total 105258 postInterrupt - submitted 550 rosterBytes 19170 19170 credits 1632 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 1480 81952
+COMMAND pair-8192-short-locked Blocked 36751 37099 3116 0 0 0 0 0 0 0 total 76966 postInterrupt - submitted 144 rosterBytes 19170 2786 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 34 21485 1585 69027
+COMMAND pair-8192-byte-locked Wide 36751 37099 3118 0 0 0 0 0 0 0 total 76968 postInterrupt - submitted 144 rosterBytes 19170 19170 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 24 16762 1302 56452
+COMMAND pair-8192-adopt ok 36751 37099 3115 28241 1904 52229 345 3 0 0 total 159687 postInterrupt - submitted 1404 rosterBytes 19170 19170 credits 1632 walBytes/distinct/marks 185432 45 1 us begin/lockedUpper/close/all 32 62755 1409 102850
+LEAVES pair-8192-adopt before->after leaf/internal/overflow {'subject_membership_revisions': ((3, 1, 2), (4, 1, 2))}
+COMMAND pair-8192-replay ok 36751 18350 0 0 0 77 0 3 0 0 total 55181 postInterrupt - submitted 115 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 24 2248 1259 38367
+OFFLINE stat1 0
+CONTROL width/cache8/refreshed 8192 True False
+COMMAND pair-8192-short Blocked 36761 37071 3116 0 0 0 0 0 0 0 total 76948 postInterrupt - submitted 144 rosterBytes 19170 2786 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 1142 50320
+COMMAND pair-8192-plan ok 36761 37071 3115 28241 0 77 0 3 0 0 total 105268 postInterrupt - submitted 552 rosterBytes 19170 19170 credits 1632 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 1152 64664
+COMMAND pair-8192-short-locked Blocked 36761 37099 3116 0 0 0 0 0 0 0 total 76976 postInterrupt - submitted 146 rosterBytes 19170 2786 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 27 17258 1108 55777
+COMMAND pair-8192-byte-locked Wide 36761 37099 3118 0 0 0 0 0 0 0 total 76978 postInterrupt - submitted 146 rosterBytes 19170 19170 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 22 16270 1133 51428
+COMMAND pair-8192-stop-prefix environment_failure 36761 37099 1 0 0 0 0 3 0 0 total 73864 postInterrupt 3 submitted 143 rosterBytes 19170 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 22 15600 1127 50218
+COMMAND pair-8192-stop-publish environment_failure 36761 37099 3115 28241 1904 1 0 3 0 0 total 107124 postInterrupt 3 submitted 574 rosterBytes 19170 19170 credits 1632 walBytes/distinct/marks 90672 22 0 us begin/lockedUpper/close/all 63 38154 1691 72663
+COMMAND pair-8192-stop-seal environment_failure 36761 37099 3115 28241 1904 52229 1 0 0 0 total 159350 postInterrupt 0 submitted 1403 rosterBytes 19170 19170 credits 1632 walBytes/distinct/marks 177192 43 0 us begin/lockedUpper/close/all 24 64612 1445 102295
+COMMAND pair-8192-adopt ok 36761 37099 3115 28241 1904 52229 345 3 0 0 total 159697 postInterrupt - submitted 1406 rosterBytes 19170 19170 credits 1632 walBytes/distinct/marks 185432 45 1 us begin/lockedUpper/close/all 22 67472 1258 103763
+LEAVES pair-8192-adopt before->after leaf/internal/overflow {'subject_membership_revisions': ((3, 1, 2), (4, 1, 2))}
+COMMAND pair-8192-replay ok 36761 18350 0 0 0 77 0 3 0 0 total 55191 postInterrupt - submitted 117 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 22 2114 1098 37777
+PAIR WAL/callbacks/leaf growth (140112, 159687, False) (185432, 159687, True) (185432, 159697, True)
+ROSTER tiny 1 1518 SCAN subject_memberships
+ROSTER tiny 2 1315 SEARCH subject_memberships USING INDEX subject_memberships_group_status_idx (group_id=? AND status=?)
+ROSTER tiny 3 617 SEARCH subject_memberships USING INDEX subject_memberships_group_status_idx (group_id=? AND status=?)
+ROSTER tiny 4 1517 SEARCH subject_memberships USING INDEX subject_memberships_group_status_idx (group_id=? AND status=?)
+ROSTER stale 1 6518 SCAN subject_memberships
+ROSTER stale 2 1315 SEARCH subject_memberships USING INDEX subject_memberships_group_status_idx (group_id=? AND status=?)
+ROSTER stale 3 617 SEARCH subject_memberships USING INDEX subject_memberships_group_status_idx (group_id=? AND status=?)
+ROSTER stale 4 1517 SEARCH subject_memberships USING INDEX subject_memberships_group_status_idx (group_id=? AND status=?)
+ROSTER fresh 1 1318 SEARCH subject_memberships USING INDEX ready_pairs (group_id=? AND status=?)
+ROSTER fresh 2 1316 SEARCH subject_memberships USING INDEX subject_memberships_group_status_idx (group_id=? AND status=?)
+ROSTER fresh 3 618 SEARCH subject_memberships USING INDEX subject_memberships_group_status_idx (group_id=? AND status=?)
+ROSTER fresh 4 1518 SEARCH subject_memberships USING INDEX subject_memberships_group_status_idx (group_id=? AND status=?)
+OFFLINE stat1 0
+FRESH stat1 81
+CONTROL width/cache8/refreshed 7 False True
+COMMAND pair-7-short Blocked 37187 37122 3123 0 0 0 0 0 0 0 total 77432 postInterrupt - submitted 142 rosterBytes 2800 2786 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 1235 52193
+COMMAND pair-7-plan ok 37187 37122 3122 27655 0 77 0 3 0 0 total 105166 postInterrupt - submitted 550 rosterBytes 2800 2800 credits 1632 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 0 0 1374 61111
+COMMAND pair-7-short-locked Blocked 37187 37150 3123 0 0 0 0 0 0 0 total 77460 postInterrupt - submitted 144 rosterBytes 2800 2786 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 22 16709 1112 50844
+COMMAND pair-7-byte-locked Wide 37187 37150 3125 0 0 0 0 0 0 0 total 77462 postInterrupt - submitted 144 rosterBytes 2800 2800 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 23 15756 1119 50475
+COMMAND pair-7-adopt ok 37187 37150 3122 27655 1904 51686 345 3 0 0 total 159052 postInterrupt - submitted 1404 rosterBytes 2800 2800 credits 1632 walBytes/distinct/marks 140112 34 1 us begin/lockedUpper/close/all 22 61224 1406 96905
+COMMAND pair-7-replay ok 37187 18378 0 0 0 77 0 3 0 0 total 55645 postInterrupt - submitted 115 rosterBytes 0 0 credits 0 walBytes/distinct/marks 0 0 0 us begin/lockedUpper/close/all 23 2335 1107 39872
+REFRESHED PAIR (140112, 159052, False)
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+OFFLINE stat1 0
+RECOVERY grant + absent postings: slot and roster checks missed missing/edit-only/mixed, operation check refused all 3
+RECOVERY read to read+edit: legal shape, same postings; need lineage/custody. All 4 dirty, peer unchanged, rollback OK
+COMPLETE write-envelope {}
+PRIVATE SCRATCH REMOVED

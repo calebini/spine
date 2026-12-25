@@ -193,7 +193,10 @@ created into that group; adoption cannot infer it from an historical agent actor
 Transfer clears it. It never grants rights to a new owner group.
 
 Every multi-user-visible item has exactly one current access owner. No owner means
-unadopted, not public. Recurrence sets, anchors exclusive to the item, effective
+unadopted, not public, on predecessor ledgers. The [mandatory ownership
+draft](mandatory-item-ownership.md) replaces online first adoption with
+one offline cutover; thereafter a missing owner is an invariant failure,
+not a target for `access.item_owner.adopt`. Recurrence sets, anchors exclusive to the item, effective
 policies, work, stored profile snapshots, and attempts resolve to the root item for
 access. Archetypes, profile definitions/default bindings, and delivery targets retain
 their existing canonical owners; do not copy them into `item_access_owners`.

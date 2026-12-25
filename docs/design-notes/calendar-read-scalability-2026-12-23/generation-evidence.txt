@@ -1,0 +1,136 @@
+SPINE-112 | 2026-12-24 | 4cb9152 + local drafts/lab | isolated synthetic WAL only
+G6 | LEASE: assembly, release tuples = (core, subset before access state, core prepare, end transaction), then cleanup callbacks (included).
+
+CORTEXT1 isolated synthetic service-interpreter run
+INPUT 740fc0d1eecf294fcb8724086732eee761f248e76f55e30b0f0704b27b5b6492 476 1334353
+BUILD x86_64 3.12.3 3.45.1 2024-01-30 16:01:20 e876e51a0ed5c5b3126f52e532044363a014bc594cfefa87ffb5b82257ccalt1 STAT4 0 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+OFFLINE stat1 0
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+REQ cold/first 200 ok 100 43795 21657 10663 687 60 4970 0 6944 69858 0 0 0 46290 27664 11207 available
+DETAIL cold first 43795 21657 65452 pair 276 5406 hits 19 19 reloads 0 tail 0
+LEASE cold first before-open,check1,gap,check2,closing,closed,remember [(43795, 9368, 6028, 3), (21657, 4398, 639, 3)] tail 0
+REQ fault-1/first 503 capacity_exceeded 0 237 0 0 0 30 201 0 201 36 0 0 3 - - 0 -
+DETAIL fault-1 first 237 0 237 pair 0 0 hits 0 reloads 0 tail 3
+LEASE fault-1 first before-open,check1,rollback,closing,closed [(237, 237, 201, 3), (0, 0, 0, 0)] tail 3
+REQ fault-2/first 503 capacity_exceeded 50 43795 237 10663 0 60 4970 -1 6231 48465 0 -1 3 46290 27664 11207 -
+DETAIL fault-2 first 43795 238 44033 pair 138 2703 hits 19 0 reloads 0 tail 3
+LEASE fault-2 first before-open,check1,gap,check2,rollback,closing,closed [(43795, 9368, 6028, 3), (238, 238, 0, 3)] tail 3
+REQ fault-close/first 503 admission_unavailable 100 43795 21657 10663 687 60 4970 0 6944 69858 0 0 0 46290 27664 11207 -
+DETAIL fault-close first 43795 21657 65452 pair 276 5406 hits 19 19 reloads 0 tail 0
+LEASE fault-close first before-open,check1,gap,check2,closing,closed [(43795, 9368, 6028, 3), (21657, 4398, 639, 3)] tail 0
+REQ fault-busy-close/first 503 admission_unavailable 100 43795 21657 10663 687 60 4970 0 6944 69858 0 0 0 46290 27664 11207 -
+DETAIL fault-busy-close first 43795 21657 65452 pair 276 5406 hits 19 19 reloads 0 tail 0
+LEASE fault-busy-close first before-open,check1,gap,check2,closing,busy,closed [(43795, 9368, 6028, 3), (21657, 4398, 639, 3)] tail 0
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+REFRESH same file; old ticket refused
+REQ low/first 200 ok 100 44582 22141 10663 687 60 5393 0 8319 69754 0 0 0 46290 27664 11207 available
+DETAIL low first 44582 22141 66723 pair 276 5406 hits 19 19 reloads 0 tail 0
+LEASE low first before-open,check1,gap,check2,closing,closed,remember [(44582, 9797, 6927, 3), (22141, 4404, 1115, 3)] tail 0
+REQ low/next 200 ok 100 44582 22141 10663 687 60 5393 0 8319 69754 0 0 0 46290 27664 11207 available
+DETAIL low next 44582 22141 66723 pair 276 5406 hits 19 19 reloads 0 tail 0
+LEASE low next before-open,check1,gap,check2,closing,closed [(44582, 9797, 6927, 3), (22141, 4404, 1115, 3)] tail 0
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+REPLACED old ticket refused; same fixture ledger and incarnation; same cookie True
+REQ v1-old-proof-control/next 200 ok 100 44748 22307 10663 687 60 5393 0 8651 69754 0 0 0 46290 27664 11207 available
+DETAIL v1-old-proof-control next 44748 22307 67055 pair 276 5462 hits 19 19 reloads 0 tail 0
+LEASE v1-old-proof-control next before-open,check1,gap,check2,closing,closed [(44748, 9797, 7093, 3), (22307, 4404, 1281, 3)] tail 0
+REQ retired/next 400 invalid_request 0 11332 0 0 0 30 5393 0 5474 5858 0 0 0 - - 0 -
+DETAIL retired next 11332 0 11332 pair 0 0 hits 0 reloads 0 tail 0
+LEASE retired next before-open,check1,rollback,closing,closed [(11332, 9797, 5474, 3), (0, 0, 0, 0)] tail 0
+REQ high/first 200 ok 100 44748 22307 10663 687 60 5393 0 8651 69754 0 0 0 46290 27664 11207 available
+DETAIL high first 44748 22307 67055 pair 276 5462 hits 19 19 reloads 0 tail 0
+LEASE high first before-open,check1,gap,check2,closing,closed,remember [(44748, 9797, 7093, 3), (22307, 4404, 1281, 3)] tail 0
+REQ high/next 200 ok 100 44748 22307 10663 687 60 5393 0 8651 69754 0 0 0 46290 27664 11207 available
+DETAIL high next 44748 22307 67055 pair 276 5462 hits 19 19 reloads 0 tail 0
+LEASE high next before-open,check1,gap,check2,closing,closed [(44748, 9797, 7093, 3), (22307, 4404, 1281, 3)] tail 0
+REQ retired-again/next 400 invalid_request 0 11332 0 0 0 30 5393 0 5474 5858 0 0 0 - - 0 -
+DETAIL retired-again next 11332 0 11332 pair 0 0 hits 0 reloads 0 tail 0
+LEASE retired-again next before-open,check1,rollback,closing,closed [(11332, 9797, 5474, 3), (0, 0, 0, 0)] tail 0
+REQ high-fault/next 503 capacity_exceeded 50 44748 237 10663 0 60 5393 -1 7296 48353 0 -1 3 46290 27664 11207 -
+DETAIL high-fault next 44748 238 44986 pair 138 2731 hits 19 0 reloads 0 tail 3
+LEASE high-fault next before-open,check1,gap,check2,rollback,closing,closed [(44748, 9797, 7093, 3), (238, 238, 0, 3)] tail 3
+REQ late-fault/next 503 capacity_exceeded 97 44748 22296 10663 524 60 5393 0 8639 69603 0 -11 3 46290 27664 11207 -
+DETAIL late-fault next 44748 22307 67055 pair 276 5462 hits 19 19 reloads 0 tail 3
+LEASE late-fault next before-open,check1,gap,check2,late,rollback,closing,closed [(44748, 9797, 7093, 3), (22307, 4404, 1281, 3)] tail 3
+REQ after-fault/next 200 ok 100 44748 22307 10663 687 60 5393 0 8651 69754 0 0 0 46290 27664 11207 available
+DETAIL after-fault next 44748 22307 67055 pair 276 5462 hits 19 19 reloads 0 tail 0
+LEASE after-fault next before-open,check1,gap,check2,closing,closed [(44748, 9797, 7093, 3), (22307, 4404, 1281, 3)] tail 0
+REQ revoke/next 409 access_changed 50 44748 5939 10663 0 60 5393 0 7377 53973 0 0 0 46290 27664 11207 -
+DETAIL revoke next 44748 5939 50687 pair 138 2731 hits 19 0 reloads 0 tail 0
+LEASE revoke next before-open,check1,gap,revoked,check2,rollback,closing,closed [(44748, 9797, 7093, 3), (5939, 4404, 81, 3)] tail 0
+LOST COORDINATOR: withdrawal still blocks after process exit
+PROGRAM catalog 4266 at 710 rows; tx upper [4, 4, 4]
+RECOVERY reverified and republished; revocation intact
+COMPLETE generation {'ok': 7, 'capacity_exceeded': 4, 'admission_unavailable': 2, 'invalid_request': 2, 'access_changed': 1}
+PRIVATE SCRATCH REMOVED
+
+LOCAL proxy control; no STAT4 refresh
+INPUT 740fc0d1eecf294fcb8724086732eee761f248e76f55e30b0f0704b27b5b6492 476 1334353
+BUILD arm64 3.14.6 3.53.2 2026-06-03 19:12:13 d6e03d8c777cfa2d35e3b60d8ec3e0187f3e9f99d8e2ee9cac695fd6fcdf1a24 STAT4 1 QPSG yes
+CANDIDATE 0.17.0 Flask=3.1.3 Werkzeug=3.1.8 jsonschema=4.26.0 referencing=0.37.0 tickerd=0.2.0
+REQ case http outcome proofs A R OA OR setup loadA loadR prep VM reprepare delta cleanup capA capR linkDebit links
+schema25 required/auto/temp; maximum main rows/stat1 keys/value bytes 405 181 80 587 436 139
+COMBINED explicit/total/maxCatalog/maxStat1/SQLbytes/hash 527 709 710 466 232362 07ed2cef530fd293d86fbde9d1f6b708468bc835b026bbab65b675b83b2c0a7a
+OFFLINE stat1 0
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+REQ cold/first 200 ok 100 43804 21660 10657 681 60 4970 0 6970 69832 0 0 0 46290 27664 11207 available
+DETAIL cold first 43804 21660 65464 pair 276 5406 hits 19 19 reloads 0 tail 0
+LEASE cold first before-open,check1,gap,check2,closing,closed,remember [(43804, 9368, 6054, 3), (21660, 4398, 639, 3)] tail 0
+REQ fault-1/first 503 capacity_exceeded 0 237 0 0 0 30 201 0 201 36 0 0 3 - - 0 -
+DETAIL fault-1 first 237 0 237 pair 0 0 hits 0 reloads 0 tail 3
+LEASE fault-1 first before-open,check1,rollback,closing,closed [(237, 237, 201, 3), (0, 0, 0, 0)] tail 3
+REQ fault-2/first 503 capacity_exceeded 50 43804 237 10657 0 60 4970 -1 6257 48442 0 -1 3 46290 27664 11207 -
+DETAIL fault-2 first 43804 238 44042 pair 138 2703 hits 19 0 reloads 0 tail 3
+LEASE fault-2 first before-open,check1,gap,check2,rollback,closing,closed [(43804, 9368, 6054, 3), (238, 238, 0, 3)] tail 3
+REQ fault-close/first 503 admission_unavailable 100 43804 21660 10657 681 60 4970 0 6970 69832 0 0 0 46290 27664 11207 -
+DETAIL fault-close first 43804 21660 65464 pair 276 5406 hits 19 19 reloads 0 tail 0
+LEASE fault-close first before-open,check1,gap,check2,closing,closed [(43804, 9368, 6054, 3), (21660, 4398, 639, 3)] tail 0
+REQ fault-busy-close/first 503 admission_unavailable 100 43804 21660 10657 681 60 4970 0 6970 69832 0 0 0 46290 27664 11207 -
+DETAIL fault-busy-close first 43804 21660 65464 pair 276 5406 hits 19 19 reloads 0 tail 0
+LEASE fault-busy-close first before-open,check1,gap,check2,closing,busy,closed [(43804, 9368, 6054, 3), (21660, 4398, 639, 3)] tail 0
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+REVERIFY only same file; old ticket refused
+REQ low/first 200 ok 100 43804 21660 10657 681 60 4970 0 6970 69832 0 0 0 46290 27664 11207 available
+DETAIL low first 43804 21660 65464 pair 276 5406 hits 19 19 reloads 0 tail 0
+LEASE low first before-open,check1,gap,check2,closing,closed,remember [(43804, 9368, 6054, 3), (21660, 4398, 639, 3)] tail 0
+REQ low/next 200 ok 100 43804 21660 10657 681 60 4970 0 6970 69832 0 0 0 46290 27664 11207 available
+DETAIL low next 43804 21660 65464 pair 276 5406 hits 19 19 reloads 0 tail 0
+LEASE low next before-open,check1,gap,check2,closing,closed [(43804, 9368, 6054, 3), (21660, 4398, 639, 3)] tail 0
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+REPLACED old ticket refused; same fixture ledger and incarnation; same cookie True
+REQ v1-old-proof-control/next 200 ok 100 43804 21660 10657 681 60 4970 0 6970 69832 0 0 0 46290 27664 11207 available
+DETAIL v1-old-proof-control next 43804 21660 65464 pair 276 5406 hits 19 19 reloads 0 tail 0
+LEASE v1-old-proof-control next before-open,check1,gap,check2,closing,closed [(43804, 9368, 6054, 3), (21660, 4398, 639, 3)] tail 0
+REQ retired/next 400 invalid_request 0 10875 0 0 0 30 4970 0 5023 5852 0 0 0 - - 0 -
+DETAIL retired next 10875 0 10875 pair 0 0 hits 0 reloads 0 tail 0
+LEASE retired next before-open,check1,rollback,closing,closed [(10875, 9368, 5023, 3), (0, 0, 0, 0)] tail 0
+REQ high/first 200 ok 100 43804 21660 10657 681 60 4970 0 6970 69832 0 0 0 46290 27664 11207 available
+DETAIL high first 43804 21660 65464 pair 276 5406 hits 19 19 reloads 0 tail 0
+LEASE high first before-open,check1,gap,check2,closing,closed,remember [(43804, 9368, 6054, 3), (21660, 4398, 639, 3)] tail 0
+REQ high/next 200 ok 100 43804 21660 10657 681 60 4970 0 6970 69832 0 0 0 46290 27664 11207 available
+DETAIL high next 43804 21660 65464 pair 276 5406 hits 19 19 reloads 0 tail 0
+LEASE high next before-open,check1,gap,check2,closing,closed [(43804, 9368, 6054, 3), (21660, 4398, 639, 3)] tail 0
+REQ retired-again/next 400 invalid_request 0 10875 0 0 0 30 4970 0 5023 5852 0 0 0 - - 0 -
+DETAIL retired-again next 10875 0 10875 pair 0 0 hits 0 reloads 0 tail 0
+LEASE retired-again next before-open,check1,rollback,closing,closed [(10875, 9368, 5023, 3), (0, 0, 0, 0)] tail 0
+REQ high-fault/next 503 capacity_exceeded 50 43804 237 10657 0 60 4970 -1 6257 48442 0 -1 3 46290 27664 11207 -
+DETAIL high-fault next 43804 238 44042 pair 138 2703 hits 19 0 reloads 0 tail 3
+LEASE high-fault next before-open,check1,gap,check2,rollback,closing,closed [(43804, 9368, 6054, 3), (238, 238, 0, 3)] tail 3
+REQ late-fault/next 503 capacity_exceeded 97 43804 21649 10657 524 60 4970 0 6958 69687 0 -11 3 46290 27664 11207 -
+DETAIL late-fault next 43804 21660 65464 pair 276 5406 hits 19 19 reloads 0 tail 3
+LEASE late-fault next before-open,check1,gap,check2,late,rollback,closing,closed [(43804, 9368, 6054, 3), (21660, 4398, 639, 3)] tail 3
+REQ after-fault/next 200 ok 100 43804 21660 10657 681 60 4970 0 6970 69832 0 0 0 46290 27664 11207 available
+DETAIL after-fault next 43804 21660 65464 pair 276 5406 hits 19 19 reloads 0 tail 0
+LEASE after-fault next before-open,check1,gap,check2,closing,closed [(43804, 9368, 6054, 3), (21660, 4398, 639, 3)] tail 0
+REQ revoke/next 409 access_changed 50 43804 5905 10657 0 60 4970 0 6310 54056 0 0 0 46290 27664 11207 -
+DETAIL revoke next 43804 5905 49709 pair 138 2703 hits 19 0 reloads 0 tail 0
+LEASE revoke next before-open,check1,gap,revoked,check2,rollback,closing,closed [(43804, 9368, 6054, 3), (5905, 4398, 53, 3)] tail 0
+LOST COORDINATOR: withdrawal still blocks after process exit
+PROGRAM catalog 4260 at 709 rows; tx upper [4, 4, 4]
+RECOVERY reverified and republished; revocation intact
+COMPLETE generation {'ok': 7, 'capacity_exceeded': 4, 'admission_unavailable': 2, 'invalid_request': 2, 'access_changed': 1}
+PRIVATE SCRATCH REMOVED

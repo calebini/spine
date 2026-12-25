@@ -111,6 +111,46 @@ and diagnostic construction occur before any runtime cycle starts.
 
 ## 4. Bounded Routine Work
 
+### Resource assurance
+
+Apply the [resource doctrine](architecture.md#resource-governance)
+per operation. This is design guidance, not a change to any effective
+budget or an assertion of runtime conformance.
+
+1. **Specify failure semantics first.** Preserve authorization, freshness,
+   atomicity and recovery on every exit. Distinguish a known refusal
+   from an unknown commit or delivery outcome. Optional work may degrade
+   only where explicitly contracted. No optional work may spend the
+   allowance needed for required checks.
+2. **Demonstrate finite work by construction.** Identify input cardinalities
+   and widths, indexed drivers, nested products, rejected and overflow
+   visits, memory and output bounds, including on failure. Show where
+   each is enforced before expansion. Verify actual plans; a returned-row
+   limit does not bound rejected work. Never use undisclosed volume to
+   choose a threshold, cheaper path or additional output.
+3. **Contain actual execution.** Use cumulative operation meters and
+   cancellation, lock and storage guards appropriate to the operation.
+   Include setup, preparation, rechecks and completion. Stop early enough
+   to allow safe unwind; an overrun is a failed check even if no result
+   escaped. Always drain or isolate unresolved state. Keep diagnostics
+   private. Validate meter blind spots and independent containment for
+   them; callbacks alone are not a wall clock, memory or disk bound.
+4. **Qualify the supported workload.** Exercise ordinary and peak cases,
+   boundary pairs, adverse plans, interruption, recovery and refusal
+   on the packaged configuration. Compare complete authorized results,
+   not only timings. Hidden-only changes must not systematically alter
+   admission, available context or pagination at fixed authority and
+   disclosure. Identical instruction counts and latency are not required.
+
+Require structural arguments and tested headroom, not universal advance
+prediction of engine instructions or physical journal frames. This
+accepts residual engine variability, not unchecked work. If a limit is
+itself contractual, a plan can traverse hidden history, or a guard can
+change disclosure or fail too late, require targeted bounds or redesign
+before activation. Test changes to affected plans, builds and shared
+protections; unrelated features need not repeat engine qualification.
+Preserve stricter existing contracts until explicitly superseded.
+
 ### 4.1 Bound definition
 
 A routine operation is bounded only when its maximum work and memory are determined by
