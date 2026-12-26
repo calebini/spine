@@ -123,8 +123,8 @@ def _seal(db, command_id, at):
     record(db, "grant", GRANT, ACTOR, at, receipt["command_receipt_id"])
 
 
-def seed_grant(db):
-    """Insert synthetic storage rows only. The caller owns commit and any other members."""
+def seed_roster(db):
+    """The operator, adopted group and ordinary agent member, without any grant."""
     rows = _FIXTURE["reference_rows"]
     db.execute("INSERT INTO subjects VALUES (?,'person','Operator','active',?,?)", (ACTOR, AT, AT))
     for relation, key in (("subjects", "subject"), ("subject_groups", "subject_group"), ("subject_memberships", "membership")):
@@ -137,6 +137,11 @@ def seed_grant(db):
                   FROM subject_memberships WHERE membership_id=:membership_id""",
         rows["membership"],
     )
+
+
+def seed_grant(db):
+    """Insert synthetic storage rows only. The caller owns commit and any other members."""
+    seed_roster(db)
     grant = _FIXTURE["plan"]["grants"][0]
     command = _FIXTURE["apply"]["command_id"]
     db.execute(

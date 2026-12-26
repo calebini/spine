@@ -44,12 +44,23 @@ def epoch(db: sqlite3.Connection) -> int:
 def _successor(request: dict[str, Any], bootstrap: Any) -> str | None:
     if bootstrap is None:
         return None
-    # v4 requires an explicitly admitted internal operator. The public v3
-    # handler never supplies this bootstrap, even for an otherwise valid plan.
+    # v4 and private v5 require an explicitly admitted local operator.
+    # The public v3 handler never supplies either bootstrap.
     version = getattr(bootstrap, "provisioning_version", "v3")
     if request.get("contract_version") == f"spine.trusted-web-provisioning.{version}":
         return version
     return None
+
+
+def row_reference(kind: str, identity: str, value: dict[str, Any]) -> dict[str, Any]:
+    ref_kind = "catalog" if kind in {"item_archetype", "notification_profile", "facet_schema"} else kind
+    revision = value.get("current_revision", value.get("revision", value.get("current_version")))
+    return {
+        "kind": ref_kind,
+        "id": kind + ":" + identity if ref_kind == "catalog" else identity,
+        "revision": str(revision) if revision is not None else None,
+        "state_hash": hash_canonical_json({k: str(v) if type(v) is int else v for k, v in value.items()}),
+    }
 
 
 def plan(db: sqlite3.Connection, request: dict[str, Any], *, realm: str = "local", bootstrap: Any = None) -> dict[str, Any]:
@@ -85,31 +96,27 @@ def plan(db: sqlite3.Connection, request: dict[str, Any], *, realm: str = "local
     targets: set[tuple[str, ...]] = set()
     membership_changes: dict[str, dict[str, dict[str, Any]]] = {}
     required_groups: dict[str, str] = {}
+    travel_at: str | None = None
 
     def conflict(code: str, path: str) -> None:
         conflicts.append({"code": code, "operation_path": path})
+
+    def pin(ref: dict[str, Any]) -> None:
+        refs[ref["kind"], ref["id"]] = ref
+        if len(refs) > 100:
+            raise WebError("capacity_exceeded")
 
     def reference(kind: str, identity: str, path: str) -> dict[str, Any] | None:
         table, key = TABLES[kind]
         row = db.execute(f"SELECT * FROM {table} WHERE {key}=?", (identity,)).fetchone()
         if row is None or (kind == "grant" and (
-            row["resource_kind"] == "subject_group_travel_periods"
-            or (row["resource_kind"] == "subject_timezone_preferences" and successor != "v4")
+            (row["resource_kind"] == "subject_group_travel_periods" and successor != "v5")
+            or (row["resource_kind"] == "subject_timezone_preferences" and successor not in ("v4", "v5"))
         )):
             conflict("missing_reference", path)
             return None
         value = dict(row)
-        ref_kind = "catalog" if kind in {"item_archetype", "notification_profile", "facet_schema"} else kind
-        ref_id = kind + ":" + identity if ref_kind == "catalog" else identity
-        revision = value.get("current_revision", value.get("revision", value.get("current_version")))
-        refs[ref_kind, ref_id] = {
-            "kind": ref_kind,
-            "id": ref_id,
-            "revision": str(revision) if revision is not None else None,
-            "state_hash": hash_canonical_json({k: str(v) if type(v) is int else v for k, v in value.items()}),
-        }
-        if len(refs) > 100:
-            raise WebError("capacity_exceeded")
+        pin(row_reference(kind, identity, value))
         return value
 
     def active(kind: str, identity: str, path: str) -> dict[str, Any] | None:
@@ -195,14 +202,27 @@ def plan(db: sqlite3.Connection, request: dict[str, Any], *, realm: str = "local
                 warnings.append({"code": "creator_entitlement_not_adopted", "operation_path": path})
             elif key == "grants":
                 if action == "create":
-                    if successor == "v4" and operation["resource_kind"] == "subject_timezone_preferences":
+                    travel = successor == "v5" and operation["resource_kind"] == "subject_group_travel_periods"
+                    if travel:
+                        travel_at = travel_at or bootstrap.authority_time()
+                        pins, error = bootstrap.travel_scope(operation, state, travel_at)
+                        for ref in pins:
+                            pin(ref)
+                        agent = operation["grantee"]["owner_subject_id"]
+                        if error:
+                            conflict(error, path)
+                        elif ("memberships", operation["resource_id"], agent) in targets:
+                            conflict("invalid_state", path)
+                        resource = None  # The v5 schema fixes intrinsic owner revision one.
+                    elif successor in ("v4", "v5") and operation["resource_kind"] == "subject_timezone_preferences":
                         # Bind the person row, not their current trip or preference revision.
                         resource = reference("subject", operation["resource_id"], path)
                         if resource and (resource["subject_kind"] != "person" or resource["status"] != "active"):
                             conflict("invalid_state", path)
                     else:
                         resource = reference(operation["resource_kind"], operation["resource_id"], path)
-                    scope(operation["grantee"], path)
+                    if not travel:
+                        scope(operation["grantee"], path)
                     target = (
                         key,
                         operation["resource_kind"],
@@ -300,6 +320,8 @@ def apply(db: sqlite3.Connection, request: dict[str, Any], *, realm: str = "loca
     command_id, actor, at = request["command_id"], request["actor_subject_id"], request["action_timestamp_utc"]
     # atomic_command suppresses helper commits and owns rollback of the entire bundle.
     with db.atomic_command():
+        if successor == "v5":
+            bootstrap.admit(db)
         if db.execute("SELECT 1 FROM subjects WHERE subject_id=? AND status='active'", (actor,)).fetchone() is None:
             raise WebError("resource_unavailable")
         semantic = {k: request[k] for k in ("contract_version", "actor_subject_id", "action_timestamp_utc", "expected_access_epoch")}
@@ -311,8 +333,8 @@ def apply(db: sqlite3.Connection, request: dict[str, Any], *, realm: str = "loca
             if replay["command"] != "web_access.apply" or replay["semantic_facts_hash"] != hash_canonical_json(semantic):
                 raise WebError("command_id_unavailable")
             response = {**replay["result_identity_facts"]["response"], "replayed": True}
-            if successor == "v4":
-                bootstrap.validate("provisioning-apply-response.v4", response)
+            if successor in ("v4", "v5"):
+                bootstrap.validate(f"provisioning-apply-response.{successor}", response)
             return response
         proposed = request["plan"]
         if request["expected_access_epoch"] != proposed["normalized_plan"]["expected_access_epoch"]:
@@ -400,6 +422,8 @@ def apply(db: sqlite3.Connection, request: dict[str, Any], *, realm: str = "loca
         if successor:
             bootstrap.fault("receipt")
             bootstrap.validate(f"provisioning-apply-response.{successor}", response)
+        if successor == "v5":
+            bootstrap.check_result(current, response)
         return response
 
 

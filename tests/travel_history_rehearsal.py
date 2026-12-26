@@ -16,10 +16,7 @@ TARGET = "subject_lynn"
 START = "2026-11-30T00:00:00Z"
 
 
-def _people(db):
-    from tests.travel_grant_rehearsal import seed_grant
-
-    seed_grant(db)
+def seed_people(db):
     db.executemany(
         "INSERT INTO subjects VALUES (?,'person',?,'active',?,?)",
         [("subject_" + name.lower(), name, START, START) for name in ("Lynn", "Caleb", "Jo")],
@@ -29,6 +26,13 @@ def _people(db):
         "INSERT INTO subject_membership_revisions VALUES ('membership_lynn',?,?,'active',?,NULL,NULL,NULL,NULL,NULL)",
         [(1, "member", START), (2, "admin", START)],
     )
+
+
+def _people(db):
+    from tests.travel_grant_rehearsal import seed_grant
+
+    seed_grant(db)
+    seed_people(db)
     db.execute(
         "INSERT INTO ledger_access_state VALUES (1,?,'fixture','multi_user','trusted_identity',10,1)", (read_ledger_instance_id(db),)
     )

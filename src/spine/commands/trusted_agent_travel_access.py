@@ -14,7 +14,7 @@ from spine.ledger import subject_timezone_mutations as mutations
 from spine.ledger import subject_timezone_reads as reads
 from spine.ledger import trusted_agent_travel_evidence as evidence
 from spine.ledger.identity import read_ledger_instance_id
-from spine.ledger.trusted_agent_travel_storage import MANAGE, TRAVEL, _scope
+from spine.ledger.trusted_agent_travel_storage import MANAGE, TRAVEL, _scope, effective_member
 
 type Facts = dict[str, Any]
 
@@ -32,22 +32,9 @@ class TravelRefusal(Exception):
 
 
 def _member(db: sqlite3.Connection, group: str, subject: str, kind: str, now: str) -> tuple[Facts, str]:
-    # D-01: an active exact-group roster row even for a supplied ID. Never
-    # substitute another group; keep the version that made this row effective.
-    rows = db.execute(
-        """SELECT m.membership_id,m.current_revision,m.role,p.display_name,h.revision AS sealed
-           FROM subject_memberships m JOIN subjects p USING(subject_id)
-           LEFT JOIN subject_membership_revisions h ON h.membership_id=m.membership_id
-             AND h.revision=m.current_revision AND h.role=m.role AND h.status=m.status
-             AND h.starts_at_utc=m.starts_at_utc AND h.ends_at_utc IS m.ends_at_utc
-           WHERE m.group_id=? AND m.subject_id=? AND p.subject_kind=? AND p.status='active'
-             AND m.status='active' AND m.starts_at_utc<=? AND (m.ends_at_utc IS NULL OR m.ends_at_utc>?)
-           LIMIT 2""",
-        (group, subject, kind, now, now),
-    ).fetchall()
-    if len(rows) != 1 or rows[0]["sealed"] is None:
+    row = effective_member(db, group, subject, kind, now)
+    if row is None:
         raise TravelRefusal()
-    row = rows[0]
     return {"membership_id": row["membership_id"], "revision": str(row["current_revision"]), "role": row["role"]}, row["display_name"]
 
 

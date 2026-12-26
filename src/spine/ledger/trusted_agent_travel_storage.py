@@ -35,6 +35,23 @@ def verify_private_storage(db: sqlite3.Connection) -> int:
     return int(db.execute("PRAGMA main.schema_version").fetchone()[0])
 
 
+def effective_member(db: sqlite3.Connection, group: str, subject: str, kind: str, now: str) -> sqlite3.Row | None:
+    # D-01: an active exact-group roster row even for a supplied ID. Never
+    # substitute another group; keep the version that made this row effective.
+    rows = db.execute(
+        """SELECT m.membership_id,m.current_revision,m.role,p.display_name,h.revision AS sealed
+           FROM subject_memberships m JOIN subjects p USING(subject_id)
+           LEFT JOIN subject_membership_revisions h ON h.membership_id=m.membership_id
+             AND h.revision=m.current_revision AND h.role=m.role AND h.status=m.status
+             AND h.starts_at_utc=m.starts_at_utc AND h.ends_at_utc IS m.ends_at_utc
+           WHERE m.group_id=? AND m.subject_id=? AND p.subject_kind=? AND p.status='active'
+             AND m.status='active' AND m.starts_at_utc<=? AND (m.ends_at_utc IS NULL OR m.ends_at_utc>?)
+           LIMIT 2""",
+        (group, subject, kind, now, now),
+    ).fetchall()
+    return rows[0] if len(rows) == 1 and rows[0]["sealed"] is not None else None
+
+
 def _scope(alias: str) -> str:
     columns = (
         "grant_id",

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/trusted-agent-travel-periods/provisioning-apply-response.v5.schema.json",
+  "description": "Ratified trusted-local operator provisioning source contract only. Not a chat, HTTP or agent command.",
+  "type": "object",
+  "properties": {
+    "contract_version": {
+      "const": "spine.trusted-web-provisioning.v5"
+    },
+    "ok": { "$ref": "../subject-timezones/provisioning-apply-response.v4.schema.json#/properties/ok" },
+    "command": { "$ref": "../subject-timezones/provisioning-apply-response.v4.schema.json#/properties/command" },
+    "command_id": { "$ref": "../subject-timezones/provisioning-apply-response.v4.schema.json#/properties/command_id" },
+    "command_receipt_id": { "$ref": "../subject-timezones/provisioning-apply-response.v4.schema.json#/properties/command_receipt_id" },
+    "audit_id": { "$ref": "../subject-timezones/provisioning-apply-response.v4.schema.json#/properties/audit_id" },
+    "effect": { "$ref": "../subject-timezones/provisioning-apply-response.v4.schema.json#/properties/effect" },
+    "changed": { "$ref": "../subject-timezones/provisioning-apply-response.v4.schema.json#/properties/changed" },
+    "replayed": { "$ref": "../subject-timezones/provisioning-apply-response.v4.schema.json#/properties/replayed" },
+    "access_epoch": { "$ref": "../subject-timezones/provisioning-apply-response.v4.schema.json#/properties/access_epoch" },
+    "plan_hash": { "$ref": "../subject-timezones/provisioning-apply-response.v4.schema.json#/properties/plan_hash" },
+    "results": { "$ref": "../subject-timezones/provisioning-apply-response.v4.schema.json#/properties/results" }
+  },
+  "required": [
+    "contract_version",
+    "ok",
+    "command",
+    "command_id",
+    "command_receipt_id",
+    "audit_id",
+    "effect",
+    "changed",
+    "replayed",
+    "access_epoch",
+    "plan_hash",
+    "results"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    { "$ref": "../subject-timezones/provisioning-apply-response.v4.schema.json#/allOf/0" }
+  ]
+}

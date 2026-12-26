@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/trusted-agent-travel-periods/provisioning-plan-response.v5.schema.json",
+  "description": "Ratified trusted-local operator provisioning source contract only. Not a chat, HTTP or agent command.",
+  "type": "object",
+  "properties": {
+    "contract_version": {
+      "const": "spine.trusted-web-provisioning.v5"
+    },
+    "ok": { "$ref": "../subject-timezones/provisioning-plan-response.v4.schema.json#/properties/ok" },
+    "command": { "$ref": "../subject-timezones/provisioning-plan-response.v4.schema.json#/properties/command" },
+    "normalized_plan": {
+      "$ref": "provisioning-plan-request.v5.schema.json",
+      "required": [
+        "operators",
+        "memberships",
+        "item_adoptions",
+        "grants",
+        "route_approvals"
+      ]
+    },
+    "access_state_before": { "$ref": "../subject-timezones/provisioning-plan-response.v4.schema.json#/properties/access_state_before" },
+    "references": { "$ref": "../subject-timezones/provisioning-plan-response.v4.schema.json#/properties/references" },
+    "plan_hash": { "$ref": "../subject-timezones/provisioning-plan-response.v4.schema.json#/properties/plan_hash" },
+    "can_apply": { "$ref": "../subject-timezones/provisioning-plan-response.v4.schema.json#/properties/can_apply" },
+    "warnings": { "$ref": "../subject-timezones/provisioning-plan-response.v4.schema.json#/properties/warnings" },
+    "conflicts": { "$ref": "../subject-timezones/provisioning-plan-response.v4.schema.json#/properties/conflicts" }
+  },
+  "required": [
+    "contract_version",
+    "ok",
+    "command",
+    "normalized_plan",
+    "access_state_before",
+    "references",
+    "plan_hash",
+    "can_apply",
+    "warnings",
+    "conflicts"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    { "$ref": "../subject-timezones/provisioning-plan-response.v4.schema.json#/allOf/0" }
+  ]
+}
