@@ -1,6 +1,7 @@
 {
   "contract_version": "spine.trusted-agent-travel-periods.v1",
-  "status": "candidate_source_only",
+  "status": "ratified_source_only",
+  "ratified": "2026-12-23",
   "logical_design_version": "1.0.0",
   "runtime_verified": false,
   "enabled_by_default": false,

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cortext.local/spine/contracts/schemas/trusted-agent-travel-periods/provisioning-apply-response.v5.schema.json",
-  "description": "Candidate trusted-local operator provisioning. Not a chat, HTTP or agent command.",
+  "description": "Ratified trusted-local operator provisioning source contract only. Not a chat, HTTP or agent command.",
   "type": "object",
   "properties": {
     "contract_version": {

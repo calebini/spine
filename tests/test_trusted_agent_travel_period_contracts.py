@@ -92,8 +92,13 @@ class TravelContracts(unittest.TestCase):
         path = ROOT / CONTRACT["schema_directory"] / CONTRACT["schemas"].get(name, name)
         return Draft202012Validator(read(path), registry=self.registry, format_checker=FormatChecker())
 
-    def test_candidate_closure_and_separation(self):
-        self.assertEqual(CONTRACT["status"], "candidate_source_only")
+    def test_ratified_source_only_closure_and_separation(self):
+        self.assertEqual(CONTRACT["contract_version"], "spine.trusted-agent-travel-periods.v1")
+        self.assertEqual(CONTRACT["status"], "ratified_source_only")
+        self.assertEqual(CONTRACT["ratified"], "2026-12-23")
+        self.assertEqual(CONTRACT["logical_design_version"], "1.0.0")
+        self.assertEqual(CONTRACT["authority"]["provisioning"], "spine.trusted-web-provisioning.v5")
+        self.assertEqual(CONTRACT["boundary"], "private_host_adapter")
         self.assertFalse(CONTRACT["enabled_by_default"] or CONTRACT["runtime_verified"])
         self.assertEqual(set(CONTRACT["fixtures"]), {p.name for p in FIXTURES.glob("*.json")})
         files = list((ROOT / CONTRACT["schema_directory"]).glob("*.schema.json"))
@@ -426,6 +431,121 @@ class TravelContracts(unittest.TestCase):
             },
         )
 
+    def test_edit_gate_precedes_normalized_request_and_target_prompts(self):
+        validator = self.validator("request")
+        for case, edit, selector, target, faults, expected in self.cases["edit_gate"]:
+            with self.subTest(case=case):
+                self.assertFalse(set(faults) - {"unsafe", "unadmitted", "replacement"})
+                link = self.wire[edit]
+                request = deepcopy(link["proposal"]["request"])
+                instruction = request["instruction"]
+                if "replacement" in faults:
+                    self.assertEqual(instruction["kind"], "withdraw_period")
+                    instruction["period"] = self.wire["correct"]["proposal"]["request"]["instruction"]["period"]
+                if selector == "omitted":
+                    del instruction["selector"]
+                elif selector == "malformed":
+                    instruction["selector"] = "T-short"
+                elif selector == "missing_row":
+                    instruction["selector"] = "T-" + "0" * 32
+                if target != "eligible":
+                    del request["target_subject_id"]
+                # Fresh edits only. Classify independent faults before requiring a complete wire request.
+                invalid = instruction["kind"] == "withdraw_period" and "period" in instruction
+                proposal = None
+                if "unsafe" in faults:
+                    result = "withhold"
+                elif "unadmitted" in faults:
+                    result = "denied"
+                elif "selector" not in instruction:
+                    if invalid or target == "ineligible":
+                        result = "denied"
+                    elif "target_subject_id" not in request:
+                        result = "clarify_person"
+                    else:
+                        result = "clarify_reference"
+                else:
+                    prior = next((self.wire[k] for k in COMMITS if self.wire[k]["receipt_ref"] == instruction["selector"]), None)
+                    if not prior or "target_subject_id" not in request or scope(request) != scope(prior["proposal"]["request"]):
+                        result = "refusal"
+                    elif not validator.is_valid(request):
+                        result = "denied"
+                    else:
+                        proposal = {**link["proposal"], "request": request}
+                        self.validator("proposal").validate(proposal)
+                        result = "normalize"
+                self.assertEqual(result, expected)
+                valid_shape = target == "eligible" and selector in {"current", "missing_row"} and "replacement" not in faults
+                self.assertEqual(validator.is_valid(request), valid_shape)
+                # Only a valid proposal can reach a write, and only after a distinct matching approval.
+                can_write = proposal is not None and correlated(proposal, link["approval"])
+                if expected == "normalize":
+                    self.assertEqual(proposal, link["proposal"])
+                    self.assertTrue(can_write)
+                else:
+                    self.assertIsNone(proposal)
+                    self.assertFalse(can_write)
+                if result == "refusal":
+                    self.assertEqual(self.replies[result]["outcome"], "unusable_reference")
+                elif result.startswith("clarify_"):
+                    self.assertEqual(
+                        (self.replies[result]["outcome"], self.replies[result]["field"]), ("clarify", result.removeprefix("clarify_"))
+                    )
+                elif result == "denied":
+                    self.assertEqual(self.replies[result]["outcome"], "denied")
+
+    def test_exact_chat_handoff_for_summary_and_question(self):
+        link = self.wire["add"]
+        admission = link["proposal"]["request"]["admission"]
+        route = (*key(admission["observation"])[:2], admission["audience_ref"])
+        handoff = "2027-01-01T16:00:15Z"
+        for name, alternate in [("add_summary", "correct_summary"), ("clarify_start", "clarify_end")]:
+            expected = self.replies[name]
+            for status, destination, content, enabled in self.cases["handoffs"]:
+                with self.subTest(projection=name, status=status, destination=destination, content=content):
+                    actual_route = list(route)
+                    for i, part in enumerate(("integration", "conversation", "audience")):
+                        if destination == "other_" + part:
+                            actual_route[i] = "ref_other"
+                    payload = self.replies[alternate] if content == "changed_projection" else expected
+                    # The time is the host's first successful chat handoff, not any earlier internal release.
+                    accepted = status == "success" and tuple(actual_route) == route and canonical(payload) == canonical(expected)
+                    if name == "add_summary":
+                        recorded = handoff if accepted else None
+                        decision = link["approval"]
+                        self.assertEqual(
+                            recorded == decision["summary_handed_off_at_utc"] and correlated(link["proposal"], decision), enabled
+                        )
+                    else:
+                        origin = key(admission["observation"])
+                        links = {origin: expected["field"]} if accepted else {}
+                        self.assertEqual(links.pop(origin, None), "start" if enabled else None)
+                        self.assertNotIn(origin, links)
+
+    def test_effective_grant_order_is_not_reapplied(self):
+        link = self.wire["add"]
+        proposal = link["proposal"]
+        origin = datetime.fromisoformat(proposal["request"]["admission"]["observation"]["occurred_at_utc"])
+        handoff = datetime.fromisoformat(link["approval"]["summary_handed_off_at_utc"])
+        approval = datetime.fromisoformat(link["approval"]["admission"]["observation"]["occurred_at_utc"])
+        commit = datetime.fromisoformat(link["action_timestamp_utc"])
+        pin = proposal["authority"]["grant_id"]
+        earlier = "access_grant_" + "a" * 64
+        self.assertLess(earlier, pin)
+        for case, starts, expires, expected in self.cases["grant_windows"]:
+            with self.subTest(case=case):
+                # Both grants are already provisioned with the same scope and fixed epoch.
+                windows = {earlier: (starts, WINDOW), pin: (0, expires)}
+
+                def active(instant, windows=windows):
+                    offset = (instant - origin).total_seconds()
+                    return {k for k, (start, end) in windows.items() if start <= offset < end}
+
+                self.assertEqual(min(active(origin)), pin)
+                self.assertEqual(min(active(approval)), earlier)
+                valid = all(pin in active(at) for at in (handoff, approval, commit))
+                self.assertEqual("commit" if valid else "denied", expected)
+
     def test_new_origin_deadline_and_single_decision(self):
         for case, kind, answer, decision, choice, expected in self.cases["link_cases"]:
             self.assertIn(kind, ("answer", "amend"))
@@ -460,13 +580,18 @@ class TravelContracts(unittest.TestCase):
             "expired",
             "agent_role_changed",
         }
-        fresh_only = {"membership_revision_changed", "aggregate_advanced", "period_replaced", "conversion_changed", "overlap"}
+        invalid_selection = {"period_replaced", "period_withdrawn"}
+        fresh_only = {"membership_revision_changed", "aggregate_advanced", "conversion_changed", "overlap", "access_epoch_changed"}
         for case, phase, changes, expected in self.cases["gates"]:
             facts = set(changes)
-            self.assertFalse(facts - blocked - fresh_only - {"audience_unsafe", "intent_changed"})
+            self.assertFalse(facts - blocked - fresh_only - invalid_selection - {"audience_unsafe", "intent_changed"})
             if "audience_unsafe" in facts:
                 outcome = "withhold"
-            elif facts & blocked or (phase == "commit" and facts & fresh_only):
+            elif facts & blocked:
+                outcome = "denied"
+            elif phase == "commit" and facts & invalid_selection:
+                outcome = self.replies["refusal"]["outcome"]
+            elif phase == "commit" and facts & fresh_only:
                 outcome = "denied"
             elif phase == "replay" and "intent_changed" in facts:
                 outcome = "conflict"
@@ -489,8 +614,49 @@ class TravelContracts(unittest.TestCase):
             midnight = datetime.fromisoformat(day).replace(tzinfo=zone)
             duration = (midnight + timedelta(days=1)).astimezone(UTC) - midnight.astimezone(UTC)
             self.assertEqual(duration, timedelta(hours=hours))
-        for local in dates["toronto_clarify"]:
+
+    def test_dst_clarification_needs_new_summary_and_distinct_approval(self):
+        zone = ZoneInfo(self.wire["add"]["proposal"]["interval"]["timezone"])
+
+        def candidates(local):
             wall = datetime.fromisoformat(local)
             instants = {wall.replace(tzinfo=zone, fold=fold).astimezone(UTC) for fold in (0, 1)}
-            candidates = [i for i in instants if i.astimezone(zone).replace(tzinfo=None) == wall]
-            self.assertNotEqual(len(candidates), 1)
+            return [i for i in instants if i.astimezone(zone).replace(tzinfo=None) == wall]
+
+        for field, local, count, reply, corrected, steps in self.cases["dates"]["toronto_clarify"]:
+            with self.subTest(field=field, local=local):
+                self.assertEqual(len(candidates(local)), count)
+                self.assertIn(count, (0, 2))
+                question = self.replies[reply]
+                self.assertEqual((question["outcome"], question["field"]), ("clarify", field))
+                self.assertEqual(len(candidates(corrected)), 1)
+                self.assertEqual(steps, ["link", "new_origin", "summary", "approve", "commit"])
+
+                # The single-use answer becomes the origin, not the approval.
+                proposal = deepcopy(self.wire["add"]["proposal"])
+                request = proposal["request"]
+                observation = request["admission"]["observation"]
+                parent = {**observation, "message_ref": "ref_dst_question", "occurred_at_utc": "2027-01-01T15:59:00Z"}
+                self.assertNotEqual(key(parent), key(observation))
+                period = request["instruction"]["period"]
+                day = datetime.fromisoformat(local).date()
+                period["start"]["local_date"] = (day - timedelta(days=1)).isoformat()
+                period["end"]["local_date"] = (day + timedelta(days=1)).isoformat()
+                period[field]["local_date"], period[field]["local_time"] = corrected.split("T")
+                self.validator("request").validate(request)
+                summary = deepcopy(self.replies["add_summary"])
+                for side, endpoint in [("start", "start_inclusive"), ("end", "end_exclusive")]:
+                    summary["change"][endpoint] = {k: v for k, v in period[side].items() if k != "timezone_database_version"}
+                    boundary = {k: v for k, v in period[side].items() if k != "kind"}
+                    (instant,) = candidates(boundary["local_date"] + "T" + boundary["local_time"])
+                    boundary["utc_instant"] = instant.strftime("%Y-%m-%dT%H:%M:%SZ")
+                    boundary["offset_seconds"] = str(int(instant.astimezone(zone).utcoffset().total_seconds()))
+                    proposal["interval"][side] = boundary
+                self.validator("release").validate(summary)
+                self.validator("proposal").validate(proposal)
+                decision = deepcopy(self.wire["add"]["approval"])
+                self.assertFalse(correlated(proposal, decision))
+                decision["proposal_sha256"] = digest(proposal)
+                self.assertTrue(correlated(proposal, decision))
+                decision["admission"]["observation"]["message_ref"] = observation["message_ref"]
+                self.assertFalse(correlated(proposal, decision))

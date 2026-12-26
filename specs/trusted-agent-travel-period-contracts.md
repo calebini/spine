@@ -1,11 +1,13 @@
 # Confirmed travel periods: private machine contracts
 
-Status: **Candidate v1 source contracts only** (SPINE-114). The
-[logical amendment v1.0.0](trusted-agent-travel-periods.md) is ratified;
-these formats, provisioning successor and storage extension are not. No
-registered command, migration allocation, channel enablement or deployment.
+Status: **Ratified v1 source contracts and fixtures**, 2026-12-23 (SPINE-114).
+The operator ratified `spine.trusted-agent-travel-periods.v1` under the
+[logical amendment v1.0.0](trusted-agent-travel-periods.md), including the
+post-review clarification of omitted selectors in §4.
 The [descriptor](../contracts/trusted-agent-travel-periods.v1.json) selects
-the closed Draft 2020-12 schemas, limits and synthetic vectors.
+the nine closed Draft 2020-12 schemas, limits and six synthetic fixture files.
+No runtime verification, registered command, migration allocation, channel
+enablement or deployment.
 
 ## 1. Boundary
 
@@ -31,7 +33,7 @@ do not accept these objects or acquire travel rights.
 ## 2. Grant and eligibility
 
 Only trusted-local operator `web_access.plan` and `web_access.apply` use the
-candidate `spine.trusted-web-provisioning.v5` [plan](../contracts/schemas/trusted-agent-travel-periods/provisioning-plan-request.v5.schema.json)
+ratified `spine.trusted-web-provisioning.v5` [plan](../contracts/schemas/trusted-agent-travel-periods/provisioning-plan-request.v5.schema.json)
 and [apply](../contracts/schemas/trusted-agent-travel-periods/provisioning-apply-request.v5.schema.json)
 families for this grant. Inherit v4 normalization, limits, conflicts,
 transaction, refusal, replay, epoch and access audit. Use the same
@@ -72,14 +74,22 @@ Check ledger, realm, recovery epoch, binding and mapping generations,
 audience, agent and group eligibility as above; use trusted now and the
 grant's half-open effective interval, never the trip clock. Require a
 current active named grant with that operation and revision. If several
-qualify, pin the first grant ID in binary order at proposal; require that
-same grant through commit. Check [D-01](people-and-responsibility.md#6-scoped-discovery-and-protected-admission--approved-product-policy)
+qualify, select the first grant ID in binary order **once**, at proposal
+creation. Before summary handoff and through final commit, look up that
+pinned ID directly and require the same revision, scope and current
+eligibility. Never re-rank or substitute grants. A lower ID entering its
+already configured interval does not displace a valid pin; it cannot save
+an expired or revoked pin either. The access epoch and all other freshness
+checks still apply. Postcommit disclosure follows §5 instead.
+
+Check [D-01](people-and-responsibility.md#6-scoped-discovery-and-protected-admission--approved-product-policy)
 even for a supplied ID: only one active person with exactly one effective
 membership in that group, any role. A new member qualifies immediately.
 No other group, alias, assignment, account, global directory or delivery
 target can substitute. The host resolves the subject privately; never
-accept a model's selection as proof. Ambiguity asks for clarification
-without listing candidates. Validate labels against authorized roster facts.
+accept a model's selection as proof. Subject to §4's edit gate, ambiguity
+asks for clarification without listing candidates. Validate labels against
+authorized roster facts.
 
 ## 3. Shared correlation and confirmation
 
@@ -110,11 +120,19 @@ and consumption before the prior deadline. Atomically claim this answer
 as a **new origin**, not a decision. Recheck everything and issue a new
 summary even for a complete answer. No link survives restart.
 
-Freeze the entire proposal. Recheck it before summary handoff. Record the
-first successful handoff instant privately; do not renew it. Require a
-causally subsequent explicit yes or no, not a quotation, forward, edit,
-silence or guessed latest turn. If more than one summary fits, accept only
-an unambiguous protected association. Require:
+Freeze the entire proposal. Recheck it before summary handoff. Only the
+trusted host's first successful handoff of the **exact authorized summary**
+to the originating binding's integration, conversation and approved audience
+establishes `summary_handed_off_at_utc`. Record that instant privately;
+never renew it or extend the origin deadline. Apply the same rule to the
+exact authorized clarification question: only that handoff enables its
+single-use link. Private release to a model, callback completion or enqueue
+alone establishes neither. Wrong route, changed content, failure or
+uncertainty leaves no confirmable summary or usable link for that attempt.
+
+Require a causally subsequent explicit yes or no, not a quotation, forward,
+edit, silence or guessed latest turn. If more than one summary fits, accept
+only an unambiguous protected association. Require:
 
 1. Exact proposal command ID, `proposal_sha256 = H(proposal)` and the recorded
    handoff time. The trusted owner supplies these from pending state, not
@@ -142,14 +160,43 @@ generation counters. Fresh admission uses today's authority; a different
 requester must obtain and approve their own summary. Do not fetch a chain
 of prior selectors, replay an old result or disclose private edits.
 
-A missing, invalid, inaccessible, mismatched, superseded or withdrawn
-reference has exactly the same `unusable_reference` projection, including at
-approval. Check the safe reply route first; if unsafe withhold all output.
-For a fresh edit with a supplied unusable reference, never distinguish
-roster, target, period or scope failures via a different prompt or error.
-A missing selector on an otherwise clear edit can ask for a reference;
-a supplied but unusable one cannot. After a successful commit its duplicate
-is **replay**, never a fresh selector attempt.
+For edits apply this precedence, including when faults coincide:
+
+1. Honor §3 claims first: a committed duplicate is **replay**, never a new
+   selector attempt. Require safe routing (otherwise withhold all output)
+   and current source admission, including agent authority and requester
+   correlation, before processing a fresh edit. Do not treat target
+   selection as source admission.
+2. Before constructing a normalized request, the trusted host distinguishes
+   **supplied** from **omitted**. For a supplied selector (even malformed),
+   privately prove its shape and all joins above, including the uniquely
+   eligible target. If any cannot be proved (even an ambiguous name,
+   a roster failure, or a well-formed
+   reference with no row), return only the exact `unusable_reference`
+   reply, without a clarification link. This precedes any person or date
+   prompt, conversion error or structural diagnostic. Do not use the
+   receipt to guess the person.
+3. If the selector is **omitted**, do not look up a receipt. Apply the
+   first matching rule:
+
+   - Return `denied` for an independently invalid instruction (for example,
+     a withdrawal carrying a replacement period), even if the person is
+     unresolved. A known ineligible target also yields `denied`. Missing
+     choices that can be clarified are not independent invalidity.
+   - For an unresolved person, return `clarify` for `person` without
+     listing candidates. Do not ask for a reference in the same reply.
+   - Otherwise, with a uniquely eligible target, return `clarify` for
+     `reference`.
+
+   None of these outcomes produces a proposal or write. Only clarification
+   can establish a §3 link, after successful question handoff. Recheck
+   the full edit on the new origin.
+4. Only a complete, strictly schema-valid request may proceed to proposal.
+   Repeat the selector checks before summary and through fresh approval
+   and commit. Once source and route gates pass, an inaccessible,
+   mismatched, superseded or withdrawn selection always takes the same
+   refusal, even if the aggregate also changed. An unrelated aggregate
+   change alone invalidates the pending proposal with `denied`.
 
 For add or correct require the full [period input](../contracts/schemas/subject-timezones/commands.v1.schema.json#/$defs/periodInput).
 Pin exact named zones and concrete admitted timezone data for zoned
@@ -158,6 +205,15 @@ endpoints, retaining conversions as v1 `instant`; UTC endpoints remain
 necessarily either endpoint zone. Reject unknown zones, gaps, folds,
 empty/reversed intervals and overlap under the existing
 [preference rules](subject-timezones.md#2-preferences-and-travel-periods).
+For an otherwise admitted initial add or correction, a skipped or repeated
+local boundary rejects the interval, **not** the conversation: return
+`clarify` with the affected field, `start` or `end` (start first if both).
+Do not choose an offset, create a proposal or write.
+Keep only §3's closed marker and, after successful question handoff, the
+single-use clarification link. A linked answer is a fresh origin: reconvert
+and recheck all terms, then require a fresh summary and distinct approval.
+Conversion drift on a frozen proposal instead closes it with `denied`
+subject to the edit precedence above. Never reconvert committed evidence.
 For clearly inclusive dates use destination-local midnight and the next
 calendar midnight after the last date. A withdrawal has **no** replacement
 input: copy the selected version's original interval without re-resolution.
@@ -169,10 +225,11 @@ Check for prior claims and global command ID collisions first, including
 under the write lock. For a fresh approval, validate §2 and rederive every
 proposal field under current facts, including the selected period revision,
 aggregate revision (zero if absent), both membership IDs/revisions/roles,
-grant, access epoch, target label and conversion evidence. Require equality
-before summary and through commit, including for no-change. Do not silently
-refresh a stale proposal. A change to the selected period itself invokes
-§4. Serialize host generations through commit and separately through each
+the original grant by direct §2 revalidation, access epoch, target label
+and conversion evidence. Require equality before summary and through
+commit, including for no-change. Do not silently refresh a stale proposal.
+A change to the selected period itself invokes §4. Serialize host
+generations through commit and separately through each
 actual release. Serialize ledger changes with the immediate transaction;
 sample trusted time again at final checks. If either fence is unavailable,
 stop. No database transaction spans transport.
@@ -230,7 +287,8 @@ identifiers or authority in model context, chat or shared logs.
 
 ## 6. Storage successor and compatibility
 
-Candidate layout, no migration number or DDL. Extend, never rewrite in
+Contract constraints only; the physical layout remains a candidate, with
+no migration number or DDL. Extend, never rewrite in
 place, the [preference history](subject-timezone-storage.md) and
 [scheduling links](trusted-agent-timezone-contracts.md#5-atomicity-and-replay).
 New IDs and JSON are non-null binary-equality TEXT unless noted. One
@@ -289,8 +347,15 @@ scheduling claims. Dates, labels, references, release and grants are synthetic.
 
 Mutation rows are case, base, dotted member path and optional replacement
 (omit to delete). Decision and gate rows are independent, starting with
-valid checks except as stated. Times in link cases are seconds from the
-original question; assume prompt handoff before the answer, then the new
-summary before the decision. Tests check contract arithmetic, shapes,
+valid checks except as stated. In the [sequences](../tests/fixtures/trusted_agent_travel_periods/sequences.json),
+`edit_gate` rows give case, base edit, selector state, target state, extra
+faults and expected result before normalization. `replacement` adds a
+prohibited period to a withdrawal. Only `normalize` permits a proposal;
+even then a write requires separate approval. `handoffs` applies independently
+to a summary and a question. The two times in `grant_windows` are the
+lower ID's start and the pinned grant's exclusive end in seconds from
+the add origin, with the same access epoch. Times in link cases are
+seconds from the original question; assume successful chat handoff before
+the answer, then a new summary before the decision. Tests check contract arithmetic, shapes,
 privacy and ordering witnesses only. They neither invoke the writer nor
 qualify the host or any deployment.

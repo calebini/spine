@@ -27,15 +27,61 @@
     "different_binding", "different_agent", "different_group", "different_integration",
     "different_chat", "different_audience", "superseded", "withdrawn"
   ],
+  "edit_gate": [
+    ["omission only", "correct", "omitted", "eligible", [], "clarify_reference"],
+    ["withdrawal missing only reference", "withdraw", "omitted", "eligible", [], "clarify_reference"],
+    ["omitted and ambiguous", "correct", "omitted", "ambiguous", [], "clarify_person"],
+    ["omitted and no person", "withdraw", "omitted", "unknown", [], "clarify_person"],
+    ["omitted and ineligible", "withdraw", "omitted", "ineligible", [], "denied"],
+    ["omitted and invalid", "withdraw", "omitted", "eligible", ["replacement"], "denied"],
+    ["omitted, invalid and ambiguous", "withdraw", "omitted", "ambiguous", ["replacement"], "denied"],
+    ["no source admission", "withdraw", "omitted", "ambiguous", ["unadmitted"], "denied"],
+    ["unsafe before all faults", "withdraw", "omitted", "ambiguous", ["unsafe", "unadmitted", "replacement"], "withhold"],
+    ["malformed, invalid and ambiguous", "withdraw", "malformed", "ambiguous", ["replacement"], "refusal"],
+    ["malformed and ambiguous", "correct", "malformed", "ambiguous", [], "refusal"],
+    ["malformed only", "withdraw", "malformed", "eligible", [], "refusal"],
+    ["well-formed but unknown", "correct", "missing_row", "eligible", [], "refusal"],
+    ["unknown reference and absent person", "withdraw", "missing_row", "unknown", [], "refusal"],
+    ["valid reference cannot resolve person", "correct", "current", "ambiguous", [], "refusal"],
+    ["lost target membership", "withdraw", "current", "ineligible", [], "refusal"],
+    ["no safe reply", "correct", "malformed", "ambiguous", ["unsafe"], "withhold"],
+    ["valid reference but invalid withdrawal", "withdraw", "current", "eligible", ["replacement"], "denied"],
+    ["all checks passed", "correct", "current", "eligible", [], "normalize"],
+    ["complete withdrawal", "withdraw", "current", "eligible", [], "normalize"]
+  ],
+  "handoffs": [
+    ["model_only", "original", "exact", false],
+    ["callback_only", "original", "exact", false],
+    ["enqueued_only", "original", "exact", false],
+    ["failed", "original", "exact", false],
+    ["uncertain", "original", "exact", false],
+    ["success", "other_integration", "exact", false],
+    ["success", "other_conversation", "exact", false],
+    ["success", "other_audience", "exact", false],
+    ["success", "original", "changed_projection", false],
+    ["success", "original", "exact", true]
+  ],
+  "grant_windows": [
+    ["earlier ID enters before approval", 40, 120, "commit"],
+    ["earlier ID enters before handoff", 10, 120, "commit"],
+    ["pinned grant expires at handoff", 10, 15, "denied"],
+    ["pinned grant expires at final fence", 40, 61, "denied"]
+  ],
   "gates": [
     ["new member with current summary", "commit", [], "commit"],
     ["left and rejoined", "commit", ["membership_revision_changed"], "denied"],
     ["issuer no longer ordinary", "commit", ["agent_role_changed"], "denied"],
-    ["local edit after summary", "commit", ["aggregate_advanced"], "denied"],
+    ["unrelated local edit after summary", "commit", ["aggregate_advanced"], "denied"],
+    ["selected trip corrected", "commit", ["aggregate_advanced", "period_replaced"], "unusable_reference"],
+    ["selected trip withdrawn", "commit", ["aggregate_advanced", "period_withdrawn"], "unusable_reference"],
+    ["route lost and trip withdrawn", "commit", ["audience_unsafe", "period_withdrawn"], "withhold"],
+    ["lost source authority and trip corrected", "commit", ["grant_revoked", "period_replaced"], "denied"],
+    ["independent epoch drift", "commit", ["access_epoch_changed"], "denied"],
     ["conflicting period", "commit", ["overlap"], "denied"],
     ["conversion changed", "commit", ["conversion_changed"], "denied"],
     ["expired at final fence", "commit", ["grant_expired"], "denied"],
     ["replay after private edit", "replay", ["aggregate_advanced", "period_replaced", "conversion_changed"], "historical_receipt"],
+    ["replay after withdrawal", "replay", ["aggregate_advanced", "period_withdrawn"], "historical_receipt"],
     ["lost current grant", "replay", ["grant_expired", "intent_changed"], "denied"],
     ["lost disclosure", "replay", ["no_disclosure", "intent_changed"], "denied"],
     ["conflicting dispatch", "replay", ["intent_changed"], "conflict"],
@@ -68,6 +114,9 @@
       [null, null, null]
     ],
     "toronto_whole_days": [["2027-03-14", 23], ["2027-11-07", 25]],
-    "toronto_clarify": ["2027-03-14T02:30:00", "2027-11-07T01:30:00"]
+    "toronto_clarify": [
+      ["start", "2027-03-14T02:30:00", 0, "clarify_start", "2027-03-14T03:30:00", ["link", "new_origin", "summary", "approve", "commit"]],
+      ["end", "2027-11-07T01:30:00", 2, "clarify_end", "2027-11-07T02:30:00", ["link", "new_origin", "summary", "approve", "commit"]]
+    ]
   }
 }

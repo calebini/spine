@@ -226,6 +226,26 @@
     "outcome": "clarify",
     "field": "dates"
   },
+  "clarify_person": {
+    "contract_version": "spine.trusted-agent-travel-reply.v1",
+    "outcome": "clarify",
+    "field": "person"
+  },
+  "clarify_reference": {
+    "contract_version": "spine.trusted-agent-travel-reply.v1",
+    "outcome": "clarify",
+    "field": "reference"
+  },
+  "clarify_start": {
+    "contract_version": "spine.trusted-agent-travel-reply.v1",
+    "outcome": "clarify",
+    "field": "start"
+  },
+  "clarify_end": {
+    "contract_version": "spine.trusted-agent-travel-reply.v1",
+    "outcome": "clarify",
+    "field": "end"
+  },
   "declined": {
     "contract_version": "spine.trusted-agent-travel-reply.v1",
     "outcome": "declined"

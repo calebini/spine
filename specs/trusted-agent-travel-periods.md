@@ -191,5 +191,6 @@ diagnostic in chat, model inputs or logs. Never switch to a privileged CLI.
 | Compare an unknown receipt, a receipt from another chat and one superseded or withdrawn privately. | Identical refusal and private-management direction for all; no hint of a prior edit, withdrawal or target existence. |
 | Prior appointments and queued or leased reminders exist | No changed instants, regenerated work, sends or history edits. Existing scheduling-only chat cannot manage preferences. |
 
-The [candidate machine contracts and fixtures](trusted-agent-travel-period-contracts.md)
-require separate review and ratification.
+The [private machine contracts and fixtures](trusted-agent-travel-period-contracts.md)
+were separately ratified as `spine.trusted-agent-travel-periods.v1` on
+2026-12-23. This is source-only approval.
