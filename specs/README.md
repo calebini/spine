@@ -8,6 +8,8 @@ Current spec surface:
 
 - [Subject timezones](subject-timezones.md) — trusted-local home and travel preferences for new requests and optional display; no rescheduling. [Wire contracts and fixtures](subject-timezone-contracts.md); [schema 24 storage](subject-timezone-storage.md).
   - [Trusted-agent timezone scheduling](trusted-agent-timezone-scheduling.md) — ratified logical amendment v1.0.0 (SPINE-113), chat preview and guarded creation only. [Ratified v1 adapter contracts and fixtures](trusted-agent-timezone-contracts.md); not activated.
+- [Group schedule projection to Google Calendar and Tasks](google-calendar-projection.md) — draft high-level design and [adapter contract](google-calendar-projection-adapter.md).
+
 - [timezone-compatibility.md](timezone-compatibility.md): implemented automatic per-zone byte identity, trusted baseline schema/provisioning and coherent provider capture; no ledger migration
 
 - [decisions/0006-evidence-bound-timezone-compatibility.md](decisions/0006-evidence-bound-timezone-compatibility.md): accepted logical v1.0.0 automatic per-zone byte-identity admission against trusted authored-release references; no release-pair allowlist or per-upgrade approval; SPINE-062 implemented by the timezone runtime contract
@@ -58,8 +60,8 @@ Current spec surface:
 - [notification-rendering-definitions.md](notification-rendering-definitions.md): accepted v1.0 design for owner-scoped facet detail rendering, exact policy selection, disclosure and attempt evidence; initial machine contracts/fixtures specified, not implemented
 - [notification-rendering-integration.md](notification-rendering-integration.md): ratified storage, authoring/evidence successors, policy-specific continuity, permissions and bounded catalog-read integration; source-only machine contracts and computed fixtures, not implemented
 - `notification-profiles.md`: implemented dynamic item-archetype catalog, reusable versioned notification profiles, deterministic scoped defaults, and snapshot application
-- [task-completion-reminders.md](task-completion-reminders.md): ratified task-lifecycle reminder design, optional cutoff, rolling expansion and missed-slot suppression; not implemented
-- [task-completion-reminder-contracts.md](task-completion-reminder-contracts.md): ratified source-only trusted-local wire contracts, identity derivations and offline fixture oracles; not implemented
+- [task-completion-reminders.md](task-completion-reminders.md) — ratified task-lifecycle reminders implemented for trusted-local use on schema 23, with optional cutoff, rolling expansion and missed-slot suppression
+- [task-completion-reminder-contracts.md](task-completion-reminder-contracts.md) — ratified wire contracts, identity derivations and offline fixture oracles for the selected trusted-local command versions implemented on schema 23
 - `owner-scope-discovery.md`: implemented bounded read contract for discovering canonical system, subject, and subject-group owner scopes without raw SQL
 - `identity-and-access.md`: protected authentication/delegation architecture preserved as deferred; immediate trusted multi-operator scope is identified separately; not implemented
 - `single-operator-admission.md`: deferred protected admission, command/effect permissions, replay, service grants, and deployment enforcement; not implemented
