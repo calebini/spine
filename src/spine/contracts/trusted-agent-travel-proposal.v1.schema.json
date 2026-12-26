@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/trusted-agent-travel-periods/proposal.v1.schema.json",
+  "description": "Private in-memory snapshot. Hash this whole value; an authorized summary handoff is a separate host fact.",
+  "type": "object",
+  "properties": {
+    "contract_version": { "const": "spine.trusted-agent-travel-proposal.v1" },
+    "command_id": { "$ref": "request.v1.schema.json#/$defs/commandId" },
+    "request": { "$ref": "request.v1.schema.json" },
+    "authority": { "$ref": "#/$defs/authority" },
+    "target_label": { "$ref": "request.v1.schema.json#/$defs/label" },
+    "expected_revision": { "oneOf": [{ "const": "0" }, { "$ref": "request.v1.schema.json#/$defs/positive" }] },
+    "period_id": { "$ref": "request.v1.schema.json#/$defs/id" },
+    "selected_period_revision": { "oneOf": [{ "type": "null" }, { "$ref": "request.v1.schema.json#/$defs/positive" }] },
+    "interval": { "$ref": "#/$defs/interval" }
+  },
+  "required": ["contract_version", "command_id", "request", "authority", "target_label", "expected_revision", "period_id", "selected_period_revision", "interval"],
+  "additionalProperties": false,
+  "if": { "properties": { "request": { "properties": { "instruction": { "properties": { "kind": { "const": "add_period" } } } } } } },
+  "then": { "properties": { "selected_period_revision": { "type": "null" } } },
+  "else": {
+    "properties": {
+      "selected_period_revision": { "$ref": "request.v1.schema.json#/$defs/positive" },
+      "expected_revision": { "$ref": "request.v1.schema.json#/$defs/positive" }
+    }
+  },
+  "$defs": {
+    "membership": {
+      "type": "object",
+      "properties": {
+        "membership_id": { "$ref": "request.v1.schema.json#/$defs/id" },
+        "revision": { "$ref": "request.v1.schema.json#/$defs/positive" },
+        "role": { "enum": ["member", "admin", "owner"] }
+      },
+      "required": ["membership_id", "revision", "role"],
+      "additionalProperties": false
+    },
+    "authority": {
+      "type": "object",
+      "properties": {
+        "access_epoch": { "$ref": "request.v1.schema.json#/$defs/positive" },
+        "agent_membership": { "$ref": "#/$defs/membership", "properties": { "role": { "const": "member" } } },
+        "target_membership": { "$ref": "#/$defs/membership" },
+        "grant_id": { "$ref": "request.v1.schema.json#/$defs/id" },
+        "grant_revision": { "const": "1" },
+        "operation": { "const": "subject_timezone.travel.manage" }
+      },
+      "required": ["access_epoch", "agent_membership", "target_membership", "grant_id", "grant_revision", "operation"],
+      "additionalProperties": false
+    },
+    "boundary": {
+      "oneOf": [
+        { "$ref": "../subject-timezones/commands.v1.schema.json#/$defs/endpoint/oneOf/0" },
+        { "$ref": "../subject-timezones/commands.v1.schema.json#/$defs/instant" }
+      ]
+    },
+    "interval": {
+      "type": "object",
+      "properties": {
+        "timezone": { "$ref": "../subject-timezones/commands.v1.schema.json#/$defs/periodInput/properties/timezone" },
+        "start": { "$ref": "#/$defs/boundary" },
+        "end": { "$ref": "#/$defs/boundary" }
+      },
+      "required": ["timezone", "start", "end"],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/trusted-agent-travel-periods/safe-response.v1.schema.json",
+  "description": "Only permitted projections after disclosure checks. If no safe same-chat handoff exists, release nothing.",
+  "type": "object",
+  "properties": {
+    "contract_version": { "const": "spine.trusted-agent-travel-reply.v1" },
+    "outcome": { "enum": ["summary", "receipt", "historical_receipt", "clarify", "declined", "denied", "conflict", "unusable_reference"] }
+  },
+  "required": ["contract_version", "outcome"],
+  "oneOf": [
+    {
+      "properties": {
+        "outcome": { "const": "summary" },
+        "change": { "$ref": "#/$defs/change" },
+        "choices": { "const": ["approve", "decline"] }
+      },
+      "required": ["change", "choices"]
+    },
+    {
+      "properties": {
+        "outcome": { "enum": ["receipt", "historical_receipt"] },
+        "change": { "$ref": "#/$defs/change" },
+        "receipt_ref": { "$ref": "request.v1.schema.json#/$defs/receiptRef" },
+        "result": { "enum": ["changed", "unchanged"] }
+      },
+      "required": ["change", "receipt_ref", "result"],
+      "if": { "properties": { "result": { "const": "unchanged" } } },
+      "then": { "properties": { "change": { "properties": { "kind": { "const": "correct_period" } } } } }
+    },
+    {
+      "properties": {
+        "outcome": { "const": "clarify" },
+        "field": { "enum": ["person", "destination", "dates", "start", "end", "reference"] }
+      },
+      "required": ["field"]
+    },
+    {
+      "properties": {
+        "outcome": { "const": "unusable_reference" },
+        "message": { "const": "I can't use that reference. Please manage the travel period privately." }
+      },
+      "required": ["message"]
+    },
+    { "properties": { "outcome": { "enum": ["declined", "denied", "conflict"] } } }
+  ],
+  "unevaluatedProperties": false,
+  "$defs": {
+    "boundary": {
+      "oneOf": [
+        { "$ref": "../subject-timezones/commands.v1.schema.json#/$defs/endpoint/oneOf/0" },
+        {
+          "type": "object",
+          "properties": {
+            "kind": { "const": "zoned_local" },
+            "timezone": { "$ref": "../subject-timezones/commands.v1.schema.json#/$defs/periodInput/properties/timezone" },
+            "local_date": { "type": "string", "format": "date" },
+            "local_time": { "$ref": "../schedule-create-request-v3.schema.json#/$defs/localTime" }
+          },
+          "required": ["kind", "timezone", "local_date", "local_time"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "change": {
+      "type": "object",
+      "properties": {
+        "kind": { "enum": ["add_period", "correct_period", "withdraw_period"] },
+        "person": { "$ref": "request.v1.schema.json#/$defs/label" },
+        "selector": { "$ref": "request.v1.schema.json#/$defs/receiptRef" },
+        "timezone": { "$ref": "../subject-timezones/commands.v1.schema.json#/$defs/periodInput/properties/timezone" },
+        "start_inclusive": { "$ref": "#/$defs/boundary" },
+        "end_exclusive": { "$ref": "#/$defs/boundary" }
+      },
+      "required": ["kind", "person", "timezone", "start_inclusive", "end_exclusive"],
+      "additionalProperties": false,
+      "if": { "properties": { "kind": { "const": "add_period" } } },
+      "then": { "not": { "required": ["selector"] } },
+      "else": { "required": ["selector"] }
+    }
+  }
+}

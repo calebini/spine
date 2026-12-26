@@ -28,7 +28,13 @@ class PrivateAdapter:
     def __init__(self, db: LedgerConnection, host: PrivateHost, owner: MessageOwner):
         if not isinstance(db, LedgerConnection) or db.in_transaction or not db.execute("PRAGMA foreign_keys").fetchone()[0]:
             raise denied()
-        verify_runtime_schema(db, expected_version=AGENT_TIMEZONE_CANDIDATE)
+        if db.execute("SELECT 1 FROM sqlite_schema WHERE name='trusted_agent_travel_links'").fetchone():
+            from spine.ledger.trusted_agent_travel_storage import verify_private_storage
+
+            with db.atomic_command(write=False):
+                verify_private_storage(db)
+        else:
+            verify_runtime_schema(db, expected_version=AGENT_TIMEZONE_CANDIDATE)
         if read_ledger_instance_id(db) != owner.ledger_id:
             raise denied()
         db.enable_renderings()

@@ -58,6 +58,43 @@ class _Slot:
     confirmation: Facts | None
     pending: Facts | None = None
     question: Facts | None = None
+    travel: bool = False
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class TravelTurn:
+    """Protected host observation, not a model argument. No inferred approvals.
+
+    The host attests an original instruction, linked answer/amendment or
+    explicit decision. Quotes, forwards, edits and uncertain associations
+    are rejected at ingress. An explicit link identifies the original
+    inbound message, not a command ID or a receipt label.
+    """
+
+    admission: Facts
+    kind: str = "request"
+    reply_to: MessageKey | None = None
+
+
+@dataclass(slots=True, repr=False)
+class TravelClaim:
+    turn: TravelTurn
+    generation: int
+    prior: Facts | None = None
+    choices: Facts | None = None
+    proposal: Facts | None = None
+    handed_off: str | None = None
+    next_link: Facts | None = None
+
+    def origin(self) -> Facts:
+        origin: Facts
+        if self.prior:
+            origin = self.prior["proposal"]["request"]["admission"]["observation"]
+        elif self.proposal:
+            origin = self.proposal["request"]["admission"]["observation"]
+        else:
+            origin = self.turn.admission["observation"]
+        return origin
 
 
 class MessageClaim:
@@ -211,7 +248,9 @@ class MessageOwner:
         matches = [
             s
             for s in self._slots.values()
-            if (s.question is not None or s.pending is not None) and command_id(self.ledger_id, s.initiator["origin"]) == clarifies
+            if not s.travel
+            and (s.question is not None or s.pending is not None)
+            and command_id(self.ledger_id, s.initiator["origin"]) == clarifies
         ]
         if len(matches) != 1:
             raise _denied()
@@ -263,7 +302,7 @@ class MessageOwner:
 
         slot = self._slots.get(key)
         prior = lookup(key)
-        if slot is not None and (slot.initiator != initiator or slot.confirmation != confirmation):
+        if slot is not None and (slot.travel or slot.initiator != initiator or slot.confirmation != confirmation):
             raise _denied()
         if prior is not None:
             if prior["initiator"] != initiator or prior["command_id"] != command_id(self.ledger_id, origin):
@@ -281,7 +320,7 @@ class MessageOwner:
             if lookup(original) is not None:
                 raise _denied()
             pending = self._slots.get(original)
-            if pending is None or pending.initiator != initiator or pending.confirmation is not None:
+            if pending is None or pending.travel or pending.initiator != initiator or pending.confirmation is not None:
                 raise _denied()
             slot = pending
         elif confirmation is not None:
@@ -291,6 +330,29 @@ class MessageOwner:
             raise _denied()
         preview, slot.pending = slot.pending, None
         return MessageClaim(self, initiator, confirmation, pending=preview)
+
+    @contextmanager
+    def _exclusive(self, observation: Facts | None, now: Clock) -> Iterator[datetime]:
+        """One lock, capacity, expiry and rejection fence across both private operations."""
+        with self._lock:
+            at = self._clock(now)
+            if self._busy:
+                self._fence(observation, at)
+                raise _denied()
+            self._busy = True
+            try:
+                self._slots = {key: slot for key, slot in self._slots.items() if at - slot.source < _WINDOW}
+                yield at
+            except Exception:
+                try:
+                    marked = observation is not None and message_key(observation) in self._slots
+                except (KeyError, TypeError):
+                    marked = False
+                if not marked:
+                    self._fence(observation, at)
+                raise
+            finally:
+                self._busy = False
 
     @contextmanager
     def admit(
@@ -303,36 +365,100 @@ class MessageOwner:
         clarifies: str | None = None,
     ) -> Iterator[MessageClaim]:
         """Inputs are schema-validated host snapshots. The lookup must verify durable attribution."""
-        with self._lock:
-            at = self._clock(now)
-            snapshot = deepcopy((initiator, confirmation))
-            observation = snapshot[0].get("origin") if snapshot[1] is None else snapshot[1].get("observation")
-            if self._busy:
-                self._fence(observation, at)
-                raise _denied()
+        snapshot = deepcopy((initiator, confirmation))
+        observation = snapshot[0].get("origin") if snapshot[1] is None else snapshot[1].get("observation")
+        with self._exclusive(observation, now) as at:
             generation = self._generation
-            self._busy = True
             try:
-                self._slots = {key: slot for key, slot in self._slots.items() if at - slot.source < _WINDOW}
-                try:
-                    claim = self._claim(initiator, confirmation, at, lookup, clarifies)
-                    if generation != self._generation or (initiator, confirmation) != snapshot:
-                        raise _denied()
-                except Exception:
-                    try:
-                        marked = observation is not None and message_key(observation) in self._slots
-                    except (KeyError, TypeError):
-                        marked = False
-                    if not marked:
-                        self._fence(observation, at)
-                    raise _denied() from None
-                try:
-                    yield claim
-                    if not claim._closed and claim.prior is None and confirmation is None:
-                        claim._active()
-                        source = self._slots[message_key(initiator["origin"])]
-                        source.pending, source.question = claim._next_preview, claim._next_question
-                finally:
-                    claim.invalidate()
+                claim = self._claim(initiator, confirmation, at, lookup, clarifies)
+                if generation != self._generation or (initiator, confirmation) != snapshot:
+                    raise _denied()
+            except Exception:
+                raise _denied() from None
+            try:
+                yield claim
+                if not claim._closed and claim.prior is None and confirmation is None:
+                    claim._active()
+                    source = self._slots[message_key(initiator["origin"])]
+                    source.pending, source.question = claim._next_preview, claim._next_question
             finally:
-                self._busy = False
+                claim.invalidate()
+
+    def _consume_link(self, turn: TravelTurn, at: datetime) -> Facts:
+        """Only this exact sender in this exact audience can consume a handed-off link."""
+        incoming = turn.admission
+        decision = turn.kind in ("approve", "decline")
+        route = message_key(incoming["observation"])[:2]
+        candidates = []
+        for key, slot in self._slots.items():
+            if turn.reply_to is not None and key != turn.reply_to:
+                continue
+            if key[:2] != route or slot.initiator["requester"]["sender_ref"] != incoming["requester"]["sender_ref"]:
+                continue
+            # Count ambiguity before filtering by capability or binding.
+            # A bare yes must not select travel over a scheduling preview.
+            if slot.pending is not None or (not decision and slot.question is not None):
+                candidates.append(slot)
+        if len(candidates) != 1:
+            raise _denied()
+        previous = candidates[0]
+        if not previous.travel or any(previous.initiator[k] != incoming[k] for k in ("requester", "binding", "audience_ref")):
+            raise _denied()
+        link = previous.question if turn.kind == "answer" else previous.pending
+        if link is None or not previous.source <= _utc(link["at"]) <= at:
+            raise _denied()
+        previous.pending = previous.question = None
+        return link
+
+    @contextmanager
+    def admit_travel(self, source: TravelTurn, *, now: Clock, lookup: Lookup) -> Iterator[TravelClaim]:
+        """Claim before interpretation. Only the exact handoff can publish a single-use link."""
+        turn = deepcopy(source)
+        admission = turn.admission
+        observation = admission["observation"]
+        with self._exclusive(observation, now) as at:
+            generation = self._generation
+            key, when = message_key(observation), _utc(observation["occurred_at_utc"])
+            if admission["binding"]["ledger_instance_id"] != self.ledger_id or when > at or at - when >= _WINDOW:
+                raise _denied()
+            prior = lookup(key)
+            if prior is not None:
+                # The adapter verifies the recorded message role and the original approval before release.
+                claim = TravelClaim(turn, generation, prior=prior)
+            else:
+                if key in self._slots:
+                    raise _denied()
+                self._reserve(key, _Slot(when, admission, None, travel=True))
+                claim = TravelClaim(turn, generation)
+                if turn.kind == "request":
+                    if turn.reply_to is not None:
+                        raise _denied()
+                elif turn.kind in ("approve", "decline", "answer", "amend"):
+                    link = self._consume_link(turn, when)
+                    if turn.kind in ("approve", "decline"):
+                        claim.proposal, claim.handed_off = link["proposal"], link["at"]
+                    else:
+                        claim.choices = link["choices"]
+                else:
+                    raise _denied()
+            if self._generation != generation:
+                raise _denied()
+            yield claim
+            if self._generation != generation:
+                raise _denied()
+            if claim.next_link is not None:
+                if prior or claim.proposal or turn.kind not in ("request", "answer", "amend"):
+                    raise _denied()
+                if "proposal" in claim.next_link:
+                    self._slots[key].pending = deepcopy(claim.next_link)
+                else:
+                    self._slots[key].question = deepcopy(claim.next_link)
+
+    def travel_time(self, claim: TravelClaim, now: Clock) -> str:
+        """Check the original proposal deadline, not just the incoming reply."""
+        observed = self._clock(now)
+        first = _utc(claim.origin()["occurred_at_utc"])
+        current = _utc(claim.turn.admission["observation"]["occurred_at_utc"])
+        if self._generation != claim.generation or not first <= current <= observed or observed - first >= _WINDOW:
+            raise _denied()
+        return observed.isoformat().replace("+00:00", "Z")

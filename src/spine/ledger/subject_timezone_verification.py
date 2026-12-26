@@ -111,7 +111,22 @@ class _History:
     starts: list[tuple[str, str]] = field(default_factory=list)
 
     def apply(self, db: sqlite3.Connection, audit: sqlite3.Row) -> None:
-        change = _audit_change(audit)
+        if audit["authority"] == "trusted_agent_travel":
+            from spine.ledger.trusted_agent_travel_evidence import verified_change
+
+            change = verified_change(db, audit)
+        else:
+            _check(
+                (audit["authority"] == "trusted_operator"
+                 or (audit["authority"] == "self" and audit["actor_subject_id"] == audit["subject_id"]))
+                and dict(audit).get("travel_link_receipt_id") is None,
+                "inconsistent local timezone authority",
+            )
+            change = _audit_change(audit)
+        self.apply_change(db, audit, change)
+
+    def apply_change(self, db: sqlite3.Connection, audit: sqlite3.Row, change: dict[str, Any]) -> None:
+        """Replay a verified change in either the full chain or a bounded prior snapshot."""
         _check(audit["before_revision"] == self.revision, "out-of-order timezone audit")
         after = audit["after_revision"]
         row = db.execute("SELECT * FROM subject_timezone_revisions WHERE audit_id=?", (audit["audit_id"],)).fetchone()
@@ -271,7 +286,7 @@ def _verify_history(db: sqlite3.Connection) -> None:
     _check(
         not db.execute(
             """SELECT 1 FROM command_receipts c
-               WHERE (c.command=? AND NOT EXISTS (
+               WHERE (c.command IN (?, 'subject_timezone.travel.change') AND NOT EXISTS (
                    SELECT 1 FROM subject_timezone_audit a WHERE a.command_receipt_id=c.command_receipt_id))
                OR (c.command='schedule.create'
                    AND CASE WHEN json_valid(c.semantic_facts_json)
@@ -282,6 +297,12 @@ def _verify_history(db: sqlite3.Connection) -> None:
             (_UPDATE,),
         ).fetchone(),
         "missing subject timezone audit or resolution",
+    )
+    _check(
+        not db.execute("""SELECT 1 FROM subject_timezone_audit a
+            LEFT JOIN command_receipts c USING(command_receipt_id)
+            WHERE c.command_id IS NULL LIMIT 1""").fetchone(),
+        "orphan timezone audit",
     )
     for (subject_id,) in db.execute("SELECT DISTINCT subject_id FROM subject_timezone_audit"):
         history = _History()

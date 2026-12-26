@@ -92,7 +92,10 @@ def plan(db: sqlite3.Connection, request: dict[str, Any], *, realm: str = "local
     def reference(kind: str, identity: str, path: str) -> dict[str, Any] | None:
         table, key = TABLES[kind]
         row = db.execute(f"SELECT * FROM {table} WHERE {key}=?", (identity,)).fetchone()
-        if row is None or (kind == "grant" and row["resource_kind"] == "subject_timezone_preferences" and successor != "v4"):
+        if row is None or (kind == "grant" and (
+            row["resource_kind"] == "subject_group_travel_periods"
+            or (row["resource_kind"] == "subject_timezone_preferences" and successor != "v4")
+        )):
             conflict("missing_reference", path)
             return None
         value = dict(row)

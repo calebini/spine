@@ -1,16 +1,13 @@
 """Disposable SPINE-114 grant extension. No provisioning or command path."""
 
 import json
-import sqlite3
 from pathlib import Path
 
-from spine.core.errors import SpineValidationError
 from spine.ledger.command_evidence import command_receipt, insert_command_receipt
 from spine.ledger.rendering_migration import statements
+from spine.ledger.trusted_agent_travel_storage import MANAGE, TRAVEL, _scope
+from spine.ledger.trusted_agent_travel_storage import verify_grants as verify_grants
 from spine.web.history import record
-
-TRAVEL = "subject_group_travel_periods"
-MANAGE = "subject_timezone.travel.manage"
 
 
 def grant_tables(previous: dict[str, str]) -> dict[str, str]:
@@ -27,23 +24,6 @@ def grant_tables(previous: dict[str, str]) -> dict[str, str]:
         "access_grants": roots,
         "access_grant_operations": operations.replace(old_op, f"{old_op},'{MANAGE}'"),
     }
-
-
-def _scope(alias: str) -> str:
-    columns = (
-        "grant_id",
-        "resource_kind",
-        "resource_id",
-        "resource_owner_revision",
-        "grantee_kind",
-        "grantee_subject_id",
-        "grantee_group_id",
-        "starts_at_utc",
-        "ends_at_utc",
-        "created_by_command_id",
-        "grantor_subject_id",
-    )
-    return "(" + ",".join(f"{alias}.{name}" for name in columns) + ")"
 
 
 def grant_triggers() -> list[str]:
@@ -121,31 +101,6 @@ BEGIN
                AND operation!='{MANAGE}'));
 END;
 """)
-
-
-def verify_grants(db: sqlite3.Connection) -> None:
-    """Check permanent keys and seals, never current membership, adoption, eligibility or the wall clock."""
-    invalid = db.execute(f"""
-        SELECT 1 FROM access_grants g WHERE g.resource_kind='{TRAVEL}' AND (
-          g.resource_owner_revision!=1 OR g.grantee_kind!='subject' OR g.grantee_group_id IS NOT NULL
-          OR typeof(g.grant_id)!='text' OR typeof(g.resource_id)!='text' OR typeof(g.grantee_subject_id)!='text'
-          OR NOT EXISTS (SELECT 1 FROM subject_groups WHERE group_id=g.resource_id)
-          OR (SELECT count(*) FROM access_grant_revisions WHERE grant_id=g.grant_id)!=g.current_revision
-          OR (g.current_revision,g.status) NOT IN ((1,'active'),(2,'revoked')))
-        UNION ALL
-        SELECT 1 FROM access_grant_revisions r LEFT JOIN access_grants g USING(grant_id)
-        WHERE (g.resource_kind='{TRAVEL}' OR r.resource_kind='{TRAVEL}') AND (
-          {_scope("g")} IS NOT {_scope("r")}
-          OR (r.revision,r.status) NOT IN ((1,'active'),(2,'revoked'))
-          OR r.revision>g.current_revision
-          OR (r.status='active') != EXISTS (SELECT 1 FROM access_grant_operations o
-              WHERE o.grant_id=r.grant_id AND o.revision=r.revision AND o.operation='{MANAGE}'))
-        UNION ALL
-        SELECT 1 FROM access_grant_operations o LEFT JOIN access_grants g USING(grant_id)
-        WHERE (g.resource_kind IS '{TRAVEL}') != (o.operation='{MANAGE}') OR (o.operation='{MANAGE}' AND o.revision!=1)
-        LIMIT 1""").fetchone()
-    if invalid is not None:
-        raise SpineValidationError("travel_grant_invariant", "invalid travel grant history")
 
 
 _FIXTURE = json.loads((Path(__file__).parent / "fixtures/trusted_agent_travel_periods/provisioning.json").read_text("utf-8"))

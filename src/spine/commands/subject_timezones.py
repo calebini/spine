@@ -77,7 +77,11 @@ def _receipt(request: dict[str, Any], after: int, timestamp: str) -> dict[str, A
 
 
 def _prior(db: LedgerConnection, request: dict[str, Any], access: ManagementAccess) -> dict[str, Any] | None:
+    from spine.ledger.trusted_agent_timezone_evidence import is_agent_receipt
+
     command_id = request["command_id"]
+    if is_agent_receipt(db, command_id):
+        raise _denied()
     row = db.execute(
         "SELECT command_receipt_id,actor_subject_id,command FROM command_receipts WHERE command_id=?",
         (command_id,),

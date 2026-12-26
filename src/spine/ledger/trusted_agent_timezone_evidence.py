@@ -41,6 +41,10 @@ def is_agent_receipt(db: sqlite3.Connection, command_id: str) -> bool:
     """Block other lanes on *any* marker, link or claim, even with partial corruption."""
     if current_schema_version(db) < AGENT_TIMEZONE_CANDIDATE:
         return False
+    from spine.ledger.trusted_agent_travel_evidence import is_travel_receipt
+
+    if is_travel_receipt(db, command_id):
+        return True
     return bool(db.execute(
         """SELECT EXISTS (SELECT 1 FROM trusted_agent_timezone_links WHERE command_id=?1)
            OR EXISTS (
@@ -55,6 +59,17 @@ def is_agent_receipt(db: sqlite3.Connection, command_id: str) -> bool:
 
 def _key(observation: Facts) -> MessageKey:
     return observation["integration_ref"], observation["conversation_ref"], observation["message_ref"]
+
+
+def check_unclaimed_origin(db: sqlite3.Connection, key: MessageKey) -> None:
+    """A missing origin can still be found by command ID. Approvals rely on deep checks."""
+    from spine.core.trusted_agent_travel_contracts import origin_id
+    from spine.ledger.trusted_agent_travel_evidence import is_travel_receipt
+
+    ledger = read_ledger_instance_id(db)
+    scheduled = "tzchat_" + hash_canonical_json(["spine.trusted-agent-timezone-command.v1", ledger, *key])
+    if is_agent_receipt(db, scheduled) or is_travel_receipt(db, origin_id(ledger, key)):
+        raise inconsistent()
 
 
 def _claims(db: sqlite3.Connection, link: Facts, receipt: Facts) -> dict[str, MessageKey]:
@@ -103,6 +118,10 @@ def _claims(db: sqlite3.Connection, link: Facts, receipt: Facts) -> dict[str, Me
 
 
 def _lookup(db: sqlite3.Connection, command_id: str) -> Facts | None:
+    from spine.ledger.trusted_agent_travel_evidence import is_travel_receipt
+
+    if is_travel_receipt(db, command_id):
+        raise inconsistent()
     # Current owner authority is checked by admission. Only immutable revision
     # one establishes which scope created this item, even after a transfer.
     # Never decode a non-agent receipt before rejecting a cross-lane collision.
@@ -138,11 +157,16 @@ def _lookup(db: sqlite3.Connection, command_id: str) -> Facts | None:
     claims = _claims(db, link, receipt)
     if row["owner_group_id"] != link["initiator"]["binding"]["owner_group_id"]:
         raise inconsistent()
-    actual = db.execute(
-        """SELECT role,integration_ref,conversation_ref,message_ref
-           FROM trusted_agent_timezone_messages WHERE command_receipt_id=?""", (row["command_receipt_id"],),
-    )
-    if claims != {r[0]: tuple(r[1:]) for r in actual}:
+    actual = db.execute("SELECT * FROM trusted_agent_timezone_messages WHERE command_receipt_id=?", (row["command_receipt_id"],))
+    found = {}
+    for row_claim in actual:
+        claim = dict(row_claim)
+        if "schedule_receipt_id" in claim and (
+            claim["schedule_receipt_id"] != row["command_receipt_id"] or claim["travel_receipt_id"] is not None
+        ):
+            raise inconsistent()
+        found[claim["role"]] = (claim["integration_ref"], claim["conversation_ref"], claim["message_ref"])
+    if claims != found:
         raise inconsistent()
     subject_timezone_resolutions.verify(db, receipt)
     return link
@@ -163,6 +187,7 @@ def by_message(db: sqlite3.Connection, key: MessageKey) -> Facts | None:
                WHERE (integration_ref,conversation_ref,message_ref)=(?,?,?)""", key,
         ).fetchone()
         if row is None:
+            check_unclaimed_origin(db, key)
             return None
         link = _lookup(db, row["command_id"])
         if link is None or link["command_receipt_id"] != row["command_receipt_id"]:
@@ -203,9 +228,23 @@ def persist(db: sqlite3.Connection, receipt: Facts, initiator: Facts, confirmati
 
 def verify_deep(db: sqlite3.Connection) -> None:
     """Operator-only scan of both directions; normal admission never walks history."""
+    from spine.ledger import trusted_agent_travel_evidence as travel
+
     with _snapshot(db):
-        for table in ("subject_timezone_resolutions", "trusted_agent_timezone_messages"):
-            marker = "s.agent_link_receipt_id IS NOT NULL AND" if table == "subject_timezone_resolutions" else ""
+        mixed = travel.has_travel_links(db)
+        if mixed:
+            if db.execute("""SELECT 1 FROM trusted_agent_timezone_messages m
+                    WHERE m.travel_receipt_id IS NOT NULL AND NOT EXISTS (
+                       SELECT 1 FROM trusted_agent_travel_links l WHERE l.command_receipt_id=m.command_receipt_id)
+                    LIMIT 1""").fetchone():
+                raise inconsistent()
+            for (command_id,) in db.execute("SELECT command_id FROM trusted_agent_travel_links"):
+                if travel.lookup(db, command_id) is None:
+                    raise inconsistent()
+        for table, marker in (
+            ("subject_timezone_resolutions", "s.agent_link_receipt_id IS NOT NULL AND"),
+            ("trusted_agent_timezone_messages", "s.travel_receipt_id IS NULL AND" if mixed else ""),
+        ):
             if db.execute(
                 f"""SELECT 1 FROM {table} s WHERE {marker} NOT EXISTS (
                     SELECT 1 FROM trusted_agent_timezone_links l WHERE l.command_receipt_id=s.command_receipt_id)

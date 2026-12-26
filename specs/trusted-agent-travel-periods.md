@@ -1,7 +1,7 @@
 # Confirmed travel periods through a trusted agent
 
 Status: **Ratified logical amendment v1.0.0**, 2026-12-22 (SPINE-114).
-Not implemented or enabled. No change to the [trusted-local commands](subject-timezone-contracts.md)
+Private writer tested offline; no enabled channel. No change to the [trusted-local commands](subject-timezone-contracts.md)
 or [scheduling-only agent contract](trusted-agent-timezone-contracts.md).
 
 ## 1. User outcome

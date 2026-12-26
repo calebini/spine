@@ -6,8 +6,10 @@ The operator ratified `spine.trusted-agent-travel-periods.v1` under the
 post-review clarification of omitted selectors in §4.
 The [descriptor](../contracts/trusted-agent-travel-periods.v1.json) selects
 the nine closed Draft 2020-12 schemas, limits and six synthetic fixture files.
-No runtime verification, registered command, migration allocation, channel
-enablement or deployment.
+The private implementation
+is tested offline on the rehearsed layout. This does not qualify the full
+descriptor for runtime use, register a command, allocate a migration or
+enable a channel.
 
 ## 1. Boundary
 
