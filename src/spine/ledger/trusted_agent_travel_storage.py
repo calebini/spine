@@ -1,32 +1,32 @@
-"""Private admission for the rehearsed, unregistered SPINE-114 layout. Never install it here."""
+"""Private admission for the exact SPINE-114 candidate. Never install it here."""
 
 import sqlite3
 
 from spine.core.errors import SpineValidationError
-from spine.core.hashing import hash_canonical_json
-from spine.ledger.preflight import current_schema_version
+from spine.ledger.preflight import verify_runtime_schema
 from spine.ledger.subject_timezone_migration import verify_timezone_grants
 from spine.ledger.subject_timezone_storage import verify_storage
 from spine.ledger.trusted_agent_timezone_evidence import verify_deep
-from spine.ledger.trusted_agent_timezone_migration import AGENT_TIMEZONE_CANDIDATE
+from spine.ledger.trusted_agent_travel_migration import TRAVEL_CANDIDATE, catalog_digest, verify_chain
 
 TRAVEL = "subject_group_travel_periods"
 MANAGE = "subject_timezone.travel.manage"
 
-# Exact schema 27 plus the offline rehearsal delta. No exception to normal
-# manifest admission: a release or a plain 27 must never use this writer.
+# Exact objects from the offline rehearsal, now also requiring the candidate marker.
 _PRIVATE_CATALOG = "dc72d1dfea5a6cccff8eb78ba68faaf522850cfb7d1ffb423541519b2cbf0ca6"
+
+
+def verify_catalog(db: sqlite3.Connection) -> None:
+    verify_runtime_schema(db, expected_version=TRAVEL_CANDIDATE)
+    verify_chain(db, TRAVEL_CANDIDATE)
+    if catalog_digest(db) != _PRIVATE_CATALOG:
+        raise SpineValidationError("environment_failure:subject_timezone", "Unexpected travel objects.")
 
 
 def verify_private_storage(db: sqlite3.Connection) -> int:
     """One startup snapshot; return the schema cookie to recheck at each transaction."""
-    catalog = db.execute("SELECT type,name,tbl_name,sql FROM main.sqlite_schema WHERE name NOT GLOB 'sqlite_*' ORDER BY type,name")
-    if (
-        not db.in_transaction
-        or current_schema_version(db) != AGENT_TIMEZONE_CANDIDATE
-        or hash_canonical_json([list(row) for row in catalog]) != _PRIVATE_CATALOG
-        or db.execute("PRAGMA foreign_key_check").fetchone()
-    ):
+    verify_catalog(db)
+    if not db.in_transaction or db.execute("PRAGMA foreign_key_check").fetchone():
         raise SpineValidationError("environment_failure:subject_timezone", "Unavailable travel storage.")
     verify_timezone_grants(db)
     verify_grants(db)

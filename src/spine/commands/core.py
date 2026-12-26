@@ -1606,9 +1606,11 @@ def _handle_schedule_create(
     if subject_local_seed is not None:
         from spine.commands.trusted_agent_timezone_package import PRIVATE_WRITER
         from spine.ledger.trusted_agent_timezone_migration import AGENT_TIMEZONE_CANDIDATE
+        from spine.ledger.trusted_agent_travel_migration import TRAVEL_CANDIDATE
 
         if context.subject_timezone_admission is PRIVATE_WRITER:
-            required_version = AGENT_TIMEZONE_CANDIDATE
+            # PrivateAdapter has admitted either the exact scheduling or mixed catalog.
+            required_version = TRAVEL_CANDIDATE if current_schema_version(context.ledger) == TRAVEL_CANDIDATE else AGENT_TIMEZONE_CANDIDATE
     if current_schema_version(context.ledger) != required_version:
         raise SpineValidationError(
             "environment_failure:ledger_schema_version",

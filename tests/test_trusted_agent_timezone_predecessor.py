@@ -8,6 +8,7 @@ from spine.ledger.preflight import current_schema_version
 from spine.ledger.task_completion_capabilities import supports_restoration
 from spine.ledger.task_completion_history import SlotHistory
 from spine.ledger.trusted_agent_timezone_migration import install_agent_timezone_candidate
+from spine.ledger.trusted_agent_travel_migration import qualify_travel_chain
 from spine.ledger.work import get_work_instance
 from spine.services.attempts import record_attempt_failure, record_attempt_success
 from spine.services.task_completion_materialization import materialize
@@ -98,3 +99,13 @@ class ReminderPredecessorTests(unittest.TestCase):
             )
         row = get_work_instance(self.db, earlier)
         self.assertEqual((row["status"], row["next_attempt_at_utc"]), ("failed", None))
+
+
+class TravelPredecessorTests(ReminderPredecessorTests):
+    """Same four real reminder paths across the private 26 → 27 → 28 chain."""
+
+    def upgrade(self):
+        result = qualify_travel_chain(self.db, applied_at_utc=SLOT)
+        self.assertEqual(result.applied_versions, (27, 28))
+        self.assertEqual(current_schema_version(self.db), 28)
+        self.assertTrue(supports_restoration(self.db))

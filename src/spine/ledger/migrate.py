@@ -6,7 +6,7 @@ import argparse
 import json
 import sqlite3
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from importlib import resources
@@ -19,6 +19,7 @@ from spine.ledger.identity import install_identity, read_ledger_instance_id
 from spine.ledger.preflight import CURRENT_SCHEMA_VERSION, current_schema_version, verify_runtime_schema
 from spine.ledger.sqlite import assert_ledger_invariants, connect, initialize_schema
 from spine.ledger.transactions import LedgerConnection
+from spine.ledger.trusted_agent_travel_migration import TRAVEL_CANDIDATE
 
 
 @dataclass(frozen=True)
@@ -52,6 +53,20 @@ def migrate_schema(
 ) -> MigrationResult:
     """Apply pending SQLite schema migrations and optionally verify the ledger."""
 
+    return _migrate_ordered(connection, initialize_if_empty=initialize_if_empty, verify=verify, candidates=())
+
+
+def _migrate_ordered(
+    connection: sqlite3.Connection,
+    *,
+    initialize_if_empty: bool,
+    verify: bool,
+    candidates: tuple[tuple[int, Callable[[LedgerConnection], None]], ...],
+) -> MigrationResult:
+    """Same ordered runner for release and offline qualification. Public callers always stop at current."""
+    target = CURRENT_SCHEMA_VERSION + len(candidates)
+    if tuple(step for step, _ in candidates) != tuple(range(CURRENT_SCHEMA_VERSION + 1, target + 1)):
+        raise SpineValidationError("ledger_migration_missing_versions", "candidate chain is not a continuous release extension")
     connection.execute("PRAGMA foreign_keys = ON")
     before_version = current_schema_version(connection)
     initialized = False
@@ -66,10 +81,10 @@ def migrate_schema(
         initialized = True
         before_version = current_schema_version(connection)
 
-    if before_version > CURRENT_SCHEMA_VERSION:
+    if before_version > target:
         raise SpineValidationError(
             "ledger_schema_unsupported",
-            f"database schema version {before_version} is newer than supported version {CURRENT_SCHEMA_VERSION}",
+            f"database schema version {before_version} is newer than supported version {target}",
         )
 
     applied_versions: list[int] = []
@@ -81,15 +96,20 @@ def migrate_schema(
         _apply_migration(connection, version=version, migration_name=migration_name)
         applied_versions.append(version)
 
+    for version, install in candidates:
+        if version > before_version:
+            install(cast(LedgerConnection, connection))
+            applied_versions.append(version)
+
     after_version = current_schema_version(connection)
-    if after_version != CURRENT_SCHEMA_VERSION:
+    if after_version != target:
         raise SpineValidationError(
             "ledger_schema_not_current",
-            f"database schema version {after_version} does not match expected version {CURRENT_SCHEMA_VERSION}",
+            f"database schema version {after_version} does not match expected version {target}",
         )
 
     if verify:
-        verify_schema(connection)
+        verify_schema(connection, expected_version=target)
 
     read_ledger_instance_id(connection)
 
@@ -142,6 +162,10 @@ def verify_schema(connection: sqlite3.Connection, *, expected_version: int | Non
                 from spine.ledger.trusted_agent_timezone_evidence import verify_deep as verify_agent_history
 
                 verify_agent_history(connection)
+            if runtime_result.schema_version == TRAVEL_CANDIDATE:
+                from spine.ledger.trusted_agent_travel_storage import verify_grants
+
+                verify_grants(connection)
         finally:
             if owns_snapshot:
                 connection.rollback()

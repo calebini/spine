@@ -102,8 +102,13 @@ class StorageTransitionTests(unittest.TestCase):
         self.assertTrue(all(r[-2:] == (r[3], None) for r in after[MESSAGES]))
         after[AUDIT] = [r[:-1] for r in after[AUDIT]]
         after[MESSAGES] = [r[:-2] for r in after[MESSAGES]]
+        self.assertEqual(set(after["ledger_schema"]) - set(before["ledger_schema"]), {(28, 28, AT)})
+        after["ledger_schema"].remove((28, 28, AT))
         self.assertEqual(after, before)
-        # No version is assigned. Both reapplication and the old manifest must fail closed.
+        # A registered candidate marker is not a public release or a 27.
+        verify_schema(db, expected_version=28)
+        with self.assertRaises(SpineValidationError):
+            verify_runtime_schema(db)
         with self.assertRaises(SpineValidationError):
             verify_runtime_schema(db, expected_version=27)
         with self.assertRaises(SpineValidationError):
@@ -264,7 +269,8 @@ class StorageTransitionTests(unittest.TestCase):
             upgrade(control, steps.append)
             successor = state(control)
         self.assertTrue(any(step.startswith(f"write:INSERT INTO main.{MESSAGES}(") for step in steps))
-        self.assertEqual(steps[-8:], ["catalog", "parity", "foreign keys", "integrity", "grants", "audits", "scheduling", "before commit"])
+        self.assertIn("parity", steps)
+        self.assertEqual(steps[-4:], ["write:INSERT INTO main.ledger_schema", "catalog", "deep verification", "before commit"])
         for index, fail_at in enumerate([*steps, "commit"]):
             with self.subTest(index=index, step=fail_at), tempfile.TemporaryDirectory() as root:
                 path = Path(root) / "recovery.sqlite"

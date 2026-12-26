@@ -11,7 +11,7 @@ from spine.ledger import connect, initialize_schema
 from spine.ledger import trusted_agent_timezone_evidence as evidence
 from spine.ledger.identity import read_ledger_instance_id
 from spine.ledger.migrate import migrate_schema, verify_schema
-from spine.ledger.preflight import verify_runtime_schema
+from spine.ledger.preflight import current_schema_version, verify_runtime_schema
 from spine.ledger.task_completion_migration import install_restoration_candidate
 from spine.ledger.trusted_agent_timezone_migration import install_agent_timezone_candidate
 from spine.services.attempts import prepare_work_attempt
@@ -173,7 +173,10 @@ class RestrictedEvidenceTests(unittest.TestCase):
             evidence.persist(db, receipt, actor, follow)
 
         context = replace(self.case.fixture.context, subject_timezone_admission=self.case.caller)
-        with patch.object(schedule.core, "IMPLEMENTED_LEDGER_SCHEMA_VERSION", 27), patch.object(schedule.evidence, "persist", store):
+        # This fixture inserts at the storage seam on both private layouts.
+        version = current_schema_version(self.db)
+        self.assertIn(version, (27, 28))
+        with patch.object(schedule.core, "IMPLEMENTED_LEDGER_SCHEMA_VERSION", version), patch.object(schedule.evidence, "persist", store):
             schedule.execute(self.db, "schedule.create", request, context, self.case.caller)
         return cid
 

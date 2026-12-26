@@ -4,104 +4,10 @@ import json
 from pathlib import Path
 
 from spine.ledger.command_evidence import command_receipt, insert_command_receipt
-from spine.ledger.rendering_migration import statements
-from spine.ledger.trusted_agent_travel_storage import MANAGE, TRAVEL, _scope
+from spine.ledger.trusted_agent_travel_storage import MANAGE as MANAGE
+from spine.ledger.trusted_agent_travel_storage import TRAVEL as TRAVEL
 from spine.ledger.trusted_agent_travel_storage import verify_grants as verify_grants
 from spine.web.history import record
-
-
-def grant_tables(previous: dict[str, str]) -> dict[str, str]:
-    """Keep both schema-27 layouts and apply the existing owner and root checks to both timezone kinds."""
-    roots = previous["access_grants"]
-    operations = previous["access_grant_operations"]
-    old_kind, old_op = "'subject_timezone_preferences'", "'subject_timezone.use'"
-    if roots.count(old_kind) != 3 or f"resource_kind!={old_kind}" not in roots or operations.count(old_op) != 1:
-        raise ValueError("unexpected grant constraints")
-    kinds = f"{old_kind},'{TRAVEL}'"
-    roots = roots.replace(old_kind, kinds, 2)  # Resource allowlist and intrinsic owner revision.
-    roots = roots.replace(f"resource_kind!={old_kind}", f"resource_kind NOT IN ({kinds})")
-    return {
-        "access_grants": roots,
-        "access_grant_operations": operations.replace(old_op, f"{old_op},'{MANAGE}'"),
-    }
-
-
-def grant_triggers() -> list[str]:
-    # REPLACE can silently delete a conflicting row by logical key *or* explicit rowid.
-    # The predecessor already rejects any UPDATE or DELETE on access_grant_revisions.
-    travel = f"resource_kind='{TRAVEL}'"
-    target = f"EXISTS (SELECT 1 FROM access_grants WHERE grant_id=NEW.grant_id AND {travel})"
-    root_collision = f"EXISTS (SELECT 1 FROM access_grants WHERE rowid=NEW.rowid AND {travel})"
-    op_collision = f"EXISTS (SELECT 1 FROM access_grant_operations WHERE rowid=NEW.rowid AND operation='{MANAGE}')"
-    retained = f"SELECT 1 FROM access_grants WHERE {travel} AND resource_id"
-    group_at_rowid = "(SELECT group_id FROM subject_groups WHERE rowid=NEW.rowid)"
-    return statements(f"""
-CREATE TRIGGER travel_group_delete BEFORE DELETE ON subject_groups
-WHEN EXISTS ({retained}=OLD.group_id)
-BEGIN SELECT RAISE(ABORT,'travel grant retains group'); END;
-CREATE TRIGGER travel_group_insert BEFORE INSERT ON subject_groups
-WHEN EXISTS ({retained} IN (NEW.group_id,{group_at_rowid}))
-BEGIN SELECT RAISE(ABORT,'travel grant retains group'); END;
-CREATE TRIGGER travel_group_update BEFORE UPDATE ON subject_groups
-WHEN (NEW.group_id IS NOT OLD.group_id AND EXISTS ({retained} IN (OLD.group_id,NEW.group_id)))
-  OR (NEW.rowid!=OLD.rowid AND EXISTS ({retained}={group_at_rowid}))
-BEGIN SELECT RAISE(ABORT,'travel grant retains group'); END;
-
-CREATE TRIGGER travel_grant_insert BEFORE INSERT ON access_grants
-WHEN NEW.{travel} OR {target} OR {root_collision}
-BEGIN
-  SELECT RAISE(ABORT,'invalid travel grant') WHERE NEW.status!='active' OR {root_collision}
-    OR typeof(NEW.grant_id)!='text' OR typeof(NEW.resource_id)!='text' OR typeof(NEW.grantee_subject_id)!='text'
-    OR EXISTS (SELECT 1 FROM access_grants WHERE grant_id=NEW.grant_id)
-    OR EXISTS (SELECT 1 FROM access_grant_revisions WHERE grant_id=NEW.grant_id)
-    OR EXISTS (SELECT 1 FROM access_grant_operations WHERE grant_id=NEW.grant_id)
-    OR NOT EXISTS (SELECT 1 FROM subject_groups JOIN adopted_access_groups USING(group_id)
-                   WHERE group_id=NEW.resource_id AND status='active')
-    OR NOT EXISTS (SELECT 1 FROM subjects WHERE subject_id=NEW.grantee_subject_id AND subject_kind='agent' AND status='active');
-END;
-CREATE TRIGGER travel_grant_update BEFORE UPDATE ON access_grants
-WHEN OLD.{travel} OR NEW.{travel} OR {target} OR {root_collision}
-BEGIN
-  SELECT RAISE(ABORT,'travel grant can only be revoked')
-    WHERE OLD.resource_kind!='{TRAVEL}' OR OLD.status!='active' OR NEW.status!='revoked'
-       OR OLD.rowid!=NEW.rowid OR {_scope("OLD")} IS NOT {_scope("NEW")}
-       OR NOT EXISTS (SELECT 1 FROM access_grant_revisions WHERE grant_id=OLD.grant_id AND revision=1);
-END;
-CREATE TRIGGER travel_grant_delete BEFORE DELETE ON access_grants
-WHEN OLD.{travel}
-BEGIN SELECT RAISE(ABORT,'travel grant is retained'); END;
-
-CREATE TRIGGER travel_operation_insert BEFORE INSERT ON access_grant_operations
-WHEN NEW.operation='{MANAGE}' OR {target} OR {op_collision}
-BEGIN
-  SELECT RAISE(ABORT,'invalid travel operation') WHERE NEW.operation!='{MANAGE}' OR {op_collision}
-    OR NOT EXISTS (SELECT 1 FROM access_grants WHERE grant_id=NEW.grant_id AND {travel}
-                   AND current_revision=NEW.revision AND status='active')
-    OR EXISTS (SELECT 1 FROM access_grant_revisions WHERE grant_id=NEW.grant_id AND revision=NEW.revision)
-    OR EXISTS (SELECT 1 FROM access_grant_operations WHERE grant_id=NEW.grant_id AND revision=NEW.revision);
-END;
-CREATE TRIGGER travel_operation_update BEFORE UPDATE ON access_grant_operations
-WHEN OLD.operation='{MANAGE}' OR NEW.operation='{MANAGE}' OR {target} OR {op_collision}
-BEGIN SELECT RAISE(ABORT,'travel operation is immutable'); END;
-CREATE TRIGGER travel_operation_delete BEFORE DELETE ON access_grant_operations
-WHEN OLD.operation='{MANAGE}'
-BEGIN SELECT RAISE(ABORT,'travel operation is immutable'); END;
-
-CREATE TRIGGER travel_revision_insert BEFORE INSERT ON access_grant_revisions
-BEGIN
-  SELECT RAISE(ABORT,'immutable travel revision')
-    WHERE EXISTS (SELECT 1 FROM access_grant_revisions WHERE rowid=NEW.rowid AND {travel});
-  SELECT RAISE(ABORT,'invalid travel revision') WHERE (NEW.{travel} OR {target}) AND (
-    EXISTS (SELECT 1 FROM access_grant_revisions WHERE grant_id=NEW.grant_id AND revision=NEW.revision)
-    OR NOT EXISTS (SELECT 1 FROM access_grants g WHERE g.grant_id=NEW.grant_id
-                   AND (g.current_revision,g.status)=(NEW.revision,NEW.status) AND {_scope("g")} IS {_scope("NEW")})
-    OR (SELECT count(*) FROM access_grant_operations WHERE grant_id=NEW.grant_id AND revision=NEW.revision)
-       != (NEW.status='active')
-    OR EXISTS (SELECT 1 FROM access_grant_operations WHERE grant_id=NEW.grant_id AND revision=NEW.revision
-               AND operation!='{MANAGE}'));
-END;
-""")
-
 
 _FIXTURE = json.loads((Path(__file__).parent / "fixtures/trusted_agent_travel_periods/provisioning.json").read_text("utf-8"))
 GRANT = _FIXTURE["revoke"]["grants"][0]["grant_id"]
