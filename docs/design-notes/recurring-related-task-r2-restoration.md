@@ -90,6 +90,10 @@ application link and FK integrity. It is not R3's broader all-writer integration
 
 ## Remaining R2 work
 
+The subsequent [admission/read follow-up](recurring-related-task-r2-admission-reads.md)
+records newer validation, replay and budget/read evidence; do not restart those
+selected cases from this historical checkpoint.
+
 This closes selected restoration behavior, not the complete R2 contract family.
 Continue the remaining proof/hop/candidate and read-budget adversaries; exact
 reference/cursor/error precedence; intent selection/coverage and adoption races;

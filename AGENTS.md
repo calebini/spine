@@ -33,30 +33,32 @@ lifecycle backlog items SPINE-004–007 and SPINE-010 are deferred by operator d
 Do not restart them or impose them as blanket prerequisites for other work without
 an explicit request. Preserve implemented safeguards and task-specific verification.
 
+## Whetstone Reviews
+
+Use the shared launcher with explicit stable selection for ordinary reviews:
+
+```sh
+whetstone --channel stable --runtime-info
+whetstone --channel stable audit-change --help
+```
+
+The initial operator-selected stable checkpoint is
+`6e19fe3e72dedda50a372781a43c08e5d7e7480a` (reported Whetstone version `0.1.0`).
+Confirm the selected runtime when preparing a review. Future stable promotions
+are deliberate operator choices. Keep actual installation paths and channel
+pointers in local configuration, outside this repository.
+
+Do not use historical `PYTHONPATH=../whetstone/src` commands for new ordinary jobs;
+they bypass stable selection and import the development checkout. Historical run
+notes remain evidence of how those runs executed and must not be rewritten.
+Development execution requires an explicit operator choice. Runtime selection
+does not authorize sending a new document payload or starting an audit.
+
 ## Doctrine
 
 Spine is the canonical coordination ledger and planning fabric.
 
 Calendars, maps, messengers, dashboards, and local agents are projections. External tools may mirror, enrich, notify, render, or execute side effects, but they are not the authority for coordination truth.
-
-## Donor Rule
-
-Kinflow 1.0 is a donor, not the foundation.
-
-Salvage durable machinery and discipline from Kinflow:
-
-- deterministic lifecycle posture
-- reason-code discipline
-- audit and replay model
-- idempotency receipts
-- the single durable attempt-ledger pattern behind Kinflow's `delivery_attempts`
-- migration verification culture
-- contract and version pinning discipline
-- fail-closed adapter boundaries
-- tickerd extraction pattern
-- deterministic tests around replay and version conflicts
-
-Do not carry forward Kinflow's event-root ontology, family-specific core naming, JSON identity blobs, event-only reminders, or daemon-kernel ownership.
 
 ## Component Boundaries
 
