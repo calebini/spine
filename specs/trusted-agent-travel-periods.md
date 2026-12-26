@@ -1,7 +1,7 @@
 # Confirmed travel periods through a trusted agent
 
-Status: Draft logical amendment (SPINE-114). Not ratified, implemented or
-enabled. No change to the [trusted-local commands](subject-timezone-contracts.md)
+Status: **Ratified logical amendment v1.0.0**, 2026-12-22 (SPINE-114).
+Not implemented or enabled. No change to the [trusted-local commands](subject-timezone-contracts.md)
 or [scheduling-only agent contract](trusted-agent-timezone-contracts.md).
 
 ## 1. User outcome
@@ -191,5 +191,5 @@ diagnostic in chat, model inputs or logs. Never switch to a privileged CLI.
 | Compare an unknown receipt, a receipt from another chat and one superseded or withdrawn privately. | Identical refusal and private-management direction for all; no hint of a prior edit, withdrawal or target existence. |
 | Prior appointments and queued or leased reminders exist | No changed instants, regenerated work, sends or history edits. Existing scheduling-only chat cannot manage preferences. |
 
-This draft requires successor contracts and storage evidence before
-implementation.
+The [candidate machine contracts and fixtures](trusted-agent-travel-period-contracts.md)
+require separate review and ratification.

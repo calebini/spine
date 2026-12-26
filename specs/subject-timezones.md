@@ -173,6 +173,11 @@ source of authority for subsequent use; it does not retract a committed item
 or deny an independently authorized ordinary read. No new chat identity or
 web admission mechanism is implied.
 
+The [confirmed travel amendment](trusted-agent-travel-periods.md) defines
+a separate agent-only exception for one confirmed period change within a
+bound group. It does not extend this v1 management interface or grant access
+to home settings, period lists or a person's general preference resource.
+
 **No retroactive action:** setting, clearing, correcting, withdrawing, starting
 or ending a preference must not version an existing item, shift its UTC instant,
 change a recurrence or related-task binding, regenerate opportunities, cancel

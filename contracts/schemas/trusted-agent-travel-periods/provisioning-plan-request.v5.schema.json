@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/trusted-agent-travel-periods/provisioning-plan-request.v5.schema.json",
+  "description": "Candidate trusted-local operator provisioning. Not a chat, HTTP or agent command.",
+  "type": "object",
+  "properties": {
+    "contract_version": {
+      "const": "spine.trusted-web-provisioning.v5"
+    },
+    "ledger_id": { "$ref": "../subject-timezones/provisioning-plan-request.v4.schema.json#/properties/ledger_id" },
+    "realm_id": { "$ref": "../subject-timezones/provisioning-plan-request.v4.schema.json#/properties/realm_id" },
+    "expected_access_epoch": { "$ref": "../subject-timezones/provisioning-plan-request.v4.schema.json#/properties/expected_access_epoch" },
+    "operators": { "$ref": "../subject-timezones/provisioning-plan-request.v4.schema.json#/properties/operators" },
+    "memberships": { "$ref": "../subject-timezones/provisioning-plan-request.v4.schema.json#/properties/memberships" },
+    "item_adoptions": { "$ref": "../subject-timezones/provisioning-plan-request.v4.schema.json#/properties/item_adoptions" },
+    "grants": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "oneOf": [
+          { "$ref": "../subject-timezones/provisioning-plan-request.v4.schema.json#/properties/grants/items" },
+          { "$ref": "#/$defs/travelGrant" }
+        ]
+      }
+    },
+    "route_approvals": { "$ref": "../subject-timezones/provisioning-plan-request.v4.schema.json#/properties/route_approvals" }
+  },
+  "required": [
+    "contract_version",
+    "ledger_id",
+    "realm_id",
+    "expected_access_epoch"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "travelGrant": {
+      "type": "object",
+      "description": "The resource is an adopted group; only the named ordinary-member agent can be grantee. Validate these joins at plan and apply.",
+      "properties": {
+        "operation": { "$ref": "../subject-timezones/commands.v1.schema.json#/$defs/grant/properties/operation" },
+        "resource_kind": {
+          "const": "subject_group_travel_periods"
+        },
+        "resource_id": { "$ref": "../trusted-agent-timezones/admission.v1.schema.json#/$defs/id" },
+        "resource_owner_revision": { "$ref": "../subject-timezones/commands.v1.schema.json#/$defs/grant/properties/resource_owner_revision" },
+        "grantee": {
+          "$ref": "../subject-timezones/commands.v1.schema.json#/$defs/grant/properties/grantee",
+          "properties": {
+            "owner_subject_id": { "$ref": "../trusted-agent-timezones/admission.v1.schema.json#/$defs/id" }
+          }
+        },
+        "operations": {
+          "const": [
+            "subject_timezone.travel.manage"
+          ]
+        },
+        "starts_at_utc": { "$ref": "../subject-timezones/commands.v1.schema.json#/$defs/grant/properties/starts_at_utc" },
+        "ends_at_utc": { "$ref": "../subject-timezones/commands.v1.schema.json#/$defs/grant/properties/ends_at_utc" }
+      },
+      "required": [
+        "operation",
+        "resource_kind",
+        "resource_id",
+        "resource_owner_revision",
+        "grantee",
+        "operations",
+        "starts_at_utc",
+        "ends_at_utc"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

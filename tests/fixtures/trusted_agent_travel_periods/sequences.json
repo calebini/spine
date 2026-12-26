@@ -1,0 +1,73 @@
+{
+  "link_cases": [
+    ["date answer", "answer", 800, 950, "approve", "commit"],
+    ["changed terms", "amend", 800, 950, "approve", "commit"],
+    ["boundary", "answer", 800, 1700, "approve", "expired"],
+    ["late amendment", "amend", 800, 1700, "approve", "expired"],
+    ["expired parent", "answer", 900, 950, "approve", "unlinked"],
+    ["older than parent", "amend", -1, 50, "approve", "unlinked"],
+    ["decline", "answer", 800, 950, "decline", "declined"],
+    ["clarification alone", "answer", 800, null, null, "pending"],
+    ["changed terms alone", "amend", 800, null, null, "pending"]
+  ],
+  "decisions": [
+    ["approval first", ["approve", "decline", "approve"], 1],
+    ["decline first", ["decline", "approve"], 0],
+    ["lost summary", ["handoff_uncertain", "approve"], 0],
+    ["wrong sender", ["other_sender"], 0],
+    ["ambiguous yes", ["two_possible_summaries"], 0],
+    ["quote or forward", ["quoted", "forwarded"], 0],
+    ["changed terms", ["yes_but", "approve_old"], 0],
+    ["two callbacks", ["approve", "approve"], 1],
+    ["pending lost", ["restart", "approve"], 0],
+    ["disabled", ["disable", "enable", "approve"], 0]
+  ],
+  "unusable_selectors": [
+    "missing", "inaccessible", "wrong_target", "different_ledger", "different_realm",
+    "different_binding", "different_agent", "different_group", "different_integration",
+    "different_chat", "different_audience", "superseded", "withdrawn"
+  ],
+  "gates": [
+    ["new member with current summary", "commit", [], "commit"],
+    ["left and rejoined", "commit", ["membership_revision_changed"], "denied"],
+    ["issuer no longer ordinary", "commit", ["agent_role_changed"], "denied"],
+    ["local edit after summary", "commit", ["aggregate_advanced"], "denied"],
+    ["conflicting period", "commit", ["overlap"], "denied"],
+    ["conversion changed", "commit", ["conversion_changed"], "denied"],
+    ["expired at final fence", "commit", ["grant_expired"], "denied"],
+    ["replay after private edit", "replay", ["aggregate_advanced", "period_replaced", "conversion_changed"], "historical_receipt"],
+    ["lost current grant", "replay", ["grant_expired", "intent_changed"], "denied"],
+    ["lost disclosure", "replay", ["no_disclosure", "intent_changed"], "denied"],
+    ["conflicting dispatch", "replay", ["intent_changed"], "conflict"],
+    ["changed observed sender", "replay", ["changed_sender", "intent_changed"], "denied"],
+    ["expired origin", "replay", ["expired"], "denied"],
+    ["binding rotated", "replay", ["binding_changed"], "denied"],
+    ["current period differs", "release", ["period_replaced", "aggregate_advanced"], "receipt"],
+    ["authority withdrawn after commit", "release", ["grant_revoked"], "denied"],
+    ["unsafe destination", "release", ["audience_unsafe"], "withhold"],
+    ["committed travel message offered to schedule", "replay", ["wrong_lane"], "denied"]
+  ],
+  "shared_slots": {
+    "scheduling": 250,
+    "travel_pending": 2,
+    "closed": 4,
+    "overflow_at": "2027-01-03T14:00:00Z",
+    "rejected_source": "2027-01-03T14:02:00Z",
+    "restart_at": "2027-01-03T14:01:00Z",
+    "recovery_watermark": "2027-01-03T14:02:00Z"
+  },
+  "dates": {
+    "home": "Europe/Paris",
+    "conversions_after_add": [
+      ["2027-01-12T09:00:00", "2027-01-12T14:00:00Z"],
+      ["2027-01-18T09:00:00", "2027-01-18T08:00:00Z"]
+    ],
+    "at_exclusive_end": [
+      ["Europe/Paris", "Asia/Tokyo", "Asia/Tokyo"],
+      ["Europe/Paris", null, "Europe/Paris"],
+      [null, null, null]
+    ],
+    "toronto_whole_days": [["2027-03-14", 23], ["2027-11-07", 25]],
+    "toronto_clarify": ["2027-03-14T02:30:00", "2027-11-07T01:30:00"]
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "wire_key": "unchanged",
+  "command_receipt": {
+    "command_receipt_id": "command_receipt_44d72809bf67718cb8272a3ee700c2351a36f4b4e5be9cf2ff390af266c514e4",
+    "command_id": "tztravel_e197136fa7d63b5487db8108f94289a0977ac181624a9f929cbab75f7789cd77",
+    "command": "subject_timezone.travel.change",
+    "actor_subject_id": "subject_anchor",
+    "action_timestamp_utc": "2027-01-03T16:01:01Z",
+    "effect": "subject_timezone_unchanged",
+    "item_id": null,
+    "target_version": null,
+    "semantic_facts_hash": "d2f91d223ea02b819302bca9f4a5d36f6f3ce65feefeca848494090b8d6dccc5",
+    "result_identity_facts": {
+      "subject_id": "subject_lynn",
+      "revision": "4",
+      "changed": false,
+      "audit_id": "audit_8b72897c131fd8d4071a65c35798f9b1970dc02b908d919972aa2fbfc8dc9fa8"
+    },
+    "created_at_utc": "2027-01-03T16:01:01Z"
+  },
+  "audit": {
+    "audit_id": "audit_8b72897c131fd8d4071a65c35798f9b1970dc02b908d919972aa2fbfc8dc9fa8",
+    "command_receipt_id": "command_receipt_44d72809bf67718cb8272a3ee700c2351a36f4b4e5be9cf2ff390af266c514e4",
+    "subject_id": "subject_lynn",
+    "actor_subject_id": "subject_anchor",
+    "authority": "trusted_agent_travel",
+    "action_timestamp_utc": "2027-01-03T16:01:01Z",
+    "before_revision": "4",
+    "after_revision": "4",
+    "change": {
+      "kind": "correct_period",
+      "period": {
+        "timezone": "America/Toronto",
+        "start": {
+          "kind": "zoned_local",
+          "local_date": "2027-01-10",
+          "local_time": "00:00:00",
+          "timezone": "America/Toronto",
+          "timezone_database_version": "2026e"
+        },
+        "end": {
+          "kind": "zoned_local",
+          "local_date": "2027-01-19",
+          "local_time": "00:00:00",
+          "timezone": "America/Toronto",
+          "timezone_database_version": "2026e"
+        }
+      },
+      "period_id": "trip_a0284a87567ee69d80f9c83ee555a24b49a6061ec591509974d697a365e7cbd4"
+    },
+    "travel_link_receipt_id": "command_receipt_44d72809bf67718cb8272a3ee700c2351a36f4b4e5be9cf2ff390af266c514e4"
+  },
+  "period_revision": "3",
+  "messages": [
+    {
+      "integration_ref": "ref_gateway",
+      "conversation_ref": "ref_testroom",
+      "message_ref": "ref_trip2_origin",
+      "command_receipt_id": "command_receipt_44d72809bf67718cb8272a3ee700c2351a36f4b4e5be9cf2ff390af266c514e4",
+      "role": "origin",
+      "schedule_receipt_id": null,
+      "travel_receipt_id": "command_receipt_44d72809bf67718cb8272a3ee700c2351a36f4b4e5be9cf2ff390af266c514e4"
+    },
+    {
+      "integration_ref": "ref_gateway",
+      "conversation_ref": "ref_testroom",
+      "message_ref": "ref_trip2_approval",
+      "command_receipt_id": "command_receipt_44d72809bf67718cb8272a3ee700c2351a36f4b4e5be9cf2ff390af266c514e4",
+      "role": "confirmation",
+      "schedule_receipt_id": null,
+      "travel_receipt_id": "command_receipt_44d72809bf67718cb8272a3ee700c2351a36f4b4e5be9cf2ff390af266c514e4"
+    }
+  ],
+  "preserved_schedule_messages": [
+    {
+      "integration_ref": "ref_gateway",
+      "conversation_ref": "ref_testroom",
+      "message_ref": "ref_question",
+      "command_receipt_id": "command_receipt_a9b0122d212f6148400a8d5439ef563409995f212e8a31a13e8df8fcad640158",
+      "role": "origin",
+      "schedule_receipt_id": "command_receipt_a9b0122d212f6148400a8d5439ef563409995f212e8a31a13e8df8fcad640158",
+      "travel_receipt_id": null
+    },
+    {
+      "integration_ref": "ref_gateway",
+      "conversation_ref": "ref_testroom",
+      "message_ref": "ref_yes",
+      "command_receipt_id": "command_receipt_a9b0122d212f6148400a8d5439ef563409995f212e8a31a13e8df8fcad640158",
+      "role": "confirmation",
+      "schedule_receipt_id": "command_receipt_a9b0122d212f6148400a8d5439ef563409995f212e8a31a13e8df8fcad640158",
+      "travel_receipt_id": null
+    }
+  ]
+}

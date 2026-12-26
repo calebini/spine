@@ -1,0 +1,62 @@
+{
+  "contract_version": "spine.trusted-agent-travel-periods.v1",
+  "status": "candidate_source_only",
+  "logical_design_version": "1.0.0",
+  "runtime_verified": false,
+  "enabled_by_default": false,
+  "boundary": "private_host_adapter",
+  "dependencies": ["contracts/subject-timezones.v1.json", "contracts/trusted-agent-timezones.v1.json"],
+  "schema_directory": "contracts/schemas/trusted-agent-travel-periods/",
+  "schemas": {
+    "request": "request.v1.schema.json",
+    "proposal": "proposal.v1.schema.json",
+    "decision": "decision.v1.schema.json",
+    "restricted_link": "evidence.v1.schema.json",
+    "release": "safe-response.v1.schema.json",
+    "operator_plan": "provisioning-plan-request.v5.schema.json",
+    "operator_planned": "provisioning-plan-response.v5.schema.json",
+    "operator_apply": "provisioning-apply-request.v5.schema.json",
+    "operator_applied": "provisioning-apply-response.v5.schema.json"
+  },
+  "authority": {
+    "provisioning": "spine.trusted-web-provisioning.v5",
+    "resource_kind": "subject_group_travel_periods",
+    "resource_id": "binding.owner_group_id",
+    "operation": "subject_timezone.travel.manage",
+    "actor": "binding.agent_subject_id",
+    "executor": "binding.agent_subject_id",
+    "mapping_mode": "subject_only",
+    "agent_role": "member",
+    "target_roles": ["member", "admin", "owner"],
+    "confirmation": "required_same_sender",
+    "actions": ["add_period", "correct_period", "withdraw_period"]
+  },
+  "limits": {
+    "retry_seconds": 900,
+    "max_source_messages_per_ledger": 256,
+    "max_mappings_per_binding": 256,
+    "max_dispatch_bytes": 65536
+  },
+  "correlation": {
+    "message_key": ["integration_ref", "conversation_ref", "message_ref"],
+    "message_table": "trusted_agent_timezone_messages",
+    "attribution_table": "trusted_agent_travel_links",
+    "stable_binding": ["ledger_instance_id", "realm_id", "binding_id", "agent_subject_id", "owner_group_id", "channel", "integration_ref", "conversation_ref", "reply_audience"],
+    "selector_scope": ["stable_binding", "audience_ref", "target_subject_id"],
+    "command": "subject_timezone.travel.change",
+    "command_id_prefix": "tztravel_",
+    "command_id_preimage": ["spine.trusted-agent-travel-command.v1", "ledger_instance_id", "integration_ref", "conversation_ref", "message_ref"],
+    "period_id_prefix": "trip_",
+    "period_id_preimage": ["spine.trusted-agent-travel-period.v1", "command_id"],
+    "semantic_facts": ["contract_version", "actor_subject_id", "subject_id", "instruction_sha256"]
+  },
+  "fixture_directory": "tests/fixtures/trusted_agent_travel_periods/",
+  "fixtures": {
+    "provisioning.json": "Operator grant plan, references, apply, computed lineage and revoke request.",
+    "wire.json": "Four chained commits with embedded requests, proposals and decisions; an alternative decline.",
+    "claims.json": "Unchanged correction receipt and audit projections, both travel claims and preserved scheduling claims.",
+    "responses.json": "Closed chat projections including exact reference refusal and historical replay.",
+    "invalid.json": "Single-fault shape mutations, not authority decisions.",
+    "sequences.json": "Independent selector, confirmation, replay, message and boundary witnesses."
+  }
+}

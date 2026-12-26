@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/trusted-agent-travel-periods/decision.v1.schema.json",
+  "description": "A distinct host-correlated reply for one unchanged summary. A digest is not a credential.",
+  "type": "object",
+  "properties": {
+    "contract_version": { "const": "spine.trusted-agent-travel-decision.v1" },
+    "admission": { "$ref": "request.v1.schema.json#/$defs/admission" },
+    "command_id": { "$ref": "request.v1.schema.json#/$defs/commandId" },
+    "proposal_sha256": { "$ref": "request.v1.schema.json#/$defs/sha256" },
+    "summary_handed_off_at_utc": { "$ref": "request.v1.schema.json#/$defs/utc" },
+    "decision": { "enum": ["approve", "decline"] }
+  },
+  "required": ["contract_version", "admission", "command_id", "proposal_sha256", "summary_handed_off_at_utc", "decision"],
+  "additionalProperties": false
+}

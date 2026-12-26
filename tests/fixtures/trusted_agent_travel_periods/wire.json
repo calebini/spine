@@ -1,0 +1,649 @@
+{
+  "add": {
+    "contract_version": "spine.trusted-agent-travel-evidence.v1",
+    "proposal": {
+      "contract_version": "spine.trusted-agent-travel-proposal.v1",
+      "command_id": "tztravel_bedee6783b65ceb614c2ebfb50b0b27f6ffcd36ab75e4f675706eee501ae5f9a",
+      "request": {
+        "contract_version": "spine.trusted-agent-travel-request.v1",
+        "admission": {
+          "binding": {
+            "ledger_instance_id": "ledger_instance_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "realm_id": "fixture",
+            "recovery_epoch": "1",
+            "mode": "multi_user",
+            "identity_mode": "trusted_identity",
+            "binding_id": "chat_1",
+            "generation": "3",
+            "agent_subject_id": "subject_anchor",
+            "owner_group_id": "group_family",
+            "mapping_mode": "subject_only",
+            "channel": "whatsapp",
+            "integration_ref": "ref_gateway",
+            "conversation_ref": "ref_testroom",
+            "reply_audience": "same_conversation"
+          },
+          "audience_ref": "ref_family",
+          "requester": {
+            "assurance": "agent_observed",
+            "verified": false,
+            "subject_id": "subject_caleb",
+            "mapping_generation": "7",
+            "sender_ref": "ref_sender_a",
+            "account": null
+          },
+          "observation": {
+            "integration_ref": "ref_gateway",
+            "conversation_ref": "ref_testroom",
+            "message_ref": "ref_trip0_origin",
+            "sender_ref": "ref_sender_a",
+            "occurred_at_utc": "2027-01-01T16:00:00Z"
+          }
+        },
+        "target_subject_id": "subject_lynn",
+        "instruction": {
+          "kind": "add_period",
+          "period": {
+            "timezone": "America/Toronto",
+            "start": {
+              "kind": "zoned_local",
+              "local_date": "2027-01-10",
+              "local_time": "00:00:00",
+              "timezone": "America/Toronto",
+              "timezone_database_version": "2026e"
+            },
+            "end": {
+              "kind": "zoned_local",
+              "local_date": "2027-01-18",
+              "local_time": "00:00:00",
+              "timezone": "America/Toronto",
+              "timezone_database_version": "2026e"
+            }
+          }
+        }
+      },
+      "authority": {
+        "access_epoch": "10",
+        "agent_membership": {
+          "membership_id": "membership_anchor",
+          "revision": "1",
+          "role": "member"
+        },
+        "target_membership": {
+          "membership_id": "membership_lynn",
+          "revision": "2",
+          "role": "admin"
+        },
+        "grant_id": "access_grant_b44b63fb96e5228d69c47d1b88e9c4e3b7f9ac8be9ef34f3b4d353a314c420e9",
+        "grant_revision": "1",
+        "operation": "subject_timezone.travel.manage"
+      },
+      "target_label": "Lynn",
+      "expected_revision": "1",
+      "period_id": "trip_a0284a87567ee69d80f9c83ee555a24b49a6061ec591509974d697a365e7cbd4",
+      "selected_period_revision": null,
+      "interval": {
+        "timezone": "America/Toronto",
+        "start": {
+          "local_date": "2027-01-10",
+          "local_time": "00:00:00",
+          "timezone": "America/Toronto",
+          "timezone_database_version": "2026e",
+          "utc_instant": "2027-01-10T05:00:00Z",
+          "offset_seconds": "-18000"
+        },
+        "end": {
+          "local_date": "2027-01-18",
+          "local_time": "00:00:00",
+          "timezone": "America/Toronto",
+          "timezone_database_version": "2026e",
+          "utc_instant": "2027-01-18T05:00:00Z",
+          "offset_seconds": "-18000"
+        }
+      }
+    },
+    "approval": {
+      "contract_version": "spine.trusted-agent-travel-decision.v1",
+      "admission": {
+        "binding": {
+          "ledger_instance_id": "ledger_instance_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "realm_id": "fixture",
+          "recovery_epoch": "1",
+          "mode": "multi_user",
+          "identity_mode": "trusted_identity",
+          "binding_id": "chat_1",
+          "generation": "3",
+          "agent_subject_id": "subject_anchor",
+          "owner_group_id": "group_family",
+          "mapping_mode": "subject_only",
+          "channel": "whatsapp",
+          "integration_ref": "ref_gateway",
+          "conversation_ref": "ref_testroom",
+          "reply_audience": "same_conversation"
+        },
+        "audience_ref": "ref_family",
+        "requester": {
+          "assurance": "agent_observed",
+          "verified": false,
+          "subject_id": "subject_caleb",
+          "mapping_generation": "7",
+          "sender_ref": "ref_sender_a",
+          "account": null
+        },
+        "observation": {
+          "integration_ref": "ref_gateway",
+          "conversation_ref": "ref_testroom",
+          "message_ref": "ref_trip0_approval",
+          "sender_ref": "ref_sender_a",
+          "occurred_at_utc": "2027-01-01T16:01:00Z"
+        }
+      },
+      "command_id": "tztravel_bedee6783b65ceb614c2ebfb50b0b27f6ffcd36ab75e4f675706eee501ae5f9a",
+      "proposal_sha256": "90a26f0c93432c12cd7ea116975bd2c28cc8045e0431e58275933027e4b3b1f5",
+      "summary_handed_off_at_utc": "2027-01-01T16:00:15Z",
+      "decision": "approve"
+    },
+    "actor_subject_id": "subject_anchor",
+    "executor_subject_id": "subject_anchor",
+    "command_receipt_id": "command_receipt_6e9274b197afea3798f1caff3f633152d029f1ecbd789370fe69d181b1831a07",
+    "audit_id": "audit_9208d588ab0524fb8102e9a669ce96867c32145cad0315413d2a0cd0044be336",
+    "semantic_facts_hash": "8dd8b17985866a1cffe9a9498451534c3ef98a390a7f1f676a347fcbc4c2f4ac",
+    "action_timestamp_utc": "2027-01-01T16:01:01Z",
+    "revision": "2",
+    "period_revision": "2",
+    "changed": true,
+    "receipt_ref": "T-729cbce4c0424be48117ad788a03e2a8"
+  },
+  "correct": {
+    "contract_version": "spine.trusted-agent-travel-evidence.v1",
+    "proposal": {
+      "contract_version": "spine.trusted-agent-travel-proposal.v1",
+      "command_id": "tztravel_96a50bd412da1939b7f78993816f4e7cdec43b615efb03bf24dc7f2d748009ad",
+      "request": {
+        "contract_version": "spine.trusted-agent-travel-request.v1",
+        "admission": {
+          "binding": {
+            "ledger_instance_id": "ledger_instance_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "realm_id": "fixture",
+            "recovery_epoch": "1",
+            "mode": "multi_user",
+            "identity_mode": "trusted_identity",
+            "binding_id": "chat_1",
+            "generation": "4",
+            "agent_subject_id": "subject_anchor",
+            "owner_group_id": "group_family",
+            "mapping_mode": "subject_only",
+            "channel": "whatsapp",
+            "integration_ref": "ref_gateway",
+            "conversation_ref": "ref_testroom",
+            "reply_audience": "same_conversation"
+          },
+          "audience_ref": "ref_family",
+          "requester": {
+            "assurance": "agent_observed",
+            "verified": false,
+            "subject_id": "subject_jo",
+            "mapping_generation": "8",
+            "sender_ref": "ref_sender_b",
+            "account": null
+          },
+          "observation": {
+            "integration_ref": "ref_gateway",
+            "conversation_ref": "ref_testroom",
+            "message_ref": "ref_trip1_origin",
+            "sender_ref": "ref_sender_b",
+            "occurred_at_utc": "2027-01-02T16:00:00Z"
+          }
+        },
+        "target_subject_id": "subject_lynn",
+        "instruction": {
+          "kind": "correct_period",
+          "selector": "T-729cbce4c0424be48117ad788a03e2a8",
+          "period": {
+            "timezone": "America/Toronto",
+            "start": {
+              "kind": "zoned_local",
+              "local_date": "2027-01-10",
+              "local_time": "00:00:00",
+              "timezone": "America/Toronto",
+              "timezone_database_version": "2026e"
+            },
+            "end": {
+              "kind": "zoned_local",
+              "local_date": "2027-01-19",
+              "local_time": "00:00:00",
+              "timezone": "America/Toronto",
+              "timezone_database_version": "2026e"
+            }
+          }
+        }
+      },
+      "authority": {
+        "access_epoch": "10",
+        "agent_membership": {
+          "membership_id": "membership_anchor",
+          "revision": "1",
+          "role": "member"
+        },
+        "target_membership": {
+          "membership_id": "membership_lynn",
+          "revision": "2",
+          "role": "admin"
+        },
+        "grant_id": "access_grant_b44b63fb96e5228d69c47d1b88e9c4e3b7f9ac8be9ef34f3b4d353a314c420e9",
+        "grant_revision": "1",
+        "operation": "subject_timezone.travel.manage"
+      },
+      "target_label": "Lynn",
+      "expected_revision": "2",
+      "period_id": "trip_a0284a87567ee69d80f9c83ee555a24b49a6061ec591509974d697a365e7cbd4",
+      "selected_period_revision": "2",
+      "interval": {
+        "timezone": "America/Toronto",
+        "start": {
+          "local_date": "2027-01-10",
+          "local_time": "00:00:00",
+          "timezone": "America/Toronto",
+          "timezone_database_version": "2026e",
+          "utc_instant": "2027-01-10T05:00:00Z",
+          "offset_seconds": "-18000"
+        },
+        "end": {
+          "local_date": "2027-01-19",
+          "local_time": "00:00:00",
+          "timezone": "America/Toronto",
+          "timezone_database_version": "2026e",
+          "utc_instant": "2027-01-19T05:00:00Z",
+          "offset_seconds": "-18000"
+        }
+      }
+    },
+    "approval": {
+      "contract_version": "spine.trusted-agent-travel-decision.v1",
+      "admission": {
+        "binding": {
+          "ledger_instance_id": "ledger_instance_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "realm_id": "fixture",
+          "recovery_epoch": "1",
+          "mode": "multi_user",
+          "identity_mode": "trusted_identity",
+          "binding_id": "chat_1",
+          "generation": "4",
+          "agent_subject_id": "subject_anchor",
+          "owner_group_id": "group_family",
+          "mapping_mode": "subject_only",
+          "channel": "whatsapp",
+          "integration_ref": "ref_gateway",
+          "conversation_ref": "ref_testroom",
+          "reply_audience": "same_conversation"
+        },
+        "audience_ref": "ref_family",
+        "requester": {
+          "assurance": "agent_observed",
+          "verified": false,
+          "subject_id": "subject_jo",
+          "mapping_generation": "8",
+          "sender_ref": "ref_sender_b",
+          "account": null
+        },
+        "observation": {
+          "integration_ref": "ref_gateway",
+          "conversation_ref": "ref_testroom",
+          "message_ref": "ref_trip1_approval",
+          "sender_ref": "ref_sender_b",
+          "occurred_at_utc": "2027-01-02T16:01:00Z"
+        }
+      },
+      "command_id": "tztravel_96a50bd412da1939b7f78993816f4e7cdec43b615efb03bf24dc7f2d748009ad",
+      "proposal_sha256": "b9d8cb5cac3bfad1f21634fe8c9d18302d316e085ff38bd3d080bbddb9b48d53",
+      "summary_handed_off_at_utc": "2027-01-02T16:00:15Z",
+      "decision": "approve"
+    },
+    "actor_subject_id": "subject_anchor",
+    "executor_subject_id": "subject_anchor",
+    "command_receipt_id": "command_receipt_946aa3edb66dd48a6d4498faa5d4f45fc82a12cb4a6cc5d8b92ff88e93916b77",
+    "audit_id": "audit_3badd220bc3e5c344f805c2817e5624b4bd23143ca205fdf00280a2000f9afb4",
+    "semantic_facts_hash": "1c4989b837659669222c6f6b482a7e5bb53699fa878fa784b58f315cc52fb961",
+    "action_timestamp_utc": "2027-01-02T16:01:01Z",
+    "revision": "3",
+    "period_revision": "3",
+    "changed": true,
+    "receipt_ref": "T-1eb9882262bd42af9b90a80b710cd962"
+  },
+  "unchanged": {
+    "contract_version": "spine.trusted-agent-travel-evidence.v1",
+    "proposal": {
+      "contract_version": "spine.trusted-agent-travel-proposal.v1",
+      "command_id": "tztravel_e197136fa7d63b5487db8108f94289a0977ac181624a9f929cbab75f7789cd77",
+      "request": {
+        "contract_version": "spine.trusted-agent-travel-request.v1",
+        "admission": {
+          "binding": {
+            "ledger_instance_id": "ledger_instance_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "realm_id": "fixture",
+            "recovery_epoch": "1",
+            "mode": "multi_user",
+            "identity_mode": "trusted_identity",
+            "binding_id": "chat_1",
+            "generation": "4",
+            "agent_subject_id": "subject_anchor",
+            "owner_group_id": "group_family",
+            "mapping_mode": "subject_only",
+            "channel": "whatsapp",
+            "integration_ref": "ref_gateway",
+            "conversation_ref": "ref_testroom",
+            "reply_audience": "same_conversation"
+          },
+          "audience_ref": "ref_family",
+          "requester": {
+            "assurance": "agent_observed",
+            "verified": false,
+            "subject_id": "subject_jo",
+            "mapping_generation": "8",
+            "sender_ref": "ref_sender_b",
+            "account": null
+          },
+          "observation": {
+            "integration_ref": "ref_gateway",
+            "conversation_ref": "ref_testroom",
+            "message_ref": "ref_trip2_origin",
+            "sender_ref": "ref_sender_b",
+            "occurred_at_utc": "2027-01-03T16:00:00Z"
+          }
+        },
+        "target_subject_id": "subject_lynn",
+        "instruction": {
+          "kind": "correct_period",
+          "selector": "T-1eb9882262bd42af9b90a80b710cd962",
+          "period": {
+            "timezone": "America/Toronto",
+            "start": {
+              "kind": "zoned_local",
+              "local_date": "2027-01-10",
+              "local_time": "00:00:00",
+              "timezone": "America/Toronto",
+              "timezone_database_version": "2026e"
+            },
+            "end": {
+              "kind": "zoned_local",
+              "local_date": "2027-01-19",
+              "local_time": "00:00:00",
+              "timezone": "America/Toronto",
+              "timezone_database_version": "2026e"
+            }
+          }
+        }
+      },
+      "authority": {
+        "access_epoch": "10",
+        "agent_membership": {
+          "membership_id": "membership_anchor",
+          "revision": "1",
+          "role": "member"
+        },
+        "target_membership": {
+          "membership_id": "membership_lynn",
+          "revision": "2",
+          "role": "admin"
+        },
+        "grant_id": "access_grant_b44b63fb96e5228d69c47d1b88e9c4e3b7f9ac8be9ef34f3b4d353a314c420e9",
+        "grant_revision": "1",
+        "operation": "subject_timezone.travel.manage"
+      },
+      "target_label": "Lynn",
+      "expected_revision": "4",
+      "period_id": "trip_a0284a87567ee69d80f9c83ee555a24b49a6061ec591509974d697a365e7cbd4",
+      "selected_period_revision": "3",
+      "interval": {
+        "timezone": "America/Toronto",
+        "start": {
+          "local_date": "2027-01-10",
+          "local_time": "00:00:00",
+          "timezone": "America/Toronto",
+          "timezone_database_version": "2026e",
+          "utc_instant": "2027-01-10T05:00:00Z",
+          "offset_seconds": "-18000"
+        },
+        "end": {
+          "local_date": "2027-01-19",
+          "local_time": "00:00:00",
+          "timezone": "America/Toronto",
+          "timezone_database_version": "2026e",
+          "utc_instant": "2027-01-19T05:00:00Z",
+          "offset_seconds": "-18000"
+        }
+      }
+    },
+    "approval": {
+      "contract_version": "spine.trusted-agent-travel-decision.v1",
+      "admission": {
+        "binding": {
+          "ledger_instance_id": "ledger_instance_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "realm_id": "fixture",
+          "recovery_epoch": "1",
+          "mode": "multi_user",
+          "identity_mode": "trusted_identity",
+          "binding_id": "chat_1",
+          "generation": "4",
+          "agent_subject_id": "subject_anchor",
+          "owner_group_id": "group_family",
+          "mapping_mode": "subject_only",
+          "channel": "whatsapp",
+          "integration_ref": "ref_gateway",
+          "conversation_ref": "ref_testroom",
+          "reply_audience": "same_conversation"
+        },
+        "audience_ref": "ref_family",
+        "requester": {
+          "assurance": "agent_observed",
+          "verified": false,
+          "subject_id": "subject_jo",
+          "mapping_generation": "8",
+          "sender_ref": "ref_sender_b",
+          "account": null
+        },
+        "observation": {
+          "integration_ref": "ref_gateway",
+          "conversation_ref": "ref_testroom",
+          "message_ref": "ref_trip2_approval",
+          "sender_ref": "ref_sender_b",
+          "occurred_at_utc": "2027-01-03T16:01:00Z"
+        }
+      },
+      "command_id": "tztravel_e197136fa7d63b5487db8108f94289a0977ac181624a9f929cbab75f7789cd77",
+      "proposal_sha256": "75740228272db4a05a1458fdaf75bc338d7ead97e3db412d3e5aa1f88b2df9ae",
+      "summary_handed_off_at_utc": "2027-01-03T16:00:15Z",
+      "decision": "approve"
+    },
+    "actor_subject_id": "subject_anchor",
+    "executor_subject_id": "subject_anchor",
+    "command_receipt_id": "command_receipt_44d72809bf67718cb8272a3ee700c2351a36f4b4e5be9cf2ff390af266c514e4",
+    "audit_id": "audit_8b72897c131fd8d4071a65c35798f9b1970dc02b908d919972aa2fbfc8dc9fa8",
+    "semantic_facts_hash": "d2f91d223ea02b819302bca9f4a5d36f6f3ce65feefeca848494090b8d6dccc5",
+    "action_timestamp_utc": "2027-01-03T16:01:01Z",
+    "revision": "4",
+    "period_revision": "3",
+    "changed": false,
+    "receipt_ref": "T-2826f03fc5384bcd8e9b33ba074fe0ae"
+  },
+  "withdraw": {
+    "contract_version": "spine.trusted-agent-travel-evidence.v1",
+    "proposal": {
+      "contract_version": "spine.trusted-agent-travel-proposal.v1",
+      "command_id": "tztravel_474c758e41b3b0ba32c58a37ed0a4abadb4ec8a84c1e0b8c57416f41f77c6596",
+      "request": {
+        "contract_version": "spine.trusted-agent-travel-request.v1",
+        "admission": {
+          "binding": {
+            "ledger_instance_id": "ledger_instance_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "realm_id": "fixture",
+            "recovery_epoch": "1",
+            "mode": "multi_user",
+            "identity_mode": "trusted_identity",
+            "binding_id": "chat_1",
+            "generation": "4",
+            "agent_subject_id": "subject_anchor",
+            "owner_group_id": "group_family",
+            "mapping_mode": "subject_only",
+            "channel": "whatsapp",
+            "integration_ref": "ref_gateway",
+            "conversation_ref": "ref_testroom",
+            "reply_audience": "same_conversation"
+          },
+          "audience_ref": "ref_family",
+          "requester": {
+            "assurance": "agent_observed",
+            "verified": false,
+            "subject_id": "subject_jo",
+            "mapping_generation": "8",
+            "sender_ref": "ref_sender_b",
+            "account": null
+          },
+          "observation": {
+            "integration_ref": "ref_gateway",
+            "conversation_ref": "ref_testroom",
+            "message_ref": "ref_trip3_origin",
+            "sender_ref": "ref_sender_b",
+            "occurred_at_utc": "2027-01-04T16:00:00Z"
+          }
+        },
+        "target_subject_id": "subject_lynn",
+        "instruction": {
+          "kind": "withdraw_period",
+          "selector": "T-2826f03fc5384bcd8e9b33ba074fe0ae"
+        }
+      },
+      "authority": {
+        "access_epoch": "10",
+        "agent_membership": {
+          "membership_id": "membership_anchor",
+          "revision": "1",
+          "role": "member"
+        },
+        "target_membership": {
+          "membership_id": "membership_lynn",
+          "revision": "2",
+          "role": "admin"
+        },
+        "grant_id": "access_grant_b44b63fb96e5228d69c47d1b88e9c4e3b7f9ac8be9ef34f3b4d353a314c420e9",
+        "grant_revision": "1",
+        "operation": "subject_timezone.travel.manage"
+      },
+      "target_label": "Lynn",
+      "expected_revision": "4",
+      "period_id": "trip_a0284a87567ee69d80f9c83ee555a24b49a6061ec591509974d697a365e7cbd4",
+      "selected_period_revision": "3",
+      "interval": {
+        "timezone": "America/Toronto",
+        "start": {
+          "local_date": "2027-01-10",
+          "local_time": "00:00:00",
+          "timezone": "America/Toronto",
+          "timezone_database_version": "2026e",
+          "utc_instant": "2027-01-10T05:00:00Z",
+          "offset_seconds": "-18000"
+        },
+        "end": {
+          "local_date": "2027-01-19",
+          "local_time": "00:00:00",
+          "timezone": "America/Toronto",
+          "timezone_database_version": "2026e",
+          "utc_instant": "2027-01-19T05:00:00Z",
+          "offset_seconds": "-18000"
+        }
+      }
+    },
+    "approval": {
+      "contract_version": "spine.trusted-agent-travel-decision.v1",
+      "admission": {
+        "binding": {
+          "ledger_instance_id": "ledger_instance_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "realm_id": "fixture",
+          "recovery_epoch": "1",
+          "mode": "multi_user",
+          "identity_mode": "trusted_identity",
+          "binding_id": "chat_1",
+          "generation": "4",
+          "agent_subject_id": "subject_anchor",
+          "owner_group_id": "group_family",
+          "mapping_mode": "subject_only",
+          "channel": "whatsapp",
+          "integration_ref": "ref_gateway",
+          "conversation_ref": "ref_testroom",
+          "reply_audience": "same_conversation"
+        },
+        "audience_ref": "ref_family",
+        "requester": {
+          "assurance": "agent_observed",
+          "verified": false,
+          "subject_id": "subject_jo",
+          "mapping_generation": "8",
+          "sender_ref": "ref_sender_b",
+          "account": null
+        },
+        "observation": {
+          "integration_ref": "ref_gateway",
+          "conversation_ref": "ref_testroom",
+          "message_ref": "ref_trip3_approval",
+          "sender_ref": "ref_sender_b",
+          "occurred_at_utc": "2027-01-04T16:01:00Z"
+        }
+      },
+      "command_id": "tztravel_474c758e41b3b0ba32c58a37ed0a4abadb4ec8a84c1e0b8c57416f41f77c6596",
+      "proposal_sha256": "f97e9b477107637fe2074b95d6797abe28d8fd1b019f978311845855d021d1c7",
+      "summary_handed_off_at_utc": "2027-01-04T16:00:15Z",
+      "decision": "approve"
+    },
+    "actor_subject_id": "subject_anchor",
+    "executor_subject_id": "subject_anchor",
+    "command_receipt_id": "command_receipt_3d7d686bd8d10384e61571ea2f58c1e10a1b980c352b6aae13cb16576c9444f8",
+    "audit_id": "audit_e131441dcb5888dc2b01fc76e26d92ff26815050ada5b7a20bc277243409cc21",
+    "semantic_facts_hash": "2c685e39c6633a7dcb152c54f2e3fde1f556d91d855957a5df73cb3dae36dcfb",
+    "action_timestamp_utc": "2027-01-04T16:01:01Z",
+    "revision": "5",
+    "period_revision": "5",
+    "changed": true,
+    "receipt_ref": "T-b72a368e9c294870a89a28f27da6d214"
+  },
+  "decline": {
+    "contract_version": "spine.trusted-agent-travel-decision.v1",
+    "admission": {
+      "binding": {
+        "ledger_instance_id": "ledger_instance_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "realm_id": "fixture",
+        "recovery_epoch": "1",
+        "mode": "multi_user",
+        "identity_mode": "trusted_identity",
+        "binding_id": "chat_1",
+        "generation": "3",
+        "agent_subject_id": "subject_anchor",
+        "owner_group_id": "group_family",
+        "mapping_mode": "subject_only",
+        "channel": "whatsapp",
+        "integration_ref": "ref_gateway",
+        "conversation_ref": "ref_testroom",
+        "reply_audience": "same_conversation"
+      },
+      "audience_ref": "ref_family",
+      "requester": {
+        "assurance": "agent_observed",
+        "verified": false,
+        "subject_id": "subject_caleb",
+        "mapping_generation": "7",
+        "sender_ref": "ref_sender_a",
+        "account": null
+      },
+      "observation": {
+        "integration_ref": "ref_gateway",
+        "conversation_ref": "ref_testroom",
+        "message_ref": "ref_trip0_approval",
+        "sender_ref": "ref_sender_a",
+        "occurred_at_utc": "2027-01-01T16:01:00Z"
+      }
+    },
+    "command_id": "tztravel_bedee6783b65ceb614c2ebfb50b0b27f6ffcd36ab75e4f675706eee501ae5f9a",
+    "proposal_sha256": "90a26f0c93432c12cd7ea116975bd2c28cc8045e0431e58275933027e4b3b1f5",
+    "summary_handed_off_at_utc": "2027-01-01T16:00:15Z",
+    "decision": "decline"
+  }
+}

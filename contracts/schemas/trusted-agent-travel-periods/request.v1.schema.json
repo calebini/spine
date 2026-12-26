@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/trusted-agent-travel-periods/request.v1.schema.json",
+  "description": "Private, normalized single-origin proposal input after scoped target selection. Never a write or a model-supplied identity.",
+  "type": "object",
+  "properties": {
+    "contract_version": { "const": "spine.trusted-agent-travel-request.v1" },
+    "admission": { "$ref": "#/$defs/admission" },
+    "target_subject_id": { "$ref": "#/$defs/id" },
+    "instruction": { "$ref": "#/$defs/instruction" }
+  },
+  "required": ["contract_version", "admission", "target_subject_id", "instruction"],
+  "additionalProperties": false,
+  "$defs": {
+    "id": { "$ref": "../trusted-agent-timezones/admission.v1.schema.json#/$defs/id" },
+    "positive": { "type": "string", "pattern": "^[1-9][0-9]{0,18}(?![\\s\\S])" },
+    "utc": { "$ref": "../trusted-web-types.schema.json#/$defs/utc", "maxLength": 20 },
+    "sha256": { "$ref": "../trusted-web-types.schema.json#/$defs/sha256", "maxLength": 64 },
+    "receiptRef": { "type": "string", "pattern": "^T-[a-f0-9]{32}(?![\\s\\S])" },
+    "commandId": { "type": "string", "pattern": "^tztravel_[a-f0-9]{64}(?![\\s\\S])" },
+    "label": { "type": "string", "maxLength": 256, "pattern": "^(?![\\s\\S]*[\\u0000-\\u001f\\u007f])(?=[\\s\\S]*\\S)" },
+    "admission": {
+      "type": "object",
+      "properties": {
+        "binding": {
+          "$ref": "../trusted-agent-timezones/admission.v1.schema.json#/$defs/binding",
+          "properties": { "mapping_mode": { "const": "subject_only" } }
+        },
+        "audience_ref": { "$ref": "../trusted-agent-timezones/admission.v1.schema.json#/$defs/opaque" },
+        "requester": {
+          "$ref": "../trusted-agent-timezones/admission.v1.schema.json#/$defs/requester",
+          "properties": { "account": { "type": "null" } }
+        },
+        "observation": {
+          "$ref": "../trusted-agent-timezones/admission.v1.schema.json#/$defs/observation",
+          "properties": { "occurred_at_utc": { "$ref": "#/$defs/utc" } }
+        }
+      },
+      "required": ["binding", "audience_ref", "requester", "observation"],
+      "additionalProperties": false
+    },
+    "instruction": {
+      "type": "object",
+      "properties": {
+        "kind": { "enum": ["add_period", "correct_period", "withdraw_period"] },
+        "selector": { "$ref": "#/$defs/receiptRef" },
+        "period": { "$ref": "../subject-timezones/commands.v1.schema.json#/$defs/periodInput" }
+      },
+      "required": ["kind"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "add_period" } } },
+          "then": { "not": { "required": ["selector"] } },
+          "else": { "required": ["selector"] }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "withdraw_period" } } },
+          "then": { "not": { "required": ["period"] } },
+          "else": { "required": ["period"] }
+        }
+      ]
+    }
+  }
+}

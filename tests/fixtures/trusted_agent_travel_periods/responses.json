@@ -1,0 +1,246 @@
+{
+  "add_summary": {
+    "contract_version": "spine.trusted-agent-travel-reply.v1",
+    "outcome": "summary",
+    "change": {
+      "kind": "add_period",
+      "person": "Lynn",
+      "timezone": "America/Toronto",
+      "start_inclusive": {
+        "kind": "zoned_local",
+        "local_date": "2027-01-10",
+        "local_time": "00:00:00",
+        "timezone": "America/Toronto"
+      },
+      "end_exclusive": {
+        "kind": "zoned_local",
+        "local_date": "2027-01-18",
+        "local_time": "00:00:00",
+        "timezone": "America/Toronto"
+      }
+    },
+    "choices": [
+      "approve",
+      "decline"
+    ]
+  },
+  "add_receipt": {
+    "contract_version": "spine.trusted-agent-travel-reply.v1",
+    "outcome": "receipt",
+    "change": {
+      "kind": "add_period",
+      "person": "Lynn",
+      "timezone": "America/Toronto",
+      "start_inclusive": {
+        "kind": "zoned_local",
+        "local_date": "2027-01-10",
+        "local_time": "00:00:00",
+        "timezone": "America/Toronto"
+      },
+      "end_exclusive": {
+        "kind": "zoned_local",
+        "local_date": "2027-01-18",
+        "local_time": "00:00:00",
+        "timezone": "America/Toronto"
+      }
+    },
+    "receipt_ref": "T-729cbce4c0424be48117ad788a03e2a8",
+    "result": "changed"
+  },
+  "correct_summary": {
+    "contract_version": "spine.trusted-agent-travel-reply.v1",
+    "outcome": "summary",
+    "change": {
+      "kind": "correct_period",
+      "person": "Lynn",
+      "selector": "T-729cbce4c0424be48117ad788a03e2a8",
+      "timezone": "America/Toronto",
+      "start_inclusive": {
+        "kind": "zoned_local",
+        "local_date": "2027-01-10",
+        "local_time": "00:00:00",
+        "timezone": "America/Toronto"
+      },
+      "end_exclusive": {
+        "kind": "zoned_local",
+        "local_date": "2027-01-19",
+        "local_time": "00:00:00",
+        "timezone": "America/Toronto"
+      }
+    },
+    "choices": [
+      "approve",
+      "decline"
+    ]
+  },
+  "correct_receipt": {
+    "contract_version": "spine.trusted-agent-travel-reply.v1",
+    "outcome": "receipt",
+    "change": {
+      "kind": "correct_period",
+      "person": "Lynn",
+      "selector": "T-729cbce4c0424be48117ad788a03e2a8",
+      "timezone": "America/Toronto",
+      "start_inclusive": {
+        "kind": "zoned_local",
+        "local_date": "2027-01-10",
+        "local_time": "00:00:00",
+        "timezone": "America/Toronto"
+      },
+      "end_exclusive": {
+        "kind": "zoned_local",
+        "local_date": "2027-01-19",
+        "local_time": "00:00:00",
+        "timezone": "America/Toronto"
+      }
+    },
+    "receipt_ref": "T-1eb9882262bd42af9b90a80b710cd962",
+    "result": "changed"
+  },
+  "unchanged_summary": {
+    "contract_version": "spine.trusted-agent-travel-reply.v1",
+    "outcome": "summary",
+    "change": {
+      "kind": "correct_period",
+      "person": "Lynn",
+      "selector": "T-1eb9882262bd42af9b90a80b710cd962",
+      "timezone": "America/Toronto",
+      "start_inclusive": {
+        "kind": "zoned_local",
+        "local_date": "2027-01-10",
+        "local_time": "00:00:00",
+        "timezone": "America/Toronto"
+      },
+      "end_exclusive": {
+        "kind": "zoned_local",
+        "local_date": "2027-01-19",
+        "local_time": "00:00:00",
+        "timezone": "America/Toronto"
+      }
+    },
+    "choices": [
+      "approve",
+      "decline"
+    ]
+  },
+  "unchanged_receipt": {
+    "contract_version": "spine.trusted-agent-travel-reply.v1",
+    "outcome": "receipt",
+    "change": {
+      "kind": "correct_period",
+      "person": "Lynn",
+      "selector": "T-1eb9882262bd42af9b90a80b710cd962",
+      "timezone": "America/Toronto",
+      "start_inclusive": {
+        "kind": "zoned_local",
+        "local_date": "2027-01-10",
+        "local_time": "00:00:00",
+        "timezone": "America/Toronto"
+      },
+      "end_exclusive": {
+        "kind": "zoned_local",
+        "local_date": "2027-01-19",
+        "local_time": "00:00:00",
+        "timezone": "America/Toronto"
+      }
+    },
+    "receipt_ref": "T-2826f03fc5384bcd8e9b33ba074fe0ae",
+    "result": "unchanged"
+  },
+  "withdraw_summary": {
+    "contract_version": "spine.trusted-agent-travel-reply.v1",
+    "outcome": "summary",
+    "change": {
+      "kind": "withdraw_period",
+      "person": "Lynn",
+      "selector": "T-2826f03fc5384bcd8e9b33ba074fe0ae",
+      "timezone": "America/Toronto",
+      "start_inclusive": {
+        "kind": "zoned_local",
+        "local_date": "2027-01-10",
+        "local_time": "00:00:00",
+        "timezone": "America/Toronto"
+      },
+      "end_exclusive": {
+        "kind": "zoned_local",
+        "local_date": "2027-01-19",
+        "local_time": "00:00:00",
+        "timezone": "America/Toronto"
+      }
+    },
+    "choices": [
+      "approve",
+      "decline"
+    ]
+  },
+  "withdraw_receipt": {
+    "contract_version": "spine.trusted-agent-travel-reply.v1",
+    "outcome": "receipt",
+    "change": {
+      "kind": "withdraw_period",
+      "person": "Lynn",
+      "selector": "T-2826f03fc5384bcd8e9b33ba074fe0ae",
+      "timezone": "America/Toronto",
+      "start_inclusive": {
+        "kind": "zoned_local",
+        "local_date": "2027-01-10",
+        "local_time": "00:00:00",
+        "timezone": "America/Toronto"
+      },
+      "end_exclusive": {
+        "kind": "zoned_local",
+        "local_date": "2027-01-19",
+        "local_time": "00:00:00",
+        "timezone": "America/Toronto"
+      }
+    },
+    "receipt_ref": "T-b72a368e9c294870a89a28f27da6d214",
+    "result": "changed"
+  },
+  "history": {
+    "contract_version": "spine.trusted-agent-travel-reply.v1",
+    "outcome": "historical_receipt",
+    "change": {
+      "kind": "correct_period",
+      "person": "Lynn",
+      "selector": "T-729cbce4c0424be48117ad788a03e2a8",
+      "timezone": "America/Toronto",
+      "start_inclusive": {
+        "kind": "zoned_local",
+        "local_date": "2027-01-10",
+        "local_time": "00:00:00",
+        "timezone": "America/Toronto"
+      },
+      "end_exclusive": {
+        "kind": "zoned_local",
+        "local_date": "2027-01-19",
+        "local_time": "00:00:00",
+        "timezone": "America/Toronto"
+      }
+    },
+    "receipt_ref": "T-1eb9882262bd42af9b90a80b710cd962",
+    "result": "changed"
+  },
+  "clarify": {
+    "contract_version": "spine.trusted-agent-travel-reply.v1",
+    "outcome": "clarify",
+    "field": "dates"
+  },
+  "declined": {
+    "contract_version": "spine.trusted-agent-travel-reply.v1",
+    "outcome": "declined"
+  },
+  "denied": {
+    "contract_version": "spine.trusted-agent-travel-reply.v1",
+    "outcome": "denied"
+  },
+  "conflict": {
+    "contract_version": "spine.trusted-agent-travel-reply.v1",
+    "outcome": "conflict"
+  },
+  "refusal": {
+    "contract_version": "spine.trusted-agent-travel-reply.v1",
+    "outcome": "unusable_reference",
+    "message": "I can't use that reference. Please manage the travel period privately."
+  }
+}

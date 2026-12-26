@@ -149,6 +149,12 @@ delegated re-sharing and free-form role definitions are deferred. Grant administ
 cannot delegate rights they do not control. Revocation of one grant does not cancel
 an independent valid grant; access inspection must explain the remaining authority.
 
+The [confirmed travel amendment](trusted-agent-travel-periods.md) applies
+this framework to a named agent and one group-scoped temporary-change
+operation. The person still owns the preference. A group role alone never
+grants travel authority; the agent must hold the ordinary member role
+exactly, not a higher role. This exception is not activated.
+
 ## 5. Group Roles
 
 Roles are membership facts scoped to one arbitrary subject group, not account types

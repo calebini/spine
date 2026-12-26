@@ -1,0 +1,226 @@
+{
+  "reference_rows": {
+    "membership": {
+      "membership_id": "membership_anchor",
+      "group_id": "group_family",
+      "subject_id": "subject_anchor",
+      "role": "member",
+      "status": "active",
+      "starts_at_utc": "2026-11-30T00:00:00Z",
+      "ends_at_utc": null,
+      "current_revision": "1"
+    },
+    "subject": {
+      "subject_id": "subject_anchor",
+      "subject_kind": "agent",
+      "display_name": "Anchor",
+      "status": "active",
+      "created_at_utc": "2026-11-30T00:00:00Z",
+      "updated_at_utc": "2026-11-30T00:00:00Z"
+    },
+    "subject_group": {
+      "group_id": "group_family",
+      "display_name": "Family",
+      "status": "active",
+      "created_at_utc": "2026-11-30T00:00:00Z",
+      "updated_at_utc": "2026-11-30T00:00:00Z"
+    }
+  },
+  "plan": {
+    "contract_version": "spine.trusted-web-provisioning.v5",
+    "ledger_id": "ledger_instance_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "realm_id": "fixture",
+    "expected_access_epoch": "9",
+    "grants": [
+      {
+        "operation": "create",
+        "resource_kind": "subject_group_travel_periods",
+        "resource_id": "group_family",
+        "resource_owner_revision": "1",
+        "grantee": {
+          "owner_kind": "subject",
+          "owner_subject_id": "subject_anchor"
+        },
+        "operations": [
+          "subject_timezone.travel.manage"
+        ],
+        "starts_at_utc": "2026-12-01T00:00:00Z",
+        "ends_at_utc": null
+      }
+    ]
+  },
+  "planned": {
+    "contract_version": "spine.trusted-web-provisioning.v5",
+    "ok": true,
+    "command": "web_access.plan",
+    "normalized_plan": {
+      "contract_version": "spine.trusted-web-provisioning.v5",
+      "ledger_id": "ledger_instance_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "realm_id": "fixture",
+      "expected_access_epoch": "9",
+      "grants": [
+        {
+          "operation": "create",
+          "resource_kind": "subject_group_travel_periods",
+          "resource_id": "group_family",
+          "resource_owner_revision": "1",
+          "grantee": {
+            "owner_kind": "subject",
+            "owner_subject_id": "subject_anchor"
+          },
+          "operations": [
+            "subject_timezone.travel.manage"
+          ],
+          "starts_at_utc": "2026-12-01T00:00:00Z",
+          "ends_at_utc": null
+        }
+      ],
+      "operators": [],
+      "memberships": [],
+      "item_adoptions": [],
+      "route_approvals": []
+    },
+    "access_state_before": {
+      "singleton_id": "1",
+      "ledger_id": "ledger_instance_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "realm_id": "fixture",
+      "mode": "multi_user",
+      "identity_mode": "trusted_identity",
+      "access_epoch": "9",
+      "recovery_epoch": "1"
+    },
+    "references": [
+      {
+        "kind": "membership",
+        "id": "membership_anchor",
+        "revision": "1",
+        "state_hash": "73dfbac3aa7f60254751c1c36fc8de43b3bed244c87a694b9c326ff456a3c455"
+      },
+      {
+        "kind": "subject",
+        "id": "subject_anchor",
+        "revision": null,
+        "state_hash": "7f0333eee780253196a5c9830c306df79552ce49e8f0accfe12b6b91decdbe61"
+      },
+      {
+        "kind": "subject_group",
+        "id": "group_family",
+        "revision": null,
+        "state_hash": "84f8a233b2fa10e68256b0827a705d0359c947d87c75e1591d8dbe89cb37f05d"
+      }
+    ],
+    "plan_hash": "d996e34e0d514f7ebefac3dfd1de49992e0976d131ec08021603ce3054a96156",
+    "can_apply": true,
+    "warnings": [],
+    "conflicts": []
+  },
+  "apply": {
+    "contract_version": "spine.trusted-web-provisioning.v5",
+    "command_id": "grant-travel",
+    "actor_subject_id": "operator-subject",
+    "action_timestamp_utc": "2026-12-01T00:00:00Z",
+    "expected_access_epoch": "9",
+    "plan": {
+      "contract_version": "spine.trusted-web-provisioning.v5",
+      "ok": true,
+      "command": "web_access.plan",
+      "normalized_plan": {
+        "contract_version": "spine.trusted-web-provisioning.v5",
+        "ledger_id": "ledger_instance_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "realm_id": "fixture",
+        "expected_access_epoch": "9",
+        "grants": [
+          {
+            "operation": "create",
+            "resource_kind": "subject_group_travel_periods",
+            "resource_id": "group_family",
+            "resource_owner_revision": "1",
+            "grantee": {
+              "owner_kind": "subject",
+              "owner_subject_id": "subject_anchor"
+            },
+            "operations": [
+              "subject_timezone.travel.manage"
+            ],
+            "starts_at_utc": "2026-12-01T00:00:00Z",
+            "ends_at_utc": null
+          }
+        ],
+        "operators": [],
+        "memberships": [],
+        "item_adoptions": [],
+        "route_approvals": []
+      },
+      "access_state_before": {
+        "singleton_id": "1",
+        "ledger_id": "ledger_instance_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "realm_id": "fixture",
+        "mode": "multi_user",
+        "identity_mode": "trusted_identity",
+        "access_epoch": "9",
+        "recovery_epoch": "1"
+      },
+      "references": [
+        {
+          "kind": "membership",
+          "id": "membership_anchor",
+          "revision": "1",
+          "state_hash": "73dfbac3aa7f60254751c1c36fc8de43b3bed244c87a694b9c326ff456a3c455"
+        },
+        {
+          "kind": "subject",
+          "id": "subject_anchor",
+          "revision": null,
+          "state_hash": "7f0333eee780253196a5c9830c306df79552ce49e8f0accfe12b6b91decdbe61"
+        },
+        {
+          "kind": "subject_group",
+          "id": "group_family",
+          "revision": null,
+          "state_hash": "84f8a233b2fa10e68256b0827a705d0359c947d87c75e1591d8dbe89cb37f05d"
+        }
+      ],
+      "plan_hash": "d996e34e0d514f7ebefac3dfd1de49992e0976d131ec08021603ce3054a96156",
+      "can_apply": true,
+      "warnings": [],
+      "conflicts": []
+    }
+  },
+  "apply_semantic_hash": "10646a01a2625a9487c30bb46afa5b2576b59c72c0c5bba0ca8fe711dd9624a9",
+  "applied": {
+    "contract_version": "spine.trusted-web-provisioning.v5",
+    "ok": true,
+    "command": "web_access.apply",
+    "command_id": "grant-travel",
+    "command_receipt_id": "command_receipt_3c1ebc1dc3ce6aeab97eab12d5aca5b0ac04a3548f1cf7fdd97404fcaa61bc21",
+    "audit_id": "access_audit_75974689134f981cdf6c566afcfa86ec4449b547613d57eabe396a60a2852280",
+    "effect": "web_access_applied",
+    "changed": true,
+    "replayed": false,
+    "access_epoch": "10",
+    "plan_hash": "d996e34e0d514f7ebefac3dfd1de49992e0976d131ec08021603ce3054a96156",
+    "results": [
+      {
+        "operation_path": "/grants/0",
+        "effect": "created",
+        "row_ids": [
+          "access_grant_b44b63fb96e5228d69c47d1b88e9c4e3b7f9ac8be9ef34f3b4d353a314c420e9"
+        ],
+        "current_revision": "1"
+      }
+    ]
+  },
+  "revoke": {
+    "contract_version": "spine.trusted-web-provisioning.v5",
+    "ledger_id": "ledger_instance_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "realm_id": "fixture",
+    "expected_access_epoch": "10",
+    "grants": [
+      {
+        "operation": "revoke",
+        "grant_id": "access_grant_b44b63fb96e5228d69c47d1b88e9c4e3b7f9ac8be9ef34f3b4d353a314c420e9",
+        "expected_revision": "1"
+      }
+    ]
+  }
+}

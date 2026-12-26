@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/trusted-agent-travel-periods/provisioning-apply-request.v5.schema.json",
+  "description": "Candidate trusted-local operator provisioning. Not a chat, HTTP or agent command.",
+  "type": "object",
+  "properties": {
+    "contract_version": {
+      "const": "spine.trusted-web-provisioning.v5"
+    },
+    "command_id": { "$ref": "../subject-timezones/provisioning-apply-request.v4.schema.json#/properties/command_id" },
+    "actor_subject_id": { "$ref": "../subject-timezones/provisioning-apply-request.v4.schema.json#/properties/actor_subject_id" },
+    "action_timestamp_utc": { "$ref": "../subject-timezones/provisioning-apply-request.v4.schema.json#/properties/action_timestamp_utc" },
+    "expected_access_epoch": { "$ref": "../subject-timezones/provisioning-apply-request.v4.schema.json#/properties/expected_access_epoch" },
+    "plan": { "$ref": "provisioning-plan-response.v5.schema.json" }
+  },
+  "required": [
+    "contract_version",
+    "command_id",
+    "actor_subject_id",
+    "action_timestamp_utc",
+    "expected_access_epoch",
+    "plan"
+  ],
+  "additionalProperties": false
+}
