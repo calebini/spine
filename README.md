@@ -550,6 +550,13 @@ Start with the document that matches the job:
   [`specs/single-operator-admission.md`](specs/single-operator-admission.md) and
   [`specs/openclaw-admission.md`](specs/openclaw-admission.md) — protected command
   admission and OpenClaw qualification; neither is implemented.
+- **Review the travel-only OpenClaw integration:**
+  [Confirmed travel in one WhatsApp group](specs/openclaw-travel-periods.md)
+  — draft trusted-host contract for SPINE-114, not an enabled chat feature.
+- **Test the separate trusted-Anchor CLI offline:**
+  [Propose and decide](docs/SUBJECT_TIMEZONES.md#anchor-travel-pilot) on a
+  disposable private ledger. No plugin; sender and handoff are agent-reported,
+  not authenticated. Not enabled on a public release.
 - **Operate Spine as an agent:**
   [`docs/AGENT_OPERATOR_GUIDE.md`](docs/AGENT_OPERATOR_GUIDE.md)
 - **Reach a safe first success:**

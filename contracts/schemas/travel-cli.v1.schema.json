@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/travel-cli.v1.schema.json",
+  "description": "Private trusted-Anchor pilot. Complete client forms and successful envelopes, not a public command registration. No raw WhatsApp IDs or independent authentication.",
+  "oneOf": [
+    { "$ref": "#/$defs/propose" },
+    { "$ref": "#/$defs/decide" },
+    { "$ref": "#/$defs/result" }
+  ],
+  "$defs": {
+    "utc": { "$ref": "trusted-agent-travel-periods/request.v1.schema.json#/$defs/utc" },
+    "ref": { "$ref": "trusted-agent-timezones/admission.v1.schema.json#/$defs/opaque" },
+    "token": { "type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])" },
+    "message": {
+      "type": "object",
+      "properties": {
+        "contract_version": { "const": "spine.travel-cli.v1" },
+        "conversation_ref": { "$ref": "#/$defs/ref" },
+        "sender_ref": { "$ref": "#/$defs/ref" },
+        "message_ref": { "$ref": "#/$defs/ref" },
+        "occurred_at_utc": { "$ref": "#/$defs/utc" }
+      },
+      "required": ["contract_version", "conversation_ref", "sender_ref", "message_ref", "occurred_at_utc"]
+    },
+    "propose": {
+      "$ref": "#/$defs/message",
+      "properties": { "person": { "$ref": "trusted-agent-travel-periods/request.v1.schema.json#/$defs/label" } },
+      "required": ["person"],
+      "oneOf": [
+        {
+          "properties": {
+            "timezone": { "$ref": "subject-timezones/commands.v1.schema.json#/$defs/periodInput/properties/timezone" },
+            "start_date": { "type": "string", "format": "date" },
+            "end_date_inclusive": { "type": "string", "format": "date" }
+          },
+          "required": ["timezone", "start_date", "end_date_inclusive"]
+        },
+        {
+          "properties": { "instruction": { "$ref": "trusted-agent-travel-periods/request.v1.schema.json#/$defs/instruction" } },
+          "required": ["instruction"]
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "decide": {
+      "$ref": "#/$defs/message",
+      "properties": {
+        "decision": { "enum": ["approve", "decline"] },
+        "confirmation_token": { "$ref": "#/$defs/token" },
+        "original": { "$ref": "#/$defs/propose" },
+        "summary_handed_off_at_utc": { "$ref": "#/$defs/utc" }
+      },
+      "required": ["decision", "confirmation_token", "original", "summary_handed_off_at_utc"],
+      "unevaluatedProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "ok": { "const": true },
+        "response_contract": { "const": "spine.travel-cli.v1" },
+        "command": { "enum": ["subject_timezone.travel.propose", "subject_timezone.travel.decide"] },
+        "reply": { "$ref": "trusted-agent-travel-periods/safe-response.v1.schema.json" }
+      },
+      "required": ["ok", "response_contract", "command", "reply"],
+      "if": { "properties": { "reply": { "properties": { "outcome": { "const": "summary" } } } } },
+      "then": {
+        "properties": {
+          "command": { "const": "subject_timezone.travel.propose" },
+          "issued_at_utc": { "$ref": "#/$defs/utc" },
+          "expires_at_utc": { "$ref": "#/$defs/utc" },
+          "confirmation_token": { "$ref": "#/$defs/token" }
+        },
+        "required": ["issued_at_utc", "expires_at_utc", "confirmation_token"]
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

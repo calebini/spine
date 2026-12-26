@@ -63,6 +63,85 @@ applying it; revoke by grant ID and revision. This grants neither management
 nor access to the person's calendar. Shared groups alone grant nothing.
 No grant administration over WhatsApp, HTTP registration or chat admission.
 
+## Anchor travel pilot
+
+**Only for an explicitly configured private schema-28 pilot.** No slash
+command. If this path isn't available, leave the change to a trusted local
+operator. Never use operator credentials, the general update command or
+direct SQL for chat. [Trust limits and contract](../specs/trusted-agent-travel-cli.md).
+
+**User:** “Lynn will be in Toronto January 10 through 17, 2035. Update her timezone.”
+
+1. Use the preassigned opaque room and sender handles and the stable
+   opaque reference and original timestamp for this message. Do not
+   make up a sender or time. Clarify the exact name, zone and inclusive
+   dates if needed. Send one JSON object on stdin to
+   `spine-command --db <absolute-pilot-ledger> --openclaw-whatsapp --input - subject_timezone travel propose`.
+   Synthetic example:
+
+   ```json
+   {
+     "contract_version": "spine.travel-cli.v1",
+     "conversation_ref": "ref_testroom",
+     "sender_ref": "ref_sender_b",
+     "message_ref": "ref_request",
+     "occurred_at_utc": "2035-01-03T10:00:00Z",
+     "person": "Lynn",
+     "timezone": "America/Toronto",
+     "start_date": "2035-01-10",
+     "end_date_inclusive": "2035-01-17"
+   }
+   ```
+
+2. Share only the authorized `reply` in the originating chat. For
+   `summary`: “Lynn: Toronto time from January 10 at midnight until
+   January 18 at midnight, 2035, Toronto time. Existing events and reminders
+   won't move. Approve or decline?” Keep the original JSON and token
+   private. If the summary didn't reach the right conversation or you
+   can't tie a reply to it, stop. A changed request needs a new summary.
+3. Only for a clear, explicit reply by the original sender, call the
+   same CLI with `subject_timezone travel decide`. Use the same version,
+   sender and room, the **new** reply's message reference and timestamp,
+   plus `original` (the unchanged proposal input object), `confirmation_token`,
+   `summary_handed_off_at_utc` (actual summary handoff, not CLI issuance)
+   and `decision` (`approve` or `decline`). Never include private fields
+   in chat or logs. A date, quote, forwarded approval or ambiguous “yes”
+   isn't approval. Don't select the most recent summary by default.
+4. Report the returned outcome and receipt label, not a guessed success.
+   If a reply was lost, retry the **identical** approval only within
+   the original 15 minutes. Otherwise verify privately, not by resubmitting
+   a new trip. To withdraw, replace the three range fields in step 1 with
+   `"instruction":{"kind":"withdraw_period","selector":"T-…"}` using the
+   actual receipt. To correct, supply `correct_period` with that selector
+   and a complete replacement [period](../contracts/schemas/trusted-agent-travel-periods/request.v1.schema.json).
+   Both need fresh approval. Home timezone stays unchanged.
+
+### Pilot operator setup
+
+Use **only** a disposable, already qualified private ledger and one
+trusted launcher. This does not upgrade the public release. The named
+agent needs the operator-provisioned group travel grant, not operator
+or self access. Disable other chat owners. Set `SPINE_TRAVEL_CLI_CONFIG`
+outside the chat to a separate private file (same file rules below):
+
+- `contract_version`: `spine.travel-cli-config.v1`; `binding`, `audience_ref`
+  and `mappings` (a list of distinct sender-to-requester mappings) per
+  [travel admission](../contracts/schemas/trusted-agent-travel-periods/request.v1.schema.json).
+  Use subject-only mappings for the approved audience. The CLI prefixes
+  the configured binding ID with `cli:` in evidence.
+- `started_at_utc`: last excluded UTC second after cutting off old traffic.
+  `secret_hex`: independent 32 random bytes as lowercase hex. `state_path`:
+  a new absolute file in a private local volatile directory (owner-only
+  0700, POSIX locks, no backups). Never share this file across sessions.
+- Once, before opening the route, call
+  `spine.commands.travel_cli_session.initialize_session(config_path)`
+  as the trusted operator under the launcher UID. It creates the 0600
+  file exclusively. See the [synthetic setup](../tests/test_travel_cli.py).
+  Stop admission and drain invocations **before** disable, rotation or
+  reconfiguration. Removing a file does not cancel a running write.
+  Retire the old session; never restore its markers. Verify any uncertain
+  result privately before opening a fresh session with a new key and cutoff.
+
 ## Host configuration (operator only)
 
 Supply the following files from an isolated trusted launcher. Use absolute

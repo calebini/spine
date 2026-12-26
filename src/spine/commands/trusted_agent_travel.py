@@ -91,7 +91,7 @@ class PrivateTravelAdapter:
                 raise denied()
             yield route
 
-    def dispatch(self, source: TravelTurn, prepare: Prepare | None = None) -> bool:
+    def dispatch(self, source: TravelTurn, prepare: Prepare | None = None, *, preview_grant_id: str | None = None) -> bool:
         """Reserve the protected message before interpretation. No public dispatch, retry or fallback."""
         try:
             turn = deepcopy(source)
@@ -109,7 +109,7 @@ class PrivateTravelAdapter:
                 budget = PeopleBudget()
                 timeout = install_budget(self.db, budget)
                 try:
-                    return _Operation(self, claim, budget).run(prepare)
+                    return _Operation(self, claim, budget).run(prepare, preview_grant_id)
                 finally:
                     self.db.set_progress_handler(None, 0)
                     self.db.execute(f"PRAGMA busy_timeout={timeout}")
@@ -149,7 +149,7 @@ class _Operation:
         access.authorize(self.db, self.admission, at, pinned=pinned["authority"] if pinned else None)
         return at
 
-    def run(self, prepare: Prepare | None) -> bool:
+    def run(self, prepare: Prepare | None, preview_grant_id: str | None) -> bool:
         try:
             with self.adapter.fence(self.admission), self.db.atomic_command(write=False):
                 self.verify_source(self.claim.proposal)
@@ -173,7 +173,7 @@ class _Operation:
                     self.verify_source()
                     if links.lookup(self.db, contract.command_id(self.admission)) is not None:
                         raise denied()
-                    self.proposed, _, _ = access.proposal(self.db, self.request, self.now())
+                    self.proposed, _, _ = access.proposal(self.db, self.request, self.now(), preview_grant_id=preview_grant_id)
                 result = contract.summary(self.proposed)
         except access.TravelRefusal as exc:
             result = exc.response

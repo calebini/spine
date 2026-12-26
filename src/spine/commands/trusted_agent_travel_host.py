@@ -124,6 +124,18 @@ def consume(
             adapter.owner.disable()
         return
 
+    dispatch_choices(adapter, turn, choices)
+
+
+def dispatch_choices(
+    adapter: PrivateTravelAdapter,
+    turn: TravelTurn,
+    choices: Callable[[], TravelChoices] | None = None,
+    *,
+    preview_grant_id: str | None = None,
+) -> bool:
+    """Share exact-name resolution and the private writer, not transport admission."""
+
     def prepare(previous: Facts | None) -> bytes:
         if choices is None:
             raise denied()
@@ -156,4 +168,4 @@ def consume(
         # selector to the adapter's privacy gate before canonicalization.
         return json.dumps(request, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode("utf-8")
 
-    adapter.dispatch(turn, prepare if choices is not None else None)
+    return adapter.dispatch(turn, prepare if choices is not None else None, preview_grant_id=preview_grant_id)

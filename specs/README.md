@@ -10,6 +10,8 @@ Current spec surface:
 - [Subject timezones](subject-timezones.md) — trusted-local home and travel preferences for new requests and optional display; no rescheduling. [Wire contracts and fixtures](subject-timezone-contracts.md); [schema 24 storage](subject-timezone-storage.md).
   - [Trusted-agent timezone scheduling](trusted-agent-timezone-scheduling.md) — ratified logical amendment v1.0.0 (SPINE-113), chat preview and guarded creation only. [Ratified v1 adapter contracts and fixtures](trusted-agent-timezone-contracts.md); not activated.
   - [Confirmed travel periods](trusted-agent-travel-periods.md) — ratified logical amendment v1.0.0 (SPINE-114). Separate group-scoped agent authority and explicit confirmation for temporary changes only. [Ratified v1 private contracts and fixtures](trusted-agent-travel-period-contracts.md); private writer tested offline, not enabled.
+    - [OpenClaw travel integration](openclaw-travel-periods.md) — draft `/travel` host contract for one WhatsApp group; gateway qualification and activation pending.
+    - [Trusted-Anchor travel CLI](trusted-agent-travel-cli.md) — separate private alternative, agent-reported context, no plugin or public activation.
 - [Group schedule projection to Google Calendar and Tasks](google-calendar-projection.md) — draft high-level design and [adapter contract](google-calendar-projection-adapter.md).
 
 - [timezone-compatibility.md](timezone-compatibility.md): implemented automatic per-zone byte identity, trusted baseline schema/provisioning and coherent provider capture; no ledger migration

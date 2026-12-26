@@ -38,7 +38,7 @@ def _member(db: sqlite3.Connection, group: str, subject: str, kind: str, now: st
     return {"membership_id": row["membership_id"], "revision": str(row["current_revision"]), "role": row["role"]}, row["display_name"]
 
 
-def _source(db: sqlite3.Connection, admission: Facts, now: str, pinned: Facts | None) -> Facts:
+def _source(db: sqlite3.Connection, admission: Facts, now: str, pinned: Facts | None, *, preview_grant_id: str | None = None) -> Facts:
     require_utc_z("authority clock", now)
     contract.validate("admission", admission)
     binding = admission["binding"]
@@ -65,7 +65,8 @@ def _source(db: sqlite3.Connection, admission: Facts, now: str, pinned: Facts | 
 
     # Only the initial choice ranks grants. In-flight changes must retain
     # the exact pin, not switch to a newly eligible or replacement grant.
-    selection = "AND g.grant_id=:pin" if pinned is not None else "ORDER BY g.grant_id COLLATE BINARY LIMIT 1"
+    pin = pinned["grant_id"] if pinned is not None else preview_grant_id
+    selection = "AND g.grant_id=:pin" if pin is not None else "ORDER BY g.grant_id COLLATE BINARY LIMIT 1"
     grant = db.execute(
         f"""SELECT g.grant_id,g.current_revision FROM access_grants g
             JOIN access_grant_operations o ON o.grant_id=g.grant_id AND o.revision=g.current_revision
@@ -82,7 +83,7 @@ def _source(db: sqlite3.Connection, admission: Facts, now: str, pinned: Facts | 
             "resource": TRAVEL,
             "operation": MANAGE,
             "now": now,
-            "pin": pinned["grant_id"] if pinned is not None else None,
+            "pin": pin,
         },
     ).fetchone()
     if grant is None:
@@ -202,12 +203,13 @@ def proposal(
     now: str,
     *,
     pinned: Facts | None = None,
+    preview_grant_id: str | None = None,
 ) -> tuple[Facts, str | None, Facts | None]:
     """Accept only host-selected IDs. Before normalization absence means an unresolved choice."""
     try:
         admission, instruction = request["admission"], request["instruction"]
         binding = admission["binding"]
-        authority = _source(db, admission, now, pinned["authority"] if pinned is not None else None)
+        authority = _source(db, admission, now, pinned["authority"] if pinned is not None else None, preview_grant_id=preview_grant_id)
         target = request.get("target_subject_id")
         edit = instruction["kind"] in ("correct_period", "withdraw_period")
         supplied = edit and "selector" in instruction

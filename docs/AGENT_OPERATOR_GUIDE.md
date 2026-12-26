@@ -5,6 +5,12 @@ configured trusted-local schema-24 runtime. Use the named person's preference
 for a new request or optional display, never to move an existing reminder.
 Do not infer timezone, authority or participation from chat membership.
 
+“Lynn will be in Toronto next week” is a **temporary preference**, not
+a reschedule. Only for the separately configured **private travel CLI**
+follow [propose → explicit same-sender decision](SUBJECT_TIMEZONES.md#anchor-travel-pilot).
+Otherwise refer to a trusted local operator. Do not fall back to general
+timezone management or infer a change from a casual mention.
+
 “Remind me every ten minutes until I finish” is a [task-completion reminder](#repeat-until-a-task-is-complete)
 on one task, not a recurring task or an event countdown. Use the trusted-local
 schema-23 selectors below when the installed runtime advertises them.

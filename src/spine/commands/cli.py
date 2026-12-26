@@ -69,6 +69,30 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         return 2
     command = ".".join(args.command_words)
+    if command in {"subject_timezone.travel.propose", "subject_timezone.travel.decide"}:
+        # Isolated schema-28 pilot only. Never dispatch through the generic
+        # registry, subject_timezone.update or an operator fallback.
+        if (
+            not args.openclaw_whatsapp
+            or args.input != "-"
+            or args.compact
+            or args.dry_run
+            or args.if_absent
+            or args.generate_command_id
+            or args.item_id is not None
+            or args.include is not None
+            or args.delivery_target_default
+        ):
+            return _timezone_denied(command, args.pretty)
+        try:
+            from spine.commands.travel_cli import run
+            from spine.core.trusted_agent_travel_contracts import MAX_BYTES
+
+            private = run(command, args.db, os.environ["SPINE_TRAVEL_CLI_CONFIG"], sys.stdin.buffer.read(MAX_BYTES + 1))
+        except Exception:
+            return _timezone_denied(command, args.pretty)
+        _dump(private, pretty=args.pretty)
+        return 0
     if command not in MVP_COMMANDS:
         response = {"ok": False, "error": {"code": "unsupported_command", "message": f"unsupported command: {command}", "field": "command"}}
         if _is_dotted_command(command):
