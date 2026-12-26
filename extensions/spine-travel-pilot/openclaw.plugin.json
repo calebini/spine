@@ -1,0 +1,14 @@
+{
+  "id": "spine-travel-pilot",
+  "name": "Spine travel pilot",
+  "description": "One disposable WhatsApp travel rehearsal, synthetic records only.",
+  "activation": { "onStartup": true },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "pilotFile": { "type": "string", "pattern": "^/", "maxLength": 1024 }
+    },
+    "required": ["pilotFile"]
+  }
+}
