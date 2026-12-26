@@ -1,0 +1,174 @@
+{
+  "purpose": "Public fixture key only. Four pages or one page at a different limit. No service credentials.",
+  "test_key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "queries": [
+    {
+      "input": {
+        "contract_version": "spine.application-calendar-api.v2",
+        "request": {
+          "start_date": "2026-12-12",
+          "end_date_exclusive": "2026-12-13",
+          "timezone": "Etc/UTC",
+          "timezone_database_version": "2026e",
+          "include_terminal": false,
+          "include": ["people", "linked_items", "primary_location"],
+          "limit": "1"
+        },
+        "expected_access_epoch": "4"
+      },
+      "preimage": {
+        "contract_version": "spine.application-calendar-api.v2",
+        "route": "calendar.range",
+        "request": {
+          "limit": "1",
+          "start_date": "2026-12-12",
+          "end_date_exclusive": "2026-12-13",
+          "timezone": "Etc/UTC",
+          "timezone_database_version": "2026e",
+          "include_terminal": false,
+          "include": ["linked_items", "people", "primary_location"]
+        },
+        "expected_access_epoch": "4"
+      },
+      "query_hash": "e9ce95c6b6da78cb894efdd9169f8707c3d52baba0294f9109b1c847070ea595"
+    },
+    {
+      "input": {
+        "contract_version": "spine.application-calendar-api.v2",
+        "request": {
+          "start_date": "2026-12-12",
+          "end_date_exclusive": "2026-12-13",
+          "timezone": "Etc/UTC",
+          "timezone_database_version": "2026e",
+          "include_terminal": false
+        }
+      },
+      "preimage": {
+        "contract_version": "spine.application-calendar-api.v2",
+        "route": "calendar.range",
+        "request": {
+          "limit": "50",
+          "start_date": "2026-12-12",
+          "end_date_exclusive": "2026-12-13",
+          "timezone": "Etc/UTC",
+          "timezone_database_version": "2026e",
+          "include_terminal": false,
+          "include": []
+        },
+        "expected_access_epoch": null
+      },
+      "query_hash": "ad03ea6f7d2ead531729d493fc02d04fe6df39467934eff9ad04602f4cd7f087"
+    },
+    {
+      "input": {
+        "contract_version": "spine.application-calendar-api.v2",
+        "request": {
+          "start_date": "2026-12-12",
+          "end_date_exclusive": "2026-12-13",
+          "timezone": "Etc/UTC",
+          "timezone_database_version": "2026e",
+          "include_terminal": false,
+          "include": ["people", "linked_items", "primary_location"],
+          "limit": "50"
+        },
+        "expected_access_epoch": "4"
+      },
+      "preimage": {
+        "contract_version": "spine.application-calendar-api.v2",
+        "route": "calendar.range",
+        "request": {
+          "limit": "50",
+          "start_date": "2026-12-12",
+          "end_date_exclusive": "2026-12-13",
+          "timezone": "Etc/UTC",
+          "timezone_database_version": "2026e",
+          "include_terminal": false,
+          "include": ["linked_items", "people", "primary_location"]
+        },
+        "expected_access_epoch": "4"
+      },
+      "query_hash": "e9c4b326c38dc01f3d6421c84274707ed25f315bc7744c0dd927ef9c3b3a46d5"
+    }
+  ],
+  "family_digest": "d863ffbd6f1bedb1ace0484c02ec1cd18d83b8d34e405cc0b97251362838ae1a",
+  "tokens": [
+    {
+      "payload": {
+        "contract_version": "spine.application-calendar-cursor.v2",
+        "route": "calendar.range",
+        "ledger_id": "ledger-example",
+        "realm_id": "realm-example",
+        "recovery_epoch": "1",
+        "account_id": "account-operator",
+        "account_revision": "1",
+        "subject_id": "subject-operator",
+        "subject_revision": "16363150936457851414029911242858600427483963480664177817195700031540625834583",
+        "account_subject_binding_revision": "1",
+        "selection_id": "selection-1",
+        "access_epoch": "4",
+        "query_hash": "e9ce95c6b6da78cb894efdd9169f8707c3d52baba0294f9109b1c847070ea595",
+        "source_snapshot_hash": "1fe4b4ae757a6a92b296bd069ca60efc660e821b3552bae2bf87852a8bd4c533",
+        "evaluated_at_utc": "2026-12-12T08:00:00Z",
+        "issued_at_utc": "2026-12-12T08:00:01Z",
+        "expires_at_utc": "2026-12-12T08:15:01Z",
+        "authorization_evaluated_at_utc": "2026-12-12T08:00:00Z",
+        "authorization_valid_until_utc": "2026-12-12T08:10:00Z",
+        "stream": "resolved",
+        "last_key": ["2026-12-12", "1", "2026-12-12T12:00:00Z", "task_due", "prep", ""]
+      },
+      "token": "cal2.eyJhY2Nlc3NfZXBvY2giOiI0IiwiYWNjb3VudF9pZCI6ImFjY291bnQtb3BlcmF0b3IiLCJhY2NvdW50X3JldmlzaW9uIjoiMSIsImFjY291bnRfc3ViamVjdF9iaW5kaW5nX3JldmlzaW9uIjoiMSIsImF1dGhvcml6YXRpb25fZXZhbHVhdGVkX2F0X3V0YyI6IjIwMjYtMTItMTJUMDg6MDA6MDBaIiwiYXV0aG9yaXphdGlvbl92YWxpZF91bnRpbF91dGMiOiIyMDI2LTEyLTEyVDA4OjEwOjAwWiIsImNvbnRyYWN0X3ZlcnNpb24iOiJzcGluZS5hcHBsaWNhdGlvbi1jYWxlbmRhci1jdXJzb3IudjIiLCJldmFsdWF0ZWRfYXRfdXRjIjoiMjAyNi0xMi0xMlQwODowMDowMFoiLCJleHBpcmVzX2F0X3V0YyI6IjIwMjYtMTItMTJUMDg6MTU6MDFaIiwiaXNzdWVkX2F0X3V0YyI6IjIwMjYtMTItMTJUMDg6MDA6MDFaIiwibGFzdF9rZXkiOlsiMjAyNi0xMi0xMiIsIjEiLCIyMDI2LTEyLTEyVDEyOjAwOjAwWiIsInRhc2tfZHVlIiwicHJlcCIsIiJdLCJsZWRnZXJfaWQiOiJsZWRnZXItZXhhbXBsZSIsInF1ZXJ5X2hhc2giOiJlOWNlOTVjNmI2ZGE3OGNiODk0ZWZkZDkxNjlmODcwN2MzZDUyYmFiYTAyOTRmOTEwOWIxYzg0NzA3MGVhNTk1IiwicmVhbG1faWQiOiJyZWFsbS1leGFtcGxlIiwicmVjb3ZlcnlfZXBvY2giOiIxIiwicm91dGUiOiJjYWxlbmRhci5yYW5nZSIsInNlbGVjdGlvbl9pZCI6InNlbGVjdGlvbi0xIiwic291cmNlX3NuYXBzaG90X2hhc2giOiIxZmU0YjRhZTc1N2E2YTkyYjI5NmJkMDY5Y2E2MGVmYzY2MGU4MjFiMzU1MmJhZTJiZjg3ODUyYThiZDRjNTMzIiwic3RyZWFtIjoicmVzb2x2ZWQiLCJzdWJqZWN0X2lkIjoic3ViamVjdC1vcGVyYXRvciIsInN1YmplY3RfcmV2aXNpb24iOiIxNjM2MzE1MDkzNjQ1Nzg1MTQxNDAyOTkxMTI0Mjg1ODYwMDQyNzQ4Mzk2MzQ4MDY2NDE3NzgxNzE5NTcwMDAzMTU0MDYyNTgzNDU4MyJ9.TPI_9cw-I5aVAOAZkzpvvjYOw_uYAIKDarDvw9zzkWo"
+    },
+    {
+      "payload": {
+        "contract_version": "spine.application-calendar-cursor.v2",
+        "route": "calendar.range",
+        "ledger_id": "ledger-example",
+        "realm_id": "realm-example",
+        "recovery_epoch": "1",
+        "account_id": "account-operator",
+        "account_revision": "1",
+        "subject_id": "subject-operator",
+        "subject_revision": "16363150936457851414029911242858600427483963480664177817195700031540625834583",
+        "account_subject_binding_revision": "1",
+        "selection_id": "selection-1",
+        "access_epoch": "4",
+        "query_hash": "e9ce95c6b6da78cb894efdd9169f8707c3d52baba0294f9109b1c847070ea595",
+        "source_snapshot_hash": "1fe4b4ae757a6a92b296bd069ca60efc660e821b3552bae2bf87852a8bd4c533",
+        "evaluated_at_utc": "2026-12-12T08:00:00Z",
+        "issued_at_utc": "2026-12-12T08:00:01Z",
+        "expires_at_utc": "2026-12-12T08:15:01Z",
+        "authorization_evaluated_at_utc": "2026-12-12T08:00:00Z",
+        "authorization_valid_until_utc": "2026-12-12T08:10:00Z",
+        "stream": "resolved",
+        "last_key": ["2026-12-12", "1", "2026-12-12T14:00:00Z", "event_start", "class", ""]
+      },
+      "token": "cal2.eyJhY2Nlc3NfZXBvY2giOiI0IiwiYWNjb3VudF9pZCI6ImFjY291bnQtb3BlcmF0b3IiLCJhY2NvdW50X3JldmlzaW9uIjoiMSIsImFjY291bnRfc3ViamVjdF9iaW5kaW5nX3JldmlzaW9uIjoiMSIsImF1dGhvcml6YXRpb25fZXZhbHVhdGVkX2F0X3V0YyI6IjIwMjYtMTItMTJUMDg6MDA6MDBaIiwiYXV0aG9yaXphdGlvbl92YWxpZF91bnRpbF91dGMiOiIyMDI2LTEyLTEyVDA4OjEwOjAwWiIsImNvbnRyYWN0X3ZlcnNpb24iOiJzcGluZS5hcHBsaWNhdGlvbi1jYWxlbmRhci1jdXJzb3IudjIiLCJldmFsdWF0ZWRfYXRfdXRjIjoiMjAyNi0xMi0xMlQwODowMDowMFoiLCJleHBpcmVzX2F0X3V0YyI6IjIwMjYtMTItMTJUMDg6MTU6MDFaIiwiaXNzdWVkX2F0X3V0YyI6IjIwMjYtMTItMTJUMDg6MDA6MDFaIiwibGFzdF9rZXkiOlsiMjAyNi0xMi0xMiIsIjEiLCIyMDI2LTEyLTEyVDE0OjAwOjAwWiIsImV2ZW50X3N0YXJ0IiwiY2xhc3MiLCIiXSwibGVkZ2VyX2lkIjoibGVkZ2VyLWV4YW1wbGUiLCJxdWVyeV9oYXNoIjoiZTljZTk1YzZiNmRhNzhjYjg5NGVmZGQ5MTY5Zjg3MDdjM2Q1MmJhYmEwMjk0ZjkxMDliMWM4NDcwNzBlYTU5NSIsInJlYWxtX2lkIjoicmVhbG0tZXhhbXBsZSIsInJlY292ZXJ5X2Vwb2NoIjoiMSIsInJvdXRlIjoiY2FsZW5kYXIucmFuZ2UiLCJzZWxlY3Rpb25faWQiOiJzZWxlY3Rpb24tMSIsInNvdXJjZV9zbmFwc2hvdF9oYXNoIjoiMWZlNGI0YWU3NTdhNmE5MmIyOTZiZDA2OWNhNjBlZmM2NjBlODIxYjM1NTJiYWUyYmY4Nzg1MmE4YmQ0YzUzMyIsInN0cmVhbSI6InJlc29sdmVkIiwic3ViamVjdF9pZCI6InN1YmplY3Qtb3BlcmF0b3IiLCJzdWJqZWN0X3JldmlzaW9uIjoiMTYzNjMxNTA5MzY0NTc4NTE0MTQwMjk5MTEyNDI4NTg2MDA0Mjc0ODM5NjM0ODA2NjQxNzc4MTcxOTU3MDAwMzE1NDA2MjU4MzQ1ODMifQ.-jjvK-r_e6tuzz8hlM9lubM7HCtsMl2oouRyU4v1n-s"
+    },
+    {
+      "payload": {
+        "contract_version": "spine.application-calendar-cursor.v2",
+        "route": "calendar.range",
+        "ledger_id": "ledger-example",
+        "realm_id": "realm-example",
+        "recovery_epoch": "1",
+        "account_id": "account-operator",
+        "account_revision": "1",
+        "subject_id": "subject-operator",
+        "subject_revision": "16363150936457851414029911242858600427483963480664177817195700031540625834583",
+        "account_subject_binding_revision": "1",
+        "selection_id": "selection-1",
+        "access_epoch": "4",
+        "query_hash": "e9ce95c6b6da78cb894efdd9169f8707c3d52baba0294f9109b1c847070ea595",
+        "source_snapshot_hash": "1fe4b4ae757a6a92b296bd069ca60efc660e821b3552bae2bf87852a8bd4c533",
+        "evaluated_at_utc": "2026-12-12T08:00:00Z",
+        "issued_at_utc": "2026-12-12T08:00:01Z",
+        "expires_at_utc": "2026-12-12T08:15:01Z",
+        "authorization_evaluated_at_utc": "2026-12-12T08:00:00Z",
+        "authorization_valid_until_utc": "2026-12-12T08:10:00Z",
+        "stream": "unplaced",
+        "last_key": ["pickup"]
+      },
+      "token": "cal2.eyJhY2Nlc3NfZXBvY2giOiI0IiwiYWNjb3VudF9pZCI6ImFjY291bnQtb3BlcmF0b3IiLCJhY2NvdW50X3JldmlzaW9uIjoiMSIsImFjY291bnRfc3ViamVjdF9iaW5kaW5nX3JldmlzaW9uIjoiMSIsImF1dGhvcml6YXRpb25fZXZhbHVhdGVkX2F0X3V0YyI6IjIwMjYtMTItMTJUMDg6MDA6MDBaIiwiYXV0aG9yaXphdGlvbl92YWxpZF91bnRpbF91dGMiOiIyMDI2LTEyLTEyVDA4OjEwOjAwWiIsImNvbnRyYWN0X3ZlcnNpb24iOiJzcGluZS5hcHBsaWNhdGlvbi1jYWxlbmRhci1jdXJzb3IudjIiLCJldmFsdWF0ZWRfYXRfdXRjIjoiMjAyNi0xMi0xMlQwODowMDowMFoiLCJleHBpcmVzX2F0X3V0YyI6IjIwMjYtMTItMTJUMDg6MTU6MDFaIiwiaXNzdWVkX2F0X3V0YyI6IjIwMjYtMTItMTJUMDg6MDA6MDFaIiwibGFzdF9rZXkiOlsicGlja3VwIl0sImxlZGdlcl9pZCI6ImxlZGdlci1leGFtcGxlIiwicXVlcnlfaGFzaCI6ImU5Y2U5NWM2YjZkYTc4Y2I4OTRlZmRkOTE2OWY4NzA3YzNkNTJiYWJhMDI5NGY5MTA5YjFjODQ3MDcwZWE1OTUiLCJyZWFsbV9pZCI6InJlYWxtLWV4YW1wbGUiLCJyZWNvdmVyeV9lcG9jaCI6IjEiLCJyb3V0ZSI6ImNhbGVuZGFyLnJhbmdlIiwic2VsZWN0aW9uX2lkIjoic2VsZWN0aW9uLTEiLCJzb3VyY2Vfc25hcHNob3RfaGFzaCI6IjFmZTRiNGFlNzU3YTZhOTJiMjk2YmQwNjljYTYwZWZjNjYwZTgyMWIzNTUyYmFlMmJmODc4NTJhOGJkNGM1MzMiLCJzdHJlYW0iOiJ1bnBsYWNlZCIsInN1YmplY3RfaWQiOiJzdWJqZWN0LW9wZXJhdG9yIiwic3ViamVjdF9yZXZpc2lvbiI6IjE2MzYzMTUwOTM2NDU3ODUxNDE0MDI5OTExMjQyODU4NjAwNDI3NDgzOTYzNDgwNjY0MTc3ODE3MTk1NzAwMDMxNTQwNjI1ODM0NTgzIn0.ZHiuojhv5Wap-kV54f244nbvroI3-XuCCeqPIdKD-c0"
+    }
+  ]
+}

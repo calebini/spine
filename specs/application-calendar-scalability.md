@@ -6,6 +6,10 @@ calendar range target for new work. The local 0.17.0/schema-25 backend,
 registry, schemas, fixtures and routes still implement calendar v1.
 Rollout and client adoption remain blocked.
 
+**Pending clarification with successor contracts:** negative pin witnesses,
+optional-scope proof charges and release precedence below refine the
+ratified baseline (`0a0f7f2`); the rights and ceilings are unchanged.
+
 [Query](#query-and-result) · [Authority](#2-establish-authority-before-seeking-time) ·
 [Placement](#exact-placement) · [Context](#launch-context) ·
 [Links](#edge-scope-and-disclosure) · [Paging](#page-packing) ·
@@ -452,7 +456,10 @@ In the second transaction re-admit at fresh permission time. Before releasing
   direction, kind, status and bare metadata), projected locations, managed
   roles and independently visible labels. Preserve D-02's source and
   directory checks. Confirm applicable timezone evidence and conditions for
-  protected derived facts. An inaccessible source supplies only the existing
+  protected derived facts. Also guard [indexed misses](application-calendar-storage.md#release-plan)
+  even on an empty page. Losing a pin that justified a negative withholds
+  the page. That request-only evidence is not a family dependency.
+  An inaccessible source supplies only the existing
   generic state, never a protected identifier or a reason in the proof.
 - Use exact authorized lookups, not range discovery, expansion, placement
   or a second search for neighbors. Compare the authority and disclosure
@@ -754,6 +761,27 @@ request. This is not a bound for denser calendars or other proof shapes.
 Bound every intermediate set before materializing it. Fetch at most
 remaining room plus one for overflow detection.
 Real mandatory overflow still yields `capacity_exceeded` with no page.
+For a requested optional scope, first test the independent optional work
+reservations for **both** phases under the [storage rules](application-calendar-storage.md#71-statement-reservations).
+Once evaluation requires a proof, that proof is mandatory from its
+first lookup, not just on retaining the section. Do not use proof room
+as a reason to skip a lookup or choose optional unavailability. A required
+non-self directory proof (even redacted) or authorized endpoint owner at
+row 101 fails the request in either phase. Do not refund charges on a
+later optional refusal. Insufficient optional SQL reservation at the
+preflight refuses the scope before starting that work. Standalone byte
+admission, by contrast, comes **after** the required authority and
+disclosure checks for a scope passing the work and source-row gates.
+Even conclusive byte lower bounds do not short-circuit those checks.
+Count bytes with bounded storage (saturate at 65,537; never buffer
+oversized values). Do not fetch label text for a withheld label.
+Never downgrade a retained scope at release.
+
+For example, 65 authorized assignee IDs each of 256 four-byte scalars
+already need 66,560 bytes. With both reservations and source rows fitting
+but 100 proofs spent, the first required new label proof still yields
+`capacity_exceeded`, just as for one short ID. With enough proofs and
+other limits met, the oversized scope instead yields `context_unavailable`.
 Optional exhaustion during assembly yields complete sets or generic
 `context_unavailable`, never an invented empty set. Failure to complete
 a required release check withholds the page; do not strip a field or
@@ -973,6 +1001,17 @@ mixed versions. Clients validate contract, selection and query generation;
 discard failed chains, reject late responses and clear views and tokens
 on a selection switch. Never splice in a fresh query. Unknown capabilities,
 invalid responses and failed pages do not establish an empty calendar.
+
+At release, first establish a safe ready snapshot and fresh selected
+identity (unavailable infrastructure: `admission_unavailable`; no admitted
+identity: `identity_unavailable`). Compare the admitted identity, selection,
+ledger, posture, epochs, any supplied guard and known validity fences
+**before** expanding memberships or grants. Stop at an established denial.
+A changed epoch already observed wins (`access_changed`) even if reading
+the new rights would need 101 proofs. If a hard limit prevents establishing
+the change, or the epoch matches but required proof 101 is reached first,
+return `capacity_exceeded`. Do not perform extra work to look for a more
+specific denial. Always reserve safe unwind and withhold the entire page.
 
 ### Household acceptance target
 

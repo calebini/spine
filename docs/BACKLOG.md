@@ -43,6 +43,31 @@ replaces unreleased SPINE-111 calendar v1 as the sole adoption target.
 Design ratified 2026-12-26 at checkpoint `1b4c42a`; no v2 implementation or activation. The
 independent-read API used by Kinflow is unaffected.
 
+**Successor machine contracts (2026-12-26):** Design ratification recorded in
+`0a0f7f2`. [Calendar v2](../specs/application-calendar-v2-contracts.md)
+and [mandatory ownership](../specs/mandatory-item-ownership-contracts.md)
+are separate source-only candidates. Local checks cover wire validation,
+placement, cross-page cursor and digest vectors, permission and capacity
+witnesses, typed owner scope, replay identity and private cutover evidence.
+Selected calendar, declaration, independent-read, timezone and ownership
+regressions after corrections: 192 passed, 803 subtests passed. These are local results,
+not an external verdict or evidence of successor runtime behavior.
+
+**Review disposition:** Ready for human machine-contract ratification
+together with the pending range and storage clarifications.
+Three initial bounded reviews required revision (design 5 major; reads 7 major/2 minor;
+ownership 4 major/2 minor). Patched all 20. Design buildability recheck
+left one proof-vs-bytes ordering question. After optional work admission,
+required disclosure proofs precede standalone byte refusal. The final read
+consistency recheck included that residual F-04 and passed; the ownership
+consistency recheck also passed. The final F-04-only buildability recheck
+passed on 2026-12-26 (seven verified inputs, boundary preserved, zero
+findings). Report: `whetstone_runs/calendar-v2-design-003/buildability/change_audit/change_audit_report.md`.
+These are bounded checks, not convergence. Local Whetstone evidence:
+`whetstone_runs/calendar-v2-{design,read,ownership}-{001,002}/`,
+stable 0.4.0, configured GPT-6.2 Sol/medium.
+No live allowance, migration, runtime change or release approval.
+
 **[Current readiness assessment](design-notes/calendar-read-scalability.md#ratification-readiness)**
 is the review entry point. The observations below are chronological;
 later trials supersede earlier diagnoses only for the cases retested.

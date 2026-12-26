@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/mandatory-item-ownership/authoring.schema.json",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {"const": "spine.owned-item-authoring.v1"},
+        "command": {"const": "event.create"},
+        "create_owner_scope": {"$ref": "owner.schema.json"},
+        "request": {
+          "type": "object",
+          "properties": {
+            "command_id": {"type": "string", "minLength": 1},
+            "actor_subject_id": {"type": "string", "minLength": 1},
+            "created_at_utc": {"$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/utc"},
+            "title": {"type": "string", "minLength": 1},
+            "all_day": {"type": "boolean"},
+            "start_anchor": {"type": "object"},
+            "summary": {},
+            "source_ref": {},
+            "end_anchor": {"type": "object"},
+            "visibility": {},
+            "attendance_policy_ref": {}
+          },
+          "required": ["command_id", "actor_subject_id", "created_at_utc", "title", "all_day", "start_anchor"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["contract_version", "command", "create_owner_scope", "request"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {"const": "spine.owned-item-authoring.v1"},
+        "command": {"const": "task.create"},
+        "create_owner_scope": {"$ref": "owner.schema.json"},
+        "request": {
+          "type": "object",
+          "properties": {
+            "command_id": {"type": "string", "minLength": 1},
+            "actor_subject_id": {"type": "string", "minLength": 1},
+            "created_at_utc": {"$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/utc"},
+            "title": {"type": "string", "minLength": 1},
+            "summary": {},
+            "source_ref": {},
+            "due_anchor": {"type": "object"},
+            "defer_until_anchor": {"type": "object"},
+            "priority": {},
+            "subject_roles": {"type": "array"}
+          },
+          "required": ["command_id", "actor_subject_id", "created_at_utc", "title"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["contract_version", "command", "create_owner_scope", "request"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {"const": "spine.owned-item-authoring.v1"},
+        "command": {"const": "schedule.create"},
+        "create_owner_scope": {"$ref": "owner.schema.json"},
+        "request": {
+          "oneOf": [
+            {"$ref": "https://cortext.local/spine/contracts/schemas/schedule-create-request.schema.json"},
+            {"$ref": "https://cortext.local/spine/contracts/schemas/schedule-create-request-v3.schema.json"},
+            {"$ref": "https://cortext.local/spine/contracts/schemas/people/schedule-create-request-v4.schema.json"},
+            {
+              "$ref": "https://cortext.local/spine/contracts/schemas/task-completion-reminders/requests.schema.json#/$defs/create"
+            },
+            {
+              "$ref": "https://cortext.local/spine/contracts/schemas/subject-timezones/schedule-create-request.v6.schema.json"
+            }
+          ]
+        }
+      },
+      "required": ["contract_version", "command", "create_owner_scope", "request"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {"const": "spine.owned-item-authoring.v1"},
+        "command": {"const": "schedule.related_task.create"},
+        "create_owner_scope": {"$ref": "owner.schema.json"},
+        "request": {"$ref": "https://cortext.local/spine/contracts/schemas/schedule-related-task-create-request.schema.json"}
+      },
+      "required": ["contract_version", "command", "create_owner_scope", "request"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {"const": "spine.owned-item-authoring.v1"},
+        "command": {"const": "schedule.build"},
+        "create_owner_scope": {"$ref": "owner.schema.json"},
+        "request": {"$ref": "https://cortext.local/spine/contracts/schemas/schedule-countdown-builder-request.schema.json"}
+      },
+      "required": ["contract_version", "command", "create_owner_scope", "request"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {"const": "spine.owned-item-authoring.v1"},
+        "command": {"const": "subject_timezone.resolve"},
+        "create_owner_scope": {"$ref": "owner.schema.json"},
+        "request": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/subject-timezones/commands.v1.schema.json#/$defs/resolveRequest"
+        }
+      },
+      "required": ["contract_version", "command", "create_owner_scope", "request"],
+      "additionalProperties": false
+    }
+  ]
+}

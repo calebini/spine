@@ -1,0 +1,89 @@
+{
+  "contract_version": "spine.application-calendar-governance.v2",
+  "status": "candidate",
+  "applies_only_to": "spine.application-calendar-range.v2",
+  "limits": "contracts/application-calendar.v2.json#/limits",
+  "overlays": [
+    {
+      "base": "spine.trusted-web-read-normalization.v1",
+      "scope": "bounds",
+      "preserve": "shared ceilings only; calendar-specific query preimage and defaults"
+    },
+    {
+      "base": "spine.people-and-responsibility.v1",
+      "scope": "limits",
+      "replace_only": "access_proof_rows",
+      "preserve": "D-02, resource union and stricter non-proof ceilings; no change to other operations"
+    }
+  ],
+  "access_proofs": {
+    "order": ["assembly", "release"],
+    "charge": [
+      "admission_identity",
+      "current_caller_membership_including_directory_only",
+      "current_target_membership",
+      "non_self_directory_proof_even_redacted",
+      "contributing_grant",
+      "canonical_owner",
+      "consulted_zone_evidence_set",
+      "other_required_support"
+    ],
+    "deduplication": "identical fact within transaction only",
+    "future_witnesses": "charge lookup work, not active membership",
+    "overflow": "capacity_exceeded",
+    "reset_on_batch_retry_or_scope": false
+  },
+  "range": {
+    "evaluate_candidates": "distinct_authorized_assembly_before_filter",
+    "streams": ["entries", "unplaced_items"],
+    "single_assembly": true,
+    "release": "fresh_exact_whole_result_dependencies",
+    "context_order": ["primary_location", "people", "linked_items"],
+    "resource_scope": "distinct_request_union",
+    "optional_overflow_at_assembly": "context_unavailable",
+    "mandatory_overflow": "capacity_exceeded",
+    "release_downgrade": false,
+    "optional_order": [
+      "reserve_both_phases_strictly_below_interrupt",
+      "required_proofs_including_non_disclosed",
+      "standalone_size_after_proofs"
+    ],
+    "release_order": ["ready_snapshot", "fresh_identity", "compare_known_fences_before_expansion", "remaining_required_checks"],
+    "indexed_negatives": "recheck_private_pins_at_release_even_on_empty_no_family_dependency"
+  },
+  "links": {
+    "relation_types": ["depends_on", "part_of"],
+    "stored_metadata": [null, "{}"],
+    "requires": ["active", "relation_disclosure", "read_both_endpoints", "all_returned_fields"],
+    "directions": ["source", "target"],
+    "max_hops": 1,
+    "endpoint_only": ["collection", "project"],
+    "probe_formula": "r*(k+2*g)",
+    "maximum_assembly_drivers": 5000,
+    "rows": "every authorized match before deduplication"
+  },
+  "private_family": {
+    "keep": [
+      "selection",
+      "ledger_incarnation",
+      "identity_and_revisions",
+      "recovery_and_access_epochs",
+      "query_and_guard",
+      "evaluation",
+      "authority_and_expiry",
+      "D-02_sources_and_transitions",
+      "disclosure_and_temporal_dependencies",
+      "full_result_digest"
+    ],
+    "exclude": ["catalog_generation", "owner_wide_stamp", "inaccessible_ids", "rejected_candidates", "unrelated_history"],
+    "never_expose": true
+  },
+  "precedence": [
+    "transport",
+    "selection",
+    "request_and_authenticated_query_binding",
+    "live_guard",
+    "authorized_assembly_and_continuation_comparison",
+    "fresh_release_before_publication"
+  ]
+}

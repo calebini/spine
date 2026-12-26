@@ -1,0 +1,161 @@
+{
+  "contract_version": "spine.application-calendar-api.v2",
+  "ok": true,
+  "identity_basis": "self_selected",
+  "account_id": "account-operator",
+  "subject_id": "subject-operator",
+  "selection_id": "selection-1",
+  "account_revision": "1",
+  "subject_revision": "16363150936457851414029911242858600427483963480664177817195700031540625834583",
+  "account_subject_binding_revision": "1",
+  "access_epoch": "4",
+  "result_contract": "spine.application-calendar-range.v2",
+  "result": {
+    "query": {
+      "limit": "1",
+      "start_date": "2026-12-12",
+      "end_date_exclusive": "2026-12-13",
+      "timezone": "Etc/UTC",
+      "timezone_database_version": "2026e",
+      "include_terminal": false,
+      "include": ["linked_items", "people", "primary_location"]
+    },
+    "range_start_utc": "2026-12-12T00:00:00Z",
+    "range_end_utc": "2026-12-13T00:00:00Z",
+    "evaluated_at_utc": "2026-12-12T08:00:00Z",
+    "query_hash": "e9ce95c6b6da78cb894efdd9169f8707c3d52baba0294f9109b1c847070ea595",
+    "source_snapshot_hash": "1fe4b4ae757a6a92b296bd069ca60efc660e821b3552bae2bf87852a8bd4c533",
+    "coverage": "incomplete",
+    "entries": [
+      {
+        "item_id": "class",
+        "current_version": "2",
+        "item_type": "event",
+        "title": "Science class",
+        "status": "active",
+        "detail_status": "scheduled",
+        "sections": {
+          "linked_items": {
+            "availability": "available",
+            "scope": "authorized_only",
+            "coverage": "complete",
+            "value": {
+              "relation_ids": ["class-collection", "class-project", "prep-class"]
+            }
+          },
+          "people": {
+            "availability": "available",
+            "scope": "authorized_only",
+            "coverage": "complete",
+            "value": {
+              "responsibility_state": null,
+              "projection": {
+                "item_id": "class",
+                "item_type": "event",
+                "item_version": "2",
+                "associations": [],
+                "subjects": []
+              }
+            }
+          },
+          "primary_location": {
+            "availability": "available",
+            "scope": "authorized_only",
+            "coverage": "complete",
+            "value": {
+              "location_id": "rink",
+              "item_location_id": "class-place",
+              "role": "primary",
+              "label": "Community centre",
+              "kind": "place"
+            }
+          }
+        },
+        "placement": {
+          "anchor_role": "event_start",
+          "occurrence": null,
+          "actionable": true,
+          "original": {
+            "primary": {"anchor_role": "event_start", "anchor_kind": "instant_utc", "utc_instant": "2026-12-12T14:00:00Z"},
+            "end": null
+          },
+          "expressed": {
+            "primary": {"anchor_role": "event_start", "anchor_kind": "instant_utc", "utc_instant": "2026-12-12T14:00:00Z"},
+            "end": null
+          },
+          "all_day": false,
+          "sort_at_utc": "2026-12-12T14:00:00Z",
+          "end_at_utc": null,
+          "view_local_date": "2026-12-12",
+          "view_local_time": "14:00:00",
+          "view_end_local": null,
+          "occupied_start_date": "2026-12-12",
+          "occupied_end_date_exclusive": "2026-12-13",
+          "defer": null
+        }
+      }
+    ],
+    "unplaced_items": [],
+    "link_map": {
+      "relations": [
+        {
+          "relation_id": "class-collection",
+          "source_item_id": "class",
+          "target_item_id": "collection",
+          "relation_type": "part_of",
+          "relation_status": "active"
+        },
+        {
+          "relation_id": "class-project",
+          "source_item_id": "class",
+          "target_item_id": "project",
+          "relation_type": "part_of",
+          "relation_status": "active"
+        },
+        {
+          "relation_id": "prep-class",
+          "source_item_id": "prep",
+          "target_item_id": "class",
+          "relation_type": "part_of",
+          "relation_status": "active"
+        }
+      ],
+      "endpoints": [
+        {
+          "item_id": "class",
+          "current_version": "2",
+          "item_type": "event",
+          "title": "Science class",
+          "status": "active",
+          "detail_status": "scheduled"
+        },
+        {
+          "item_id": "collection",
+          "item_type": "collection",
+          "current_version": "1",
+          "title": "Weekly classes",
+          "status": "active",
+          "detail_status": null
+        },
+        {
+          "item_id": "prep",
+          "current_version": "3",
+          "item_type": "task",
+          "title": "Pack the experiment kit",
+          "status": "active",
+          "detail_status": "open"
+        },
+        {
+          "item_id": "project",
+          "item_type": "project",
+          "current_version": "1",
+          "title": "Science fair",
+          "status": "active",
+          "detail_status": null
+        }
+      ]
+    },
+    "has_more": true,
+    "next_cursor": "cal2.eyJhY2Nlc3NfZXBvY2giOiI0IiwiYWNjb3VudF9pZCI6ImFjY291bnQtb3BlcmF0b3IiLCJhY2NvdW50X3JldmlzaW9uIjoiMSIsImFjY291bnRfc3ViamVjdF9iaW5kaW5nX3JldmlzaW9uIjoiMSIsImF1dGhvcml6YXRpb25fZXZhbHVhdGVkX2F0X3V0YyI6IjIwMjYtMTItMTJUMDg6MDA6MDBaIiwiYXV0aG9yaXphdGlvbl92YWxpZF91bnRpbF91dGMiOiIyMDI2LTEyLTEyVDA4OjEwOjAwWiIsImNvbnRyYWN0X3ZlcnNpb24iOiJzcGluZS5hcHBsaWNhdGlvbi1jYWxlbmRhci1jdXJzb3IudjIiLCJldmFsdWF0ZWRfYXRfdXRjIjoiMjAyNi0xMi0xMlQwODowMDowMFoiLCJleHBpcmVzX2F0X3V0YyI6IjIwMjYtMTItMTJUMDg6MTU6MDFaIiwiaXNzdWVkX2F0X3V0YyI6IjIwMjYtMTItMTJUMDg6MDA6MDFaIiwibGFzdF9rZXkiOlsiMjAyNi0xMi0xMiIsIjEiLCIyMDI2LTEyLTEyVDE0OjAwOjAwWiIsImV2ZW50X3N0YXJ0IiwiY2xhc3MiLCIiXSwibGVkZ2VyX2lkIjoibGVkZ2VyLWV4YW1wbGUiLCJxdWVyeV9oYXNoIjoiZTljZTk1YzZiNmRhNzhjYjg5NGVmZGQ5MTY5Zjg3MDdjM2Q1MmJhYmEwMjk0ZjkxMDliMWM4NDcwNzBlYTU5NSIsInJlYWxtX2lkIjoicmVhbG0tZXhhbXBsZSIsInJlY292ZXJ5X2Vwb2NoIjoiMSIsInJvdXRlIjoiY2FsZW5kYXIucmFuZ2UiLCJzZWxlY3Rpb25faWQiOiJzZWxlY3Rpb24tMSIsInNvdXJjZV9zbmFwc2hvdF9oYXNoIjoiMWZlNGI0YWU3NTdhNmE5MmIyOTZiZDA2OWNhNjBlZmM2NjBlODIxYjM1NTJiYWUyYmY4Nzg1MmE4YmQ0YzUzMyIsInN0cmVhbSI6InJlc29sdmVkIiwic3ViamVjdF9pZCI6InN1YmplY3Qtb3BlcmF0b3IiLCJzdWJqZWN0X3JldmlzaW9uIjoiMTYzNjMxNTA5MzY0NTc4NTE0MTQwMjk5MTEyNDI4NTg2MDA0Mjc0ODM5NjM0ODA2NjQxNzc4MTcxOTU3MDAwMzE1NDA2MjU4MzQ1ODMifQ.-jjvK-r_e6tuzz8hlM9lubM7HCtsMl2oouRyU4v1n-s"
+  }
+}

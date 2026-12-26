@@ -1,0 +1,66 @@
+{
+  "anchor_role": "event_start",
+  "occurrence": {
+    "occurrence_id": "occurrence-moved-v2",
+    "occurrence_key": "selector-2026-03-07",
+    "recurrence_set_id": "weekly-ny",
+    "recurrence_revision_id": "revision-2",
+    "source_item_version": "3",
+    "lifecycle": "active",
+    "actionable": true
+  },
+  "actionable": true,
+  "original": {
+    "primary": {
+      "anchor_role": "event_start",
+      "anchor_kind": "local_instant",
+      "local_date": "2026-03-07",
+      "local_time": "01:30:00",
+      "utc_instant": "2026-03-07T06:30:00Z",
+      "timezone": "America/New_York",
+      "timezone_database_version": "2026e",
+      "resolution_kind": "unambiguous"
+    },
+    "end": {
+      "anchor_role": "event_end",
+      "anchor_kind": "local_instant",
+      "local_date": "2026-03-07",
+      "local_time": "03:30:00",
+      "utc_instant": "2026-03-07T08:30:00Z",
+      "timezone": "America/New_York",
+      "timezone_database_version": "2026e",
+      "resolution_kind": "unambiguous"
+    }
+  },
+  "expressed": {
+    "primary": {
+      "anchor_role": "event_start",
+      "anchor_kind": "local_instant",
+      "local_date": "2026-03-08",
+      "local_time": "01:30:00",
+      "utc_instant": "2026-03-08T06:30:00Z",
+      "timezone": "America/New_York",
+      "timezone_database_version": "2026e",
+      "resolution_kind": "unambiguous"
+    },
+    "end": {
+      "anchor_role": "event_end",
+      "anchor_kind": "local_instant",
+      "local_date": "2026-03-08",
+      "local_time": "04:30:00",
+      "utc_instant": "2026-03-08T08:30:00Z",
+      "timezone": "America/New_York",
+      "timezone_database_version": "2026e",
+      "resolution_kind": "unambiguous"
+    }
+  },
+  "all_day": false,
+  "sort_at_utc": "2026-03-08T06:30:00Z",
+  "end_at_utc": "2026-03-08T08:30:00Z",
+  "view_local_date": "2026-03-07",
+  "view_local_time": "22:30:00",
+  "view_end_local": "2026-03-08T00:30:00",
+  "occupied_start_date": "2026-03-08",
+  "occupied_end_date_exclusive": "2026-03-09",
+  "defer": null
+}

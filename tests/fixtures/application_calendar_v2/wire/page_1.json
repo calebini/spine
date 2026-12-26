@@ -1,0 +1,127 @@
+{
+  "contract_version": "spine.application-calendar-api.v2",
+  "ok": true,
+  "identity_basis": "self_selected",
+  "account_id": "account-operator",
+  "subject_id": "subject-operator",
+  "selection_id": "selection-1",
+  "account_revision": "1",
+  "subject_revision": "16363150936457851414029911242858600427483963480664177817195700031540625834583",
+  "account_subject_binding_revision": "1",
+  "access_epoch": "4",
+  "result_contract": "spine.application-calendar-range.v2",
+  "result": {
+    "query": {
+      "limit": "1",
+      "start_date": "2026-12-12",
+      "end_date_exclusive": "2026-12-13",
+      "timezone": "Etc/UTC",
+      "timezone_database_version": "2026e",
+      "include_terminal": false,
+      "include": ["linked_items", "people", "primary_location"]
+    },
+    "range_start_utc": "2026-12-12T00:00:00Z",
+    "range_end_utc": "2026-12-13T00:00:00Z",
+    "evaluated_at_utc": "2026-12-12T08:00:00Z",
+    "query_hash": "e9ce95c6b6da78cb894efdd9169f8707c3d52baba0294f9109b1c847070ea595",
+    "source_snapshot_hash": "1fe4b4ae757a6a92b296bd069ca60efc660e821b3552bae2bf87852a8bd4c533",
+    "coverage": "incomplete",
+    "entries": [
+      {
+        "item_id": "prep",
+        "current_version": "3",
+        "item_type": "task",
+        "title": "Pack the experiment kit",
+        "status": "active",
+        "detail_status": "open",
+        "sections": {
+          "linked_items": {
+            "availability": "available",
+            "scope": "authorized_only",
+            "coverage": "complete",
+            "value": {
+              "relation_ids": ["prep-class"]
+            }
+          },
+          "people": {
+            "availability": "available",
+            "scope": "authorized_only",
+            "coverage": "complete",
+            "value": {
+              "responsibility_state": "assigned",
+              "projection": {
+                "item_id": "prep",
+                "item_type": "task",
+                "item_version": "3",
+                "associations": [
+                  {"item_subject_role_id": "role-a", "subject_id": "lee", "role": "assignee", "status": "active"}
+                ],
+                "subjects": [
+                  {
+                    "subject_id": "lee",
+                    "label": {"availability": "not_disclosed"}
+                  }
+                ]
+              }
+            }
+          },
+          "primary_location": {"availability": "available", "scope": "authorized_only", "coverage": "complete", "value": null}
+        },
+        "placement": {
+          "anchor_role": "task_due",
+          "occurrence": null,
+          "actionable": false,
+          "original": {
+            "primary": {"anchor_role": "task_due", "anchor_kind": "instant_utc", "utc_instant": "2026-12-12T12:00:00Z"},
+            "end": null
+          },
+          "expressed": {
+            "primary": {"anchor_role": "task_due", "anchor_kind": "instant_utc", "utc_instant": "2026-12-12T12:00:00Z"},
+            "end": null
+          },
+          "all_day": false,
+          "sort_at_utc": "2026-12-12T12:00:00Z",
+          "end_at_utc": null,
+          "view_local_date": "2026-12-12",
+          "view_local_time": "12:00:00",
+          "view_end_local": null,
+          "occupied_start_date": "2026-12-12",
+          "occupied_end_date_exclusive": "2026-12-13",
+          "defer": {"state": "deferred", "until_utc": "2026-12-12T13:00:00Z"}
+        }
+      }
+    ],
+    "unplaced_items": [],
+    "link_map": {
+      "relations": [
+        {
+          "relation_id": "prep-class",
+          "source_item_id": "prep",
+          "target_item_id": "class",
+          "relation_type": "part_of",
+          "relation_status": "active"
+        }
+      ],
+      "endpoints": [
+        {
+          "item_id": "class",
+          "current_version": "2",
+          "item_type": "event",
+          "title": "Science class",
+          "status": "active",
+          "detail_status": "scheduled"
+        },
+        {
+          "item_id": "prep",
+          "current_version": "3",
+          "item_type": "task",
+          "title": "Pack the experiment kit",
+          "status": "active",
+          "detail_status": "open"
+        }
+      ]
+    },
+    "has_more": true,
+    "next_cursor": "cal2.eyJhY2Nlc3NfZXBvY2giOiI0IiwiYWNjb3VudF9pZCI6ImFjY291bnQtb3BlcmF0b3IiLCJhY2NvdW50X3JldmlzaW9uIjoiMSIsImFjY291bnRfc3ViamVjdF9iaW5kaW5nX3JldmlzaW9uIjoiMSIsImF1dGhvcml6YXRpb25fZXZhbHVhdGVkX2F0X3V0YyI6IjIwMjYtMTItMTJUMDg6MDA6MDBaIiwiYXV0aG9yaXphdGlvbl92YWxpZF91bnRpbF91dGMiOiIyMDI2LTEyLTEyVDA4OjEwOjAwWiIsImNvbnRyYWN0X3ZlcnNpb24iOiJzcGluZS5hcHBsaWNhdGlvbi1jYWxlbmRhci1jdXJzb3IudjIiLCJldmFsdWF0ZWRfYXRfdXRjIjoiMjAyNi0xMi0xMlQwODowMDowMFoiLCJleHBpcmVzX2F0X3V0YyI6IjIwMjYtMTItMTJUMDg6MTU6MDFaIiwiaXNzdWVkX2F0X3V0YyI6IjIwMjYtMTItMTJUMDg6MDA6MDFaIiwibGFzdF9rZXkiOlsiMjAyNi0xMi0xMiIsIjEiLCIyMDI2LTEyLTEyVDEyOjAwOjAwWiIsInRhc2tfZHVlIiwicHJlcCIsIiJdLCJsZWRnZXJfaWQiOiJsZWRnZXItZXhhbXBsZSIsInF1ZXJ5X2hhc2giOiJlOWNlOTVjNmI2ZGE3OGNiODk0ZWZkZDkxNjlmODcwN2MzZDUyYmFiYTAyOTRmOTEwOWIxYzg0NzA3MGVhNTk1IiwicmVhbG1faWQiOiJyZWFsbS1leGFtcGxlIiwicmVjb3ZlcnlfZXBvY2giOiIxIiwicm91dGUiOiJjYWxlbmRhci5yYW5nZSIsInNlbGVjdGlvbl9pZCI6InNlbGVjdGlvbi0xIiwic291cmNlX3NuYXBzaG90X2hhc2giOiIxZmU0YjRhZTc1N2E2YTkyYjI5NmJkMDY5Y2E2MGVmYzY2MGU4MjFiMzU1MmJhZTJiZjg3ODUyYThiZDRjNTMzIiwic3RyZWFtIjoicmVzb2x2ZWQiLCJzdWJqZWN0X2lkIjoic3ViamVjdC1vcGVyYXRvciIsInN1YmplY3RfcmV2aXNpb24iOiIxNjM2MzE1MDkzNjQ1Nzg1MTQxNDAyOTkxMTI0Mjg1ODYwMDQyNzQ4Mzk2MzQ4MDY2NDE3NzgxNzE5NTcwMDAzMTU0MDYyNTgzNDU4MyJ9.TPI_9cw-I5aVAOAZkzpvvjYOw_uYAIKDarDvw9zzkWo"
+  }
+}

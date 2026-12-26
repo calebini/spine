@@ -1,0 +1,73 @@
+{
+  "facts": {
+    "access_epoch": "4",
+    "directory_start": "T",
+    "label_disclosed": true,
+    "edge_bare": true,
+    "permission_deadline": "T",
+    "incarnation": "A",
+    "time_evidence": "current",
+    "selection": "one",
+    "readable": true,
+    "buffer_releasable": true,
+    "result": "S",
+    "unrelated_title": "A",
+    "hidden_edge": "opaque",
+    "pin_unrelated_addition": false,
+    "negative_pin_supported": true
+  },
+  "changes": [
+    ["unrelated_title", "B", "ok", "ok"],
+    ["hidden_edge", "none", "ok", "ok"],
+    ["result", "S2", "ok", "access_changed"],
+    ["directory_start", "T2", "access_changed", "access_changed"],
+    ["edge_bare", false, "access_changed", "access_changed"],
+    ["label_disclosed", false, "access_changed", "access_changed"],
+    ["readable", false, "access_changed", "access_changed"],
+    ["buffer_releasable", false, "access_changed", "access_changed"],
+    ["access_epoch", "5", "access_changed", "access_changed"],
+    ["permission_deadline", "earlier", "access_changed", "access_changed"],
+    ["selection", "two", "access_changed", "access_changed"],
+    ["time_evidence", "changed", "access_changed", "access_changed"],
+    ["pin_unrelated_addition", true, "ok", "ok"],
+    ["negative_pin_supported", false, "access_changed", "access_changed"]
+  ],
+  "guards": [
+    ["4", "4", "5", "access_changed"],
+    ["4", "5", "5", "invalid_request"],
+    ["4", null, "5", "invalid_request"],
+    [null, "4", "4", "invalid_request"],
+    [null, null, "4", "ok"]
+  ],
+  "deadlines": [
+    ["2026-12-12T08:00:00Z", "access_changed"],
+    ["2026-12-12T08:00:01Z", "ok"],
+    ["2026-12-12T08:09:59Z", "ok"],
+    ["2026-12-12T08:10:00Z", "access_changed"],
+    ["2026-12-12T08:15:01Z", "access_changed"]
+  ],
+  "release_races": [
+    ["epoch_changed", 101, "access_changed"],
+    ["epoch_same", 101, "capacity_exceeded"],
+    ["exhausted_before_epoch", 0, "capacity_exceeded"],
+    ["ready_failed", 0, "admission_unavailable"],
+    ["identity_denied", 0, "identity_unavailable"]
+  ],
+  "cursor_controls": [
+    [
+      "missing",
+      ["zz"],
+      "access_changed"
+    ],
+    [
+      "final",
+      ["return"],
+      "access_changed"
+    ],
+    [
+      "nonfinal",
+      ["pickup"],
+      "ok"
+    ]
+  ]
+}

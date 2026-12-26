@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/mandatory-item-ownership/intent.schema.json",
+  "type": "object",
+  "properties": {
+    "contract_version": {"const": "spine.owned-item-intent.v1"},
+    "command": {
+      "enum": ["schedule.create", "schedule.related_task.create", "event.create", "task.create"]
+    },
+    "create_owner_scope": {"$ref": "owner.schema.json"},
+    "domain_intent_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])"}
+  },
+  "required": ["contract_version", "command", "create_owner_scope", "domain_intent_sha256"],
+  "additionalProperties": false
+}

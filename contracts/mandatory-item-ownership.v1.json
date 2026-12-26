@@ -1,0 +1,47 @@
+{
+  "contract_version": "spine.mandatory-item-ownership.v1",
+  "status": "candidate",
+  "scope": "source_only",
+  "schemas": {
+    "authoring": "contracts/schemas/mandatory-item-ownership/authoring.schema.json",
+    "preview": "contracts/schemas/mandatory-item-ownership/preview.schema.json",
+    "intent": "contracts/schemas/mandatory-item-ownership/intent.schema.json",
+    "cutover": "contracts/schemas/mandatory-item-ownership/cutover.schema.json"
+  },
+  "admission": {
+    "local_writes": ["event.create", "task.create", "schedule.create", "schedule.related_task.create"],
+    "local_previews": ["schedule.build", "subject_timezone.resolve"],
+    "scope_path": "/create_owner_scope",
+    "body_path": "/request",
+    "preview_path": "/result",
+    "write_response": "inherited",
+    "legacy_unwrapped": "historical_replay_only",
+    "web": "checked_outer_scope",
+    "generated": "task_owner",
+    "bound_agent": "configured_admitted_group_only",
+    "import": "one_explicit_owner_per_item"
+  },
+  "identity": {
+    "derivation": "spine.command-id.v1",
+    "owner_prefix_and_role": "item_access_owner",
+    "receipt_prefix_and_role": "command_receipt",
+    "receipt_path": "/",
+    "intent_digest": "sha256",
+    "encoding": "spine.canonical-json.v1"
+  },
+  "offline": {
+    "command": "migration.item_owner.cutover",
+    "id_prefix": "item_owner_cutover_",
+    "owner_path": "/assignments/{zero_based_index}/create_owner_scope",
+    "order": "item_id_utf8_ascending",
+    "approval": "verified_separately",
+    "empty": "no_ownership_effects"
+  },
+  "fixtures": {
+    "authoring": "tests/fixtures/mandatory_item_ownership/authoring.json",
+    "previews": "tests/fixtures/mandatory_item_ownership/previews.json",
+    "intent": "tests/fixtures/mandatory_item_ownership/intent.json",
+    "cutover": "tests/fixtures/mandatory_item_ownership/cutover.json",
+    "guards": "tests/fixtures/mandatory_item_ownership/guards.json"
+  }
+}

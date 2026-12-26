@@ -1,0 +1,85 @@
+{
+  "build": {
+    "contract_version": "spine.owned-item-preview.v1",
+    "command": "schedule.build",
+    "create_owner_scope": {"owner_kind": "subject_group", "owner_group_id": "group_household"},
+    "result": {
+      "ok": true,
+      "command": "schedule.build",
+      "response_contract": "spine.schedule-countdown-builder-response.v1",
+      "effect": "schedule_create_request_built",
+      "reference_time_utc": "2035-02-01T12:00:00Z",
+      "event_at_utc": "2035-02-01T14:00:00Z",
+      "timezone": "America/Toronto",
+      "timezone_database_version": "2026e",
+      "estimated_reminder_count": "4",
+      "schedule_create_request": {
+        "contract_version": "spine.schedule-create.v2",
+        "command_id": "relative-event-countdown-001",
+        "actor_subject_id": "subject_owner",
+        "created_at_utc": "2035-02-01T12:00:00Z",
+        "item": {
+          "item_type": "event",
+          "title": "Leave for appointment",
+          "event_detail": {"all_day": false, "visibility": "private"}
+        },
+        "scheduled_time": {
+          "local_date": "2035-02-01",
+          "local_time": "09:00:00",
+          "timezone": "America/Toronto",
+          "timezone_database_version": {"kind": "explicit", "version": "2026e"},
+          "time_basis": "local_instant"
+        },
+        "delivery": {
+          "recipient_kind": "subject",
+          "recipient_subject_id": "subject_owner",
+          "channel": "whatsapp",
+          "target": {"resolution": "explicit", "delivery_target_id": "delivery_target_household"}
+        },
+        "notification_plan": {
+          "mode": "none",
+          "custom_additions": [
+            {
+              "policy_key": "countdown",
+              "schedule": {
+                "kind": "repeat_window",
+                "start": {"kind": "target_offset", "offset_basis": "elapsed", "offset_seconds": "-7200"},
+                "stop": {"kind": "target_offset", "offset_basis": "elapsed", "offset_seconds": "0"},
+                "stop_inclusive": false,
+                "cadence": {"kind": "fixed_elapsed", "interval_seconds": "1800"}
+              },
+              "late_handling": {"kind": "skip"}
+            }
+          ]
+        },
+        "materialization": {
+          "mode": "bounded",
+          "evaluated_at_utc": "2035-02-01T12:00:00Z",
+          "range": {"kind": "item_relative", "start_offset_seconds": "-7200", "end_offset_seconds": "0"},
+          "limit": "1000"
+        }
+      }
+    },
+    "ok": true
+  },
+  "resolve": {
+    "contract_version": "spine.owned-item-preview.v1",
+    "command": "subject_timezone.resolve",
+    "create_owner_scope": {"owner_kind": "subject_group", "owner_group_id": "group_household"},
+    "result": {
+      "ok": true,
+      "command": "subject_timezone.resolve",
+      "response_contract": "spine.subject-timezones.v1",
+      "resolved": {
+        "timezone": "America/Toronto",
+        "local_date": "2026-12-15",
+        "local_time": "09:00:00",
+        "utc_instant": "2026-12-15T14:00:00Z",
+        "timezone_database_version": "2026e",
+        "offset_seconds": "-18000"
+      },
+      "preview_guard": "opaque-bound-preview"
+    },
+    "ok": true
+  }
+}

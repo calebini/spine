@@ -1,0 +1,23 @@
+{
+  "contract_version": "spine.application-calendar-package-pins.v2",
+  "status": "candidate",
+  "scope": "source_only",
+  "sha256": {
+    "contracts/application-calendar.v2.json": "98160372ac7c2218ed98015fa359f878ea83934caa82fc2d5e36598365b52aaa",
+    "contracts/application-calendar-cursor.v2.json": "8d29aad2cba9babdc9a61a7dc165f762726b92d5db9058171420eb72d9beb774",
+    "contracts/application-calendar-governance.v2.json": "cf15d2f9a850e9449d0ddd90c11072f48672d029783a07d52a09886549c3f6df",
+    "contracts/schemas/application-calendar-v2/capabilities.schema.json": "3b19448a8a4e97a809db7e45289d17ec384df1133c9e142ae66176a821e794cd",
+    "contracts/schemas/application-calendar-v2/cursor.schema.json": "d6eb2941f0ec2c780e6c83109e702d21e16199f01e05670f73550db0d5de9941",
+    "contracts/schemas/application-calendar-v2/error.schema.json": "c8bef5ed343d3f4537fbb9c1c301d35240c9882ecef66dc32b3d8fe717b17b7a",
+    "contracts/schemas/application-calendar-v2/placement.schema.json": "1451e670a3183542b68c8db6b64e05ac199eb327ec9f95dff1ba09fac4a7f7b9",
+    "contracts/schemas/application-calendar-v2/request.schema.json": "1d3e9d04b95ca66dcacf17acaf2a27c98e6552328eb74098d1128ee2400311f6",
+    "contracts/schemas/application-calendar-v2/response.schema.json": "4c1de053a683c8a221de1acd4c4ab9131256d0950b45f5f382c62b99ea42a02e",
+    "contracts/schemas/application-calendar-v2/sections.schema.json": "c57eb370a2416f3a2cab07013cefe48e10fabcd3b2a4a97826c52d4101eb9db6",
+    "contracts/schemas/application-calendar-v2/types.schema.json": "a5c31d5123c39d5876d774a3af39f7fa7ec96b5a269323f0483dfd8d984fe3dc",
+    "contracts/schemas/people/types.schema.json": "dbe2f894534bf9fea18779d5051e814b133bcad62d30f5e4e751c947fec43dd0",
+    "contracts/trusted-web-read-cursor.v2.json": "a963f831f033ded1e6421af04ee0b5b52644eb2d6bec72e3bf42f90899481e16",
+    "contracts/trusted-web-read-normalization.v1.json": "a94d7c7b8d2a31d65681f97ae3428c11899c67e2002462369554d5a4b7aeca28",
+    "contracts/trusted-web-read-projection.v1.json": "a0d08aa5665e71c51cf5f0c1f295c1138c467ba3b23925efdfd41cd3266d2b13",
+    "contracts/people-and-responsibility.v1.json": "4ed116a9c8408dd9056beb7c2ae682ab82e45d710133db1596223bdb4b1efbc9"
+  }
+}

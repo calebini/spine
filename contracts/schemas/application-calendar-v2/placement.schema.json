@@ -1,0 +1,340 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/application-calendar-v2/placement.schema.json",
+  "title": "Calendar range v2 — one resolved placement",
+  "$comment": "Resolved entries only. Validate Gregorian formats, zone resolution, cross-field equality, ordering, overlap and clipping under application-calendar-scalability §3. No derived end is written back as an authored anchor.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "anchor_role",
+    "occurrence",
+    "actionable",
+    "original",
+    "expressed",
+    "all_day",
+    "sort_at_utc",
+    "end_at_utc",
+    "view_local_date",
+    "view_local_time",
+    "view_end_local",
+    "occupied_start_date",
+    "occupied_end_date_exclusive",
+    "defer"
+  ],
+  "properties": {
+    "anchor_role": {
+      "enum": ["event_start", "task_due"]
+    },
+    "occurrence": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/occurrence"}
+      ]
+    },
+    "actionable": {"type": "boolean"},
+    "original": {"$ref": "#/$defs/bounds"},
+    "expressed": {"$ref": "#/$defs/bounds"},
+    "all_day": {"type": "boolean"},
+    "sort_at_utc": {"$ref": "types.schema.json#/$defs/utc"},
+    "end_at_utc": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "types.schema.json#/$defs/utc"}
+      ]
+    },
+    "view_local_date": {"$ref": "types.schema.json#/$defs/date"},
+    "view_local_time": {"$ref": "types.schema.json#/$defs/local_time"},
+    "view_end_local": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "types.schema.json#/$defs/local_datetime"}
+      ]
+    },
+    "occupied_start_date": {"$ref": "types.schema.json#/$defs/date"},
+    "occupied_end_date_exclusive": {"$ref": "types.schema.json#/$defs/date"},
+    "defer": {
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/defer"}
+      ]
+    }
+  },
+  "$defs": {
+    "occurrence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "occurrence_id",
+        "occurrence_key",
+        "recurrence_set_id",
+        "recurrence_revision_id",
+        "source_item_version",
+        "lifecycle",
+        "actionable"
+      ],
+      "properties": {
+        "occurrence_id": {"$ref": "types.schema.json#/$defs/id"},
+        "occurrence_key": {"$ref": "types.schema.json#/$defs/canonical_occurrence_key"},
+        "recurrence_set_id": {"$ref": "types.schema.json#/$defs/id"},
+        "recurrence_revision_id": {"$ref": "types.schema.json#/$defs/id"},
+        "source_item_version": {"$ref": "types.schema.json#/$defs/version"},
+        "lifecycle": {
+          "enum": ["active", "completed", "cancelled"]
+        },
+        "actionable": {"type": "boolean"}
+      },
+      "if": {
+        "properties": {
+          "lifecycle": {"const": "active"}
+        }
+      },
+      "then": {
+        "properties": {
+          "actionable": {"const": true}
+        }
+      },
+      "else": {
+        "properties": {
+          "actionable": {"const": false}
+        }
+      }
+    },
+    "defer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "until_utc"],
+      "properties": {
+        "state": {
+          "enum": ["not_deferred", "deferred", "defer_elapsed"]
+        },
+        "until_utc": true
+      },
+      "if": {
+        "properties": {
+          "state": {"const": "not_deferred"}
+        }
+      },
+      "then": {
+        "properties": {
+          "until_utc": {"type": "null"}
+        }
+      },
+      "else": {
+        "properties": {
+          "until_utc": {"$ref": "types.schema.json#/$defs/utc"}
+        }
+      }
+    },
+    "anchor": {
+      "$ref": "types.schema.json#/$defs/anchor",
+      "properties": {
+        "timezone_database_version": {
+          "not": {"const": "system_current"}
+        }
+      }
+    },
+    "bounds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary", "end"],
+      "properties": {
+        "primary": {"$ref": "#/$defs/anchor"},
+        "end": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "$ref": "#/$defs/anchor",
+              "properties": {
+                "anchor_role": {"const": "event_end"},
+                "anchor_kind": {
+                  "enum": ["instant_utc", "local_instant", "local_date"]
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "event": {
+      "properties": {
+        "primary": {
+          "properties": {
+            "anchor_role": {"const": "event_start"},
+            "anchor_kind": {
+              "enum": ["instant_utc", "local_instant", "local_date"]
+            }
+          }
+        }
+      }
+    },
+    "task": {
+      "properties": {
+        "primary": {
+          "properties": {
+            "anchor_role": {"const": "task_due"}
+          }
+        },
+        "end": {"type": "null"}
+      }
+    },
+    "date": {
+      "properties": {
+        "primary": {
+          "properties": {
+            "anchor_kind": {"const": "local_date"}
+          }
+        }
+      }
+    },
+    "window": {
+      "properties": {
+        "primary": {
+          "properties": {
+            "anchor_kind": {
+              "enum": ["local_window", "utc_window"]
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "anchor_role": {"const": "event_start"}
+        }
+      },
+      "then": {
+        "properties": {
+          "defer": {"type": "null"},
+          "original": {"$ref": "#/$defs/event"},
+          "expressed": {"$ref": "#/$defs/event"},
+          "occurrence": {
+            "properties": {
+              "lifecycle": {
+                "enum": ["active", "cancelled"]
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "defer": {"type": "object"},
+          "original": {"$ref": "#/$defs/task"},
+          "expressed": {"$ref": "#/$defs/task"}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "all_day": {"const": true}
+        }
+      },
+      "then": {
+        "properties": {
+          "original": {"$ref": "#/$defs/date"},
+          "expressed": {"$ref": "#/$defs/date"},
+          "view_local_time": {"const": "00:00:00"}
+        }
+      },
+      "else": {
+        "properties": {
+          "original": {
+            "not": {"$ref": "#/$defs/date"}
+          },
+          "expressed": {
+            "not": {"$ref": "#/$defs/date"}
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "properties": {
+              "all_day": {"const": true}
+            }
+          },
+          {
+            "properties": {
+              "expressed": {"$ref": "#/$defs/window"}
+            }
+          },
+          {
+            "properties": {
+              "expressed": {
+                "properties": {
+                  "end": {"type": "object"}
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "end_at_utc": {"type": "string"},
+          "view_end_local": {"type": "string"}
+        }
+      },
+      "else": {
+        "properties": {
+          "end_at_utc": {"type": "null"},
+          "view_end_local": {"type": "null"}
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "occurrence": {"type": "object"}
+        }
+      },
+      "then": {
+        "properties": {
+          "original": {
+            "not": {"$ref": "#/$defs/window"}
+          },
+          "expressed": {
+            "not": {"$ref": "#/$defs/window"}
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "properties": {
+              "defer": {
+                "type": "object",
+                "properties": {
+                  "state": {"const": "deferred"}
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "occurrence": {
+                "type": "object",
+                "properties": {
+                  "actionable": {"const": false}
+                }
+              }
+            }
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "actionable": {"const": false}
+        }
+      }
+    }
+  ]
+}

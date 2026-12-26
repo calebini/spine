@@ -1,0 +1,22 @@
+{
+  "anchor_role": "event_start",
+  "occurrence": null,
+  "actionable": true,
+  "original": {
+    "primary": {"anchor_role": "event_start", "anchor_kind": "instant_utc", "utc_instant": "2026-12-11T23:30:00Z"},
+    "end": {"anchor_role": "event_end", "anchor_kind": "instant_utc", "utc_instant": "2026-12-12T01:00:00Z"}
+  },
+  "expressed": {
+    "primary": {"anchor_role": "event_start", "anchor_kind": "instant_utc", "utc_instant": "2026-12-11T23:30:00Z"},
+    "end": {"anchor_role": "event_end", "anchor_kind": "instant_utc", "utc_instant": "2026-12-12T01:00:00Z"}
+  },
+  "all_day": false,
+  "sort_at_utc": "2026-12-11T23:30:00Z",
+  "end_at_utc": "2026-12-12T01:00:00Z",
+  "view_local_date": "2026-12-11",
+  "view_local_time": "23:30:00",
+  "view_end_local": "2026-12-12T01:00:00",
+  "occupied_start_date": "2026-12-12",
+  "occupied_end_date_exclusive": "2026-12-13",
+  "defer": null
+}

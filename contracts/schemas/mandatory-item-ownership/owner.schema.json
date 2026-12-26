@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/mandatory-item-ownership/owner.schema.json",
+  "allOf": [
+    {"$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/owner"},
+    {
+      "type": "object",
+      "properties": {
+        "owner_subject_id": {"$ref": "../local-ownership-bootstrap/types.schema.json#/$defs/id"},
+        "owner_group_id": {"$ref": "../local-ownership-bootstrap/types.schema.json#/$defs/id"}
+      }
+    }
+  ]
+}

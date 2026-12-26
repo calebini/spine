@@ -1,0 +1,22 @@
+{
+  "anchor_role": "task_due",
+  "occurrence": null,
+  "actionable": false,
+  "original": {
+    "primary": {"anchor_role": "task_due", "anchor_kind": "instant_utc", "utc_instant": "2026-12-12T12:00:00Z"},
+    "end": null
+  },
+  "expressed": {
+    "primary": {"anchor_role": "task_due", "anchor_kind": "instant_utc", "utc_instant": "2026-12-12T12:00:00Z"},
+    "end": null
+  },
+  "all_day": false,
+  "sort_at_utc": "2026-12-12T12:00:00Z",
+  "end_at_utc": null,
+  "view_local_date": "2026-12-12",
+  "view_local_time": "12:00:00",
+  "view_end_local": null,
+  "occupied_start_date": "2026-12-12",
+  "occupied_end_date_exclusive": "2026-12-13",
+  "defer": {"state": "deferred", "until_utc": "2026-12-12T13:00:00Z"}
+}

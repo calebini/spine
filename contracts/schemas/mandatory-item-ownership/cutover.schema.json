@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/mandatory-item-ownership/cutover.schema.json",
+  "$defs": {
+    "plan": {
+      "type": "object",
+      "properties": {
+        "contract_version": {"const": "spine.item-owner-inventory.v1"},
+        "ledger_instance_id": {"$ref": "../local-ownership-bootstrap/types.schema.json#/$defs/instanceId"},
+        "predecessor_schema": {"$ref": "../local-ownership-bootstrap/types.schema.json#/$defs/positive"},
+        "access_state": {
+          "oneOf": [
+            {"$ref": "../local-ownership-bootstrap/types.schema.json#/$defs/stateRow"},
+            {"type": "null"}
+          ]
+        },
+        "assignments": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "properties": {
+              "item_id": {"type": "string", "minLength": 1},
+              "current_version": {"$ref": "../local-ownership-bootstrap/types.schema.json#/$defs/positive"},
+              "create_owner_scope": {"$ref": "owner.schema.json"}
+            },
+            "required": ["item_id", "current_version", "create_owner_scope"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["contract_version", "ledger_instance_id", "predecessor_schema", "access_state", "assignments"],
+      "additionalProperties": false
+    },
+    "approval": {
+      "type": "object",
+      "properties": {
+        "contract_version": {"const": "spine.item-owner-approval.v1"},
+        "inventory_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])"},
+        "approved_by_subject_id": {"$ref": "../local-ownership-bootstrap/types.schema.json#/$defs/id"},
+        "approved_at_utc": {"$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/utc"},
+        "approval_reference": {"$ref": "../local-ownership-bootstrap/types.schema.json#/$defs/id"}
+      },
+      "required": ["contract_version", "inventory_sha256", "approved_by_subject_id", "approved_at_utc", "approval_reference"],
+      "additionalProperties": false
+    },
+    "receipt": {
+      "type": "object",
+      "properties": {
+        "contract_version": {"const": "spine.item-owner-cutover-receipt.v1"},
+        "inventory_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])"},
+        "approval_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])"},
+        "command_id": {"$ref": "../local-ownership-bootstrap/types.schema.json#/$defs/id"},
+        "command_receipt_id": {"$ref": "../local-ownership-bootstrap/types.schema.json#/$defs/id"},
+        "actor_subject_id": {"$ref": "../local-ownership-bootstrap/types.schema.json#/$defs/id"},
+        "committed_at_utc": {"$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/utc"},
+        "assigned": {"$ref": "../local-ownership-bootstrap/types.schema.json#/$defs/positive"},
+        "access_state": {"$ref": "../local-ownership-bootstrap/types.schema.json#/$defs/stateRow"}
+      },
+      "required": [
+        "contract_version",
+        "inventory_sha256",
+        "approval_sha256",
+        "command_id",
+        "command_receipt_id",
+        "actor_subject_id",
+        "committed_at_utc",
+        "assigned",
+        "access_state"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "oneOf": [
+    {"$ref": "#/$defs/plan"},
+    {"$ref": "#/$defs/approval"},
+    {"$ref": "#/$defs/receipt"}
+  ]
+}

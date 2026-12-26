@@ -1,0 +1,429 @@
+{
+  "task": {
+    "contract_version": "spine.owned-item-authoring.v1",
+    "command": "task.create",
+    "create_owner_scope": {"owner_kind": "subject_group", "owner_group_id": "group_household"},
+    "request": {
+      "command_id": "household-kit",
+      "actor_subject_id": "subject_operator",
+      "created_at_utc": "2026-12-10T12:00:00Z",
+      "title": "Pack kit"
+    }
+  },
+  "event": {
+    "contract_version": "spine.owned-item-authoring.v1",
+    "command": "event.create",
+    "create_owner_scope": {"owner_kind": "subject", "owner_subject_id": "subject_lynn"},
+    "request": {
+      "command_id": "class",
+      "actor_subject_id": "subject_operator",
+      "created_at_utc": "2026-12-10T12:00:00Z",
+      "title": "Class",
+      "all_day": false,
+      "start_anchor": {"anchor_kind": "instant_utc", "utc_instant": "2026-12-25T10:00:00Z"}
+    }
+  },
+  "related": {
+    "contract_version": "spine.owned-item-authoring.v1",
+    "command": "schedule.related_task.create",
+    "create_owner_scope": {"owner_kind": "subject", "owner_subject_id": "subject_lynn"},
+    "request": {
+      "contract_version": "spine.schedule-related-task-create.v1",
+      "command_id": "related-task-pack-golf-bag",
+      "actor_subject_id": "subject-owner",
+      "created_at_utc": "2026-08-17T11:30:00Z",
+      "source": {"item_id": "event-golf-trip", "target_version": "1", "anchor_role": "event_start", "scope": "item"},
+      "task": {
+        "title": "Pack golf bag",
+        "priority": "high",
+        "subject_roles": [
+          {"subject_id": "subject-owner", "role": "assignee"}
+        ]
+      },
+      "relationship": {"relation_type": "part_of"},
+      "temporal_binding": {"binding_mode": "snapshot", "offset_basis": "elapsed", "offset_seconds": "-86400"},
+      "reminders": [],
+      "materialization": {"mode": "none"}
+    }
+  },
+  "build": {
+    "contract_version": "spine.owned-item-authoring.v1",
+    "command": "schedule.build",
+    "create_owner_scope": {"owner_kind": "subject_group", "owner_group_id": "group_household"},
+    "request": {
+      "contract_version": "spine.schedule-countdown-builder.v1",
+      "command_id": "relative-event-countdown-001",
+      "actor_subject_id": "subject_owner",
+      "reference_time_utc": "2035-02-01T12:00:00Z",
+      "title": "Leave for appointment",
+      "event_detail": {"all_day": false, "visibility": "private"},
+      "timezone": "America/Toronto",
+      "timezone_database_version": {"kind": "system_current"},
+      "event_delay_seconds": "7200",
+      "reminder_interval_seconds": "1800",
+      "delivery": {
+        "recipient_kind": "subject",
+        "recipient_subject_id": "subject_owner",
+        "channel": "whatsapp",
+        "target": {"resolution": "context_default", "default_key": "owner_whatsapp"}
+      }
+    }
+  },
+  "resolve": {
+    "contract_version": "spine.owned-item-authoring.v1",
+    "command": "subject_timezone.resolve",
+    "create_owner_scope": {"owner_kind": "subject_group", "owner_group_id": "group_household"},
+    "request": {
+      "contract_version": "spine.subject-timezones.v1",
+      "proposed_create": {
+        "contract_version": "spine.schedule-create.v6",
+        "command_id": "subject-local-create",
+        "actor_subject_id": "subject_caleb",
+        "created_at_utc": "2026-12-06T12:00:00Z",
+        "item": {
+          "item_type": "event",
+          "title": "Dentist appointment",
+          "archetype": {
+            "item_archetype_id": "item_archetype_example",
+            "revision_resolution": "current",
+            "selection_source": "agent_selected"
+          },
+          "event_detail": {"all_day": false}
+        },
+        "scheduled_time": {
+          "time_basis": "subject_local",
+          "subject_id": "subject_lynn",
+          "expression": {"kind": "date", "local_date": "2026-12-15", "local_time": "09:00:00"},
+          "timezone_database_version": {"kind": "system_current"}
+        },
+        "delivery": {
+          "recipient_kind": "subject",
+          "recipient_subject_id": "subject_owner",
+          "channel": "whatsapp",
+          "target": {"resolution": "explicit", "delivery_target_id": "delivery_target_owner_whatsapp"}
+        },
+        "notification_plan": {
+          "mode": "archetype_default",
+          "scope_chain": [
+            {"owner_kind": "subject", "owner_subject_id": "subject_owner"},
+            {"owner_kind": "system"}
+          ],
+          "on_no_match": "fail",
+          "suppress_template_keys": [],
+          "replacements": [],
+          "custom_additions": [],
+          "rendering_applications": [
+            {
+              "source_kind": "profile_template",
+              "source_key": "day_before",
+              "selection": {"kind": "ordinary"}
+            }
+          ]
+        },
+        "materialization": {"mode": "none"}
+      }
+    }
+  },
+  "guarded": {
+    "contract_version": "spine.owned-item-authoring.v1",
+    "command": "schedule.create",
+    "create_owner_scope": {"owner_kind": "subject_group", "owner_group_id": "group_household"},
+    "request": {
+      "contract_version": "spine.schedule-create.v6",
+      "command_id": "subject-local-create",
+      "actor_subject_id": "subject_caleb",
+      "created_at_utc": "2026-12-06T12:00:00Z",
+      "item": {
+        "item_type": "event",
+        "title": "Dentist appointment",
+        "archetype": {
+          "item_archetype_id": "item_archetype_example",
+          "revision_resolution": "current",
+          "selection_source": "agent_selected"
+        },
+        "event_detail": {"all_day": false}
+      },
+      "scheduled_time": {
+        "time_basis": "subject_local",
+        "subject_id": "subject_lynn",
+        "expression": {"kind": "date", "local_date": "2026-12-15", "local_time": "09:00:00"},
+        "timezone_database_version": {"kind": "system_current"}
+      },
+      "delivery": {
+        "recipient_kind": "subject",
+        "recipient_subject_id": "subject_owner",
+        "channel": "whatsapp",
+        "target": {"resolution": "explicit", "delivery_target_id": "delivery_target_owner_whatsapp"}
+      },
+      "notification_plan": {
+        "mode": "archetype_default",
+        "scope_chain": [
+          {"owner_kind": "subject", "owner_subject_id": "subject_owner"},
+          {"owner_kind": "system"}
+        ],
+        "on_no_match": "fail",
+        "suppress_template_keys": [],
+        "replacements": [],
+        "custom_additions": [],
+        "rendering_applications": [
+          {
+            "source_kind": "profile_template",
+            "source_key": "day_before",
+            "selection": {"kind": "ordinary"}
+          }
+        ]
+      },
+      "materialization": {"mode": "none"},
+      "preview_guard": "opaque-bound-preview"
+    }
+  },
+  "v2": {
+    "contract_version": "spine.owned-item-authoring.v1",
+    "command": "schedule.create",
+    "create_owner_scope": {"owner_kind": "subject_group", "owner_group_id": "group_household"},
+    "request": {
+      "contract_version": "spine.schedule-create.v2",
+      "command_id": "schedule-create-event-countdown-001",
+      "actor_subject_id": "subject_agent",
+      "created_at_utc": "2035-02-01T12:00:00Z",
+      "item": {
+        "item_type": "event",
+        "title": "Dentist appointment",
+        "summary": "Routine checkup",
+        "event_detail": {"all_day": false, "visibility": "private"}
+      },
+      "scheduled_time": {
+        "time_basis": "local_instant",
+        "local_date": "2035-02-14",
+        "local_time": "10:00:00",
+        "timezone": "America/Toronto",
+        "timezone_database_version": {"kind": "system_current"}
+      },
+      "delivery": {
+        "recipient_kind": "subject",
+        "recipient_subject_id": "subject_owner",
+        "channel": "whatsapp",
+        "target": {"resolution": "explicit", "delivery_target_id": "delivery_target_owner_whatsapp"}
+      },
+      "notification_plan": {
+        "mode": "none",
+        "custom_additions": [
+          {
+            "policy_key": "countdown",
+            "schedule": {
+              "kind": "repeat_window",
+              "start": {"kind": "target_offset", "offset_basis": "elapsed", "offset_seconds": "-7200"},
+              "stop": {"kind": "target_offset", "offset_basis": "elapsed", "offset_seconds": "0"},
+              "stop_inclusive": false,
+              "cadence": {"kind": "fixed_elapsed", "interval_seconds": "1200"}
+            },
+            "late_handling": {"kind": "skip"}
+          }
+        ]
+      },
+      "materialization": {
+        "mode": "bounded",
+        "evaluated_at_utc": "2035-02-01T12:00:00Z",
+        "range": {"kind": "item_relative", "start_offset_seconds": "-7200", "end_offset_seconds": "1"},
+        "limit": "100"
+      }
+    }
+  },
+  "v3": {
+    "contract_version": "spine.owned-item-authoring.v1",
+    "command": "schedule.create",
+    "create_owner_scope": {"owner_kind": "subject_group", "owner_group_id": "group_household"},
+    "request": {
+      "contract_version": "spine.schedule-create.v3",
+      "command_id": "fixture-schedule-create-profile",
+      "actor_subject_id": "subject_agent",
+      "created_at_utc": "2035-02-01T12:00:03Z",
+      "item": {
+        "item_type": "event",
+        "title": "Dentist appointment",
+        "archetype": {
+          "item_archetype_id": "item_archetype_example",
+          "revision_resolution": "current",
+          "selection_source": "agent_selected"
+        },
+        "event_detail": {"all_day": false}
+      },
+      "scheduled_time": {
+        "time_basis": "local_instant",
+        "local_date": "2035-02-14",
+        "local_time": "10:00:00",
+        "timezone": "America/Toronto",
+        "timezone_database_version": {"kind": "system_current"}
+      },
+      "delivery": {
+        "recipient_kind": "subject",
+        "recipient_subject_id": "subject_owner",
+        "channel": "whatsapp",
+        "target": {"resolution": "explicit", "delivery_target_id": "delivery_target_owner_whatsapp"}
+      },
+      "notification_plan": {
+        "mode": "archetype_default",
+        "scope_chain": [
+          {"owner_kind": "subject", "owner_subject_id": "subject_owner"},
+          {"owner_kind": "system"}
+        ],
+        "on_no_match": "fail",
+        "suppress_template_keys": [],
+        "replacements": [],
+        "custom_additions": [],
+        "rendering_applications": [
+          {
+            "source_kind": "profile_template",
+            "source_key": "day_before",
+            "selection": {"kind": "ordinary"}
+          }
+        ]
+      },
+      "materialization": {"mode": "none"}
+    }
+  },
+  "v4": {
+    "contract_version": "spine.owned-item-authoring.v1",
+    "command": "schedule.create",
+    "create_owner_scope": {"owner_kind": "subject_group", "owner_group_id": "group_household"},
+    "request": {
+      "contract_version": "spine.schedule-create.v4",
+      "command_id": "fixture-schedule-create-profile",
+      "actor_subject_id": "subject_agent",
+      "created_at_utc": "2035-02-01T12:00:03Z",
+      "item": {
+        "item_type": "event",
+        "title": "Dentist appointment",
+        "archetype": {
+          "item_archetype_id": "item_archetype_example",
+          "revision_resolution": "current",
+          "selection_source": "agent_selected"
+        },
+        "event_detail": {"all_day": false}
+      },
+      "scheduled_time": {
+        "time_basis": "local_instant",
+        "local_date": "2035-02-14",
+        "local_time": "10:00:00",
+        "timezone": "America/Toronto",
+        "timezone_database_version": {"kind": "system_current"}
+      },
+      "delivery": {
+        "recipient_kind": "subject",
+        "recipient_subject_id": "subject_owner",
+        "channel": "whatsapp",
+        "target": {"resolution": "explicit", "delivery_target_id": "delivery_target_owner_whatsapp"}
+      },
+      "notification_plan": {
+        "mode": "archetype_default",
+        "scope_chain": [
+          {"owner_kind": "subject", "owner_subject_id": "subject_owner"},
+          {"owner_kind": "system"}
+        ],
+        "on_no_match": "fail",
+        "suppress_template_keys": [],
+        "replacements": [],
+        "custom_additions": [],
+        "rendering_applications": [
+          {
+            "source_kind": "profile_template",
+            "source_key": "day_before",
+            "selection": {"kind": "ordinary"}
+          }
+        ]
+      },
+      "materialization": {"mode": "none"},
+      "people": {
+        "participants": ["subject_lynn"]
+      }
+    }
+  },
+  "v5": {
+    "contract_version": "spine.owned-item-authoring.v1",
+    "command": "schedule.create",
+    "create_owner_scope": {"owner_kind": "subject_group", "owner_group_id": "group_household"},
+    "request": {
+      "contract_version": "spine.schedule-create.v5",
+      "command_id": "fixture-create",
+      "actor_subject_id": "operator",
+      "created_at_utc": "2030-06-15T18:00:00Z",
+      "item": {
+        "item_type": "task",
+        "title": "Unpack the books",
+        "task_detail": {}
+      },
+      "people": {
+        "assignees": ["subject_lynn"]
+      },
+      "delivery": {
+        "recipient_kind": "subject",
+        "recipient_subject_id": "subject_lynn",
+        "channel": "test",
+        "target": {"resolution": "explicit", "delivery_target_id": "route_fixture"}
+      },
+      "notification_plan": {
+        "mode": "none",
+        "custom_additions": [
+          {
+            "policy_key": "while_open",
+            "schedule": {"kind": "repeat_while_open", "start_at_utc": "2030-06-15T18:20:00Z", "interval_seconds": "600"},
+            "late_handling": {"kind": "skip"}
+          }
+        ]
+      },
+      "materialization": {"mode": "none"}
+    }
+  },
+  "v6": {
+    "contract_version": "spine.owned-item-authoring.v1",
+    "command": "schedule.create",
+    "create_owner_scope": {"owner_kind": "subject_group", "owner_group_id": "group_household"},
+    "request": {
+      "contract_version": "spine.schedule-create.v6",
+      "command_id": "subject-local-create",
+      "actor_subject_id": "subject_caleb",
+      "created_at_utc": "2026-12-06T12:00:00Z",
+      "item": {
+        "item_type": "event",
+        "title": "Dentist appointment",
+        "archetype": {
+          "item_archetype_id": "item_archetype_example",
+          "revision_resolution": "current",
+          "selection_source": "agent_selected"
+        },
+        "event_detail": {"all_day": false}
+      },
+      "scheduled_time": {
+        "time_basis": "subject_local",
+        "subject_id": "subject_lynn",
+        "expression": {"kind": "date", "local_date": "2026-12-15", "local_time": "09:00:00"},
+        "timezone_database_version": {"kind": "system_current"}
+      },
+      "delivery": {
+        "recipient_kind": "subject",
+        "recipient_subject_id": "subject_owner",
+        "channel": "whatsapp",
+        "target": {"resolution": "explicit", "delivery_target_id": "delivery_target_owner_whatsapp"}
+      },
+      "notification_plan": {
+        "mode": "archetype_default",
+        "scope_chain": [
+          {"owner_kind": "subject", "owner_subject_id": "subject_owner"},
+          {"owner_kind": "system"}
+        ],
+        "on_no_match": "fail",
+        "suppress_template_keys": [],
+        "replacements": [],
+        "custom_additions": [],
+        "rendering_applications": [
+          {
+            "source_kind": "profile_template",
+            "source_key": "day_before",
+            "selection": {"kind": "ordinary"}
+          }
+        ]
+      },
+      "materialization": {"mode": "none"}
+    }
+  }
+}

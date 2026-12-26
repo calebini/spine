@@ -9,7 +9,7 @@ see [validation](TZDB_COMPATIBILITY_VALIDATION.md) and [operations](TZDB_COMPATI
 
 
 Role: Roadmap rationale and delivery history; current task status lives in [BACKLOG.md](BACKLOG.md)
-Last updated: 2026-12-25 (SPINE-112 Calendar v2 readiness)
+Last updated: 2026-12-26 (SPINE-112 Calendar v2 successor candidates)
 
 This is a non-normative delivery plan. The specifications and machine-readable contracts remain authoritative.
 
@@ -23,6 +23,16 @@ The 2026-12-20 decision supersedes unreleased Calendar v1, not
 [Decision 0008](../specs/decisions/0008-application-api-boundary.md) or
 the independent reads v2 API used by Kinflow. [SPINE-112](BACKLOG.md#spine-112--calendar-reads-fail-as-accessible-history-grows)
 still blocks 0.17.0 rollout and client adoption.
+
+**Machine-contract gate (2026-12-26): ready for human review.** The source-only
+[range package](../specs/application-calendar-v2-contracts.md) and
+[ownership package](../specs/mandatory-item-ownership-contracts.md)
+include corrections from the bounded reviews. Review both with the pending
+range and storage clarifications against the ratified design in `0a0f7f2`.
+Keep the v1 source and packaged runtime
+unchanged. Static vectors verify representations and expected boundaries;
+they are not router, authorization, race, capacity or migration evidence.
+Implementation, packaged qualification and rollout remain separate gates.
 
 **Browsing contract draft (2026-12-24).** [Assemble once and recheck
 disclosure](../specs/application-calendar-scalability.md#4-snapshot-consistency-and-current-disclosure).
@@ -102,8 +112,7 @@ reuse existing web and generated-task owner sources. Upgrade all writers
 together. Resolve pre-existing gaps from an approved per-ledger mapping
 in the offline migration before indexing. This removes the runtime
 preparation and publication protocol for high-degree items. Successor
-machine contracts and fixtures follow design ratification; no schema
-version is allocated by this draft.
+machine contracts and fixtures are candidates; no schema version is allocated.
 
 ### Calendar v2 reuse and replacement
 

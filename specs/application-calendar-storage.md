@@ -6,6 +6,10 @@ is approved. This physical design requires [owned items at cutover](#5-ownership
 as a prerequisite. No schema number, executable migration, API
 registration or rollout is authorized.
 
+**Pending clarification with successor contracts:** caller seeks, status-only
+roster drivers and negative pin rechecks below refine the ratified baseline
+(`0a0f7f2`); no new access right, schema allocation or live allowance.
+
 ## 1. Authority and choice
 
 [Calendar v2](application-calendar-scalability.md) owns selection, disclosure,
@@ -242,6 +246,21 @@ recovery fences (§§4, 8), maintain separate typed namespaces:
   proof charges, earliest transition and independent directory evidence.
   No new uniqueness requirement on historical non-adopted groups.
 
+For the **caller**, independently in both transactions on every page,
+use the adopted lane for authority and both lanes for required directory
+context. Reuse an already validated lane in the same transaction. For
+each applicable (lane, subject) seek the started prefix through permission
+time, at most remaining membership proof room plus one overflow witness;
+stop on overflow, verify every current head and charge its proof.
+Seek separately strictly beyond that time by the full start prefix,
+returning at most the first timestamp or absence, never traversing ties.
+Charge both seeks including misses. Bind the caller's current contributors,
+the aggregate authority deadline and D-02's earliest caller start across
+its eligible lanes (or absence), not individual future IDs, lane winners
+or multiplicities. Preserve the directory transition even under an earlier
+aggregate deadline. At equality all tied starts are current; re-prove
+them on refresh or fail the phase, never truncate.
+
 For directory targets, test an indexed prefix on
 `subject_memberships(group_id,status,subject_id,starts_at_utc)`.
 For each exact eligible caller-group/target pair, seek at most two
@@ -464,8 +483,11 @@ and link writes. Its fault cuts are not deployment settings.
 1. **Enter and plan.** Retain managed exclusion through physical close.
    Bound input, normalized expansion and reference counts before walks.
    Check receipt identity and authority in the command's existing order.
-   For M submitted membership operations and G distinct affected groups
-   (G ≤ M), allow at most G indexed active-prefix width passes of 101
+   Bound M membership group references and H other group references
+   (including status and adoption) from the normalized inputs, counting
+   both old and new targets if different. G is the size of their distinct
+   affected-group union, G ≤ M + H. Even a status-only request has a
+   driver. Allow at most G indexed active-prefix width passes of 101
    heads each and G projections of at most 100 (subject, role) pairs.
    Stop on the overflow witness. Reuse each roster only in that snapshot.
    An indexed seek must skip ended history. Preserve full canonical hashes
@@ -822,7 +844,19 @@ Transaction two must authorize the buffered result, **not** establish that
 the schedule has stood still. Recheck the runtime, schema and storage
 fences, selection, realm, mode, epochs, current memberships, grants and
 deadlines on fresh permission time. Revalidate required view and
-result-dependent zone evidence. Batch exact-key checks from the private
+result-dependent zone evidence. Include a request-local witness for
+**every indexed negative** relying on pin evidence (§6 assembly step 2),
+even with zero matching items. Reserve both checks before using the
+negative. Keep exact directory keys and verified pin evidence through
+release; recheck the original keys and compatibility evidence by point
+lookup, not by listing the directory again. Charge each distinct consulted
+nonempty directory row in each phase, plus all seeks, misses, bytes and
+validation work. A row removed by an ordinary edit is not itself a fence: validate the saved pins independently. Prove the same bounds under equivalent bytes; a changed
+or no-longer-supported pin invalidating a negative is `access_changed`,
+an uncheckable provider or broken structure `admission_unavailable`.
+No second assembly. Drop miss-only witnesses after this request; never
+add them to a cursor comparison. Rebuild them on each new assembly.
+Batch exact-key checks from the private
 dependencies of the **whole** logical result, including off-page facts
 represented by the snapshot digest:
 
@@ -1291,6 +1325,9 @@ evaluation, not to the new indexes themselves.
 | Connection lifetime | One cold handle per request, two distinct transactions; no reader held while packing. Test with and without statistics, private-only changes near the core limit, a committed revocation between transactions, same-ID file replacement, interruption, lock contention and cleanup. No unauthorized page, leaked handle or reset budget. |
 | Grant work | Compare against exhaustive authority and earliest deadlines. Test subject and group prefixes together at B−1/B/B+1, an empty prefix, an eligible last row, all expired, future-only, open end, exact start/end, stale owner, revocation and overlapping grants. Include the 1,000 ineffective-header controls and a future membership. Verify expired history adds no header visits. Test genuine overflow and private-only equivalence separately; no partial authority. |
 | Release races | A title-only edit with unchanged disclosure can release the original value. Independently test permission loss on root, protected upstream time, role, label, location, edge or endpoint; test selection, pin and expiry changes through final release. Never mix snapshots or release after denial. |
+| Negative pin | Lose the only off-range partition's pin after an empty assembly: no publication. Add an unrelated valid pin between pages at fixed authority and result: fresh checks, no chain invalidation solely for the addition. |
+| Caller starts | Compare 1 versus 101 future heads tied at the same time across eligible groups, separately per lane, with earlier aggregate expiry. Require identical pre-transition first and continuation pages, D-02, deadlines and bounded witness work in both phases. Expire the original family by the earliest deadline. |
+| Status only | A valid deactivation with M=0, H=1 checks one group at plan and locked apply; within capacity refuse for maintenance. Witness 101 existing active heads instead: stop for offline review, never issue a routine maintenance determination or mutate. |
 | Continuations | At unchanged authority and time fences, unrelated off-range edits (including same-pointer changes) and private-only rows must not invalidate. A move into range, off-page version change, newly unplaced item or changed context must invalidate. Check access epoch changes even after reversal. |
 | Scope | Prove complete and unavailable people, links and location independently. Reject deferred includes rather than returning an empty section or issuing policy, work, attempt or action queries. |
 | Recovery | Fresh/populated equivalence, interrupted migration, mismatched manifest, missing/extra postings, bad counts, disallowed old writer, restore/rebuild and invalidation of pre-rebuild cursors. No read-side writes or background fill. |

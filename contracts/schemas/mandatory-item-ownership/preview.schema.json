@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/mandatory-item-ownership/preview.schema.json",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {"const": "spine.owned-item-preview.v1"},
+        "command": {"const": "schedule.build"},
+        "create_owner_scope": {"$ref": "owner.schema.json"},
+        "result": {"$ref": "https://cortext.local/spine/contracts/schemas/schedule-countdown-builder-response.schema.json"},
+        "ok": {"const": true}
+      },
+      "required": ["contract_version", "command", "create_owner_scope", "result", "ok"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "contract_version": {"const": "spine.owned-item-preview.v1"},
+        "command": {"const": "subject_timezone.resolve"},
+        "create_owner_scope": {"$ref": "owner.schema.json"},
+        "result": {
+          "$ref": "https://cortext.local/spine/contracts/schemas/subject-timezones/commands.v1.schema.json#/$defs/resolveResponse"
+        },
+        "ok": {"const": true}
+      },
+      "required": ["contract_version", "command", "create_owner_scope", "result", "ok"],
+      "additionalProperties": false
+    }
+  ]
+}

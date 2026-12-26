@@ -1,0 +1,42 @@
+{
+  "contract_version": "spine.application-calendar-fixture-manifest.v2",
+  "status": "candidate",
+  "registry": "contracts/application-calendar.v2.json",
+  "companion": "specs/application-calendar-v2-contracts.md",
+  "fixture_directory": "tests/fixtures/application_calendar_v2",
+  "schema_directory": "contracts/schemas/application-calendar-v2",
+  "test": "tests/test_application_calendar_v2_contracts.py",
+  "cases": [
+    {"path": "budgets/vectors.json", "expect": "computed"},
+    {"path": "cursors/snapshot.json", "expect": "computed"},
+    {"path": "cursors/vectors.json", "expect": "computed"},
+    {"path": "integration/release.json", "expect": "computed"},
+    {"path": "placements/all_day.json", "schema": "placement.schema.json", "expect": "accept"},
+    {"path": "placements/event_overlap.json", "schema": "placement.schema.json", "expect": "accept"},
+    {
+      "path": "placements/invalid_equal_due_window.json",
+      "schema": "placement.schema.json",
+      "expect": "semantic_reject"
+    },
+    {"path": "placements/invalid_event_window.json", "schema": "placement.schema.json", "expect": "schema_reject"},
+    {"path": "placements/local_window.json", "schema": "placement.schema.json", "expect": "accept"},
+    {"path": "placements/moved_dst.json", "schema": "placement.schema.json", "expect": "accept"},
+    {"path": "placements/selection_vectors.json", "expect": "computed"},
+    {"path": "placements/task_deferred.json", "schema": "placement.schema.json", "expect": "accept"},
+    {"path": "wire/capabilities.json", "schema": "capabilities.schema.json", "expect": "accept"},
+    {"path": "wire/empty.json", "schema": "response.schema.json", "expect": "accept"},
+    {"path": "wire/error_access_changed.json", "schema": "error.schema.json", "expect": "accept"},
+    {"path": "wire/invalid_include.json", "schema": "request.schema.json", "expect": "schema_reject"},
+    {"path": "wire/page_1.json", "schema": "response.schema.json", "expect": "accept"},
+    {"path": "wire/page_2.json", "schema": "response.schema.json", "expect": "accept"},
+    {"path": "wire/page_3.json", "schema": "response.schema.json", "expect": "accept"},
+    {"path": "wire/page_4.json", "schema": "response.schema.json", "expect": "accept"},
+    {"path": "wire/request.json", "schema": "request.schema.json", "expect": "accept"},
+    {"path": "wire/request_minimal.json", "schema": "request.schema.json", "expect": "accept"},
+    {"path": "wire/request_single.json", "schema": "request.schema.json", "expect": "accept"},
+    {"path": "wire/resume_2.json", "schema": "request.schema.json", "expect": "accept"},
+    {"path": "wire/resume_3.json", "schema": "request.schema.json", "expect": "accept"},
+    {"path": "wire/resume_4.json", "schema": "request.schema.json", "expect": "accept"},
+    {"path": "wire/single_page.json", "schema": "response.schema.json", "expect": "accept"}
+  ]
+}

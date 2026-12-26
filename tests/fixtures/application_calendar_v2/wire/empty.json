@@ -1,0 +1,38 @@
+{
+  "contract_version": "spine.application-calendar-api.v2",
+  "ok": true,
+  "identity_basis": "self_selected",
+  "account_id": "account-operator",
+  "subject_id": "subject-operator",
+  "selection_id": "selection-1",
+  "account_revision": "1",
+  "subject_revision": "16363150936457851414029911242858600427483963480664177817195700031540625834583",
+  "account_subject_binding_revision": "1",
+  "access_epoch": "4",
+  "result_contract": "spine.application-calendar-range.v2",
+  "result": {
+    "query": {
+      "limit": "50",
+      "start_date": "2026-12-12",
+      "end_date_exclusive": "2026-12-13",
+      "timezone": "Etc/UTC",
+      "timezone_database_version": "2026e",
+      "include_terminal": false,
+      "include": []
+    },
+    "range_start_utc": "2026-12-12T00:00:00Z",
+    "range_end_utc": "2026-12-13T00:00:00Z",
+    "evaluated_at_utc": "2026-12-12T08:00:00Z",
+    "query_hash": "ad03ea6f7d2ead531729d493fc02d04fe6df39467934eff9ad04602f4cd7f087",
+    "source_snapshot_hash": "eb9328b305d297d46f73bafc921592cdb4c49ec2cfe1fdab68f8852a2897602d",
+    "coverage": "complete",
+    "entries": [],
+    "unplaced_items": [],
+    "link_map": {
+      "relations": [],
+      "endpoints": []
+    },
+    "has_more": false,
+    "next_cursor": null
+  }
+}

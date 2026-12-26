@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/application-calendar-v2/sections.schema.json",
+  "$comment": "Item/version context, even on a recurring entry. No nested cursors, binding evidence or occurrence-level delivery or location claims.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["linked_items", "people", "primary_location"],
+  "properties": {
+    "linked_items": {
+      "$ref": "#/$defs/section",
+      "properties": {
+        "value": {"$ref": "#/$defs/link_membership"}
+      }
+    },
+    "people": {
+      "$ref": "#/$defs/section",
+      "properties": {
+        "value": {"$ref": "#/$defs/people"}
+      }
+    },
+    "primary_location": {"$ref": "types.schema.json#/$defs/primary_location_section"}
+  },
+  "$defs": {
+    "id": {"$ref": "../people/types.schema.json#/$defs/id"},
+    "version": {"$ref": "../people/types.schema.json#/$defs/version"},
+    "section": {
+      "oneOf": [
+        {
+          "const": {"availability": "not_requested", "scope": "authorized_only"}
+        },
+        {
+          "const": {
+            "availability": "unavailable",
+            "scope": "authorized_only",
+            "coverage": "incomplete",
+            "reason_code": "context_unavailable"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["availability", "scope", "coverage", "value"],
+          "properties": {
+            "availability": {"const": "available"},
+            "scope": {"const": "authorized_only"},
+            "coverage": {"const": "complete"},
+            "value": {"type": "object"}
+          }
+        }
+      ]
+    },
+    "people": {
+      "$comment": "Complete managed role projection for the parent version. An undisclosed label does not suppress the association.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["projection", "responsibility_state"],
+      "properties": {
+        "projection": {"$ref": "../people/types.schema.json#/$defs/projection"},
+        "responsibility_state": {
+          "enum": ["assigned", "unassigned", null]
+        }
+      },
+      "if": {
+        "properties": {
+          "projection": {
+            "properties": {
+              "item_type": {"const": "event"}
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "responsibility_state": {"type": "null"}
+        }
+      },
+      "else": {
+        "if": {
+          "properties": {
+            "projection": {
+              "properties": {
+                "associations": {
+                  "contains": {
+                    "properties": {
+                      "role": {"const": "assignee"},
+                      "status": {"const": "active"}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "responsibility_state": {"const": "assigned"}
+          }
+        },
+        "else": {
+          "properties": {
+            "responsibility_state": {"const": "unassigned"}
+          }
+        }
+      }
+    },
+    "link_membership": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["relation_ids"],
+      "properties": {
+        "relation_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 1000,
+          "items": {"$ref": "#/$defs/id"}
+        }
+      }
+    },
+    "relation": {
+      "$ref": "types.schema.json#/$defs/relation",
+      "properties": {
+        "relation_id": {"$ref": "#/$defs/id"},
+        "source_item_id": {"$ref": "#/$defs/id"},
+        "target_item_id": {"$ref": "#/$defs/id"},
+        "relation_type": {
+          "enum": ["part_of", "depends_on"]
+        },
+        "relation_status": {"const": "active"}
+      }
+    },
+    "endpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["item_id", "current_version", "item_type", "title", "status", "detail_status"],
+      "properties": {
+        "item_id": {"$ref": "#/$defs/id"},
+        "current_version": {"$ref": "#/$defs/version"},
+        "item_type": {
+          "enum": ["event", "task", "project", "collection"]
+        },
+        "title": {"type": "string", "minLength": 1, "maxLength": 4096},
+        "status": {
+          "enum": ["active", "archived"]
+        },
+        "detail_status": {
+          "enum": ["open", "done", "scheduled", "cancelled", null]
+        }
+      },
+      "if": {
+        "properties": {
+          "item_type": {"const": "event"}
+        }
+      },
+      "then": {
+        "properties": {
+          "detail_status": {
+            "enum": ["scheduled", "cancelled"]
+          }
+        }
+      },
+      "else": {
+        "if": {
+          "properties": {
+            "item_type": {"const": "task"}
+          }
+        },
+        "then": {
+          "properties": {
+            "detail_status": {
+              "enum": ["open", "done", "cancelled"]
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "detail_status": {"type": "null"}
+          }
+        }
+      }
+    },
+    "link_map": {
+      "$comment": "Exactly the union of available root memberships on this page and their endpoints. Sort by relation_id and item_id respectively, once per identity.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["relations", "endpoints"],
+      "properties": {
+        "relations": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 1000,
+          "items": {"$ref": "#/$defs/relation"}
+        },
+        "endpoints": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 100,
+          "items": {"$ref": "#/$defs/endpoint"}
+        }
+      }
+    }
+  }
+}

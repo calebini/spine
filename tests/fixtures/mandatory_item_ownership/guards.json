@@ -1,0 +1,99 @@
+{
+  "errors": [
+    {
+      "case_id": "missing",
+      "code": "missing_required_field",
+      "field": "create_owner_scope",
+      "exit": "2",
+      "persist": false
+    },
+    {
+      "case_id": "two_targets",
+      "code": "invalid_request",
+      "field": "create_owner_scope",
+      "exit": "2",
+      "persist": false
+    },
+    {
+      "case_id": "inner_owner",
+      "code": "unsupported_field",
+      "field": "request.create_owner_scope",
+      "exit": "2",
+      "persist": false
+    },
+    {
+      "case_id": "missing_reference",
+      "code": "referenced_row_not_found",
+      "field": "create_owner_scope",
+      "exit": "4",
+      "persist": false
+    },
+    {
+      "case_id": "inactive",
+      "code": "invalid_state_transition",
+      "field": "create_owner_scope",
+      "exit": "2",
+      "persist": false
+    },
+    {
+      "case_id": "changed_owner_retry",
+      "code": "semantic_conflict",
+      "field": "command_id",
+      "exit": "6",
+      "persist": false
+    },
+    {
+      "case_id": "new_unwrapped",
+      "code": "missing_required_field",
+      "field": "create_owner_scope",
+      "exit": "2",
+      "persist": false
+    },
+    {
+      "case_id": "legacy_to_owned",
+      "code": "semantic_conflict",
+      "field": "command_id",
+      "exit": "6",
+      "persist": false
+    },
+    {
+      "case_id": "owned_to_legacy",
+      "code": "semantic_conflict",
+      "field": "command_id",
+      "exit": "6",
+      "persist": false
+    }
+  ],
+  "replay": {
+    "authorized_same": "original",
+    "pre_cutover_exact": "original_without_adoption",
+    "changed_owner": "conflict",
+    "revoked": "deny",
+    "unknown": "reconcile_receipt"
+  },
+  "roster": [
+    {"operation": "pending_add", "before": "99", "net": "1", "after": "100", "decision": "incremental"},
+    {"operation": "add", "before": "99", "net": "1", "after": "100", "decision": "incremental"},
+    {"operation": "pending_add", "before": "100", "net": "1", "after": "101", "decision": "reject_capacity"},
+    {"operation": "swap", "before": "100", "net": "0", "after": "100", "decision": "incremental"},
+    {"operation": "owner_handoff", "before": "100", "net": "0", "after": "100", "decision": "incremental"},
+    {"operation": "end", "before": "100", "net": "-1", "after": "99", "decision": "incremental"},
+    {"operation": "first_adoption", "before": "100", "net": "0", "after": "100", "decision": "maintenance"},
+    {"operation": "activation", "before": "2", "net": "0", "after": "2", "decision": "maintenance"},
+    {"operation": "mixed_revoke_deactivate", "before": "10", "net": "-1", "after": "9", "decision": "maintenance"},
+    {"operation": "bulk", "before": "98", "net": "2", "after": "100", "decision": "maintenance"},
+    {"operation": "old_excess_end", "before": "101", "net": "-1", "after": "100", "decision": "offline_review"}
+  ],
+  "outer_failures": [
+    {
+      "ok": false,
+      "command": "subject_timezone.resolve",
+      "error": {"code": "missing_required_field", "field": "create_owner_scope", "message": "Missing create_owner_scope."}
+    },
+    {
+      "ok": false,
+      "command": "schedule.create",
+      "error": {"code": "missing_required_field", "field": "create_owner_scope", "message": "Missing create_owner_scope."}
+    }
+  ]
+}

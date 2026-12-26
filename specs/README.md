@@ -7,6 +7,7 @@ Current spec surface:
 - [Decision 0008: application API boundary](decisions/0008-application-api-boundary.md) remains accepted. [Calendar v2: range query](application-calendar-scalability.md) is the ratified logical design for SPINE-112, including disclosure, paging, limits and successor wire requirements. Not implemented.
 - [Mandatory item ownership](mandatory-item-ownership.md) — ratified prerequisite for Calendar v2: ownership at creation plus one approved offline migration for existing unowned items. No current command changes.
 - [Calendar v2 storage and indexing](application-calendar-storage.md) — SPINE-112 ratified physical design; no schema allocation or executable migration.
+- SPINE-112 **candidate machine contracts**: [Calendar v2 wire and verification](application-calendar-v2-contracts.md) and [ownership authoring and offline evidence](mandatory-item-ownership-contracts.md). Source only; not ratified or advertised.
 - [Calendar v1 design](application-calendar-view.md) and [wire contracts](application-calendar-contracts.md) — implemented locally in 0.17.0/schema 25 (SPINE-111), superseded before rollout. Historical reference only; v2 does not inherit these documents.
 
 - [Subject timezones](subject-timezones.md) — trusted-local home and travel preferences for new requests and optional display; no rescheduling. [Wire contracts and fixtures](subject-timezone-contracts.md); [schema 24 storage](subject-timezone-storage.md).

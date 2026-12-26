@@ -1,0 +1,129 @@
+{
+  "configured": {
+    "plan": {
+      "contract_version": "spine.item-owner-inventory.v1",
+      "ledger_instance_id": "ledger_instance_3333333333333333333333333333333333333333333333333333333333333333",
+      "predecessor_schema": "25",
+      "access_state": {
+        "singleton_id": "1",
+        "ledger_id": "logical_example",
+        "realm_id": "example",
+        "mode": "multi_user",
+        "identity_mode": "trusted_identity",
+        "access_epoch": "17",
+        "recovery_epoch": "4"
+      },
+      "assignments": [
+        {
+          "item_id": "archived_collection",
+          "current_version": "8",
+          "create_owner_scope": {"owner_kind": "subject_group", "owner_group_id": "group_household"}
+        },
+        {
+          "item_id": "private_task",
+          "current_version": "1",
+          "create_owner_scope": {"owner_kind": "subject", "owner_subject_id": "subject_lynn"}
+        },
+        {
+          "item_id": "series_with_owned_child",
+          "current_version": "2",
+          "create_owner_scope": {"owner_kind": "subject_group", "owner_group_id": "group_household"}
+        }
+      ]
+    },
+    "approval": {
+      "contract_version": "spine.item-owner-approval.v1",
+      "inventory_sha256": "29ebb956dddfb10e2ab0a876f10d068a3b366bdf2d22e5e94c21212aa6c51415",
+      "approved_by_subject_id": "operator",
+      "approved_at_utc": "2026-12-26T14:00:00Z",
+      "approval_reference": "synthetic-decision"
+    },
+    "receipt": {
+      "contract_version": "spine.item-owner-cutover-receipt.v1",
+      "inventory_sha256": "29ebb956dddfb10e2ab0a876f10d068a3b366bdf2d22e5e94c21212aa6c51415",
+      "approval_sha256": "00feaa253d27a29d0d2328bc45c05a8f7d7aa15f7b597be8a97cd829c90a9398",
+      "command_id": "item_owner_cutover_29ebb956dddfb10e2ab0a876f10d068a3b366bdf2d22e5e94c21212aa6c51415",
+      "command_receipt_id": "command_receipt_5792f21a6258fd4825ca1d923c3f992001fbf9299bef59cc839b4f65ad72df51",
+      "actor_subject_id": "migration_actor",
+      "committed_at_utc": "2026-12-26T14:30:00Z",
+      "assigned": "3",
+      "access_state": {
+        "singleton_id": "1",
+        "ledger_id": "logical_example",
+        "realm_id": "example",
+        "mode": "multi_user",
+        "identity_mode": "trusted_identity",
+        "access_epoch": "18",
+        "recovery_epoch": "4"
+      }
+    },
+    "owner_ids": [
+      "item_access_owner_1ba28e08b9860cbd1ffba3ba947ee7bfc12960e2c22db21c0c7d1697f001e962",
+      "item_access_owner_f446bac580efca03ebd3ef3579bcc6b6c15f83ac36dae7868e778ab1b7112423",
+      "item_access_owner_763455bb11a2a02a7c85d823f8c8ef534aafb9544981bd7fc959c27fcfff96a9"
+    ]
+  },
+  "bootstrap": {
+    "plan": {
+      "contract_version": "spine.item-owner-inventory.v1",
+      "ledger_instance_id": "ledger_instance_3333333333333333333333333333333333333333333333333333333333333333",
+      "predecessor_schema": "25",
+      "access_state": null,
+      "assignments": [
+        {
+          "item_id": "archived_collection",
+          "current_version": "8",
+          "create_owner_scope": {"owner_kind": "subject_group", "owner_group_id": "group_household"}
+        },
+        {
+          "item_id": "private_task",
+          "current_version": "1",
+          "create_owner_scope": {"owner_kind": "subject", "owner_subject_id": "subject_lynn"}
+        },
+        {
+          "item_id": "series_with_owned_child",
+          "current_version": "2",
+          "create_owner_scope": {"owner_kind": "subject_group", "owner_group_id": "group_household"}
+        }
+      ]
+    },
+    "approval": {
+      "contract_version": "spine.item-owner-approval.v1",
+      "inventory_sha256": "903f69e0eca9b2f5740ed1730762b0430fbc4d2cd6e49a8a3e0ef56297825a55",
+      "approved_by_subject_id": "operator",
+      "approved_at_utc": "2026-12-26T14:00:00Z",
+      "approval_reference": "synthetic-decision"
+    },
+    "receipt": {
+      "contract_version": "spine.item-owner-cutover-receipt.v1",
+      "inventory_sha256": "903f69e0eca9b2f5740ed1730762b0430fbc4d2cd6e49a8a3e0ef56297825a55",
+      "approval_sha256": "326dc1fec9cb27646d40c0eac0a95d70fa0912a026e8fe98999a496282eace97",
+      "command_id": "item_owner_cutover_903f69e0eca9b2f5740ed1730762b0430fbc4d2cd6e49a8a3e0ef56297825a55",
+      "command_receipt_id": "command_receipt_ed03ef31add995054a86e4f23f6566c28f4c0e4da9533cd36f71a7b3e36e1495",
+      "actor_subject_id": "migration_actor",
+      "committed_at_utc": "2026-12-26T14:30:00Z",
+      "assigned": "3",
+      "access_state": {
+        "singleton_id": "1",
+        "ledger_id": "ledger_instance_3333333333333333333333333333333333333333333333333333333333333333",
+        "mode": "trusted_local",
+        "identity_mode": null,
+        "realm_id": null,
+        "access_epoch": "1",
+        "recovery_epoch": "1"
+      }
+    },
+    "owner_ids": [
+      "item_access_owner_e6f7cb5ae76dd16b3eb52a97591d2aebffd3fb6c6115ecda22a81bfcdc973322",
+      "item_access_owner_b8a6e3a7c770e9176403144dc5dc0e9ae26750a94ed09563fa1c309f559c600f",
+      "item_access_owner_b9df27bb365595c1d5b7f4dc00ed5dbb1d625a518c6b21c93d670f11e6e4bb73"
+    ]
+  },
+  "empty": {
+    "unowned": [],
+    "plan": null,
+    "approval": null,
+    "receipt": null,
+    "epoch_delta": "0"
+  }
+}
