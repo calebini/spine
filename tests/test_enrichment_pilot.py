@@ -19,7 +19,7 @@ from spine.adapters.enrichment import EnrichmentStore
 from spine.adapters.enrichment_pilot import PilotStore
 from spine.ledger.identity import read_ledger_instance_id
 from spine.runtime.contextual_experiment_demo import seed
-from spine.runtime.enrichment_pilot import PREVIEW, PROVIDER, STORE, main, validator
+from spine.runtime.enrichment_pilot import DISCLOSURE_PREVIEW, PREVIEW, PROVIDER, STORE, main, validator
 from spine.services.contextual_experiment import utc
 from spine.services.work import start_work
 from spine.web.provisioning import apply, plan
@@ -39,6 +39,13 @@ class Trial:
         receipt = json.loads(self.capsys.readouterr().out)
         return result, receipt
 
+    def preview_local(self, *, namespace=None, owner="owner"):
+        result = main(["preview-local", "--db", str(self.path), "--ledger-id", namespace or self.namespace,
+                       "--item-id", self.item, "--work-instance-id", self.work, "--actor-subject-id", owner,
+                       "--retention-reference", "fictional-local-preview-retention", "--output-dir", str(self.local)],
+                      clock=lambda: self.now)
+        return result, json.loads(self.capsys.readouterr().out)
+
     def capture(self, approval, owner_ref="agreed-offline-test-policy"):
         result = self.command("capture", "--db", str(self.path), "--config", str(self.configuration),
                               "--approve-preview-sha256", approval, "--impetus-approval-ref", owner_ref)
@@ -56,6 +63,7 @@ def trial(tmp_path, capsys):
     run.now = datetime(2060, 1, 1, 10, tzinfo=UTC)
     run.path = tmp_path / "source.sqlite3"
     run.state = tmp_path / "spine-pilot"
+    run.local = tmp_path / "disclosure-preview"
     run.owner_state = tmp_path / "impetus-pilot"
     run.configuration = tmp_path / "pilot.json"
     run.provider = tmp_path / "model.json"
@@ -65,6 +73,7 @@ def trial(tmp_path, capsys):
         row = run.db.execute("SELECT access_epoch FROM ledger_access_state WHERE singleton_id=1").fetchone()
         epoch = str(row[0]) if row else "0"
         item = config["opted_in_item_ids"][0]
+        run.item = item
         proposed = plan(run.db, dict(
             contract_version="spine.trusted-web-provisioning.v1", ledger_id="pilot-test-audience", expected_access_epoch=epoch,
             item_adoptions=[dict(operation="create", item_id=item, owner_scope={"owner_kind": "subject", "owner_subject_id": "owner"},
@@ -111,6 +120,53 @@ def test_preview_refusals_and_local_metadata_only(trial):
         assert (trial.state / name).stat().st_mode & 0o077 == 0
     with pytest.raises(sqlite3.OperationalError, match="no such table: enrichment_profile"):
         EnrichmentStore(trial.state / STORE, trial.namespace)
+
+
+def test_disclosure_preview_has_no_provider_or_capture_state(trial):
+    before = list(trial.db.iterdump())
+    trial.now -= timedelta(minutes=30)  # A disclosure review need not wait for the capture lead window.
+    with patch("spine.runtime.enrichment_pilot.LiveLauncher", side_effect=AssertionError("no worker entry")), \
+            patch("spine.runtime.enrichment_pilot.PilotStore.initialize", side_effect=AssertionError("no capture store")), \
+            patch("spine.runtime.enrichment_pilot._config", side_effect=AssertionError("no provider configuration")):
+        status, receipt = trial.preview_local()
+        assert status == 0
+        validator("disclosure_receipt").validate(receipt)
+        assert "Synthetic" not in json.dumps(receipt)
+        assert {p.name for p in trial.local.iterdir()} == {DISCLOSURE_PREVIEW}
+        preview_path = trial.local / DISCLOSURE_PREVIEW
+        assert receipt["preview_path"] == str(preview_path.resolve())
+        assert trial.local.stat().st_mode & 0o077 == preview_path.stat().st_mode & 0o077 == 0
+        preview = json.loads(preview_path.read_text())
+        validator("disclosure_preview").validate(preview)
+        assert not validator("preview").is_valid(preview)
+        assert preview["model_context"]["event"]["title"] == "Synthetic lesson"
+        assert preview["model_context"]["facets"] == []
+        assert preview["allowed_tools"] == [] and preview["capture_authorized"] is False
+        assert "Do not disclose" not in json.dumps(preview)
+        assert "synthetic@example.invalid" not in json.dumps(preview)
+        trial.state = trial.local
+        assert trial.capture("0" * 64)[0] == 1
+        assert trial.show()[0] == 1
+        assert trial.preview_local()[0] == 1  # No overwrite.
+    assert list(trial.db.iterdump()) == before
+
+
+def test_disclosure_preview_matches_exact_request_context(trial):
+    assert trial.preview_local()[0] == 0
+    assert trial.preview()[0] == 0  # Fixture provider file, no launcher.
+    local = json.loads((trial.local / DISCLOSURE_PREVIEW).read_text())
+    exact = json.loads((trial.state / PREVIEW).read_text())["request"]
+    assert local["model_context"] == exact["context"]
+    assert local["objective"] == exact["objective"]
+    assert local["allowed_tools"] == exact["allowed_tools"]
+
+
+def test_disclosure_preview_refuses_wrong_source_or_elapsed_reminder(trial):
+    assert trial.preview_local(namespace="another-ledger")[1]["reason"] == "pilot_ledger_mismatch"
+    assert trial.preview_local(owner="another-owner")[0] == 1
+    trial.now += timedelta(minutes=2)
+    assert trial.preview_local()[1]["reason"] == "pilot_reminder_not_future"
+    assert not trial.local.exists()
 
 
 def test_drift_expiry_and_missing_owner_store_fail_before_entry(trial):

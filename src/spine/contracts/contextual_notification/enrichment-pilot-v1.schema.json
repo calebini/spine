@@ -5,6 +5,38 @@
     "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "contract": {"const": "spine.notification-enrichment-pilot.v1"},
     "ref": {"type": "string", "minLength": 1},
+    "disclosure_contract": {"const": "spine.notification-enrichment-disclosure-preview.v1"},
+    "disclosure_preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contract", "observed_at_utc", "retention_reference", "model_context", "objective", "allowed_tools", "capture_authorized"],
+      "properties": {
+        "contract": {"$ref": "#/$defs/disclosure_contract"},
+        "observed_at_utc": {"type": "string", "format": "date-time"},
+        "retention_reference": {"$ref": "#/$defs/ref"},
+        "model_context": {
+          "$ref": "https://cortext.local/impetus/contextual-notification-openai-v1.schema.json#/$defs/request/properties/context",
+          "properties": {
+            "facets": {"const": []},
+            "event": {"not": {"required": ["primary_location"]}}
+          }
+        },
+        "objective": {"$ref": "https://cortext.local/impetus/contextual-notification-openai-v1.schema.json#/$defs/request/properties/objective"},
+        "allowed_tools": {"const": []},
+        "capture_authorized": {"const": false}
+      }
+    },
+    "disclosure_receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contract", "status", "preview_path", "capture_authorized"],
+      "properties": {
+        "contract": {"$ref": "#/$defs/disclosure_contract"},
+        "status": {"const": "disclosure_preview_ready"},
+        "preview_path": {"$ref": "#/$defs/ref"},
+        "capture_authorized": {"const": false}
+      }
+    },
     "preview": {
       "type": "object",
       "additionalProperties": false,
