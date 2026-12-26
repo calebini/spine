@@ -72,11 +72,21 @@ Conversely, `subject_timezone.use` never authorizes a travel change.
    Ask if the end day is unclear or a boundary is skipped or repeated.
    Never infer boundaries from the new override itself. At expiry use any
    next effective period, otherwise home, otherwise unknown. No reset job.
-3. For a correction or withdrawal, require an exact prior same-binding travel
-   receipt identifying the subject and still-current period version. A
-   private lookup verifies it; no listing or guessing by proximity. If
-   another path has changed it, direct the user to private management.
-   Never overwrite, split or expose an unrelated period to resolve overlap.
+3. A correction or withdrawal is a **new request**. Any currently admitted
+   requester under §2, not just the original requester, may supply an exact
+   prior travel receipt as a **period selector**, not as authority or a
+   request to replay the old result. Privately verify the same stable binding,
+   ledger, realm, agent, integration account, conversation, approved audience
+   and group, and the same target and still-live period version. The selector
+   survives the old 900-second window and generation changes within that
+   unchanged scope. It cannot cross bindings, groups or audiences. Use current
+   grants and generations, a fresh summary and the new requester's own approval.
+   Never list, guess, split or overwrite another period.
+
+   For every unusable reference, including missing, mismatched, inaccessible,
+   stale or withdrawn, give the same response: “I can't use that reference.
+   Please manage the travel period privately.” Do not distinguish causes by
+   hints, diagnostics or other chat-visible results, including at approval.
 4. Present the action, authorized person label, proposed zone and exact
    boundaries in the originating chat. For withdrawal identify what would
    end by its same-chat receipt and previously disclosed scope. Ask explicitly
@@ -98,13 +108,35 @@ Conversely, `subject_timezone.use` never authorizes a travel change.
 ## 4. Commit, disclosure and retry
 
 Reuse [message correlation and recovery](trusted-agent-timezone-contracts.md#3-message-correlation-precedes-command-admission)
-across both agent operations: one serialized admission owner per ledger,
-one message namespace independent of sender, 256 live slots total and the
-original 900-second window without retry extensions. Each follow-up has
-its own immutable host observation. A clarification may supply missing
-facts, not authority. Disallow message reuse between scheduling and travel.
-If pending state is lost, expired or disabled, require a new request;
-an old approval cannot revive it.
+across scheduling and travel: one serialized admission owner per ledger,
+one message namespace independent of sender and 256 live slots total.
+Each follow-up has its own immutable host observation. No message can serve
+both operations or be both an origin and an approval.
+
+**Clarification and changed terms.** Reuse the message-linking part of the
+[single-use clarification rule](trusted-agent-timezone-contracts.md#31-an-answer-to-a-clarification-is-a-new-origin)
+without scheduling's direct-create option. Close an unresolved origin,
+keeping its closed marker. Only after authorized handoff of the question
+retain a single-use, in-memory link to the explicit choices until that
+origin's deadline. For changed terms the link is to the pending summary.
+
+- Require a distinct fresh message uniquely linked before the prior deadline,
+  at or after the prior origin time, from the same observed sender and mapped
+  subject under unchanged binding and mapping generations. Atomically consume
+  the link, close any superseded proposal and claim the answer or amendment
+  as a **new origin**. Retain closed markers under the shared rules.
+  Redelivery cannot reopen either step.
+- Carry forward only explicit choices, recheck admission and the full change,
+  and ask again if incomplete. Derive the new command identity and deadline
+  from this new observation. Never inherit authority, a guard or approval.
+  Even a complete answer needs a fresh summary and distinct approval.
+
+For **every** proposal, its own origin governs summary, approval, commit
+and release: elapsed time from its source timestamp must be nonnegative and
+strictly less than 900 seconds. Approval must also be fresh and no earlier
+than this origin. Persist this origin and its approval on commit. Neither
+retry nor approval restarts the clock. Lost, expired, disabled or ambiguous
+context cannot supply missing choices or revive a pending proposal.
 
 Bind the proposal to the exact normalized change, target, preference revision,
 period version if applicable, resolved endpoints and timezone data, original
@@ -113,8 +145,9 @@ agent, membership identities/revisions, grant and access evidence. Recheck
 current authority and eligibility before summary release, inside the write
 transaction through commit and before each result release. Use trusted now,
 not the trip dates. Leave/rejoin or disable/re-enable cannot revive a proposal.
-If facts or authority drift, withhold stale results. A different permitted
-proposal needs fresh approval; never silently refresh and write.
+Check preference revision, period version and resolved change for freshness
+only before releasing a pending summary and through a fresh commit. On drift
+stop; never silently refresh and write. A revised proposal needs new approval.
 
 On approval use the [preference writer's invariants](subject-timezone-storage.md):
 one transaction for the version-checked change, restricted audit, receipt,
@@ -123,12 +156,17 @@ Record the agent as actor, never as self or trusted operator. Persist no
 raw chat or phone identifiers. Denials and rollbacks leave no partial writes.
 No item version, recurrence, reminder work, notification or reset timer.
 
-An authorized duplicate returns only the original permitted outcome, not
-current trip information. Check original context, binding, current authority,
-target membership and disclosure **before** exposing results or conflicts.
-A changed request cannot reuse a receipt. A lost reply never justifies a
-fresh write. No cross-lane replay. If release fails after commit, do not
-claim rollback. Use a generic refusal for inaccessible targets or periods.
+**After commit**, both first release and protected replay check the original
+agent, requester, binding and mapping generations, origin and approval
+correlation, current travel authority, membership, audience and receipt
+disclosure before exposing an outcome or conflict. Return only the permitted
+immutable outcome of that action. Label a replay as historical, not current
+trip information. Neither the write itself nor a later edit invalidates that
+evidence: do not compare current preference or period versions or recompute
+endpoints on release or replay. A new edit still requires §3's current
+period-version check. No cross-lane replay or reuse of a command ID for
+changed intent. A lost or withheld reply never justifies a fresh write or
+a claim of rollback. Refuse inaccessible targets or periods generically.
 
 The only new disclosure is the proposed change and its safe same-chat
 receipt: action, authorized person label, user-supplied or clarified zone
@@ -147,6 +185,10 @@ diagnostic in chat, model inputs or logs. Never switch to a privileged CLI.
 | Target joins, leaves, then rejoins; grant revoked during approval | Fresh eligibility follows membership. Old summary never becomes usable again. Revocation ordered before commit prevents the write. |
 | Local edit or overlap races approval; same-chat correction or withdrawal | No lost update or leaked conflicting facts. Only a current exact period can change, once per confirmed action. |
 | Duplicate approval, restart, lost reply, or release denied after commit | At most one change. Replay only under current protected authority; unknown pending state cannot commit. |
+| Caleb saved T7K2 days ago. Another mapped requester corrects it after a generation rotation in the same binding and audience. | If the period version and scope still match, require a new summary and that requester's approval. No old result replay or other-group use. |
+| Request at t=0, linked date answer at t=800, approval after the new summary at t=950 (seconds). Repeat with amended dates at t=800 instead. | In either case commit once with the t=800 origin, not t=0. A first approval at t=1700 is too late. Redelivery cannot restart the window. |
+| An approved correction advances the revision. The reply is lost and a private edit advances it again before an authorized retry within the window. | Return the original correction as historical, without the private edit or a second write. Its old version cannot select the period for a new edit. |
+| Compare an unknown receipt, a receipt from another chat and one superseded or withdrawn privately. | Identical refusal and private-management direction for all; no hint of a prior edit, withdrawal or target existence. |
 | Prior appointments and queued or leased reminders exist | No changed instants, regenerated work, sends or history edits. Existing scheduling-only chat cannot manage preferences. |
 
 This draft requires successor contracts and storage evidence before
