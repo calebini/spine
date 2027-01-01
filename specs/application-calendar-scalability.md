@@ -1,6 +1,12 @@
 # Application calendar v2: calendar range
 
-Status: **Ratified design v2.0.0 · SPINE-112 · 2026-12-26.** Supersession
+> **Superseded by [ADR 0009](decisions/0009-calendar-range-plain-sqlite.md) (2027-01-01).**
+> For active Calendar v2 rules, use [application-calendar.md](application-calendar.md).
+> The §7.2 VM-step proof gate, two-phase release recheck, server-side proof families,
+> native SQLite ABI pin, and Stage Ops custody model described below are retired and
+> preserved for historical reference at Git tag `archive/spine-112-native-v2`.
+
+Status: **Superseded · historical SPINE-112 design.** Supersession
 approved 2026-12-20; design only, not activated. This is the only
 calendar range target for new work. The local 0.17.0/schema-25 backend,
 registry, schemas, fixtures and routes still implement calendar v1.

@@ -1,6 +1,14 @@
 # Application calendar v2: storage and indexing
 
-Status: **Ratified design v2.0.0 · SPINE-112 · 2026-12-26.** The decision to
+> **Superseded by [ADR 0009](decisions/0009-calendar-range-plain-sqlite.md) (2027-01-01).**
+> For active Calendar v2 storage and query rules, use
+> [application-calendar.md](application-calendar.md). The core four-table index layout
+> (`calendar_item`, `calendar_zone_set`, `calendar_cover`, `calendar_neighbor`) is
+> retained in Schema 26; §7.2 VM-step reservations, `sqlite_stat1` pinning, native
+> SQLite ABI checks, and host-custody rules are retired (archived at
+> `archive/spine-112-native-v2`).
+
+Status: **Superseded · historical SPINE-112 storage design.** The decision to
 [supersede unreleased calendar v1](application-calendar-scalability.md)
 is approved. This physical design requires [owned items at cutover](#5-ownership-cutover)
 as a prerequisite. No schema number, executable migration, API

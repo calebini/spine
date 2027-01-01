@@ -4,11 +4,11 @@ This directory contains Spine's normative design and compatibility promises.
 
 Current spec surface:
 
-- [Decision 0008: application API boundary](decisions/0008-application-api-boundary.md) remains accepted. [Calendar v2: range query](application-calendar-scalability.md) is the ratified logical design for SPINE-112, including disclosure, paging, limits and successor wire requirements. Not implemented.
-- [Mandatory item ownership](mandatory-item-ownership.md) — ratified prerequisite for Calendar v2: ownership at creation plus one approved offline migration for existing unowned items. No current command changes.
-- [Calendar v2 storage and indexing](application-calendar-storage.md) — SPINE-112 ratified physical design; no schema allocation or executable migration.
-- SPINE-112 **candidate machine contracts**: [Calendar v2 wire and verification](application-calendar-v2-contracts.md) and [ownership authoring and offline evidence](mandatory-item-ownership-contracts.md). Source only; not ratified or advertised.
-- [Calendar v1 design](application-calendar-view.md) and [wire contracts](application-calendar-contracts.md) — implemented locally in 0.17.0/schema 25 (SPINE-111), superseded before rollout. Historical reference only; v2 does not inherit these documents.
+- [Decision 0008: application API boundary](decisions/0008-application-api-boundary.md) and [Decision 0009: serve Calendar v2 on plain SQLite](decisions/0009-calendar-range-plain-sqlite.md) are accepted. [Calendar v2 (plain SQLite)](application-calendar.md) is the active specification implemented in `src/spine/calendar/` on Schema 26.
+- [Calendar v2 scalability](application-calendar-scalability.md) and [Calendar v2 storage](application-calendar-storage.md) — superseded by ADR 0009 (historical SPINE-112 VM-step proof and custody architecture archived at `archive/spine-112-native-v2`).
+- [Mandatory item ownership](mandatory-item-ownership.md) — ratified ownership policy; Calendar v2 indexes owned items synchronously and skips unowned legacy CLI rows until owned.
+- [Calendar v2 wire and verification](application-calendar-v2-contracts.md) and [ownership authoring and offline evidence](mandatory-item-ownership-contracts.md) — machine wire schemas packaged for Calendar v2 (`/api/application/calendar/v2/{capabilities,range}`).
+- [Calendar v1 design](application-calendar-view.md) and [wire contracts](application-calendar-contracts.md) — retired before rollout. Historical reference only.
 
 - [Subject timezones](subject-timezones.md) — trusted-local home and travel preferences for new requests and optional display; no rescheduling. [Wire contracts and fixtures](subject-timezone-contracts.md); [schema 24 storage](subject-timezone-storage.md).
   - [Trusted-agent timezone scheduling](trusted-agent-timezone-scheduling.md) — ratified logical amendment v1.0.0 (SPINE-113), chat preview and guarded creation only. [Ratified v1 adapter contracts and fixtures](trusted-agent-timezone-contracts.md); not activated.
