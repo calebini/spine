@@ -4,7 +4,7 @@ import hmac
 from dataclasses import asdict, replace
 from typing import Any
 
-from spine.commands import core, people_candidate
+from spine.commands import core, people_candidate, schedule_ownership
 from spine.commands.context import CommandContext
 from spine.commands.facet_runtime import install_budget
 from spine.commands.people_runtime import PeopleBudget
@@ -30,7 +30,7 @@ _API = "spine.subject-timezones.v1"
 _VERSION = "spine.schedule-create.v6"
 
 
-def _intent(request: dict[str, Any]) -> dict[str, Any]:
+def _intent(request: dict[str, Any], context: CommandContext) -> dict[str, Any]:
     facts = core._schedule_semantic_request(
         request["command_id"], request["actor_subject_id"], request["created_at_utc"], request, set(request)
     )
@@ -38,6 +38,7 @@ def _intent(request: dict[str, Any]) -> dict[str, Any]:
         facts["item"]["primary_location"] = dict(
             normalize_primary_location(request["item"]["primary_location"], field="item.primary_location")
         )
+    schedule_ownership.bind(facts, context)
     return facts
 
 
@@ -247,7 +248,7 @@ def _create(
     people.verify_successor(result["item_id"], 1)
     rendering.verify_successor(result["item_id"], 1)
     receipt = people_candidate._stored_receipt(db, request["command_id"])
-    if receipt is None or receipt["semantic_facts"] != _intent(request):
+    if receipt is None or receipt["semantic_facts"] != _intent(request, context):
         raise inconsistent()
     check_public(receipt["result_identity_facts"])
     _link(db, caller, principal, receipt, selected)
@@ -274,6 +275,8 @@ def _write(
     with db.atomic_command():
         at = now_utc()
         principal = _identity(db, caller, at)
+        if context.schedule_owner is not None:
+            schedule_ownership.authorize(context, request["actor_subject_id"])
         prior = _prior(db, caller, request["command_id"], principal, at)
         if prior is not None:
             _verify(db, prior)
@@ -327,7 +330,7 @@ def execute(db: LedgerConnection, command: str, raw: dict[str, Any], context: Co
     if request["actor_subject_id"] != caller.access.actor_subject_id:
         raise denied()
     guard = request.pop("preview_guard", None)
-    intent = _intent(request)
+    intent = _intent(request, context)
     budget = PeopleBudget()
     previous_timeout = install_budget(db, budget)
     try:

@@ -1,6 +1,6 @@
 # Spine Atomic Schedule Creation
 
-Status: Implemented v2 on current ledger schema 12
+Status: Implemented v2–v6 and owned local schedules v1 on schema 26
 Timezone policy amendment: Decision 0006 v1.0.0 accepted 2026-10-22; automatic byte-identity resolution is implemented by the timezone-compatibility runtime contract
 Scope: One atomic operator-facing command for creating a scheduled event or task with notification policies and optional bounded work materialization
 Created: 2026-08-12
@@ -10,10 +10,59 @@ The explicit trusted-local `spine.schedule-create.v6` selector uses the
 It inherits ordinary scheduling from the people-enabled v4 lane, not the
 repeat-until-complete extension. Earlier selectors retain their own time rules.
 
-**Successor design only:** [Mandatory ownership](mandatory-item-ownership.md)
-requires the builder and create path to agree on the item access scope.
-Local creation will commit ownership with the item; web creation keeps
-its outer owner scope. No current selector gains a request field here.
+## Owned local schedules
+
+Runtime 0.18.0 accepts the [owned create](../contracts/schemas/owned-schedule-create-request-v1.schema.json)
+on trusted-local `schedule.create`. Supply exactly `contract_version=spine.owned-schedule-create.v1`,
+`owner_scope` and `request`. The latter contains a complete v2 ordinary, v3 rendering,
+v4 people, v5 task-completion or v6 subject-local create. Wrap the exact
+`schedule_create_request` from `schedule.build`. The builder reserves nothing.
+The owned envelope also supports a v2-shaped schedule with exactly
+`{"mode":"none","custom_additions":[]}` and `materialization={"mode":"none"}`.
+Keep the validated delivery snapshot. This branch creates zero policies or work.
+All predecessor selectors retain their original admission rules when called directly.
+The wider [mandatory cutover](mandatory-item-ownership.md) remains a separate design.
+
+The host binds a [private allowlist](../contracts/schemas/schedule-owner-access.v1.schema.json)
+via `SPINE_SCHEDULE_OWNER_ACCESS_CONFIG` or the trusted adapter's
+`CommandContext.schedule_owner_config`. Require an absolute path, a regular
+non-symlink file owned by root or the invoking UID, mode 0400 or 0600,
+at most 8192 bytes and unique JSON keys. Bind the actual ledger instance and
+one active actor. Authorize the exact typed scope on every invocation and
+under the writer lock. Fresh writes require an active subject or group.
+Discovery, delivery and actor attribution confer no permission. The host
+controls the launcher, environment and file. This is trusted-local admission,
+not isolation from a principal with arbitrary ledger or shell access.
+
+V6 also requires its existing self or operator admission. For a guarded create
+use the [owned resolve request](../contracts/schemas/schedule-owner-resolve.v1.schema.json)
+on `subject_timezone.resolve` with that same scope and v6 request without a guard.
+It returns the existing resolve response. Put its guard inside the v6 request.
+Changing the scope invalidates the guard. Selected-account v6 retains its
+configured owner and protected checks. Web creates retain outer
+`create_owner_scope` and existing creator entitlement. Neither accepts this
+local envelope. Related-task commands are separate. Use explicit command IDs
+and full output for owned envelopes.
+
+The local extension reserves the shared epoch, adds the owner and revision 1
+with the real actor, timestamp, command and receipt and propagates through
+schema 26. Derive the owner ID with role and prefix `item_access_owner` and
+path `/owner_scope`. Local creation grants no creator entitlement. Include
+the scope in the creation audit payload, semantic intent and result facts.
+`spine.owned-schedule-create-receipt.v1` extends the inner receipt with
+`ownership_contract=spine.owned-schedule-create.v1` and `owner_scope` in semantic
+facts. One command ID and semantic hash cover both. Verify the original
+revision on replay. A different or omitted owner conflicts, including across
+legacy and owned calls. Failures including calendar finalization roll back
+the entire bundle. Dry runs persist nothing.
+
+The [create success](../contracts/schemas/owned-schedule-create-response-v1.schema.json)
+returns the original scope and the scheduling result under `result`, with
+the existing receipt identity at `result.receipt`. Use the
+[show envelope](../contracts/schemas/owned-schedule-show-request-v1.schema.json)
+with a versioned v1–v3 show request. The [show success](../contracts/schemas/owned-schedule-show-response-v1.schema.json)
+reads the current owner (null for unowned items) and scheduling result in
+one snapshot. Failures use the existing command error envelope.
 
 ## 1. Purpose
 

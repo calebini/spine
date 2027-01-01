@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/owned-schedule-create-response-v1.schema.json",
+  "type": "object",
+  "required": [
+    "ok",
+    "command",
+    "response_contract",
+    "receipt_contract",
+    "owner_scope",
+    "result"
+  ],
+  "properties": {
+    "ok": {
+      "const": true
+    },
+    "command": {
+      "const": "schedule.create"
+    },
+    "response_contract": {
+      "const": "spine.owned-schedule-create-response.v1"
+    },
+    "receipt_contract": {
+      "const": "spine.owned-schedule-create-receipt.v1"
+    },
+    "owner_scope": {
+      "$ref": "schedule-owner-access.v1.schema.json#/$defs/owner"
+    },
+    "dry_run": {
+      "const": true
+    },
+    "result": {
+      "oneOf": [
+        {
+          "$ref": "schedule-create-response.schema.json#/$defs/success"
+        },
+        {
+          "$ref": "schedule-create-response-v3.schema.json#/$defs/success"
+        },
+        {
+          "$ref": "people/schedule-create-response-v4.schema.json"
+        },
+        {
+          "$ref": "task-completion-reminders/responses.schema.json#/$defs/create"
+        },
+        {
+          "$ref": "subject-timezones/schedule-create-response.v6.schema.json"
+        },
+        {
+          "$ref": "#/$defs/noReminders"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "noReminders": {
+      "type": "object",
+      "required": [
+        "ok",
+        "command",
+        "response_contract",
+        "effect",
+        "command_id",
+        "command_receipt_id",
+        "audit_id",
+        "created_at_utc",
+        "item_id",
+        "item_type",
+        "current_version",
+        "title",
+        "scheduled_time",
+        "delivery",
+        "policies",
+        "materialization",
+        "phases",
+        "receipt",
+        "archetype",
+        "notification_profile"
+      ],
+      "properties": {
+        "ok": {
+          "$ref": "schedule-create-response.schema.json#/$defs/success/properties/ok"
+        },
+        "command": {
+          "$ref": "schedule-create-response.schema.json#/$defs/success/properties/command"
+        },
+        "response_contract": {
+          "$ref": "schedule-create-response.schema.json#/$defs/success/properties/response_contract"
+        },
+        "effect": {
+          "$ref": "schedule-create-response.schema.json#/$defs/success/properties/effect"
+        },
+        "dry_run": {
+          "$ref": "schedule-create-response.schema.json#/$defs/success/properties/dry_run"
+        },
+        "command_id": {
+          "$ref": "schedule-create-response.schema.json#/$defs/success/properties/command_id"
+        },
+        "command_receipt_id": {
+          "$ref": "schedule-create-response.schema.json#/$defs/success/properties/command_receipt_id"
+        },
+        "audit_id": {
+          "$ref": "schedule-create-response.schema.json#/$defs/success/properties/audit_id"
+        },
+        "created_at_utc": {
+          "$ref": "schedule-create-response.schema.json#/$defs/success/properties/created_at_utc"
+        },
+        "item_id": {
+          "$ref": "schedule-create-response.schema.json#/$defs/success/properties/item_id"
+        },
+        "item_type": {
+          "$ref": "schedule-create-response.schema.json#/$defs/success/properties/item_type"
+        },
+        "current_version": {
+          "$ref": "schedule-create-response.schema.json#/$defs/success/properties/current_version"
+        },
+        "title": {
+          "$ref": "schedule-create-response.schema.json#/$defs/success/properties/title"
+        },
+        "scheduled_time": {
+          "$ref": "schedule-create-response.schema.json#/$defs/success/properties/scheduled_time"
+        },
+        "primary_location": {
+          "$ref": "schedule-create-response.schema.json#/$defs/success/properties/primary_location"
+        },
+        "recurrence": {
+          "$ref": "schedule-create-response.schema.json#/$defs/success/properties/recurrence"
+        },
+        "delivery": {
+          "$ref": "schedule-create-response.schema.json#/$defs/success/properties/delivery"
+        },
+        "policies": {
+          "const": []
+        },
+        "materialization": {
+          "$ref": "schedule-create-response.schema.json#/$defs/materializationNone"
+        },
+        "phases": {
+          "$ref": "schedule-create-response.schema.json#/$defs/success/properties/phases"
+        },
+        "receipt": {
+          "$ref": "schedule-create-response.schema.json#/$defs/success/properties/receipt"
+        },
+        "archetype": {
+          "$ref": "schedule-create-response.schema.json#/$defs/success/properties/archetype"
+        },
+        "notification_profile": {
+          "$ref": "schedule-create-response.schema.json#/$defs/success/properties/notification_profile"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -93,7 +93,7 @@ one pickup, preparation task or follow-up per occurrence, with independent task
 history, follow-source timing and reminders. Public activation and release
 verification are tracked under [SPINE-095](docs/BACKLOG.md#spine-095--r4-recurring-task-activation-and-release-verification).
 
-Spine `0.17.0` is an implemented alpha; its scheduling core is exercised in a staging
+Spine `0.18.0` supports [atomic trusted-local schedule ownership](specs/schedule-create.md#owned-local-schedules) on schema 26. Spine is an implemented alpha; its scheduling core is exercised in a staging
 agent environment. The current SQLite ledger schema is version `26`. The trusted multi-operator backend is also running in staging on `cortext1`, with
 operator testing through the connected [Kinflow frontend](../kinflow-web-ui/README.md).
 Concrete operator-reported work is tracked in the [backlog](docs/BACKLOG.md);

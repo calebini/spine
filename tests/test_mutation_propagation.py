@@ -275,6 +275,7 @@ class MutationPropagationTests(unittest.TestCase):
             ("commands/temporal_bindings.py", "insert_temporal_binding_revision"): 3,
             ("commands/temporal_bindings.py", "retire_temporal_binding"): 2,
             ("commands/core.py", "propagate"): 7,
+            ("commands/schedule_ownership.py", "propagate"): 1,
             ("commands/temporal_bindings.py", "propagate"): 4,
             ("services/recurring_task_children.py", "insert_temporal_binding"): 1,
             ("services/recurring_task_children.py", "insert_temporal_binding_revision"): 2,

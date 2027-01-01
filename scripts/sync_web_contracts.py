@@ -10,6 +10,12 @@ from pathlib import Path
 # Local rendering successors and trusted-local facet revision reads are not part of the frozen web release.
 # Only a separately versioned HTTP admission contract may change this exclusion.
 SOURCE_ONLY_SCHEMAS = frozenset({
+    "owned-schedule-create-request-v1.schema.json",
+    "owned-schedule-create-response-v1.schema.json",
+    "owned-schedule-show-request-v1.schema.json",
+    "owned-schedule-show-response-v1.schema.json",
+    "schedule-owner-access.v1.schema.json",
+    "schedule-owner-resolve.v1.schema.json",
     "facet-schema-revision-show-request.schema.json",
     "facet-schema-revision-show-response.schema.json",
     "facet-schema-revision-show-failure.schema.json",

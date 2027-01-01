@@ -175,6 +175,27 @@ order. A returned owner is a catalog scope only; it does not imply actor authori
 group membership, notification recipient, or delivery route. Continue with the opaque
 cursor when present and restart on `stale_cursor`.
 
+## Owned schedule example
+
+On a disposable schema-26 ledger with the example identities and private
+[owner configuration](../specs/schedule-create.md#owned-local-schedules),
+use the [one-reminder request](../examples/owned-schedule.json).
+The host sets `SPINE_SCHEDULE_OWNER_ACCESS_CONFIG`. Run the write only
+after reviewing the preview. Require the same scope on readback.
+
+```bash
+REQUEST="$SPINE_CHECKOUT/examples/owned-schedule.json"
+"$SPINE_COMMAND" --db "$SPINE_DB" --input "$REQUEST" --dry-run schedule create
+```
+
+```bash
+RESULT=$("$SPINE_COMMAND" --db "$SPINE_DB" --input "$REQUEST" schedule create)
+ITEM_ID=$(jq -er '.result.item_id' <<<"$RESULT")
+jq -n --arg id "$ITEM_ID" '{contract_version:"spine.owned-schedule-show.v1",
+  request:{contract_version:"spine.schedule-show.v1",item_id:$id}}' |
+  "$SPINE_COMMAND" --db "$SPINE_DB" --input - schedule show
+```
+
 ## Ten-Minute Automated First Success
 
 The checked-in example exercises the complete safe path on a new disposable ledger:

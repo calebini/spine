@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/schedule-owner-resolve.v1.schema.json",
+  "type": "object",
+  "required": [
+    "contract_version",
+    "owner_scope",
+    "request"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "spine.schedule-owner-resolve.v1"
+    },
+    "owner_scope": {
+      "$ref": "schedule-owner-access.v1.schema.json#/$defs/owner"
+    },
+    "request": {
+      "$ref": "subject-timezones/schedule-create-request.v6.schema.json",
+      "not": {
+        "required": [
+          "preview_guard"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

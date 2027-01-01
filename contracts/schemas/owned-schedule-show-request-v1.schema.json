@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/owned-schedule-show-request-v1.schema.json",
+  "type": "object",
+  "required": [
+    "contract_version",
+    "request"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "spine.owned-schedule-show.v1"
+    },
+    "request": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "item_id",
+            "contract_version"
+          ],
+          "properties": {
+            "item_id": {
+              "$ref": "schedule-show-request.schema.json#/properties/item_id"
+            },
+            "include": {
+              "$ref": "schedule-show-request.schema.json#/properties/include"
+            },
+            "notification_policies_limit": {
+              "$ref": "schedule-show-request.schema.json#/properties/notification_policies_limit"
+            },
+            "work_instances_limit": {
+              "$ref": "schedule-show-request.schema.json#/properties/work_instances_limit"
+            },
+            "side_effect_attempts_limit": {
+              "$ref": "schedule-show-request.schema.json#/properties/side_effect_attempts_limit"
+            },
+            "contract_version": {
+              "const": "spine.schedule-show.v1"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "$ref": "schedule-show-request-v2.schema.json"
+        },
+        {
+          "$ref": "task-completion-reminders/requests.schema.json#/$defs/show"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false
+}

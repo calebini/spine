@@ -219,12 +219,12 @@ class RenderingReleaseTests(unittest.TestCase):
             self.assertEqual(error["error"]["field"], "cursor_config")
 
     def test_registry_and_bounded_preflight_have_no_domain_scan(self):
-        self.assertEqual(__version__, "0.17.0")
+        self.assertEqual(__version__, "0.18.0")
         self.assertIn("spine.notification-rendering-integration.v1", IMPLEMENTED_CONTRACT_VERSIONS)
         traced = []
         self.h.db.set_trace_callback(traced.append)
         try:
-            self.assertEqual(verify_runtime_schema(self.h.db).schema_version, 25)
+            self.assertEqual(verify_runtime_schema(self.h.db).schema_version, 26)
         finally:
             self.h.db.set_trace_callback(None)
         sql = " ".join(traced).lower()

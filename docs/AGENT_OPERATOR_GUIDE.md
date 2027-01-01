@@ -1,5 +1,26 @@
 # Agent Operator Guide
 
+## Create a calendar-visible event or task
+
+Use [owned local scheduling](../specs/schedule-create.md#owned-local-schedules)
+on Spine 0.18.0/schema 26. Verify the local create, response, receipt,
+owner-access, resolve and show capabilities in `system.info`. Have the host
+supply the private owner configuration. Discover the active subject or group
+by exact ID with `owner_scope.list`. Stop on an ambiguous choice or denied
+authority. Choose visibility separately from participants, assignees and
+reminder recipients. Keep one stable command ID for an unchanged retry.
+
+Wrap the complete v2–v6 create in `request` alongside `owner_scope` and
+`contract_version=spine.owned-schedule-create.v1`. For no reminder use the
+v2 shape with `notification_plan={"mode":"none","custom_additions":[]}`
+and `materialization={"mode":"none"}`. For a countdown wrap the returned
+`schedule_create_request`. Use full JSON for dry run and write. Compare
+`owner_scope`, `result.delivery`, `result.policies` and `result.materialization`
+to the reviewed choices. Read back `result.item_id` using the owned show
+envelope with v3 for lifecycle reminders, v2 for rendering or v1 for ordinary
+schedules. See the [CLI example](AGENT_QUICKSTART.md#owned-schedule-example).
+
+
 “09:00 Lynn's time” uses [subject timezones](SUBJECT_TIMEZONES.md) only on a
 configured trusted-local schema-24 runtime. Use the named person's preference
 for a new request or optional display, never to move an existing reminder.

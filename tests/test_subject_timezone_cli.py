@@ -179,6 +179,30 @@ class SubjectTimezoneCliTests(unittest.TestCase):
                 self.assertTrue(result["can_apply"])
         self.assertEqual(self.snapshot(), before)
 
+    def test_owned_guard_covers_owner_and_preserves_receipt(self):
+        from spine.ledger.migrate import verify_schema
+
+        self.cli("subject_timezone.update", self.update)
+        config = self.path.with_suffix(".owners")
+        scopes = [{"owner_kind": "subject", "owner_subject_id": sid} for sid in ("owner", "traveller")]
+        config.write_text(json.dumps({"contract_version": "spine.schedule-owner-access.v1",
+            "ledger_instance_id": self.ledger, "actor_subject_id": "owner", "allowed_owner_scopes": scopes}))
+        config.chmod(0o600)
+        self.enterContext(patch.dict(os.environ, SPINE_SCHEDULE_OWNER_ACCESS_CONFIG=str(config)))
+        envelope = {"contract_version": "spine.schedule-owner-resolve.v1", "owner_scope": scopes[0], "request": self.create()}
+        preview = self.cli("subject_timezone.resolve", envelope)
+        envelope["contract_version"] = "spine.owned-schedule-create.v1"
+        envelope["request"]["preview_guard"] = preview["preview_guard"]
+        before = self.snapshot()
+        self.cli("schedule.create", {**envelope, "owner_scope": scopes[1]}, error="stale_preview")
+        self.cli("schedule.create", envelope, "--dry-run")
+        self.assertEqual(self.snapshot(), before)
+        self.assertEqual(self.cli("schedule.create", envelope)["owner_scope"], scopes[0])
+        self.assertEqual(self.cli("schedule.create", envelope)["result"]["effect"], "schedule_create_replay")
+        self.cli("schedule.create", {**envelope, "owner_scope": scopes[1]}, error="command_id_conflict")
+        with closing(connect(self.path)) as db:
+            verify_schema(db)
+
     def test_resolve_dry_run_guarded_create_and_display_via_cli(self):
         self.cli("subject_timezone.update", self.update)
         event = self.create()

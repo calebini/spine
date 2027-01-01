@@ -28,6 +28,7 @@ def prepare_schedule_create_profile(
     item_id: str,
     item_type: str,
     notification_plan: object,
+    allow_empty: bool = False,
     command_id: str,
     actor_subject_id: str,
     created_at_utc: str,
@@ -82,7 +83,7 @@ def prepare_schedule_create_profile(
             },
             "notification_plan",
         )
-        reminders = _custom_only(additions)
+        reminders = [] if allow_empty and additions == [] else _custom_only(additions)
         return {
             "assignment": assignment,
             "application": None,

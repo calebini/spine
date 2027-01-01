@@ -367,6 +367,13 @@ No new HTTP or chat selector. V6 uses a supplied command ID and full responses,
 not CLI command-ID generation or compact projection. Only v6 create supports
 dry-run writes in this family; use plan before applying v4 grants.
 
+[Owned local scheduling](schedule-create.md#owned-local-schedules) adds
+`spine.owned-schedule-create.v1`, `spine.owned-schedule-create-response.v1`,
+`spine.owned-schedule-create-receipt.v1`, `spine.schedule-owner-access.v1`
+and `spine.schedule-owner-resolve.v1` to the local create and resolve union.
+Local show adds `spine.owned-schedule-show.v1`. The private owner configuration
+is required only for owned create and resolve.
+
 ### 5.3 Schema-Object Manifest
 
 The authority for expected SQLite objects is one immutable compiled manifest with identity `spine.sqlite-schema-object-manifest.v1`, keyed by the exact decimal `ledger_schema` version. The current runtime contains exactly one entry for its implemented schema version. Each manifest object contains `object_type` (`table`, `index`, or `trigger`), exact case-sensitive `name`, and `definition_sha256`. `definition_sha256` is lowercase SHA-256 over the UTF-8 bytes of the non-null `sqlite_schema.sql` value exactly as stored by the canonical completed migration path, with no whitespace, case, comment, or quoting normalization. Objects whose SQLite definition is engine-generated with `sql IS NULL`, including `sqlite_autoindex_*`, MUST NOT appear as required manifest objects.

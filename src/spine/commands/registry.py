@@ -442,6 +442,22 @@ _requirements({"subject_timezone.display"}, _TIMEZONES, _TIMEZONE_ACCESS, _TIMEZ
 _requirements({"subject_timezone.resolve"}, *_ADDITIONAL_REQUIREMENTS["schedule.create"])
 
 
+_OWNED_CREATE = (
+    "spine.schedule-owner-resolve.v1",
+    "spine.owned-schedule-create.v1",
+    "spine.owned-schedule-create-response.v1",
+    "spine.owned-schedule-create-receipt.v1",
+    "spine.schedule-owner-access.v1",
+)
+OWNED_SCHEDULE_REQUIREMENTS = MappingProxyType({
+    "schedule.create": _OWNED_CREATE,
+    "subject_timezone.resolve": _OWNED_CREATE,
+    "schedule.show": ("spine.owned-schedule-show.v1",),
+})
+for _command, _versions in OWNED_SCHEDULE_REQUIREMENTS.items():
+    _ADDITIONAL_REQUIREMENTS[_command] += _versions
+
+
 def timezone_request(command: str, request: Mapping[str, object]) -> bool:
     """Select only the local successors without loading their runtime for predecessor lanes."""
     selector = request.get("contract_version")
@@ -466,7 +482,8 @@ def frozen_web_required_contract_versions(command: str) -> tuple[str, ...]:
     Only this release's explicitly local additions are subtracted. A changed
     prerequisite outside that closed set still invalidates the frozen registry.
     """
-    local = {"spine.notification-rendering-integration.v1", *_SUCCESSOR_REQUIREMENTS.get(command, ()),
+    local = {*OWNED_SCHEDULE_REQUIREMENTS.get(command, ()), "spine.notification-rendering-integration.v1",
+             *_SUCCESSOR_REQUIREMENTS.get(command, ()),
              *_PEOPLE_SUCCESSOR_REQUIREMENTS.get(command, ()), *_TASK_COMPLETION_REQUIREMENTS.get(command, ()),
              *SUBJECT_TIMEZONE_SUCCESSOR_REQUIREMENTS.get(command, ())}
     return tuple(v for v in COMMAND_RUNTIME_CONTRACT_REGISTRY[command].required_contract_versions if v not in local)

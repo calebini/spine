@@ -157,9 +157,15 @@ def handle(command: str, request: Mapping[str, Any], context: CommandContext) ->
     if context.ledger is None:
         return _error(command, "invalid_request", f"{command} requires CommandContext.ledger", "ledger")
     try:
-        from spine.commands import task_completion_runtime
+        from spine.commands import schedule_ownership, task_completion_runtime
         from spine.commands.registry import timezone_request
 
+        selector = request.get("contract_version")
+        if (command == "schedule.create" and selector == schedule_ownership.CREATE
+                or command == "subject_timezone.resolve" and selector == schedule_ownership.RESOLVE):
+            return schedule_ownership.execute(command, request, context)
+        if command == "schedule.show" and selector == schedule_ownership.SHOW:
+            return schedule_ownership.show(request, context)
         if timezone_request(command, request):
             from spine.commands import subject_timezone_runtime
 
@@ -186,6 +192,8 @@ def handle(command: str, request: Mapping[str, Any], context: CommandContext) ->
             context.ledger.backup(preview)
             preview.execute("PRAGMA foreign_keys=ON")
             preview.enable_facets()
+            if context.schedule_owner is not None:
+                preview.enable_calendar_index()
             if getattr(context.ledger, "_renderings_enabled", False):
                 preview.enable_renderings()
             if getattr(context.ledger, "_recurring_tasks_enabled", False):
@@ -193,6 +201,8 @@ def handle(command: str, request: Mapping[str, Any], context: CommandContext) ->
             try:
                 preview_context = CommandContext(
                     ledger=preview,
+                    schedule_owner=context.schedule_owner,
+                    schedule_owner_config=context.schedule_owner_config,
                     ledger_path=context.ledger_path,
                     dry_run=context.dry_run,
                     transport_metadata=context.transport_metadata,
@@ -1590,6 +1600,12 @@ def _handle_schedule_create(
         semantic_item = semantic.get("item")
         if isinstance(semantic_item, dict):
             semantic_item["primary_location"] = dict(normalized_primary_location)
+    from spine.commands import schedule_ownership
+
+    scope = context.schedule_owner
+    if scope is not None:
+        schedule_ownership.authorize(context, actor)
+        schedule_ownership.bind(semantic, context)
     # V6 has already checked the original initiator, receipt permissions and
     # exact intent under this writer lock, before any preference conversion.
     replay = None if subject_local_seed is not None else _compatible_replay(command, command_id, semantic, context)
@@ -1628,6 +1644,10 @@ def _handle_schedule_create(
             "runtime does not declare the complete schedule.create contract family",
         )
 
+    if scope is not None:
+        from spine.ledger.notification_profiles import require_owner_exists
+
+        require_owner_exists(context.ledger, scope)
     item_request = raw_item
     item_type = _enum(item_request.get("item_type"), "item.item_type", {"event", "task"})
     title = _nested_required_str(item_request, "title", "item.title")
@@ -1660,8 +1680,14 @@ def _handle_schedule_create(
         prepare_schedule_create_profile,
     )
 
+    no_reminders = (
+        scope is not None and contract_version == "spine.schedule-create.v2"
+        and request["notification_plan"] == {"mode": "none", "custom_additions": []}
+        and request["materialization"] == {"mode": "none"}
+    )
     profile_prepared = prepare_schedule_create_profile(
         context.ledger,
+        allow_empty=no_reminders,
         item=item_request,
         item_id=item_id,
         item_type=item_type,
@@ -1766,7 +1792,7 @@ def _handle_schedule_create(
     if people:
         subject_roles = people.create(item_type)
 
-    normalized_policies = _schedule_normalize_policies(
+    normalized_policies = () if no_reminders else _schedule_normalize_policies(
         reminders_value,
         item_id=item_id,
         item_type=item_type,
@@ -1796,6 +1822,9 @@ def _handle_schedule_create(
 
     def insert_schedule_bundle(connection: sqlite3.Connection) -> None:
         nonlocal primary_location_view
+        if scope is not None:
+            schedule_ownership.persist(connection, scope, item_id, command_id, actor, created_at)
+            audit_payload["owner_scope"] = scope
         if (
             normalized_primary_location is not None
             and normalized_primary_location["mode"] == "reference"
@@ -2047,6 +2076,8 @@ def _handle_schedule_create(
             "materialization": materialization_facts,
             "phases": phases,
         }
+        if scope is not None:
+            result_facts["owner_scope"] = scope
         if profile_prepared is not None and profile_persistence is not None:
             result_facts["archetype"] = profile_persistence["archetype"]
             result_facts["notification_profile"] = {
@@ -7264,7 +7295,7 @@ def _schedule_create_response(receipt: Mapping[str, Any], *, response_effect: st
         "command": "schedule.create",
         "response_contract": f"spine.schedule-create-response.{_schedule_receipt_version(receipt)}",
         "effect": response_effect,
-        **{key: value for key, value in facts.items() if key != "creation_clock"},
+        **{key: value for key, value in facts.items() if key not in {"creation_clock", "owner_scope"}},
         "receipt": {
             "receipt_contract": f"spine.schedule-create-receipt.{_schedule_receipt_version(receipt)}",
             "command_receipt_id": receipt["command_receipt_id"],
@@ -7280,6 +7311,11 @@ def _schedule_create_evidence_matches(connection: sqlite3.Connection, receipt: M
     facts = receipt.get("result_identity_facts")
     if not isinstance(facts, Mapping):
         return False
+    if "owner_scope" in facts or "ownership_contract" in receipt["semantic_facts"]:
+        from spine.commands.schedule_ownership import evidence_matches
+
+        if not evidence_matches(connection, receipt):
+            return False
     try:
         item_id = str(facts["item_id"])
         command_receipt_id = str(facts["command_receipt_id"])

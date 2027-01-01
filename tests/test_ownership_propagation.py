@@ -254,6 +254,9 @@ class OwnershipPropagationTests(unittest.TestCase):
         self.assertEqual(writers, {("ledger/owner_mutations.py", "item_access_owners"): 1,
                                    ("ledger/owner_mutations.py", "item_access_owner_revisions"): 1})
         self.assertEqual(calls, {
+            ("commands/schedule_ownership.py", "insert_item_owner"): 1,
+            ("commands/schedule_ownership.py", "record_item_owner_history"): 1,
+            ("commands/schedule_ownership.py", "reserve_local_owner_epoch"): 1,
             ("services/recurring_task_children.py", "insert_item_owner"): 1,
             ("services/recurring_task_children.py", "record_item_owner_history"): 1,
             ("services/recurring_task_children.py", "reserve_local_owner_epoch"): 1,

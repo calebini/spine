@@ -100,6 +100,8 @@ def compatible_replay(
     if existing["command"] != command:
         raise SpineValidationError("command_id_reuse", "command_id was already used by a different command")
     existing_facts = existing["semantic_facts"]
+    if command == "schedule.create" and existing_facts.get("owner_scope") != semantic_facts.get("owner_scope"):
+        raise SpineValidationError("semantic_conflict:command_id", "command_id already used with a different owner_scope")
     if any(existing_facts.get(key) != value for key, value in semantic_facts.items()):
         raise SpineValidationError("incompatible_replay", "command_id replay facts do not match")
     return existing

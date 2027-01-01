@@ -14,7 +14,11 @@ from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
 
 from spine import IMPLEMENTED_CONTRACT_VERSIONS
-from spine.commands.registry import COMMAND_RUNTIME_CONTRACT_REGISTRY, SUBJECT_TIMEZONE_SUCCESSOR_REQUIREMENTS
+from spine.commands.registry import (
+    COMMAND_RUNTIME_CONTRACT_REGISTRY,
+    OWNED_SCHEDULE_REQUIREMENTS,
+    SUBJECT_TIMEZONE_SUCCESSOR_REQUIREMENTS,
+)
 from spine.core.canonical_json import canonical_json_bytes
 from spine.core.task_completion_contracts import REQUIREMENTS as TASK_COMPLETION_REQUIREMENTS
 
@@ -343,6 +347,7 @@ class PeopleContractTests(unittest.TestCase):
                 # neither the frozen people contract nor its HTTP pin expands.
                 local_versions = set(row["required_contract_versions"]) | set(TASK_COMPLETION_REQUIREMENTS.get(command, ()))
                 local_versions.update(SUBJECT_TIMEZONE_SUCCESSOR_REQUIREMENTS.get(command, ()))
+                local_versions.update(OWNED_SCHEDULE_REQUIREMENTS.get(command, ()))
                 self.assertEqual(list(COMMAND_RUNTIME_CONTRACT_REGISTRY[command].required_contract_versions), sorted(local_versions))
         self.assertEqual(len(self.contract["commands"]), 8)
         self.assertEqual(set(self.contract["runtime_obligations"]), {f"PR-{i:02}" for i in range(1, 17)})

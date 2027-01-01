@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/owned-schedule-create-request-v1.schema.json",
+  "type": "object",
+  "required": [
+    "contract_version",
+    "owner_scope",
+    "request"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "spine.owned-schedule-create.v1"
+    },
+    "owner_scope": {
+      "$ref": "schedule-owner-access.v1.schema.json#/$defs/owner"
+    },
+    "request": {
+      "oneOf": [
+        {
+          "$ref": "schedule-create-request.schema.json"
+        },
+        {
+          "$ref": "schedule-create-request-v3.schema.json"
+        },
+        {
+          "$ref": "people/schedule-create-request-v4.schema.json"
+        },
+        {
+          "$ref": "task-completion-reminders/requests.schema.json#/$defs/create"
+        },
+        {
+          "$ref": "subject-timezones/schedule-create-request.v6.schema.json"
+        },
+        {
+          "$ref": "#/$defs/noReminders"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "noReminders": {
+      "type": "object",
+      "required": [
+        "contract_version",
+        "command_id",
+        "actor_subject_id",
+        "created_at_utc",
+        "item",
+        "scheduled_time",
+        "delivery",
+        "notification_plan",
+        "materialization"
+      ],
+      "properties": {
+        "contract_version": {
+          "$ref": "schedule-create-request.schema.json#/properties/contract_version"
+        },
+        "command_id": {
+          "$ref": "schedule-create-request.schema.json#/properties/command_id"
+        },
+        "actor_subject_id": {
+          "$ref": "schedule-create-request.schema.json#/properties/actor_subject_id"
+        },
+        "created_at_utc": {
+          "$ref": "schedule-create-request.schema.json#/properties/created_at_utc"
+        },
+        "item": {
+          "$ref": "schedule-create-request.schema.json#/properties/item"
+        },
+        "scheduled_time": {
+          "$ref": "schedule-create-request.schema.json#/properties/scheduled_time"
+        },
+        "delivery": {
+          "$ref": "schedule-create-request.schema.json#/properties/delivery"
+        },
+        "notification_plan": {
+          "const": {
+            "mode": "none",
+            "custom_additions": []
+          }
+        },
+        "materialization": {
+          "const": {
+            "mode": "none"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

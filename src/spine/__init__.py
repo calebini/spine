@@ -4,12 +4,18 @@ from spine.core.task_completion_contracts import VERSIONS as _TASK_COMPLETION_VE
 
 __all__ = ["IMPLEMENTED_CONTRACT_VERSIONS", "IMPLEMENTED_LEDGER_SCHEMA_VERSION", "__version__"]
 
-__version__ = "0.17.0"
+__version__ = "0.18.0"
 
 IMPLEMENTED_LEDGER_SCHEMA_VERSION = 26
 IMPLEMENTED_CONTRACT_VERSIONS = frozenset(
     {
         *_TASK_COMPLETION_VERSIONS,
+        "spine.owned-schedule-create.v1",
+        "spine.owned-schedule-create-response.v1",
+        "spine.owned-schedule-create-receipt.v1",
+        "spine.schedule-owner-access.v1",
+        "spine.schedule-owner-resolve.v1",
+        "spine.owned-schedule-show.v1",
         "spine.application-calendar-api.v2",
         "spine.application-calendar-registry.v2",
         "spine.application-calendar-range.v2",

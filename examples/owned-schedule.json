@@ -1,0 +1,67 @@
+{
+  "contract_version": "spine.owned-schedule-create.v1",
+  "owner_scope": {
+    "owner_kind": "subject_group",
+    "owner_group_id": "stage-whatsapp-group"
+  },
+  "request": {
+    "contract_version": "spine.schedule-create.v2",
+    "command_id": "stage-ops-demo-001",
+    "actor_subject_id": "stage-anchor-agent",
+    "created_at_utc": "2035-02-01T12:00:00Z",
+    "item": {
+      "item_type": "event",
+      "title": "Stage Ops check-in",
+      "event_detail": {
+        "all_day": false
+      }
+    },
+    "scheduled_time": {
+      "time_basis": "local_instant",
+      "local_date": "2035-02-14",
+      "local_time": "10:00:00",
+      "timezone": "America/Toronto",
+      "timezone_database_version": {
+        "kind": "system_current"
+      }
+    },
+    "delivery": {
+      "recipient_kind": "subject_group",
+      "recipient_group_id": "stage-whatsapp-group",
+      "channel": "whatsapp",
+      "target": {
+        "resolution": "explicit",
+        "delivery_target_id": "stage-whatsapp-target"
+      }
+    },
+    "notification_plan": {
+      "mode": "none",
+      "custom_additions": [
+        {
+          "policy_key": "before",
+          "schedule": {
+            "kind": "once",
+            "at": {
+              "kind": "target_offset",
+              "offset_basis": "elapsed",
+              "offset_seconds": "-900"
+            }
+          },
+          "late_handling": {
+            "kind": "skip"
+          }
+        }
+      ]
+    },
+    "materialization": {
+      "mode": "bounded",
+      "evaluated_at_utc": "2035-02-01T12:00:00Z",
+      "range": {
+        "kind": "item_relative",
+        "start_offset_seconds": "-7200",
+        "end_offset_seconds": "1"
+      },
+      "limit": "100"
+    }
+  }
+}

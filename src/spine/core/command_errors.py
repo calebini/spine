@@ -17,6 +17,8 @@ def validation_error(command: str, exc: SpineValidationError) -> dict[str, Any]:
     public, _, field = code.partition(":")
     if command == "facet_schema.revision.show" and public == "missing_required_field":
         return error(command, public, exc.message, field)
+    if code == "access_denied:owner_scope":
+        return error(command, public, exc.message, field)
     if public in {
         "facet_schema_invalid",
         "facet_value_invalid",

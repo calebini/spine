@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/owned-schedule-show-response-v1.schema.json",
+  "type": "object",
+  "required": [
+    "ok",
+    "command",
+    "response_contract",
+    "owner_scope",
+    "result"
+  ],
+  "properties": {
+    "ok": {
+      "const": true
+    },
+    "command": {
+      "const": "schedule.show"
+    },
+    "response_contract": {
+      "const": "spine.owned-schedule-show.v1"
+    },
+    "owner_scope": {
+      "oneOf": [
+        {
+          "$ref": "schedule-owner-access.v1.schema.json#/$defs/owner"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "result": {
+      "oneOf": [
+        {
+          "$ref": "schedule-show-response.schema.json"
+        },
+        {
+          "$ref": "schedule-show-response-v2.schema.json"
+        },
+        {
+          "$ref": "task-completion-reminders/responses.schema.json#/$defs/show"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false
+}

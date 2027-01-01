@@ -400,7 +400,7 @@ def execute(command: str, request: Any, context: CommandContext, *, contracts: A
             code, field = 'environment_failure', 'capacity'
         else:
             code, field = 'invalid_request', 'request'
-        if code not in {'invalid_request', 'unsupported_field', 'missing_required_field', 'unsupported_contract_version',
+        if code not in {'access_denied', 'invalid_request', 'unsupported_field', 'missing_required_field', 'unsupported_contract_version',
                         'wrong_item_type', 'invalid_state_transition', 'referenced_row_not_found', 'stale_version',
                         'semantic_conflict', 'environment_failure', 'runtime_failure', 'stale_cursor'}:
             code = 'invalid_request'

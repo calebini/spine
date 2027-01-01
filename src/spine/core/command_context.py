@@ -24,4 +24,6 @@ class CommandContext:
     rendering_authoring: Any = None  # Internal candidate hook; public adapters do not populate it.
     people_authoring: Any = None  # Internal people successor hook; never request-selectable.
     people_cursor_config: Any = None  # Protected adapter-only people cursor key configuration.
+    schedule_owner_config: str = ""  # Private trusted-local adapter configuration.
+    schedule_owner: dict[str, str] | None = None  # Internal ownership envelope binding.
     subject_timezone_admission: Any = None  # Trusted local caller binding, never request JSON.

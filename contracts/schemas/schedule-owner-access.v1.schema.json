@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/schedule-owner-access.v1.schema.json",
+  "type": "object",
+  "required": [
+    "contract_version",
+    "ledger_instance_id",
+    "actor_subject_id",
+    "allowed_owner_scopes"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "spine.schedule-owner-access.v1"
+    },
+    "ledger_instance_id": {
+      "type": "string",
+      "pattern": "^ledger_instance_[a-f0-9]{64}$"
+    },
+    "actor_subject_id": {
+      "$ref": "local-ownership-bootstrap/types.schema.json#/$defs/id"
+    },
+    "allowed_owner_scopes": {
+      "type": "array",
+      "items": {
+        "$ref": "schedule-owner-access.v1.schema.json#/$defs/owner"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "owner": {
+      "allOf": [
+        {
+          "$ref": "https://cortext.local/spine/contracts/schemas/trusted-web-types.schema.json#/$defs/owner"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "owner_subject_id": {
+              "$ref": "local-ownership-bootstrap/types.schema.json#/$defs/id"
+            },
+            "owner_group_id": {
+              "$ref": "local-ownership-bootstrap/types.schema.json#/$defs/id"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

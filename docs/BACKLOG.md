@@ -5634,6 +5634,18 @@ never authorizes deletion of canonical evidence.
 
 ## Completed
 
+### SPINE-114 — Atomic trusted-local schedule ownership
+
+**Done.** Runtime 0.18.0 on schema 26 adds the [owned local envelope](../specs/schedule-create.md#owned-local-schedules)
+for v2–v6 and builder output, actor and ledger-bound owner admission, shared
+epoch and calendar propagation, replay evidence and current owner readback.
+[Disposable CLI and calendar checks](../tests/test_owned_schedule.py) and
+[guarded timezone checks](../tests/test_subject_timezone_cli.py) cover two
+scoped accounts, independent routing, rollback during indexing, retries and
+deep verification. 246 focused tests passed with compatible Tickerd 0.2.0.
+Five broader migration and query-plan failures reproduced on base 7168f68.
+Anchor instructions and rollout checks prepared separately. Deployment pending.
+
 ### SPINE-104 — Preview and capture one staging reminder without delivery
 
 **Status:** Included in Spine 0.14.0 (2026-11-21), schema 21 unchanged; staging

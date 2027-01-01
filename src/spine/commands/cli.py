@@ -19,6 +19,7 @@ from spine.ledger.preflight import verify_runtime_schema
 from spine.ledger.sqlite import connect
 
 EXIT_BY_ERROR = {
+    "access_denied": 4,
     "invalid_request": 2,
     "unsupported_command": 2,
     "unsupported_field": 2,
@@ -149,7 +150,17 @@ def main(argv: Sequence[str] | None = None) -> int:
                 people=command in {"people.list", "item.people.show", "item.people.update", "schedule.create", "schedule.update"},
             )
         )
-        timezone = timezone_request(command, request)
+        from spine.commands import schedule_ownership
+
+        owned = command == "schedule.create" and request.get("contract_version") == schedule_ownership.CREATE
+        inner = request.get("request") if owned else request
+        if not isinstance(inner, dict):
+            raise SpineValidationError("invalid_request:request", "Expected an inner schedule request.")
+        if (owned or command == "schedule.show" and request.get("contract_version") == schedule_ownership.SHOW) and (
+            args.compact or args.generate_command_id
+        ):
+            raise SpineValidationError("invalid_request:request", "Owned envelopes require full output and explicit command IDs.")
+        timezone = timezone_request(command, inner)
         if timezone:
             if args.openclaw_whatsapp:
                 return _timezone_denied(command, args.pretty)
@@ -221,9 +232,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                 or timezone
                 or recurring
                 or command in FACET_WRITES
-                or rendering_request(command, request)
-                or people_request(command, request)
-                or task_completion_request(command, request)
+                or rendering_request(command, inner)
+                or people_request(command, inner)
+                or task_completion_request(command, inner)
             ),
         )
     except SpineValidationError as exc:
@@ -274,6 +285,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             rendering_cursor_config=rendering_cursor_config,
             people_cursor_config=people_cursor_config,
             subject_timezone_admission=admission,
+            schedule_owner_config=os.environ.get("SPINE_SCHEDULE_OWNER_ACCESS_CONFIG", ""),
         )
         response = handle(command, request, context)
         if args.compact and response.get("ok") is True:
@@ -313,6 +325,8 @@ def _parser() -> argparse.ArgumentParser:
         epilog=(
             "Facet-aware rendering: notification_rendering_definition create/publish/retire/show/list; "
             "notification_rendering_disclosure provision/revoke/show/list (v1 exact IDs or v2 attached fields). "
+            "spine.owned-schedule-create.v1 wraps owner_scope and a v2-v6 request. "
+            "Read with spine.owned-schedule-show.v1. "
             "Select spine.schedule-show.v2, "
             "spine.schedule-create.v3, spine.schedule-update.v3 or spine.notification-profiles.v2 in request contract_version. "
             "Catalog list commands require protected SPINE_RENDERING_CURSOR_CONFIG."
