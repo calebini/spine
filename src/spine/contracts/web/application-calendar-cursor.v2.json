@@ -1,0 +1,73 @@
+{
+  "contract_version": "spine.application-calendar-cursor.v2",
+  "status": "candidate",
+  "payload_schema": "contracts/schemas/application-calendar-v2/cursor.schema.json",
+  "api_contract": "spine.application-calendar-api.v2",
+  "result_contract": "spine.application-calendar-range.v2",
+  "route": "calendar.range",
+  "codec": {
+    "prefix": "cal2",
+    "wire": "cal2.<base64url(payload)>.<base64url(mac)>",
+    "max_token_bytes": 8192,
+    "canonical_json": "spine.canonical-json.v1",
+    "mac": "HMAC-SHA256",
+    "mac_domain": "spine.application-calendar-cursor.v2",
+    "mac_input": "ASCII domain, one NUL byte, exact canonical UTF-8 payload bytes",
+    "key": "Service-owned random key of at least 32 bytes. Never accept a client key or the public fixture key. Rotation invalidates old signatures.",
+    "validation": "Require ASCII, exact prefix, unpadded canonical base64url and a 32-byte MAC. Compare MAC in constant time before interpreting the payload. Reject duplicate keys, noncanonical bytes and invalid payloads. Validate Gregorian date and UTC formats.",
+    "encryption": false
+  },
+  "query": {
+    "preimage_fields": ["contract_version", "route", "request", "expected_access_epoch"],
+    "contract_version": "spine.application-calendar-api.v2",
+    "defaults": {
+      "include": [],
+      "limit": "50"
+    },
+    "strip_request_fields": ["cursor"],
+    "set_arrays": ["include"],
+    "digest": "Lowercase hex SHA-256 of Spine canonical JSON. Validate request first. Remove only the transport cursor, fill omitted defaults, reject duplicate includes and sort by Unicode code point. Preserve all remaining request facts including dates, zone, concrete release and terminal choice exactly. Encode an omitted outer guard as null only in the preimage. Never accept client evaluation or authority time."
+  },
+  "identity_encoding": "contracts/trusted-web-read-cursor.v2.json#/identity_encoding",
+  "stream_order": ["resolved", "unplaced"],
+  "last_key": {
+    "resolved": [
+      "view_local_date",
+      "all_day:0_before_timed:1",
+      "sort_at_utc",
+      "anchor_role:event_start_before_task_due",
+      "item_id",
+      "occurrence_key_or_empty"
+    ],
+    "unplaced": ["item_id"]
+  },
+  "resume": "Use the final emitted core's stream and exact key, never the clipped start date or an endpoint summary. Require the exact position and at least one later core across the combined revalidated streams; resume strictly after it, crossing to unplaced once. No token on the final page. Do not truncate a key to fit the codec.",
+  "lifetime": {
+    "max_seconds": 900,
+    "validity": "Both original server evaluations must be at or before issuance. Require issued_at_utc <= now < expires_at_utc <= issued_at_utc + 900 seconds and now strictly before any authorization_valid_until_utc. Check again at release. Never renew a timestamp.",
+    "permission_deadline": "Earliest relevant permission activation or expiry strictly after authorization_evaluated_at_utc, including gained visibility. Null means no known timed transition, not frozen authorization."
+  },
+  "private_proof": {
+    "family_digest": "Lowercase hex SHA-256 of the canonical payload omitting only stream and last_key. Preserve every other field across the chain.",
+    "storage": "Bounded volatile service-local proof only. No durable writes, response cache or stateless fallback. Do not overwrite conflicting proofs or evict live families to admit others. Prune at the earlier deadline.",
+    "max_families": 128,
+    "max_serialized_bytes": 8388608,
+    "budget": "Reuse the service-wide independent-read ceilings; deployments may lower them. No additional quota per route.",
+    "release": "One complete assembly per request. At release re-admit and recheck whole-result authority, disclosure, deadlines and temporal evidence by exact key in a fresh transaction. No second placement. Continuations recompute full result at original evaluation with fresh permissions and compare private evidence and snapshot before packing.",
+    "privacy": "Every payload field is readable. No private proofs, hidden references or derived hashes of inaccessible content. Bind the authorized logical result through source_snapshot_hash; the public digest never replaces private checks.",
+    "invalidation": "No catalog or owner-wide generation. Fence proof families across restore/replacement even on a repeated ledger ID. Unrelated off-range edits alone do not invalidate; epoch changes still do."
+  },
+  "errors": {
+    "invalid_codec_payload_route_query_or_timestamp_order": "invalid_request",
+    "not_yet_valid_expired_or_permission_deadline_reached": "access_changed",
+    "identity_selection_epoch_authority_or_snapshot_changed": "access_changed",
+    "missing_or_conflicting_proof": "access_changed",
+    "proof_capacity_or_no_fitting_prefix": "capacity_exceeded",
+    "guard_rebound": "invalid_request",
+    "missing_admission_evidence": "admission_unavailable",
+    "malformed_selection_headers": "invalid_request",
+    "no_admitted_identity": "identity_unavailable",
+    "missing_or_final_resume_position": "access_changed"
+  },
+  "runtime_implemented": false
+}

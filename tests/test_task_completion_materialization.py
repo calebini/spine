@@ -145,7 +145,7 @@ class MaterializationTests(LifecycleLedgerCase):
 
     def test_schema_25_skip_miss_after_clock_rollback(self):
         # Reproduce the legacy limitation separately from the proposed schema-26 exclusion.
-        verify_runtime_schema(self.db, expected_version=25)
+        verify_runtime_schema(self.db, expected_version=26)
         prior = self.policy()
         ctx = CommandContext(ledger=self.db)
         original = self.request(end="18:41:00")

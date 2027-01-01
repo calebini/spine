@@ -49,6 +49,62 @@ class LedgerConnection(sqlite3.Connection):
         self.mutation_state.recurring.rows.add((table, str(first), None if second is None else str(second)))
         return 0
 
+    def enable_calendar_index(self) -> None:
+        """Track canonical item/owner/relation mutations for derived calendar postings."""
+        if getattr(self, "_calendar_index_enabled", False):
+            return
+        self._calendar_index_enabled = True
+        self.create_function("spine_touch_calendar_item", 1, self._touch_calendar_item)
+        self.create_function("spine_touch_calendar_owner", 1, self._touch_calendar_owner)
+        self.create_function("spine_touch_calendar_relation", 1, self._touch_calendar_relation)
+        for table, column in (
+            ("coordination_items", "item_id"),
+            ("event_details", "item_id"),
+            ("task_details", "item_id"),
+            ("recurrence_sets", "source_item_id"),
+            ("relative_temporal_bindings", "target_item_id"),
+        ):
+            for operation in ("INSERT", "UPDATE", "DELETE"):
+                record = "OLD" if operation == "DELETE" else "NEW"
+                self.execute(
+                    f"CREATE TEMP TRIGGER IF NOT EXISTS spine_cal_{table}_{operation} AFTER {operation} ON main.{table} "
+                    f"BEGIN SELECT spine_touch_calendar_item({record}.{column}); END"
+                )
+        for operation in ("INSERT", "UPDATE", "DELETE"):
+            record = "OLD" if operation == "DELETE" else "NEW"
+            self.execute(
+                f"CREATE TEMP TRIGGER IF NOT EXISTS spine_cal_owner_{operation} AFTER {operation} ON main.item_access_owners "
+                f"BEGIN SELECT spine_touch_calendar_owner({record}.item_id); END"
+            )
+            self.execute(
+                f"CREATE TEMP TRIGGER IF NOT EXISTS spine_cal_relation_{operation} AFTER {operation} ON main.coordination_item_relations "
+                f"BEGIN SELECT spine_touch_calendar_relation({record}.relation_id); END"
+            )
+        self.execute(
+            """CREATE TEMP TRIGGER IF NOT EXISTS spine_cal_anchor_UPDATE AFTER UPDATE ON main.temporal_anchors
+               BEGIN
+                 SELECT spine_touch_calendar_item(item_id) FROM event_details
+                   WHERE start_anchor_id = NEW.anchor_id OR end_anchor_id = NEW.anchor_id;
+                 SELECT spine_touch_calendar_item(item_id) FROM task_details
+                   WHERE due_anchor_id = NEW.anchor_id OR defer_until_anchor_id = NEW.anchor_id;
+               END"""
+        )
+
+    def _touch_calendar_item(self, item_id: str | None) -> int:
+        if item_id:
+            self.mutation_state.calendar.items.add(str(item_id))
+        return 0
+
+    def _touch_calendar_owner(self, item_id: str | None) -> int:
+        if item_id:
+            self.mutation_state.calendar.owner_items.add(str(item_id))
+        return 0
+
+    def _touch_calendar_relation(self, relation_id: str | None) -> int:
+        if relation_id:
+            self.mutation_state.calendar.relations.add(str(relation_id))
+        return 0
+
     def enable_renderings(self) -> None:
         """Candidate storage tracking, armed only when explicitly installed."""
         if getattr(self, "_renderings_enabled", False):
@@ -218,7 +274,7 @@ class LedgerConnection(sqlite3.Connection):
         if (getattr(self, "_facets_enabled", False) or self.mutation_state.propagation.bindings
                 or self.mutation_state.propagation.owners or self.mutation_state.propagation.relations
                 or self.mutation_state.propagation.recurrences or self.mutation_state.propagation.items
-                or self.mutation_state.propagation.policies):
+                or self.mutation_state.propagation.policies or self.mutation_state.calendar.has_pending()):
             if exc_type is not None:
                 self.rollback()
             else:

@@ -61,25 +61,27 @@ class CalendarIndexMigrationTests(unittest.TestCase):
         self.populate()
         identity = read_ledger_instance_id(self.db)
         rows, objects = all_rows(self.db), self.objects()
-        result = migrate_schema(self.db)
-        self.assertEqual((result.before_version, result.applied_versions, result.after_version), (24, (25,), 25))
-        self.assertTrue(result.verified)
+        install_calendar_index(self.db, applied_at_utc=NOW)
         verify_calendar_index(self.db)
+        after25 = self.objects()
+        self.assertEqual(objects - after25, set())
+        self.assertEqual([(t, name) for t, name, _ in after25 - objects], [("index", INDEX_NAME)])
+        result = migrate_schema(self.db)
+        self.assertEqual((result.before_version, result.applied_versions, result.after_version), (25, (26,), 26))
+        self.assertTrue(result.verified)
         after = self.objects()
-        self.assertEqual(objects - after, set())
-        self.assertEqual([(t, name) for t, name, _ in after - objects], [("index", INDEX_NAME)])
         cookie = self.db.execute("PRAGMA schema_version").fetchone()[0]
         self.assertEqual(migrate_schema(self.db).applied_versions, ())
         self.assertFalse(self.db.in_transaction)
         self.assertEqual(self.db.execute("PRAGMA schema_version").fetchone()[0], cookie)
         self.assertEqual(self.objects(), after)
-        self.assertEqual(verify_schema(self.db).schema_version, 25)
+        self.assertEqual(verify_schema(self.db).schema_version, 26)
         self.assertEqual(read_ledger_instance_id(self.db), identity)
         current = all_rows(self.db)
         history = current.pop("ledger_schema")
-        self.assertEqual(history[:-1], rows.pop("ledger_schema"))
-        self.assertEqual(history[-1][0], 25)
-        self.assertEqual(current, rows)
+        self.assertEqual(history[:-2], rows.pop("ledger_schema"))
+        self.assertEqual([h[0] for h in history[-2:]], [25, 26])
+        self.assertEqual({name: current[name] for name in rows}, rows)
 
     def test_fresh_and_upgraded_ledgers_require_the_same_index_without_read_repair(self):
         fresh = connect()
@@ -98,8 +100,9 @@ class CalendarIndexMigrationTests(unittest.TestCase):
 
         self.db.execute(resources.files("spine.ledger.migrations").joinpath("0025_calendar_bare_links.sql").read_text())
         before = self.objects()
-        self.assertEqual(migrate_schema(self.db).applied_versions, (25,))
+        install_calendar_index(self.db, applied_at_utc=NOW)
         self.assertEqual(self.objects(), before)
+        self.assertEqual(migrate_schema(self.db).applied_versions, (26,))
 
     def assert_rejected_without_repair(self, code):
         before = self.objects()
@@ -156,14 +159,14 @@ class CalendarIndexMigrationTests(unittest.TestCase):
         identity, before = read_ledger_instance_id(previous), all_rows(previous)
         self.assertNotIn("subject_timezone_revisions", before)
         result = migrate_schema(previous)
-        self.assertEqual((result.before_version, result.applied_versions, result.after_version), (23, (24, 25), 25))
+        self.assertEqual((result.before_version, result.applied_versions, result.after_version), (23, (24, 25, 26), 26))
         self.assertTrue(result.verified)
         self.assertEqual(read_ledger_instance_id(previous), identity)
         verify_calendar_index(previous)
         after = all_rows(previous)
         self.assertEqual(after["subject_timezone_revisions"], [])
-        self.assertEqual([r[0] for r in after["ledger_schema"][-2:]], [24, 25])
-        after["ledger_schema"] = after["ledger_schema"][:-2]
+        self.assertEqual([r[0] for r in after["ledger_schema"][-3:]], [24, 25, 26])
+        after["ledger_schema"] = after["ledger_schema"][:-3]
         self.assertEqual({name: after[name] for name in before}, before)
         self.assertEqual(migrate_schema(previous).applied_versions, ())
 
@@ -186,7 +189,7 @@ class CalendarIndexMigrationTests(unittest.TestCase):
         self.assertEqual(all_rows(self.db), rows)
         self.assertEqual(self.db.execute("PRAGMA foreign_keys").fetchone()[0], 1)
         verify_runtime_schema(self.db, expected_version=24)
-        self.assertEqual(migrate_schema(self.db).applied_versions, (25,))
+        self.assertEqual(migrate_schema(self.db).applied_versions, (25, 26))
         verify_calendar_index(self.db)
 
     def test_activation_cannot_take_over_an_outer_transaction(self):

@@ -120,19 +120,60 @@ class FacetMutationState(_Component):
 
 
 @dataclass(slots=True)
+class CalendarMutationState(_Component):
+    items: set[str] = field(default_factory=set)
+    owner_items: set[str] = field(default_factory=set)
+    relations: set[str] = field(default_factory=set)
+
+    def has_pending(self) -> bool:
+        return bool(self.items or self.owner_items or self.relations)
+
+    def finalize(self, db: LedgerConnection) -> None:
+        if not getattr(db, "_calendar_index_enabled", False) or not self.has_pending():
+            return
+        from spine.calendar.postings import write_edges, write_items
+
+        touched_items = sorted(self.items | self.owner_items)
+        touched_relations = set(self.relations)
+        if self.owner_items:
+            args = tuple(sorted(self.owner_items))
+            placeholders = ",".join("?" for _ in args)
+            for row in db.execute(
+                f"SELECT relation_id FROM coordination_item_relations "
+                f"WHERE source_item_id IN ({placeholders}) OR target_item_id IN ({placeholders})",
+                args + args,
+            ).fetchall():
+                touched_relations.add(str(row[0]))
+        self.items.clear()
+        self.owner_items.clear()
+        self.relations.clear()
+        if touched_items:
+            write_items(db, touched_items)
+        if touched_relations:
+            write_edges(db, sorted(touched_relations))
+
+
+@dataclass(slots=True)
 class TransactionMutationState:
     ownership: OwnershipMutationState = field(default_factory=OwnershipMutationState)
     propagation: PropagationMutationState = field(default_factory=PropagationMutationState)
     recurring: RecurringMutationState = field(default_factory=RecurringMutationState)
     renderings: RenderingMutationState = field(default_factory=RenderingMutationState)
     facets: FacetMutationState = field(default_factory=FacetMutationState)
+    calendar: CalendarMutationState = field(default_factory=CalendarMutationState)
 
     def _components(self) -> tuple[
-        OwnershipMutationState, PropagationMutationState, RecurringMutationState, RenderingMutationState, FacetMutationState
+        OwnershipMutationState,
+        PropagationMutationState,
+        RecurringMutationState,
+        RenderingMutationState,
+        FacetMutationState,
+        CalendarMutationState,
     ]:
         # Single closed registration point: checkpoint/restore/reset/finalize use
-        # this same order. Rendering may add facts needed by facet finalization.
-        return self.ownership, self.propagation, self.recurring, self.renderings, self.facets
+        # this same order. Rendering may add facts needed by facet finalization;
+        # derived calendar postings run last over finalized canonical state.
+        return self.ownership, self.propagation, self.recurring, self.renderings, self.facets, self.calendar
 
     def checkpoint(self) -> TransactionMutationState:
         checkpoint = TransactionMutationState()

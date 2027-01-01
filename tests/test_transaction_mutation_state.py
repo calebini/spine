@@ -34,6 +34,9 @@ def mark(state: TransactionMutationState, label: str) -> None:
     state.facets.items.add(label)
     state.facets.bindings.add(label)
     state.facets.definitions.add(label)
+    state.calendar.items.add(label)
+    state.calendar.owner_items.add(label)
+    state.calendar.relations.add(label)
 
 
 class TransactionMutationStateTests(unittest.TestCase):
@@ -58,6 +61,7 @@ class TransactionMutationStateTests(unittest.TestCase):
             "recurring": {"rows", "catalog_advanced", "invalidations", "new_items"},
             "renderings": {"pending", "versions", "catalog", "profiles", "attempts"},
             "facets": {"versions", "allocations", "roots", "items", "bindings", "definitions"},
+            "calendar": {"items", "owner_items", "relations"},
         }
         self.assertEqual([f.name for f in fields(state)], list(expected))
         self.assertEqual(state._components(), tuple(getattr(state, k) for k in expected))

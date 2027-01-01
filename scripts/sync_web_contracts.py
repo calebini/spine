@@ -41,17 +41,18 @@ SOURCE_ONLY_SCHEMAS = frozenset({
 })
 
 
-CALENDAR_PINS = "application-calendar-pins.v1.json"
+CALENDAR_PINS = "application-calendar-pins.v2.json"
 CALENDAR_FILES = (
-    "application-calendar.v1.json",
-    "application-calendar-cursor.v1.json",
-    "schemas/application-calendar/capabilities.schema.json",
-    "schemas/application-calendar/cursor.schema.json",
-    "schemas/application-calendar/error.schema.json",
-    "schemas/application-calendar/placement.schema.json",
-    "schemas/application-calendar/request.schema.json",
-    "schemas/application-calendar/response.schema.json",
-    "schemas/application-calendar/sections.schema.json",
+    "application-calendar.v2.json",
+    "application-calendar-cursor.v2.json",
+    "schemas/application-calendar-v2/capabilities.schema.json",
+    "schemas/application-calendar-v2/cursor.schema.json",
+    "schemas/application-calendar-v2/error.schema.json",
+    "schemas/application-calendar-v2/placement.schema.json",
+    "schemas/application-calendar-v2/request.schema.json",
+    "schemas/application-calendar-v2/response.schema.json",
+    "schemas/application-calendar-v2/sections.schema.json",
+    "schemas/application-calendar-v2/types.schema.json",
 )
 # Freeze the exact bytes used across the three families. Do not copy the
 # people contracts into the web bundle or broaden the existing web pins.
@@ -88,7 +89,7 @@ def main() -> int:
             raise SystemExit(f"stale shared calendar dependency: {resource}")
         calendar[resource] = raw
     pins = {
-        "contract_version": "spine.application-calendar-package-pins.v1",
+        "contract_version": "spine.application-calendar-package-pins.v2",
         "files": {resource: hashlib.sha256(raw).hexdigest() for resource, raw in sorted(calendar.items())},
     }
     expected[target / CALENDAR_PINS] = (json.dumps(pins, indent=2) + "\n").encode()

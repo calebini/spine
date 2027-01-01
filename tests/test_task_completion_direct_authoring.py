@@ -44,7 +44,7 @@ class RestorationUpgradeTests(unittest.TestCase):
             with self.assertRaisesRegex(SpineValidationError, "ledger_schema_version_mismatch"):
                 install_restoration_candidate(case.db, applied_at_utc=t("18:33:04"))
 
-        self.assertEqual(migrate_schema(case.db).applied_versions, (24, 25))
+        self.assertEqual(migrate_schema(case.db).applied_versions, (24, 25, 26))
         planner = TaskCompletionHorizon()
 
         def sweep(at):
@@ -134,7 +134,7 @@ class PrivateDirectAuthoring(LifecycleLedgerCase):
         restore = dict(body, command_id="restore", materialized_at_utc=t("18:33:02"))
         ctx = CommandContext(ledger=self.db)
         # Reproduce on the frozen predecessor, then submit that same failed request after upgrade.
-        verify_runtime_schema(self.db, expected_version=25)
+        verify_runtime_schema(self.db, expected_version=26)
         failure = materialize(ctx, restore, now=lambda: t("18:33:02"))["error"]
         self.assertEqual((failure["code"], failure["field"]), ("environment_failure", "work_instance_id"))
         cycle = TaskCompletionHorizon().reconcile(
@@ -283,7 +283,7 @@ class PrivateDirectAuthoring(LifecycleLedgerCase):
             install_restoration_candidate(self.db, applied_at_utc=t("18:33:02"))
         self.assertFalse(self.db.in_transaction)
         self.assertEqual(list(self.db.iterdump()), before)
-        verify_schema(self.db, expected_version=25)
+        verify_schema(self.db, expected_version=26)
         install_restoration_candidate(self.db, applied_at_utc=t("18:33:02"))
 
     def test_candidate_rejects_existing_unproven_source(self):
@@ -292,7 +292,7 @@ class PrivateDirectAuthoring(LifecycleLedgerCase):
         self.db.commit()
         with self.assertRaisesRegex(SpineValidationError, "unexpected lifecycle work ancestry"):
             install_restoration_candidate(self.db, applied_at_utc=t("18:33:02"))
-        verify_runtime_schema(self.db, expected_version=25)
+        verify_runtime_schema(self.db, expected_version=26)
 
     def test_in_progress_predecessor_alone_blocks_new_origin(self):
         body, prior, queued = self.queue()
