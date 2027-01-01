@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/application-calendar-v2/capabilities.schema.json",
+  "title": "SPINE-112: selected-identity discovery",
+  "type": "object",
+  "properties": {
+    "contract_version": {"const": "spine.application-calendar-api.v2"},
+    "ok": {"const": true},
+    "identity_basis": {"const": "self_selected"},
+    "account_id": {"$ref": "../people/types.schema.json#/$defs/id"},
+    "subject_id": {"$ref": "../people/types.schema.json#/$defs/id"},
+    "selection_id": {"$ref": "../people/types.schema.json#/$defs/id"},
+    "account_revision": {"$ref": "../people/types.schema.json#/$defs/version"},
+    "subject_revision": {"$ref": "../people/types.schema.json#/$defs/version"},
+    "account_subject_binding_revision": {"$ref": "../people/types.schema.json#/$defs/version"},
+    "access_epoch": {"$ref": "../people/types.schema.json#/$defs/version"},
+    "result_contract": {"const": "spine.application-calendar-registry.v2"},
+    "result": {
+      "const": {
+        "route": "calendar.range",
+        "method": "POST",
+        "path": "/api/application/calendar/v2/range",
+        "result_contract": "spine.application-calendar-range.v2",
+        "cursor_contract": "spine.application-calendar-cursor.v2",
+        "optional_guards": ["expected_access_epoch"],
+        "sections": ["linked_items", "people", "primary_location"],
+        "max_civil_days": "31",
+        "limit_default": "50",
+        "limit_max": "100"
+      }
+    }
+  },
+  "required": [
+    "contract_version",
+    "ok",
+    "identity_basis",
+    "account_id",
+    "subject_id",
+    "selection_id",
+    "account_revision",
+    "subject_revision",
+    "account_subject_binding_revision",
+    "access_epoch",
+    "result_contract",
+    "result"
+  ],
+  "additionalProperties": false
+}

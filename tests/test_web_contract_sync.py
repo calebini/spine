@@ -86,7 +86,7 @@ class WebContractSyncTests(unittest.TestCase):
         self.assertEqual(self.run_sync().returncode, 0)
         pins = self.target / CALENDAR_PINS
         before = pins.read_bytes()
-        (self.source / "schemas/application-calendar/cursor.schema.json").write_text("{}\n")
+        (self.source / "schemas/application-calendar-v2/cursor.schema.json").write_text("{}\n")
         self.assertEqual(self.run_sync("--check").returncode, 1)
         self.assertEqual(before, pins.read_bytes())
         self.assertEqual(self.run_sync().returncode, 0)

@@ -98,7 +98,7 @@ def install_task_completion_storage(db: LedgerConnection, *, applied_at_utc: str
 
 
 # Provisional only. No registration with initialization or the migration CLI.
-RESTORATION_CANDIDATE = 26
+RESTORATION_CANDIDATE = 27
 
 
 def install_restoration_candidate(db: LedgerConnection, *, applied_at_utc: str) -> None:
@@ -109,7 +109,7 @@ def install_restoration_candidate(db: LedgerConnection, *, applied_at_utc: str) 
     _require(db.execute("PRAGMA foreign_keys").fetchone()[0] == 1, "foreign keys must be enabled")
     db.execute("BEGIN EXCLUSIVE")
     try:
-        verify_runtime_schema(db, expected_version=25)
+        verify_runtime_schema(db, expected_version=26)
         unexpected = db.execute(
             """SELECT 1 FROM work_instances WHERE work_origin_policy_id IS NOT NULL
                AND (source_work_instance_id IS NOT NULL OR generation_source_kind='work_instance') LIMIT 1"""

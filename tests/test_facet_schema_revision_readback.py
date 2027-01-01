@@ -373,11 +373,13 @@ assert resources.files('spine.ledger.migrations').joinpath('0022_task_completion
 assert resources.files('spine.ledger.migrations').joinpath('0023_task_completion_renderings.sql').is_file()
 assert resources.files('spine.ledger.migrations').joinpath('0024_subject_timezone_storage.sql').is_file()
 assert resources.files('spine.ledger.migrations').joinpath('0025_calendar_bare_links.sql').is_file()
+assert resources.files('spine.ledger.migrations').joinpath('0026_calendar_v2_index.sql').is_file()
 assert resources.files('spine.ledger').joinpath('schema_object_manifest.schema21.json').is_file()
 assert resources.files('spine.ledger').joinpath('schema_object_manifest.schema22.json').is_file()
 assert resources.files('spine.ledger').joinpath('schema_object_manifest.schema23.json').is_file()
 predecessor = resources.files('spine.ledger').joinpath('schema_object_manifest.schema24.json')
 assert hashlib.sha256(predecessor.read_bytes()).hexdigest() == 'd09e417f8d5c844a353271c92694a28d851c5025e70e10cc93f712c2fa2b86a9'
+assert resources.files('spine.ledger').joinpath('schema_object_manifest.schema25.json').is_file()
 from spine.ledger import connect, initialize_schema
 from spine.ledger.calendar_index_migration import verify_calendar_index
 db = connect()
@@ -403,19 +405,18 @@ import sys, unittest
 from pathlib import Path
 sys.path.extend(sys.argv[1:])
 import spine
-assert Path(spine.__file__).resolve().is_relative_to(Path(sys.prefix))
+assert Path(spine.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
 suite = unittest.defaultTestLoader.loadTestsFromNames([
-    'tests.test_calendar_http.CalendarHTTPTests',
-    'tests.test_calendar_pages.CalendarPageTests.test_consumer_chain_reassembles_same_result_with_one_request_budget',
+    'tests.test_calendar_v2_lite.CalendarV2LiteTests',
 ])
 assert suite.countTestCases() > 1
 result = unittest.TextTestRunner().run(suite)
 assert result.wasSuccessful() and not result.skipped
 for name, module in tuple(sys.modules.items()):
     if name.startswith('spine.') and getattr(module, '__file__', None):
-        assert Path(module.__file__).resolve().is_relative_to(Path(sys.prefix)), name
+        assert Path(module.__file__).resolve().is_relative_to(Path(sys.prefix).resolve()), name
 """, sysconfig.get_path("purelib"), str(ROOT))
-            self.assertEqual((facts["version"], facts["schema"]), (__version__, 25))
+            self.assertEqual((facts["version"], facts["schema"]), (__version__, 26))
             self.assertEqual(facts["requirements"], list(COMMAND_RUNTIME_CONTRACT_REGISTRY[COMMAND].required_contract_versions))
             self.assertEqual(set(facts["files"]), {
                 "facet-schema-revision-readback.v1.json",

@@ -94,17 +94,18 @@ history, follow-source timing and reminders. Public activation and release
 verification are tracked under [SPINE-095](docs/BACKLOG.md#spine-095--r4-recurring-task-activation-and-release-verification).
 
 Spine `0.17.0` is an implemented alpha; its scheduling core is exercised in a staging
-agent environment. The current SQLite ledger schema is version `25`. The trusted multi-operator backend is also running in staging on `cortext1`, with
+agent environment. The current SQLite ledger schema is version `26`. The trusted multi-operator backend is also running in staging on `cortext1`, with
 operator testing through the connected [Kinflow frontend](../kinflow-web-ui/README.md).
 Concrete operator-reported work is tracked in the [backlog](docs/BACKLOG.md);
 this checkout version is not a deployment claim.
 
-**0.17.0 rollout is blocked.** The local [calendar v1 backend](specs/application-calendar-contracts.md)
-can [lose links or fail the entire read](docs/design-notes/calendar-read-scalability.md)
-as accessible history grows. [Calendar v2](specs/application-calendar-scalability.md)
-supersedes it for future adoption but is not implemented. The
-[schema 24 → 25 index migration](specs/STORAGE_ATOMICITY_SPEC.md#calendar-relationship-index-spine-111)
-belongs to the v1 baseline and does not resolve this blocker.
+**Calendar v2 (plain SQLite, [ADR 0009](specs/decisions/0009-calendar-range-plain-sqlite.md)).**
+Schema `26` installs the derived owner-partitioned calendar indexes (`calendar_item`,
+`calendar_zone_set`, `calendar_cover`, `calendar_neighbor`), and `src/spine/calendar/`
+serves `/api/application/calendar/v2/{capabilities,range}` directly from Spine's
+existing web service on standard Python `sqlite3` (retiring unreleased Calendar v1 and
+the SPINE-112 native-SQLite/custody experiment archived at `archive/spine-112-native-v2`).
+See [application-calendar.md](specs/application-calendar.md).
 
 Version 0.16.0 adds [subject timezones](docs/SUBJECT_TIMEZONES.md) for explicit
 trusted-local scheduling and display. Home zones and temporary travel periods
@@ -191,9 +192,9 @@ verified sign-in and browser write controls remain separate work. Existing local
 and worker privileges are unchanged.
 [Provision and operate the backend](docs/TRUSTED_WEB_OPERATIONS.md).
 
-For calendar design work, start with the [ratified Calendar v2 design](specs/application-calendar-scalability.md).
-Neither that design nor the unreleased v1 calendar routes are ready for
-integration. Existing clients can keep using independent reads; their v2
+For calendar reads, see [application-calendar.md](specs/application-calendar.md)
+and [ADR 0009](specs/decisions/0009-calendar-range-plain-sqlite.md).
+Existing clients can also continue using independent reads; their v2
 version is separate from Calendar v2.
 
 Spine 0.6.0 adds independent authorized v2 schedule, occurrence and agenda reads,

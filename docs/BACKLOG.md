@@ -1,6 +1,6 @@
 # Spine Backlog
 
-Last updated: 2026-12-25
+Last updated: 2027-01-01
 
 This is the single work queue for Spine development. The
 [implementation plan](IMPLEMENTATION_PLAN.md) explains roadmap direction and delivery
@@ -37,11 +37,16 @@ status labels in the same change. Routine task updates do not change spec author
 
 ### SPINE-112 — Calendar reads fail as accessible history grows
 
-**Status:** Blocks Spine 0.17.0 rollout and Kinflow calendar adoption.
-Supersession approved 2026-12-20. [Application calendar v2](../specs/application-calendar-scalability.md)
-replaces unreleased SPINE-111 calendar v1 as the sole adoption target.
-Design ratified 2026-12-26 at checkpoint `1b4c42a`; no v2 implementation or activation. The
-independent-read API used by Kinflow is unaffected.
+**Status:** Pivoted to plain-SQLite Calendar v2 Lite via
+[ADR 0009](../specs/decisions/0009-calendar-range-plain-sqlite.md) (2027-01-01).
+Implemented on branch `calendar-v2-lite`: Schema 26 derived calendar indexes
+(`calendar_item`, `calendar_zone_set`, `calendar_cover`, `calendar_neighbor`),
+synchronous `LedgerConnection` posting maintenance + `rebuild_calendar_index`,
+single-snapshot plain-`sqlite3` `src/spine/calendar/` service with stateless HMAC
+`cal2` pagination, and `/api/application/calendar/v2/{capabilities,range}` wired in
+`src/spine/web/http.py` (unreleased v1 calendar routes retired). The prior native
+`ctypes` SQLite and Stage Ops custody work is preserved at Git tag
+`archive/spine-112-native-v2`. See [application-calendar.md](../specs/application-calendar.md).
 
 **Successor machine contracts (2026-12-26):** Design ratification recorded in
 `0a0f7f2`. [Calendar v2](../specs/application-calendar-v2-contracts.md)

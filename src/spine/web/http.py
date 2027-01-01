@@ -14,11 +14,14 @@ from urllib.parse import urlsplit
 from flask import Flask, jsonify, request
 from werkzeug.exceptions import HTTPException
 
+from spine.calendar.contracts import API as CALENDAR_API
+from spine.calendar.contracts import CAPABILITIES_PATH as CALENDAR_CAPABILITIES
+from spine.calendar.contracts import METHODS as CALENDAR_METHODS
+from spine.calendar.contracts import RANGE_PATH as CALENDAR_RANGE
+from spine.calendar.service import CalendarV2Service
 from spine.commands.people_runtime import API as PEOPLE_API
 from spine.commands.people_runtime import PeopleContracts, PeopleCursorConfig
 from spine.core.errors import SpineValidationError
-from spine.web.calendar_contracts import API as CALENDAR_API
-from spine.web.calendar_service import CalendarService
 from spine.web.contracts import API, json_object, validate
 from spine.web.errors import WebError
 from spine.web.facet_service import API as FACET_API
@@ -29,10 +32,7 @@ from spine.web.read_release import valid_selection_id
 from spine.web.read_service import ReadService
 from spine.web.service import WebConfig, WebService, _id
 
-CALENDAR_ROOT = "/api/v1/application/calendar"
-CALENDAR_CAPABILITIES = CALENDAR_ROOT + "/capabilities"
-CALENDAR_RANGE = CALENDAR_ROOT + "/range"
-CALENDAR_METHODS = {CALENDAR_CAPABILITIES: "GET", CALENDAR_RANGE: "POST"}
+CALENDAR_ROOT = "/api/application/calendar/v2"
 
 PEOPLE_PATHS = {
     'people.list': '/api/v3/commands/people.list',
@@ -49,7 +49,8 @@ PEOPLE_PATHS = {
 def create_app(config: WebConfig, *, cursor_key: str | None = None, facet_cursor_config=None, people_cursor_config=None) -> Flask:
     service = WebService(config, cursor_key=cursor_key)
     reads = ReadService(config)
-    calendar = CalendarService(reads.pager)
+    calendar_key = cursor_key.encode("utf-8") if isinstance(cursor_key, str) and len(cursor_key.encode("utf-8")) >= 32 else None
+    calendar = CalendarV2Service(config, cursor_key=calendar_key)
     calendar_registry = calendar.contracts.registry
     if {calendar_registry[k]["path"]: calendar_registry[k]["method"] for k in ("discovery", "capability")} != CALENDAR_METHODS:
         raise WebError("admission_unavailable")
@@ -297,7 +298,7 @@ def create_app(config: WebConfig, *, cursor_key: str | None = None, facet_cursor
 
     @app.post(CALENDAR_RANGE)
     def calendar_range():
-        return run_read(lambda: calendar.range(json_object(request.get_data(cache=False)), selection=selection))
+        return run_read(lambda: calendar.range(request.get_data(cache=False), selection=selection))
 
     @app.get("/api/v2/read-capabilities")
     def read_capabilities():

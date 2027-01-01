@@ -1,7 +1,7 @@
 {
   "manifest_version": "spine.sqlite-schema-object-manifest.v1",
   "schemas": {
-    "25": {
+    "26": {
       "objects": [
         {
           "object_type": "index",
@@ -72,6 +72,36 @@
           "object_type": "index",
           "name": "calendar_bare_relation_endpoints_idx",
           "definition_sha256": "3fba9e550fd9c123e32c979b1038251ec14e7eef6cfa37c8a32e214234aed032"
+        },
+        {
+          "object_type": "index",
+          "name": "calendar_cover_item",
+          "definition_sha256": "18b98f27f26c4264cb059191b8f1b27526ca2cd50c47fede5794e2b8220fb35d"
+        },
+        {
+          "object_type": "index",
+          "name": "calendar_evaluate",
+          "definition_sha256": "7b4bfa220570d366d3a99693dd64655a68e0d9362edfa47aae7e63b7c2829f9f"
+        },
+        {
+          "object_type": "index",
+          "name": "calendar_event_seed",
+          "definition_sha256": "c93b41d0489b1a712bbe9823b5b41528bb6e828633543b84be18545b5b5de83f"
+        },
+        {
+          "object_type": "index",
+          "name": "calendar_seed_source",
+          "definition_sha256": "520d1d4180eb60d61b2ae5980f694c1e593a8aced49f0c066254f3f1e27eb6f9"
+        },
+        {
+          "object_type": "index",
+          "name": "calendar_start",
+          "definition_sha256": "17f64ae8080fc3cacdfb8d8a6cb6638916020483426ba34f229aa6c2ebc9b0c9"
+        },
+        {
+          "object_type": "index",
+          "name": "calendar_task_seed",
+          "definition_sha256": "cd36c1395ce6311f4b9260127dfe5e1ad60cd8a9be4526765fb34c79bca323c0"
         },
         {
           "object_type": "index",
@@ -727,6 +757,26 @@
           "object_type": "table",
           "name": "audit_log",
           "definition_sha256": "655a7cb5a3f927558ded082136f1b942a2e728feb320320e16b3d6dd48009f17"
+        },
+        {
+          "object_type": "table",
+          "name": "calendar_cover",
+          "definition_sha256": "dbfb17e005e1cf2b078b284312de3c01e8abd69457012dee1f39d29686a070cc"
+        },
+        {
+          "object_type": "table",
+          "name": "calendar_item",
+          "definition_sha256": "70128b24fd27a00720b952c75438940824c597fe96530026cebe5c7dbf438954"
+        },
+        {
+          "object_type": "table",
+          "name": "calendar_neighbor",
+          "definition_sha256": "fb493ce91a6955b569e505ed7a4e8d73855b3163e0f8e96786d3725d6020b9e1"
+        },
+        {
+          "object_type": "table",
+          "name": "calendar_zone_set",
+          "definition_sha256": "4fbc21869ae06e89a67ea25ee198fed18eedf1c16f6f16b298080911d21d55be"
         },
         {
           "object_type": "table",

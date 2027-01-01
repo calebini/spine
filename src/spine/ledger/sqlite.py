@@ -33,6 +33,8 @@ def connect(path: str | Path = ":memory:", *, busy_timeout_ms: int = DEFAULT_BUS
         version = connection.execute("SELECT MAX(schema_version) FROM ledger_schema").fetchone()[0]
         if version in range(20, IMPLEMENTED_LEDGER_SCHEMA_VERSION + 1):
             connection.enable_recurring_tasks()
+    if connection.execute("SELECT 1 FROM sqlite_schema WHERE name='calendar_item' AND type='table'").fetchone():
+        connection.enable_calendar_index()
     return connection
 
 
@@ -60,6 +62,8 @@ def initialize_schema(connection: sqlite3.Connection) -> None:
                 connection.enable_renderings()
                 if version >= 20:
                     connection.enable_recurring_tasks()
+                if version >= 26:
+                    connection.enable_calendar_index()
             return
         raise SpineValidationError(
             "ledger_schema_requires_migration",
@@ -138,6 +142,10 @@ def initialize_schema(connection: sqlite3.Connection) -> None:
         from spine.ledger.calendar_index_migration import install_calendar_index
 
         install_calendar_index(ledger, applied_at_utc="1970-01-01T00:00:00Z")
+    if IMPLEMENTED_LEDGER_SCHEMA_VERSION >= 26:
+        from spine.ledger.calendar_v2_migration import install_calendar_v2_index
+
+        install_calendar_v2_index(ledger, applied_at_utc="1970-01-01T00:00:00Z")
 
 
 def _is_file_backed_database(database: str) -> bool:

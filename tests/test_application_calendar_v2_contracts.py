@@ -180,7 +180,7 @@ class CalendarSuccessor(unittest.TestCase):
             REG["snapshot"]["contract_version"],
             RULES["contract_version"],
         ]:
-            assert tag.endswith(".v2") and tag not in IMPLEMENTED_CONTRACT_VERSIONS
+            assert tag.endswith(".v2") and tag in IMPLEMENTED_CONTRACT_VERSIONS
         assert not REG["runtime_implemented"] and not RULES["runtime_implemented"]
         assert REG["capability"] == wire("capabilities")["result"]
         assert REG["capability"]["cursor_contract"] == RULES["contract_version"] == RULES["codec"]["mac_domain"]

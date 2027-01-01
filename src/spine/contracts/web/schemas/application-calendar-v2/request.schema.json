@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cortext.local/spine/contracts/schemas/application-calendar-v2/request.schema.json",
+  "title": "SPINE-112: calendar.range request",
+  "$defs": {
+    "filters": {
+      "type": "object",
+      "properties": {
+        "start_date": {"$ref": "types.schema.json#/$defs/date"},
+        "end_date_exclusive": {"$ref": "types.schema.json#/$defs/date"},
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "pattern": "^[A-Za-z0-9._+-]+(?:/[A-Za-z0-9._+-]+)*(?![\\s\\S])"
+        },
+        "timezone_database_version": {
+          "$ref": "types.schema.json#/$defs/text",
+          "not": {"const": "system_current"},
+          "pattern": "^[A-Za-z0-9._+-]+(?![\\s\\S])"
+        },
+        "include_terminal": {"type": "boolean"},
+        "include": {
+          "type": "array",
+          "items": {
+            "enum": ["linked_items", "people", "primary_location"]
+          },
+          "uniqueItems": true,
+          "maxItems": 3
+        },
+        "limit": {"type": "string", "pattern": "^(?:[1-9][0-9]?|100)(?![\\s\\S])"}
+      },
+      "required": ["start_date", "end_date_exclusive", "timezone", "timezone_database_version", "include_terminal"]
+    },
+    "normalized": {
+      "$ref": "#/$defs/filters",
+      "required": ["include", "limit"],
+      "unevaluatedProperties": false,
+      "properties": {
+        "include": {
+          "enum": [
+            [],
+            ["linked_items"],
+            ["people"],
+            ["linked_items", "people"],
+            ["primary_location"],
+            ["linked_items", "primary_location"],
+            ["people", "primary_location"],
+            ["linked_items", "people", "primary_location"]
+          ]
+        }
+      }
+    }
+  },
+  "type": "object",
+  "properties": {
+    "contract_version": {"const": "spine.application-calendar-api.v2"},
+    "request": {
+      "$ref": "#/$defs/filters",
+      "properties": {
+        "cursor": {"$ref": "cursor.schema.json#/$defs/token"}
+      },
+      "unevaluatedProperties": false
+    },
+    "expected_access_epoch": {"$ref": "../people/types.schema.json#/$defs/version"}
+  },
+  "required": ["contract_version", "request"],
+  "additionalProperties": false
+}
