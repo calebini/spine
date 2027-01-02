@@ -102,6 +102,8 @@ def series_entries(
     core: dict[str, Any],
     evaluated_at: str,
     budget: SeriesBudget,
+    *,
+    terminal_cutoff_date: str | None = None,
 ) -> Iterator[dict[str, Any]]:
     """Expand and place all overlapping occurrences of a recurring event or task."""
     kind = core["item_type"]
@@ -133,6 +135,8 @@ def series_entries(
         occurrence = {**header, "actionable": active, **{k: raw[k] for k in ("occurrence_key", "occurrence_id", "lifecycle")}}
         placement = place_item(view, expressed, core["detail_status"], evaluated_at, occurrence=occurrence)
         if placement is None:
+            continue
+        if terminal_cutoff_date is not None and placement["view_local_date"] > terminal_cutoff_date:
             continue
         original = raw["original_scheduled_fact"]
         seed = value_anchor_from_scheduled_fact(original, time_basis=basis, timezone=series.get("timezone"))

@@ -8,6 +8,7 @@ import sqlite3
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime
 from itertools import batched
 from typing import Any
 
@@ -402,9 +403,9 @@ def _fetch_roots(db: sqlite3.Connection, ids: set[str]) -> dict[str, dict[str, A
     for chunk in batched(sorted(ids), 200):
         marks = ",".join("?" for _ in chunk)
         rows = db.execute(
-            f"""SELECT i.item_id, i.item_type, i.status, i.current_version, v.title,
+            f"""SELECT i.item_id, i.item_type, i.status, i.current_version, i.updated_at_utc, v.title,
                        e.event_status, e.start_anchor_id, e.end_anchor_id,
-                       t.task_status, t.due_anchor_id, t.defer_until_anchor_id,
+                       t.task_status, t.due_anchor_id, t.defer_until_anchor_id, t.completed_at_utc,
                        b.temporal_binding_id, b.source_item_id,
                        p.class AS cal_class, p.pin_key AS cal_pin_key, p.basis AS cal_basis,
                        p.lo AS cal_lo, p.hi AS cal_hi
@@ -639,7 +640,20 @@ def assemble_range(
                 if placement is not None:
                     _add(placed, {**core, "placement": placement})
             else:
-                for entry in series_entries(view, series, facts, core, evaluated_at_utc, budget):
+                terminal_cutoff_date: str | None = None
+                if core["detail_status"] in ("done", "cancelled"):
+                    terminal_at = (
+                        row.get("completed_at_utc") or row.get("updated_at_utc")
+                        if core["detail_status"] == "done"
+                        else row.get("updated_at_utc")
+                    )
+                    if terminal_at:
+                        terminal_cutoff_date = datetime.fromisoformat(str(terminal_at)).astimezone(view.zone).date().isoformat()
+                        if view.query["start_date"] > terminal_cutoff_date:
+                            continue
+                for entry in series_entries(
+                    view, series, facts, core, evaluated_at_utc, budget, terminal_cutoff_date=terminal_cutoff_date
+                ):
                     _add(placed, entry)
             if len(placed) == first_idx:
                 continue

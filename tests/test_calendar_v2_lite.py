@@ -996,6 +996,105 @@ class CalendarV2LiteTests(unittest.TestCase):
             self.assertTrue(payload["ok"])
             self.assertIn(f"{ev_id}::{occ_dec12}", payload["result"]["reminders_by_key"])
 
+    # 8. Completed unbounded recurring tasks stop projecting after their completion date
+    def test_terminal_recurring_task_stops_after_completion_date(self) -> None:
+        _ok(
+            handle(
+                "delivery_target.upsert",
+                {
+                    "command_id": self._next_cmd("dt"),
+                    "actor_subject_id": "alice",
+                    "delivery_target_id": "dt-task-rec",
+                    "owner_kind": "subject_group",
+                    "owner_group_id": "grp-home",
+                    "channel": "whatsapp",
+                    "adapter_name": "openclaw",
+                    "target_ref": "home-group",
+                    "updated_at_utc": AT,
+                },
+                self.ctx,
+            )
+        )
+        task_id = _ok(
+            handle(
+                "schedule.create",
+                {
+                    "contract_version": "spine.schedule-create.v4",
+                    "command_id": self._next_cmd("sched"),
+                    "actor_subject_id": "alice",
+                    "created_at_utc": AT,
+                    "item": {
+                        "item_type": "task",
+                        "title": "Pay parking ticket",
+                        "task_detail": {"priority": "normal"},
+                    },
+                    "scheduled_time": {
+                        "time_basis": "local_instant",
+                        "local_date": "2026-12-02",
+                        "local_time": "09:00:00",
+                        "timezone": "UTC",
+                        "timezone_database_version": {"kind": "explicit", "version": self.tzdb},
+                        "recurrence": {
+                            "rules": [
+                                {
+                                    "frequency": "DAILY",
+                                    "interval": "1",
+                                    "seed": "2026-12-02T09:00:00",
+                                    "start_bound": "2026-12-02T09:00:00",
+                                    "end_condition": {"kind": "unbounded"},
+                                }
+                            ]
+                        },
+                    },
+                    "people": {"assignees": ["alice"]},
+                    "delivery": {
+                        "recipient_kind": "subject_group",
+                        "recipient_group_id": "grp-home",
+                        "channel": "whatsapp",
+                        "target": {"resolution": "explicit", "delivery_target_id": "dt-task-rec"},
+                    },
+                    "notification_plan": {
+                        "mode": "none",
+                        "custom_additions": [
+                            {
+                                "policy_key": "at_due",
+                                "schedule": {
+                                    "kind": "once",
+                                    "at": {"kind": "target_offset", "offset_basis": "elapsed", "offset_seconds": "0"},
+                                },
+                                "late_handling": {"kind": "skip"},
+                            }
+                        ],
+                    },
+                    "materialization": {"mode": "none"},
+                },
+                self.ctx,
+            )
+        )["item_id"]
+        _ok(
+            handle(
+                "task.complete",
+                {
+                    "command_id": self._next_cmd("done"),
+                    "actor_subject_id": "alice",
+                    "completed_at_utc": "2026-12-05T08:30:00Z",
+                    "item_id": task_id,
+                    "target_version": 1,
+                },
+                self.ctx,
+            )
+        )
+        self._own(task_id, owner_kind="subject_group", owner_id="grp-home", version="2")
+
+        # Across Dec 1..Dec 15 with include_terminal=True: shows Dec 2, 3, 4, 5 (inclusive of completion day) and stops!
+        res = self._range(start_date="2026-12-01", end_date_exclusive="2026-12-15", include_terminal=True)["result"]
+        dates = [e["placement"]["view_local_date"] for e in res["entries"] if e["item_id"] == task_id]
+        self.assertEqual(dates, ["2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05"])
+
+        # In a future window (Dec 10..Dec 20): zero ghost occurrences emitted
+        future = self._range(start_date="2026-12-10", end_date_exclusive="2026-12-20", include_terminal=True)["result"]
+        self.assertEqual([e for e in future["entries"] if e["item_id"] == task_id], [])
+
 
 if __name__ == "__main__":
     unittest.main()
