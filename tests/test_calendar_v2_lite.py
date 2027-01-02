@@ -739,6 +739,263 @@ class CalendarV2LiteTests(unittest.TestCase):
         self.assertEqual(ctx.exception.code, "access_changed")
         self.assertEqual(len(ev_ids), 5)
 
+    # 7. Occurrence-scoped reminders, privacy isolation, and HTTP /details route
+    def test_details_occurrence_scoped_reminders_and_privacy(self) -> None:
+        import importlib.util
+
+        # Create a shared delivery target for grp-home and a private one for alice
+        _ok(
+            handle(
+                "delivery_target.upsert",
+                {
+                    "command_id": self._next_cmd("dt"),
+                    "actor_subject_id": "alice",
+                    "delivery_target_id": "dt-home",
+                    "owner_kind": "subject_group",
+                    "owner_group_id": "grp-home",
+                    "channel": "whatsapp",
+                    "adapter_name": "openclaw",
+                    "target_ref": "home-group",
+                    "updated_at_utc": AT,
+                },
+                self.ctx,
+            )
+        )
+        _ok(
+            handle(
+                "delivery_target.upsert",
+                {
+                    "command_id": self._next_cmd("dt"),
+                    "actor_subject_id": "alice",
+                    "delivery_target_id": "dt-alice",
+                    "owner_kind": "subject",
+                    "owner_subject_id": "alice",
+                    "channel": "whatsapp",
+                    "adapter_name": "openclaw",
+                    "target_ref": "alice-dm",
+                    "updated_at_utc": AT,
+                },
+                self.ctx,
+            )
+        )
+
+        # Create a recurring weekly event via schedule.create with 2 reminders
+        ev_id = _ok(
+            handle(
+                "schedule.create",
+                {
+                    "contract_version": "spine.schedule-create.v4",
+                    "command_id": self._next_cmd("sched"),
+                    "actor_subject_id": "alice",
+                    "created_at_utc": AT,
+                    "item": {
+                        "item_type": "event",
+                        "title": "Weekly Club",
+                        "event_detail": {"all_day": False, "visibility": "private"},
+                    },
+                    "scheduled_time": {
+                        "time_basis": "local_instant",
+                        "local_date": "2026-12-05",
+                        "local_time": "10:00:00",
+                        "timezone": "UTC",
+                        "timezone_database_version": {"kind": "explicit", "version": self.tzdb},
+                        "recurrence": {
+                            "rules": [
+                                {
+                                    "frequency": "WEEKLY",
+                                    "interval": "1",
+                                    "by_weekday": ["SA"],
+                                    "seed": "2026-12-05T10:00:00",
+                                    "start_bound": "2026-12-05T10:00:00",
+                                    "end_condition": {"kind": "count", "count": "3"},
+                                }
+                            ]
+                        },
+                    },
+                    "people": {"participants": ["alice", "bob"]},
+                    "delivery": {
+                        "recipient_kind": "subject_group",
+                        "recipient_group_id": "grp-home",
+                        "channel": "whatsapp",
+                        "target": {"resolution": "explicit", "delivery_target_id": "dt-home"},
+                    },
+                    "notification_plan": {
+                        "mode": "none",
+                        "custom_additions": [
+                            {
+                                "policy_key": "one_day_before",
+                                "schedule": {
+                                    "kind": "once",
+                                    "at": {"kind": "target_offset", "offset_basis": "elapsed", "offset_seconds": "-86400"},
+                                },
+                                "late_handling": {"kind": "skip"},
+                            },
+                            {
+                                "policy_key": "one_hour_before",
+                                "schedule": {
+                                    "kind": "once",
+                                    "at": {"kind": "target_offset", "offset_basis": "elapsed", "offset_seconds": "-3600"},
+                                },
+                                "late_handling": {"kind": "skip"},
+                            },
+                        ],
+                    },
+                    "materialization": {"mode": "none"},
+                },
+                self.ctx,
+            )
+        )["item_id"]
+        self._own(ev_id, owner_kind="subject_group", owner_id="grp-home")
+
+        # Also create an alice-private event with a private reminder
+        priv_id = _ok(
+            handle(
+                "schedule.create",
+                {
+                    "contract_version": "spine.schedule-create.v4",
+                    "command_id": self._next_cmd("sched"),
+                    "actor_subject_id": "alice",
+                    "created_at_utc": AT,
+                    "item": {
+                        "item_type": "event",
+                        "title": "Alice Private",
+                        "event_detail": {"all_day": False, "visibility": "private"},
+                    },
+                    "scheduled_time": {
+                        "time_basis": "local_instant",
+                        "local_date": "2026-12-05",
+                        "local_time": "14:00:00",
+                        "timezone": "UTC",
+                        "timezone_database_version": {"kind": "explicit", "version": self.tzdb},
+                    },
+                    "people": {"participants": ["alice"]},
+                    "delivery": {
+                        "recipient_kind": "subject",
+                        "recipient_subject_id": "alice",
+                        "channel": "whatsapp",
+                        "target": {"resolution": "explicit", "delivery_target_id": "dt-alice"},
+                    },
+                    "notification_plan": {
+                        "mode": "none",
+                        "custom_additions": [
+                            {
+                                "policy_key": "priv_rem",
+                                "schedule": {
+                                    "kind": "once",
+                                    "at": {"kind": "target_offset", "offset_basis": "elapsed", "offset_seconds": "-1800"},
+                                },
+                                "late_handling": {"kind": "skip"},
+                            }
+                        ],
+                    },
+                    "materialization": {"mode": "none"},
+                },
+                self.ctx,
+            )
+        )["item_id"]
+        self._own(priv_id, owner_kind="subject", owner_id="alice")
+
+        # Read the range covering Dec 5 and Dec 12 occurrences
+        res = self._range(start_date="2026-12-05", end_date_exclusive="2026-12-13", limit="50")["result"]
+        club_entries = [e for e in res["entries"] if e["item_id"] == ev_id]
+        self.assertEqual(len(club_entries), 2)
+        occ_dec5 = club_entries[0]["placement"]["occurrence"]["occurrence_key"]
+        occ_dec12 = club_entries[1]["placement"]["occurrence"]["occurrence_key"]
+
+        # Seed materialized work_instances: Dec 5 succeeded for both policies; Dec 12 eligible for 1-day only
+        pols = self.db.execute(
+            "SELECT policy_id, notification_intent_id, normalized_notification_schedule_hash, delivery_target_id FROM notification_policies WHERE item_id = ? ORDER BY policy_id",
+            (ev_id,),
+        ).fetchall()
+        self.assertEqual(len(pols), 2)
+        with self.db:
+            for idx, p in enumerate(pols):
+                self.db.execute(
+                    """INSERT INTO work_instances (
+                        work_instance_id, item_id, item_version, notification_policy_id, notification_policy_item_version,
+                        notification_intent_id, notification_opportunity_id, normalized_notification_schedule_hash,
+                        target_anchor_role, application_scope, target_scheduled_fact, target_at_utc, occurrence_key,
+                        delivery_target_id, generation_source_kind, generation_source_ref, work_subject_ref, work_kind,
+                        purpose_detail_ref, policy_basis_ref, eligible_at_utc, status, attempt_count, created_at_utc, updated_at_utc
+                    ) VALUES (?, ?, 1, ?, 1, ?, ?, ?, 'event_start', 'each_occurrence', '2026-12-05T10:00:00', '2026-12-05T10:00:00Z', ?, ?, 'notification_policy', ?, ?, 'notification_reminder', 'p', 'b', ?, 'succeeded', 1, ?, ?)""",
+                    (
+                        f"wi-dec5-{idx}", ev_id, p["policy_id"], p["notification_intent_id"], f"opp-dec5-{idx}",
+                        p["normalized_notification_schedule_hash"], occ_dec5, p["delivery_target_id"], p["policy_id"],
+                        ev_id, "2026-12-04T10:00:00Z" if idx == 0 else "2026-12-05T09:00:00Z", AT, AT,
+                    ),
+                )
+            p0 = pols[0]
+            self.db.execute(
+                """INSERT INTO work_instances (
+                    work_instance_id, item_id, item_version, notification_policy_id, notification_policy_item_version,
+                    notification_intent_id, notification_opportunity_id, normalized_notification_schedule_hash,
+                    target_anchor_role, application_scope, target_scheduled_fact, target_at_utc, occurrence_key,
+                    delivery_target_id, generation_source_kind, generation_source_ref, work_subject_ref, work_kind,
+                    purpose_detail_ref, policy_basis_ref, eligible_at_utc, status, attempt_count, created_at_utc, updated_at_utc
+                ) VALUES ('wi-dec12-0', ?, 1, ?, 1, ?, 'opp-dec12-0', ?, 'event_start', 'each_occurrence', '2026-12-12T10:00:00', '2026-12-12T10:00:00Z', ?, ?, 'notification_policy', ?, ?, 'notification_reminder', 'p', 'b', '2026-12-11T10:00:00Z', 'eligible', 0, ?, ?)""",
+                (ev_id, p0["policy_id"], p0["notification_intent_id"], p0["normalized_notification_schedule_hash"], occ_dec12, p0["delivery_target_id"], p0["policy_id"], ev_id, AT, AT),
+            )
+
+        # Call details as alice: Dec 5 shows both sent; Dec 12 shows 1 scheduled + 1 planned (no bleed from Dec 5!)
+        req_body = json.dumps({
+            "contract_version": API,
+            "items": [
+                {"item_id": ev_id, "occurrence_key": occ_dec5},
+                {"item_id": ev_id, "occurrence_key": occ_dec12},
+                {"item_id": priv_id, "occurrence_key": None},
+            ],
+            "relation_ids": [],
+        }).encode("utf-8")
+        alice_details = json.loads(self.service.details(req_body, selection=(self.accounts["alice"], "sel-d1")).decode("utf-8"))
+        self.assertTrue(alice_details["ok"])
+        rem_map = alice_details["result"]["reminders_by_key"]
+        self.assertEqual([r["state"] for r in rem_map[f"{ev_id}::{occ_dec5}"]], ["sent", "sent"])
+        self.assertEqual(sorted(r["state"] for r in rem_map[f"{ev_id}::{occ_dec12}"]), ["planned", "scheduled"])
+        self.assertEqual(len(rem_map[f"{priv_id}::"]), 1)
+        self.assertEqual(rem_map[f"{priv_id}::"][0]["audience"], "Alice")
+
+        # Call details as bob: sees grp-home club reminders, NEVER sees alice's private item
+        bob_details = json.loads(self.service.details(req_body, selection=(self.accounts["bob"], "sel-d2")).decode("utf-8"))
+        bob_rem = bob_details["result"]["reminders_by_key"]
+        self.assertIn(f"{ev_id}::{occ_dec12}", bob_rem)
+        self.assertNotIn(f"{priv_id}::", bob_rem)
+
+        # Epoch guard mismatch -> 409 access_changed; bad payload -> 400 invalid_request
+        stale_body = json.dumps({"contract_version": API, "expected_access_epoch": "999", "items": []}).encode("utf-8")
+        with self.assertRaises(WebError) as ctx_err:
+            self.service.details(stale_body, selection=(self.accounts["alice"], "sel-d3"))
+        self.assertEqual(ctx_err.exception.code, "access_changed")
+        with self.assertRaises(WebError) as bad_err:
+            self.service.details(b'{"contract_version":"wrong"}', selection=(self.accounts["alice"], "sel-d4"))
+        self.assertEqual(bad_err.exception.code, "invalid_request")
+
+        # Verify Flask HTTP adapter exposes POST /api/application/calendar/v2/details cleanly when flask is installed
+        if importlib.util.find_spec("flask") is not None:
+            from spine.web.http import create_app
+            from spine.web.service import WebConfig
+
+            app = create_app(
+                WebConfig(str(self.db_path), self.ledger_id, self.realm_id, "127.0.0.1:8090", "http://127.0.0.1:8090", "UTC"),
+                cursor_key="k" * 32,
+            )
+            client = app.test_client()
+            resp = client.post(
+                "/api/application/calendar/v2/details",
+                data=req_body,
+                headers={
+                    "Host": "127.0.0.1:8090",
+                    "Origin": "http://127.0.0.1:8090",
+                    "Content-Type": "application/json",
+                    "X-Spine-Account-ID": self.accounts["alice"],
+                    "X-Spine-Selection-ID": "sel-http-1",
+                },
+            )
+            self.assertEqual(resp.status_code, 200)
+            self.assertEqual(resp.headers.get("Cache-Control"), "no-store")
+            payload = resp.get_json()
+            self.assertTrue(payload["ok"])
+            self.assertIn(f"{ev_id}::{occ_dec12}", payload["result"]["reminders_by_key"])
+
 
 if __name__ == "__main__":
     unittest.main()

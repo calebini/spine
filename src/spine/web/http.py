@@ -16,6 +16,8 @@ from werkzeug.exceptions import HTTPException
 
 from spine.calendar.contracts import API as CALENDAR_API
 from spine.calendar.contracts import CAPABILITIES_PATH as CALENDAR_CAPABILITIES
+from spine.calendar.contracts import DETAILS_PATH as CALENDAR_DETAILS
+from spine.calendar.contracts import HTTP_METHODS as CALENDAR_HTTP_METHODS
 from spine.calendar.contracts import METHODS as CALENDAR_METHODS
 from spine.calendar.contracts import RANGE_PATH as CALENDAR_RANGE
 from spine.calendar.service import CalendarV2Service
@@ -149,7 +151,7 @@ def create_app(config: WebConfig, *, cursor_key: str | None = None, facet_cursor
             # Flask implicitly handles HEAD/OPTIONS and can redirect aliases.
             # Only the two exact registered operations are admitted.
             target = request.environ.get("RAW_URI", request.path).partition("?")[0]
-            if target != request.path or CALENDAR_METHODS.get(request.path) != request.method:
+            if target != request.path or CALENDAR_HTTP_METHODS.get(request.path) != request.method:
                 raise WebError("operation_unavailable")
             if any(
                 k.lower().startswith("x-spine-") and k.lower() not in {"x-spine-account-id", "x-spine-selection-id"}
@@ -299,6 +301,10 @@ def create_app(config: WebConfig, *, cursor_key: str | None = None, facet_cursor
     @app.post(CALENDAR_RANGE)
     def calendar_range():
         return run_read(lambda: calendar.range(request.get_data(cache=False), selection=selection))
+
+    @app.post(CALENDAR_DETAILS)
+    def calendar_details():
+        return run_read(lambda: calendar.details(request.get_data(cache=False), selection=selection))
 
     @app.get("/api/v2/read-capabilities")
     def read_capabilities():

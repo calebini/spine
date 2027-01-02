@@ -21,7 +21,9 @@ SNAPSHOT = "spine.application-calendar-snapshot.v2"
 
 CAPABILITIES_PATH = "/api/application/calendar/v2/capabilities"
 RANGE_PATH = "/api/application/calendar/v2/range"
+DETAILS_PATH = "/api/application/calendar/v2/details"
 METHODS = {CAPABILITIES_PATH: "GET", RANGE_PATH: "POST"}
+HTTP_METHODS = {**METHODS, DETAILS_PATH: "POST"}
 
 _SCHEMA_NAMES = (
     "types.schema.json",

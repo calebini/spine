@@ -15,6 +15,7 @@ from typing import Any, Protocol
 
 from spine.calendar.contracts import API, CURSOR, RANGE, REGISTRY, CalendarV2Contracts
 from spine.calendar.cursor import MAX_SECONDS, CalendarCursorCodec
+from spine.calendar.details import assemble_details, parse_details_request
 from spine.calendar.placement import position_key, utc_iso
 from spine.calendar.query import Authority, Budget, CalendarAssembly, assemble_range
 from spine.calendar.request import CalendarRequests
@@ -338,3 +339,28 @@ class CalendarV2Service:
 
         self.contracts.validate_response(envelope)
         return canonical_json_bytes(envelope)
+
+    def details(self, raw_body: bytes, *, selection: SelectionSource) -> bytes:
+        account_id, selection_id = _extract_selection(selection)
+        budget = Budget(self.contracts.limits, clock=self.clock, request_seconds=self.config.request_seconds)
+        now = self.now()
+        parsed = parse_details_request(raw_body, int(self.contracts.limits["request_bytes"]))
+
+        with self._open_snapshot(budget) as db:
+            auth = Authority(db, account_id, selection_id, now)
+            public = cursor_identity(auth.identity)
+            if parsed.expected_access_epoch is not None and parsed.expected_access_epoch != public["access_epoch"]:
+                raise read_error("access_changed")
+            result = assemble_details(db, parsed, auth, now, budget)
+
+        envelope = {
+            "contract_version": API,
+            "ok": True,
+            "identity_basis": "self_selected",
+            **{k: public[k] for k in _PUBLIC_IDENTITY_FIELDS},
+            "result": result,
+        }
+        encoded = canonical_json_bytes(envelope)
+        if len(encoded) > budget.response_bytes:
+            raise read_error("capacity_exceeded")
+        return encoded
